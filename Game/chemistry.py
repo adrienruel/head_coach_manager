@@ -115,8 +115,25 @@ def load():
     return df
 
 
+def on():
+    """Cohésion et moral font-ils partie de cette partie ? (Game/versions.py)"""
+    return KN.module_on(KN.CHEMISTRY)
+
+
+def start_over():
+    """Module coupé ou rallumé : plus de moral ni de cohésion en mémoire, tout le monde est au neutre."""
+    status = load_status()
+    if len(status) and "morale" in status.columns:
+        status["morale"] = np.nan
+        write_status(status)
+    if os.path.exists(CHEMISTRY_PATH):
+        os.remove(CHEMISTRY_PATH)
+
+
 def new_season():
     """Nouvelle saison : le moral revient à moitié vers la normale, les pénalités de blessure disparaissent."""
+    if not on():
+        return
     status = load_status()
     if len(status) and "morale" in status.columns:
         status["morale"] = MORALE_START + 0.5 * (status["morale"].fillna(MORALE_START) - MORALE_START)
@@ -221,6 +238,8 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
     (Home, Away, Home_Score, Away_Score) ; injuries : nouvelles blessures [{player_id, weeks}] ; building : votre équipe a fait du team building.
     Retourne les nouvelles du vestiaire pour votre équipe (liste de textes).
     """
+    if not on():
+        return []
     from Game import conduct
     snaps = snap_shares(save["year"], game_ids)
     ratings = pd.read_csv("Players/all_players_ratings.csv")

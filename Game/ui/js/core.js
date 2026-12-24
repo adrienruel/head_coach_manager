@@ -129,12 +129,14 @@ const NAV_ICON={news:"📰",honors:"🏛️",preseason:"🏕️",career:"🧭",p
 const NAV_BADGE={};
 function renderNav(){
   const tabs=tabsFor(S.phase), nav=$("#nav");
-  document.body.classList.toggle("nonav",tabs.length<2);
+  document.body.classList.toggle("nonav",tabs.length<2);document.body.classList.toggle("no-mastery",modOff("playbook_learning"));
   if(tabs.length<2){nav.innerHTML="";return}
   const cur=defaultTab(S.phase);
   nav.innerHTML=NAV_GROUPS.map(([g,ic,ts])=>`<div class="ng"><div class="ngt">${ic} ${g}</div>`+ts.filter(t=>tabs.includes(t)).map(t=>
     `<button data-tab="${t}" class="${t===tab?"on":""}" ${t===tab?'aria-current="page"':""} onclick="go('${t}')"><span class="ni">${NAV_ICON[t]}</span>${TABNAME[t]}${NAV_BADGE[t]?`<span class="badge">${NAV_BADGE[t]}</span>`:""}${t===cur?'<i class="now" title="Step in progress"></i>':""}</button>`).join("")+`</div>`).join("")+(S.phase==="setup"?"":`<div class="ng foot"><button onclick="goHome()" title="Return to main menu to start a new game"><span class="ni">⌂</span>Home</button><button onclick="showPresets()"><span class="ni">💾</span>Saves</button></div>`);
 }
+/* module coupé dans cette partie (versions Light et Custom, Game/versions.py) : ses chiffres et ses écrans disparaissent */
+const modOff=k=>((S&&S.overview||{}).off||[]).includes(k);
 const TABNAME={news:"News",honors:"Halls of Fame",preseason:"Preseason",career:"Career",profile:"My Profile",setup:"Select team",roster:"Roster",depth:"Depth chart",locker:"Team Chemistry",resign:"Re-signings",fa:"Free Agents",draft:"Draft",trade:"Trades",staff:"Staff",season:"Season",daycal:"Training calendar",scouting:"Scouting",stats:"Stats",teams:"Teams",playbook:"My playbook",customize:"Customize playbook",pbimport:"Import playbook",schemes:"System previews",prospects:"Prospects"};
 
 /* couleurs de l'équipe : l'accent de l'interface prend la couleur de l'équipe (éclaircie si elle est trop sombre pour le thème) */

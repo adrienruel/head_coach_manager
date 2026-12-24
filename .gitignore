@@ -6,6 +6,7 @@ credentials
 Game/presets/
 Game/backups/
 Game/save.json
+Teams/modules.json
 build_tmp/
 # Bytecode Python (régénéré à chaque lancement)
 __pycache__/

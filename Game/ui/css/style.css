@@ -684,3 +684,5 @@ body.gdon{overflow:hidden}
 .vrow{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.vrow>span:first-child{flex:1;min-width:0}.vrow b,.vrow>span:first-child .fs12{display:block}
 .vsw{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}.vsw button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;min-width:52px;cursor:pointer}.vsw button.on{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}.vsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 #verCard summary,.card summary{cursor:pointer}
+/* playbook qui ne s'apprend pas : plus aucun chiffre de maîtrise */
+body.no-mastery .mst{display:none!important}

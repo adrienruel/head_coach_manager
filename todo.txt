@@ -10,7 +10,10 @@ LES CHANTIERS RESTANTS (décidés le 24/12/2026 ; le n°2, les versions, est fai
    - tête de série n°1 désormais jugée sur son vrai parcours (Game/season._team_playoff_stage) : effet sur le renvoi des head coachs IA ;
    - personnages : gems et busts, Hall of Famers par tour de draft, records par saison.
 2. VERSIONS DU JEU : HARDCORE, LIGHT, CUSTOM. FAIT le 24/12 (Game/versions.py, tâches dans Game/delegation.py)
-   - Une version est un partage tout prêt des 17 tâches entre vous et le staff. Elle ne change ni les règles, ni la difficulté, ni les 31 autres équipes. Choix à la création, modifiable à tout moment dans My Profile.
+   - Une version est un partage tout prêt des 17 tâches entre vous et le staff. Elle ne change pas la difficulté. Choix à la création, modifiable à tout moment dans My Profile.
+   - Light coupe aussi deux modules, pour les 32 équipes : cohésion d'équipe (moral, capitaines, demandes) et apprentissage du playbook. Tout le monde joue au niveau moyen de la ligue (FootballEngine/knowledge.KNOWN_*).
+     En Custom, un bouton pour chacun. Rallumer un module en cours de partie remet toute la ligue au niveau moyen, puis chacun progresse.
+     Mesuré sur 384 matchs à effectifs égaux : 5,78 yards par jeu contre 5,75, 24,3 points par équipe contre 25,2. À refaire si l'abstrait est recalé.
    - Light en GM + Coach garde : appel des jeux en attaque, prolongations, free agency, draft, échanges (LIGHT_KEEPS pour les autres modes).
    - Correction liée : les séances de jeux réglées par le staff portent sur la vraie attaque de l'équipe (Game/day_calendar._real_session). Avant, l'attaque de l'utilisateur finissait 32e sur 32 en maîtrise.
      À prendre en compte dans l'équilibrage : votre équipe joue mieux qu'avant quand vous laissez les journées au staff.

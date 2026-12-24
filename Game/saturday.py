@@ -246,8 +246,8 @@ def view(save):
     questions = _questions(save, game, st, ctx)
     answered = sat.get("answers", {})
     chem = None
+    from Game import chemistry
     try:
-        from Game import chemistry
         row = chemistry.load()
         row = row[row["Team"] == save["team"]]
         if len(row):
@@ -268,6 +268,8 @@ def view(save):
     speech = sat.get("speech")
     said = sat.get("before") if speech else save.get("last_speech")
     meeting = {"options": [{"id": k, "label": v[0], "detail": v[1], "again": k == said and k != "short", "effect": _speech_effect(k, rv, said), "hints": tradeoffs.hints(tradeoffs.NEUTRAL if k == "short" else "", _speech_effect(k, rv, said))} for k, v in SPEECHES.items()], "chosen": speech}
+    if not chemistry.on():                                                          # sans moral, un discours ne change plus rien
+        meeting = None
     return {"available": True, "bye": False, "game": game, "recap": recap, "press": press, "meeting": meeting, "can_act": modes.runs_week(save) and not delegation.is_delegated(save, "media")}
 
 

@@ -10,7 +10,7 @@ from Game import economy, team_mode
 from Game import bidding_war as BW
 from Game import signing as SG
 from Game import free_agency as FA
-from Game import gm, gm_requests, guarantees, modes, resign_negotiation as RN
+from Game import chemistry, gm, gm_requests, guarantees, modes, resign_negotiation as RN
 from Game import roster_flags
 from Game.core import load_flags, load_status, DEAD_PREFIX, OFFSEASON_ROSTER_LIMIT, POSITIONS, ROSTER_LIMIT, _commit, _eval_for_team, _fmt, market, team_cap, team_caps, teams_info, write_save
 
@@ -211,7 +211,7 @@ def finish_resign(save):
     status_now = load_status()
     production = status_now.drop_duplicates("player_id").set_index("player_id")["production"] if len(status_now) else pd.Series(dtype=float)
     salary_now = ct.drop_duplicates("Player").set_index("Player")["Offer"]
-    morale = status_now.drop_duplicates("player_id").set_index("player_id")["morale"] if len(status_now) and "morale" in status_now.columns else pd.Series(dtype=float)
+    morale = status_now.drop_duplicates("player_id").set_index("player_id")["morale"] if len(status_now) and "morale" in status_now.columns and chemistry.on() else pd.Series(dtype=float)
 
     ai_for_user = not modes.handles(save, "contracts")             # mode Coach : un GM IA re-signe vos joueurs
     from Game import conduct

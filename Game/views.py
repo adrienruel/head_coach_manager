@@ -6,7 +6,7 @@ Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce 
 import os
 import numpy as np
 import pandas as pd
-from Game import economy
+from Game import chemistry, economy
 from Players import roles
 from Game import stats as game_stats
 from Game import stats_view
@@ -55,7 +55,7 @@ def roster_view(save):
         mine["production"] = mine["player_id"].map(st["production"]).round(1)
         mine["injured_weeks"] = mine["player_id"].map(st["injured_weeks"])
         mine["refuses"] = mine["player_id"].map(st["refuses_extension"]).fillna(False)
-        if "morale" in st.columns:
+        if "morale" in st.columns and chemistry.on():
             mine["morale"] = mine["player_id"].map(st["morale"]).round(0)
         if "wear" in st.columns:
             mine["wear"] = mine["player_id"].map(st["wear"]).fillna(0).round(0)                       # usure de la saison (0-100)
@@ -226,10 +226,9 @@ def player_detail(save, player_id):
             srow = status[status["player_id"] == player_id].iloc[0] if len(status) and (status["player_id"] == player_id).any() else None
             detail["body"] = body.view(player_id, float(p.get("durability", 75) or 75), srow)               # santé par zone du corps
             from FootballEngine import knowledge as KN_
-            from Game import chemistry
             ex = 0.0 if pd.isna(p.get("exp")) else float(p.get("exp"))
             ex = ex if ex > 0 else max(0.0, float(p.get("age", 22)) - 22.0)
-            detail["locker"] = {"morale": None if srow is None or "morale" not in srow.index or pd.isna(srow["morale"]) else round(float(srow["morale"])),
+            detail["locker"] = None if not chemistry.on() else {"morale": None if srow is None or "morale" not in srow.index or pd.isna(srow["morale"]) else round(float(srow["morale"])),
                                 "leadership": chemistry.label(KN_.leadership(player_id, ex), chemistry.LEAD_CUTS), "sensitivity": chemistry.label(KN_.sensitivity(player_id)),
                                 "captain": player_id in (save.get("captains") or [])}
             detail["wear"] = None if srow is None or "wear" not in srow.index else round(float(srow["wear"] or 0), 0)

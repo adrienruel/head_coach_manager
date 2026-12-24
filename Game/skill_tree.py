@@ -59,6 +59,8 @@ FEATS = {      # racine : (compteur ou None, seuil, texte)
     "shark": ("trades", 10, "Close ten trades"),
 }
 
+NEEDS = {"check_in": "team_chemistry"}      # case sans objet quand ce module est coupé (les arbres entiers : special_skills.NEEDS)
+
 DOOR_BELOW, DOOR_LIFT = 50.0, 8.0
 FAMILY_BONUS, FAMILY_RISK = 0.35, 0.40
 LOSS_SHARE, WIN_SHARE, JANUARY = 0.60, 0.80, 8.0
@@ -77,9 +79,15 @@ DEALER_EDGE, WIZARD = 6.0, 0.70
 
 
 # ---------------------------------------------------------------- qui a quoi
+def _nodes(root):
+    """Cases de cet arbre qui servent à quelque chose dans cette partie."""
+    from FootballEngine import knowledge as KN
+    return {n: d for n, d in NODES.items() if d[0] == root and (n not in NEEDS or KN.module_on(NEEDS[n]))}
+
+
 def owns(save, node):
     """Cette case de l'arbre est-elle à vous et active ? (sa racine doit l'être : le bon rôle, compétences allumées)."""
-    return node in ((save or {}).get("skills") or {}).get("nodes", ()) and K.has(save, NODES[node][0])
+    return node in ((save or {}).get("skills") or {}).get("nodes", ()) and node in _nodes(NODES[node][0]) and K.has(save, NODES[node][0])
 
 
 def info(key):
@@ -125,7 +133,7 @@ def migrate(save):
 
 def root_cost(save, role):
     """La première compétence d'un rôle est offerte ; les suivantes coûtent de plus en plus cher."""
-    n = len((save.get("skills") or {}).get(role, []))
+    n = sum(K.alive(k) for k in (save.get("skills") or {}).get(role, []))          # un arbre éteint avec son module se remplace gratuitement
     return 0 if n == 0 else ROOT_COST + ROOT_STEP * (n - 1)
 
 
@@ -151,7 +159,7 @@ def state_of(save, node):
     if not K.has(save, root):
         return "locked", f"Learn {K.SKILLS[root]['name']} first"
     if rank == 2:
-        if any(n not in got for n, d in NODES.items() if d[0] == root and d[1] == 1):
+        if any(n not in got for n, d in _nodes(root).items() if d[1] == 1):
             return "locked", "Learn the two skills above first"
         have, need = progress(save, root)
         if have < need:
@@ -171,7 +179,8 @@ def buy(save, node, role=None):
         if node not in K.choices(save, role):
             raise ValueError("You cannot learn this skill now.")
         _pay(save, root_cost(save, role), K.SKILLS[node]["name"])
-        save.setdefault("skills", {}).setdefault(role, []).append(node)
+        sk = save.setdefault("skills", {})
+        sk[role] = (sk.get(role, []) if any(K.alive(k) for k in sk.get(role, [])) else []) + [node]
     elif node in NODES:
         state, why = state_of(save, node)
         if state != "open":
@@ -202,7 +211,7 @@ def affordable(save):
     if not K.enabled(save):
         return False
     bank = _bank(save)
-    return any(K.choices(save, r) and root_cost(save, r) <= bank for r in K.roles(save)) or any(state_of(save, n)[0] == "open" and cost_of(n) <= bank for n in NODES)
+    return any(K.choices(save, r) and root_cost(save, r) <= bank for r in K.roles(save)) or any(state_of(save, n)[0] == "open" and cost_of(n) <= bank for r in K.SKILLS for n in _nodes(r))
 
 
 # ---------------------------------------------------------------- écran
@@ -215,26 +224,27 @@ def view(save):
     shown, trees = set(), []
     for role in roles:
         for root, s in K.SKILLS.items():
-            if s["role"] not in (role, "any") or root in shown:
+            if s["role"] not in (role, "any") or root in shown or not K.alive(root):
                 continue
             shown.add(root)
             own = K.has(save, root)
             cost = root_cost(save, role)
             have, need = progress(save, root)
-            cells = [{"id": n, "icon": d[2], "name": d[3], "text": d[4], "kind": d[5], "top": d[1] == 2, "state": state_of(save, n)[0], "why": state_of(save, n)[1], "cost": cost_of(n)} for n, d in NODES.items() if d[0] == root]
+            cells = [{"id": n, "icon": d[2], "name": d[3], "text": d[4], "kind": d[5], "top": d[1] == 2, "state": state_of(save, n)[0], "why": state_of(save, n)[1], "cost": cost_of(n)} for n, d in _nodes(root).items()]
             trees.append({"id": root, "role": role, "label": "Coach and GM" if s["role"] == "any" and len(roles) > 1 else K.ROLE_LABEL[role], "icon": s["icon"], "name": s["name"], "text": s["text"], "limit": s["limit"], "own": own, "cost": cost,
                           "left": K._left(save, root) if own else None, "nodes": cells, "done": sum(c["state"] == "owned" for c in cells) + own, "feat": {"text": FEATS[root][2], "have": have, "need": need}})
     trees.sort(key=lambda t: -t["done"])
-    return {"on": True, "roles": roles, "banked": round(_bank(save), 2), "trees": trees, "desk": desk(save), "career": bool(save.get("career_mode")) and "hc" not in roles, "free": [r for r in roles if not sk.get(r)]}
+    return {"on": True, "roles": roles, "banked": round(_bank(save), 2), "trees": trees, "desk": desk(save), "career": bool(save.get("career_mode")) and "hc" not in roles, "free": [r for r in roles if not any(K.alive(k) for k in sk.get(r, []))]}
 
 
 def desk(save):
     """Les actions qui ne visent pas un joueur : la presse et le propriétaire."""
+    from Game import chemistry
     out = []
     if owns(save, "press_friends"):
         used, nxt = K._peek(save, "press_friends").get("done"), _next(save)
         out.append({"skill": "press_friends", "title": "Plant a story", "done": f"You already did this season: {STORY[used][0].lower()}." if used else None,
-                    "options": [] if used else [{"id": k, "label": a, "text": b} for k, (a, b) in STORY.items() if k != "rival" or nxt]})
+                    "options": [] if used else [{"id": k, "label": a, "text": b} for k, (a, b) in STORY.items() if k == "fans" or chemistry.on() and (k != "rival" or nxt)]})
     if owns(save, "owner_ear"):
         used = K._peek(save, "owner_ear").get("done")
         out.append({"skill": "owner_ear", "title": "See the owner in private", "done": f"You had your talk this season: {EAR[used][0].lower()}." if used else None,

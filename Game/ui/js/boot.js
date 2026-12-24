@@ -10,6 +10,7 @@
   window.showFatal=banner;
   window.addEventListener("error",function(e){banner("Script error: "+(e.message||"inconnue")+(e.lineno?" (line "+e.lineno+")":""));});
   window.addEventListener("unhandledrejection",function(e){console.error(e.reason);});
-  setTimeout(function(){var m=document.getElementById("main");if(m&&!m.innerHTML.trim()&&!document.getElementById("fatal"))
-    banner("The content did not display after 5 seconds: the server is not responding or returns an error.");},5000);
+  setTimeout(function(){var m=document.getElementById("main");if(m&&!m.innerHTML.trim()&&!document.getElementById("fatal")){
+    banner("The content did not display after 5 seconds: the server is not responding or returns an error.");
+    var t=setInterval(function(){if(m.innerHTML.trim()){clearInterval(t);var b=document.getElementById("fatal");if(b)b.remove();}},500);}},5000);          /* serveur lent : la page finit par arriver */
 })();

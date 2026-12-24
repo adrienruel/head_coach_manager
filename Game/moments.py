@@ -55,7 +55,7 @@ def apply(save, fx, scale=1.0):
     import numpy as np
     from Game import chemistry
     from Game.special_skills import _add_morale
-    out, changes = [], {}
+    out, changes, fx = [], {}, tradeoffs.live(fx)
     if fx.get("morale"):
         changes = {p: float(fx["morale"]) * scale for p in _roster(save)}
         if abs(fx["morale"]) >= 0.5:

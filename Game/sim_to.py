@@ -37,7 +37,8 @@ def targets(save):
     if phase in OFFSEASON:
         out.append({"id": "preseason", "label": "Preseason (after the draft)"})
     if phase in OFFSEASON or phase == "preseason":
-        if save.get("rookie_minicamp") != save.get("year"):
+        from Game import versions
+        if save.get("rookie_minicamp") != save.get("year") and versions.feature_on(save, "playbook_learning"):
             out.append({"id": "minicamp", "label": "Rookie minicamp"})
         if not _camp_done(save):
             out.append({"id": "camp", "label": "Training camp (rookie minicamp included)"})

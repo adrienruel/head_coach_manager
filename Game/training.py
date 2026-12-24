@@ -416,7 +416,8 @@ def st_view(save):
 
 def share(save, team=None):
     """Part du temps d'entraînement consacrée au playbook (en %) pour une équipe."""
-    if team is None or team == save.get("team"):
+    from Game import versions
+    if (team is None or team == save.get("team")) and versions.feature_on(save, "playbook_learning"):          # rien à apprendre : la part reste celle de la ligue
         return int(save.get("training_focus", DEFAULT_SHARE))
     return DEFAULT_SHARE
 

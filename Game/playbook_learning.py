@@ -57,6 +57,26 @@ FOCUS_PLAYS = {                               # focus offensifs du coaches meeti
 }
 
 
+def on():
+    """Les joueurs apprennent-ils le playbook dans cette partie ? (Game/versions.py) Sinon chacun joue au niveau moyen de la ligue et rien ne se calcule ici."""
+    return knowledge.module_on(knowledge.PLAYBOOK)
+
+
+def start_over():
+    """Module rallumé en cours de partie : toute la ligue repart du niveau moyen sur sa base, un peu plus haut pour ceux qui apprennent vite. Le reste s'oublie."""
+    from FootballEngine import special_teams as ST
+    book = Book(pd.concat([offense_players(), defense_players()], ignore_index=True))
+    book.m, base, base_def = {}, load_base(), load_base_defense()
+    for pid, team in book._team.items():
+        pos = book._pos.get(pid, "")
+        keys = list((base if pid in book._offense else base_def).get(team, [])) + list(assignments.all_skills(pos)) + [SIT.key(s) for s in SIT.SITUATIONS] + [ST.mastery_key(p) for p in ST.PHASES]
+        for k in keys:
+            book.m[(pid, k)] = max(5.0, min(95.0, knowledge.EVERYONE.level(k, pos) + 0.25 * (book._career[pid][1] - 75.0)))
+    book.save()
+    if os.path.exists(STAFF_PATH):                                  # les coordinateurs d'avant la coupure ne comptent plus
+        os.remove(STAFF_PATH)
+
+
 def play_label(play):
     if play.startswith("custom:"):
         from FootballEngine import custom_concept
@@ -559,6 +579,10 @@ def run_minicamp(save):
     """Rookie minicamp seul (une fois par saison, présaison) : les rookies de toute la ligue travaillent la base de leur équipe. Retourne le nombre de rookies."""
     if save.get("phase") != "preseason":
         raise ValueError("The rookie minicamp takes place in the preseason, after the draft.")
+    if not on():
+        save["rookie_minicamp"], save["rookie_minicamp_result"] = save.get("year"), {"year": save.get("year"), "count": 0, "mine": []}
+        write_save(save)
+        return 0
     players, dplayers = offense_players(), defense_players()
     book = Book(pd.concat([players, dplayers], ignore_index=True))
     _change_of_team(book)
@@ -574,10 +598,12 @@ def ai_camps(save):
     if save.get("ai_camps") == save.get("year"):
         return
     players, dplayers = offense_players(), defense_players()
-    book = Book(pd.concat([players, dplayers], ignore_index=True))
-    _change_of_team(book)
-    _change_of_staff(book)
-    rookie_minicamp(save, book, players, dplayers)
+    learn = on()
+    book = Book(pd.concat([players, dplayers], ignore_index=True)) if learn else None
+    if learn:
+        _change_of_team(book)
+        _change_of_staff(book)
+        rookie_minicamp(save, book, players, dplayers)
     base = load_base()
     st = save.get("training_camp") or {}
     user_done = st.get("year") == save.get("year") and st.get("done")
@@ -586,7 +612,8 @@ def ai_camps(save):
             continue
         plays = ai_base_offense(team)
         base[team] = plays
-        _camp_gain(book, list(g["player_id"]), plays, _teaching(team), team=team)
+        if learn:
+            _camp_gain(book, list(g["player_id"]), plays, _teaching(team), team=team)
     base_def = load_base_defense()                                  # défense : base choisie selon le schéma du DC, camp pour toutes les équipes (la vôtre aussi si vous ne l'avez pas fait)
     dst = save.get("defense_camp") or {}
     user_def_done = dst.get("year") == save.get("year") and dst.get("done")
@@ -595,8 +622,10 @@ def ai_camps(save):
             continue
         keys = ai_base_defense(team)
         base_def[team] = keys
-        _camp_gain(book, list(g["player_id"]), keys, _teaching_def(team), team=team)
-    book.save()
+        if learn:
+            _camp_gain(book, list(g["player_id"]), keys, _teaching_def(team), team=team)
+    if learn:
+        book.save()
     _write_base(base)
     _write_base_defense(base_def)
     if save.get("team") and not user_done:
@@ -805,6 +834,12 @@ def week_update(save, week, game_ids=(), day_target=None, teams=None):
     sans calendrier), le pas hebdomadaire reste en vigueur.
     """
     from Game import day_calendar
+    if not on():                                                    # les jours passent quand même (usure, entraînement personnel)
+        until = day_target if day_target is not None else (day_calendar.week_target(save, week) if int(week) >= 1 else None)
+        if save.get("team") and until is not None:
+            day_calendar.settle(save, until, day_calendar.week_start(save, week) if day_target is None else None)
+        _keep_days(save, (save.get("day_training") or {}).get("pending") or [])
+        return
     players, dplayers = offense_players(), defense_players()
     if players.empty:
         return
@@ -902,11 +937,16 @@ def apply_day_activities(save, book, activities):
 def flush_day_training(save, activities, learn_only=()):
     """Next / Skip to : applique tout de suite les jours joués (un chargement du playbook par appel), puis les garde pour l'entraînement personnel de la semaine."""
     players, dplayers = offense_players(), defense_players()
-    st = save.setdefault("day_training", {})
-    if not players.empty:
+    if not players.empty and on():
         book = Book(pd.concat([players, dplayers], ignore_index=True))
         apply_day_activities(save, book, list(activities) + list(learn_only))
         book.save()
+    _keep_days(save, activities)
+
+
+def _keep_days(save, activities):
+    """Les demi-journées jouées sont gardées pour l'usure et l'entraînement personnel de la semaine."""
+    st = save.setdefault("day_training", {})
     st["acts_week"] = list(st.get("acts_week") or []) + list(activities)
     st["pending"] = []
     st["pending_learn"] = []                                        # séances que l'attaque fait en parallèle d'un coordinateur défensif : apprises, jamais comptées dans l'usure
@@ -914,6 +954,8 @@ def flush_day_training(save, activities, learn_only=()):
 
 def snap_update(save, game_ids=()):
     """Match de présaison : seuls les actions jouées font apprendre le playbook (pas d'entraînement de la semaine)."""
+    if not on():
+        return
     players = offense_players()
     if players.empty:
         return
@@ -1060,7 +1102,7 @@ def decay_keep(learning):
 def offseason_decay():
     """Intersaison : la maîtrise non entretenue se rapproche de la maîtrise par défaut, d'autant moins vite que le joueur apprend vite (learning)."""
     df = load()
-    if df.empty:
+    if df.empty or not on():
         return
     players = all_players().set_index("player_id")
     df = df[df["player_id"].isin(players.index)].copy()
@@ -1073,7 +1115,9 @@ def offseason_decay():
 
 
 def player_mastery(player_id):
-    """Maîtrise d'un joueur offensif sur chaque jeu (fiche joueur) ; None pour un joueur défensif / sans contrat."""
+    """Maîtrise d'un joueur offensif sur chaque jeu (fiche joueur) ; None pour un joueur défensif / sans contrat, ou quand le playbook ne s'apprend pas."""
+    if not on():
+        return None
     players = all_players()
     pid = str(player_id)
     if pid not in set(players["player_id"]):
