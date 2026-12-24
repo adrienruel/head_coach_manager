@@ -142,7 +142,8 @@ def _prepare_season(save, progress):
     progress("Schedule...")
     generate_schedule.main(year)
     from Game import prime_time
-    from Game import franchise_hof, memories
+    from Game import franchise_hof, memories, rivalries
+    memories.safe(rivalries.on_season_start, save)             # rivalités entre coachs : anciens adjoints promus, vieux rivaux qui se retrouvent
     memories.safe(franchise_hof.close, save)                   # scrutin du Hall of Fame de la franchise resté ouvert : les fans décident
     if prime_time.enabled(save):
         prime_time.build(save)                                     # jour et créneau de chaque match, affiches de prime time
@@ -425,14 +426,16 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     if cut:
         players = players[~players["player_id"].isin(cut)]            # un joueur coupé ne peut plus prolonger ni être débauché
     _ai_replace_cuts(save, events, rng)
-    from Game import chemistry
-    for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids, boost, rested):      # moral, cohésion d'équipe, capitaines
+    from Game import chemistry, memories, rivalries
+    stakes = memories.safe(rivalries.stakes, save, rows)                 # contre un rival, le résultat pèse plus lourd sur le moral
+    for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids, boost, rested, stakes):      # moral, cohésion d'équipe, capitaines
         save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": text})
     if not playoffs:
         _ai_extensions(save, players, status, rng)
         _ai_poach(save, players, rng)
     from Game import memories
     memories.safe(memories.on_games, save, week, rows, game_ids, playoffs)            # les rares moments dont on se souviendra
+    memories.safe(rivalries.on_games, save, week, rows, game_ids, playoffs)           # bilan entre head coachs, épisodes de rivalité
     from Game import personas
     from Game import special_skills
     memories.safe(special_skills.on_week, save, week, players)                       # main de fer, meneurs d'hommes
@@ -953,6 +956,10 @@ def evaluate_owner(save):
     sc_after = (save.get("scenario") or {}).get("done")
     result = sc_after if sc_before is None and sc_after in ("won", "lost") else None           # l'objectif vient d'être atteint ou manqué
     after, detail = career.season_patience(before, wins, expected, stage, modes.mode_of(save), money["profit"], cap, fin["popularity"], result)
+    from Game import memories, rivalries
+    grudge = memories.safe(rivalries.owner_delta, save) or 0.0  # vos matchs contre un rival : le propriétaire aussi les regarde
+    detail["rivals"] = round(grudge, 1)
+    after = float(np.clip(after + grudge, 0.0, 100.0))
     after = scenarios.protected_patience(save, after)           # « Rebuild » : propriétaire à la patience maximale pendant 3 saisons
     entry = {"year": year, "team": team, "wins": wins, "losses": losses, "expected": round(expected, 1), "stage": stage,
              "patience_before": round(before), "patience": round(after), "verdict": career.verdict(after),

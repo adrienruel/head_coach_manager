@@ -209,7 +209,7 @@ def building_scales(save, week, frame, morale, old, staff, user_building):
     return scales
 
 
-def week_update(save, week, players, rows, injuries, staff=None, building=False, game_ids=(), boost=None, rested=()):
+def week_update(save, week, players, rows, injuries, staff=None, building=False, game_ids=(), boost=None, rested=(), stakes=None):
     """
     Après une semaine de matchs. players : joueurs sous contrat (player_id, team_name, starter, grade, position) ; rows : résultats de la semaine
     (Home, Away, Home_Score, Away_Score) ; injuries : nouvelles blessures [{player_id, weeks}] ; building : votre équipe a fait du team building.
@@ -259,6 +259,8 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
     t_ser = team_of
     margin_v = t_ser.map(margin)
     delta = (np.clip(margin_v / 14.0, -1.5, 1.5) * 3.0).fillna(0.0)                       # victoire ou défaite
+    if stakes:                                                                            # match contre le rival du head coach (Game/rivalries.py)
+        delta = delta * t_ser.map(stakes).fillna(1.0)
     delta = delta + (production - 50.0) * 0.05                                          # sa propre forme
     lead_v = t_ser.map(lead).fillna(50.0)
     delta = delta + (lead_v - LEAD_NEUTRAL) * 0.02                                              # les capitaines tiennent le vestiaire

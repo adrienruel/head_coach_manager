@@ -1082,4 +1082,5 @@ SERIES.update({
 PERSONAS.update({"portrait": JOURNALISTS, "week_recap": JOURNALISTS, "playoff_race": [MARKET_WRITER] + JOURNALISTS[:1], "press": [COMMENTATOR]})
 
 from Game import news_prospects  # noqa: E402,F401  (prospects suivis par la presse, Hall of Fame de la franchise)
+from Game import news_characters  # noqa: E402,F401  (head coachs : rivalités, coachs emblématiques)
 from Game import news_events  # noqa: E402,F401  (séries de moments forts : mi-saison, vestiaire, bilan, trophées, Hall of Fame)

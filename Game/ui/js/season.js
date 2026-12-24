@@ -87,7 +87,7 @@ function ownerCard(s){
   return `<div class="card" style="border-color:${o.fired?"var(--bad)":"var(--line)"}"><h2>Owner</h2>
     ${last?`<p>Objective: <b>${num(last.expected,1)} wins</b> · result: <b>${last.wins}-${last.losses}</b> · ${esc(last.stage)}</p>`:""}
     ${o.objective?`<p class="muted">What your owner judges (mode ${esc(MODE_LABEL[o.mode]||o.mode)}): ${esc(o.objective)}</p>`:""}
-    ${last&&last.detail?`<p class="muted">Last season: wins ${last.detail.wins>=0?"+":""}${last.detail.wins} · benefit ${last.detail.finance>=0?"+":""}${last.detail.finance} · popularity ${last.detail.popularity>=0?"+":""}${last.detail.popularity}${last.detail.scenario?` · scenario ${last.detail.scenario>0?"+":""}${last.detail.scenario}`:""} confidence points</p>`:""}
+    ${last&&last.detail?`<p class="muted">Last season: wins ${last.detail.wins>=0?"+":""}${last.detail.wins} · benefit ${last.detail.finance>=0?"+":""}${last.detail.finance} · popularity ${last.detail.popularity>=0?"+":""}${last.detail.popularity}${last.detail.rivals?` · games against a rival ${last.detail.rivals>0?"+":""}${last.detail.rivals}`:""}${last.detail.scenario?` · scenario ${last.detail.scenario>0?"+":""}${last.detail.scenario}`:""} confidence points</p>`:""}
     <div class="row"><span>Owner confidence: <b>${o.patience}/100</b> — ${esc(o.verdict)}</span></div>
     ${o.finance&&o.finance.profit!=null?`<p class="muted">Popularity: <b>${Math.round(o.finance.popularity)}/100</b> · Season: Revenue ${money(o.finance.revenue)} · expenses ${money(o.finance.expenses)} · <span class="${o.finance.profit>=0?"good":"bad"}">profit ${money(o.finance.profit)}</span> (the owner also judges benefit and popularity; staff budget follows revenue)</p>`:""}
     <div class="capbar" style="margin:6px 0 10px"><i style="width:${o.patience}%;background:${o.patience<35?"var(--bad)":o.patience<50?"var(--warn)":"var(--good)"}"></i></div>
@@ -134,6 +134,10 @@ async function engineCard(){
     <button class="btn ${m.prime_time?"primary":""}" aria-pressed="${m.prime_time}" onclick="setPrime(true)">On</button>
     <button class="btn ${m.prime_time?"":"primary"}" aria-pressed="${!m.prime_time}" onclick="setPrime(false)">Off</button>
     <span class="muted">Big games move to Thursday, Sunday and Monday night, and some weeks are shorter. Applies to the next season.</span></div>
+    <div class="row" style="margin-top:6px"><b>Coach rivalries</b>
+    <button class="btn ${m.rivalries?"primary":""}" aria-pressed="${m.rivalries}" onclick="setRivals(true)">On</button>
+    <button class="btn ${m.rivalries?"":"primary"}" aria-pressed="${!m.rivalries}" onclick="setRivals(false)">Off</button>
+    <span class="muted">Head coaches remember who knocked them out, who took their job and who talked too much.</span></div>
     <div class="row" style="margin-top:6px"><b>Farewells and honors</b>
     <button class="btn ${m.ceremonies?"primary":""}" aria-pressed="${m.ceremonies}" onclick="setCeremonies(true)">On</button>
     <button class="btn ${m.ceremonies?"":"primary"}" aria-pressed="${!m.ceremonies}" onclick="setCeremonies(false)">Off</button>
@@ -145,6 +149,7 @@ async function engineCard(){
 }
 async function setPersonas(on){try{await api("/api/personas",{on});toast(on?"Reputations are back":"Reputations are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setSkills(on){try{await api("/api/special_skills",{on});toast(on?"Special skills are back":"Special skills are off");vSeason()}catch(err){toast(err.message,true)}}
+async function setRivals(on){try{await api("/api/rivalries_set",{on});toast(on?"Rivalries are back":"Rivalries are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setPrime(on){try{await api("/api/prime_time",{on});toast(on?"Next season will have its prime-time games":"Next season will be scheduled at random");vSeason()}catch(err){toast(err.message,true)}}
 async function setCeremonies(on){try{await api("/api/ceremonies",{on});toast(on?"Farewells and honors are back":"Farewells and honors are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setLegends(on){try{await api("/api/legends",{on});toast(on?"The next class will have its characters":"The next class will be ordinary");vSeason()}catch(err){toast(err.message,true)}}

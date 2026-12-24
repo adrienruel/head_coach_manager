@@ -17,7 +17,7 @@ import numpy as np
 
 from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
-from Game import farewell, franchise_hof, special_skills, reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
+from Game import farewell, franchise_hof, rivalries, special_skills, reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
@@ -69,7 +69,7 @@ GET = {
     "/api/state": lambda s, q: full_state(),
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
-    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True)), "ceremonies": farewell.enabled(s), "prime_time": bool(s.get("prime_time", True))},
+    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True)), "ceremonies": farewell.enabled(s), "prime_time": bool(s.get("prime_time", True)), "rivalries": rivalries.enabled(s)},
     "/api/skills": lambda s, q: special_skills.view(s),
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/news": lambda s, q: __import__("Game.news", fromlist=["view"]).view(s),
@@ -130,6 +130,7 @@ GET = {
     "/api/player_career": lambda s, q: engine.player_career_sheet(s, q["id"][0]),
     "/api/records": lambda s, q: engine.league_records(s),
     "/api/all_pro": lambda s, q: __import__("Game.hall_of_fame", fromlist=["x"]).season_teams((q.get("year") or [None])[0]),
+    "/api/rivalries": lambda s, q: rivalries.view(s),
     "/api/honors": lambda s, q: honors(s),
     "/api/farewells": lambda s, q: farewell.view(s, (q.get("year") or [None])[0]),
     "/api/hof_ceremony": lambda s, q: farewell.ceremony((q.get("year") or [s["year"]])[0]),
@@ -214,6 +215,14 @@ def set_ceremonies(on):
     save["ceremonies"] = bool(on)
     engine.write_save(save)
     return {"ceremonies": save["ceremonies"]}
+
+
+def set_flag(name, on):
+    """Réglage simple de la partie (Season > Settings) : save[name]."""
+    save = engine.load_save()
+    save[name] = bool(on)
+    engine.write_save(save)
+    return {name: save[name]}
 
 
 def set_prime_time(on):
@@ -464,6 +473,7 @@ POST = {
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),
     "/api/live_engine": lambda s, b: set_live_engine(b.get("engine")),
     "/api/personas": lambda s, b: set_personas(b.get("on")),
+    "/api/rivalries_set": lambda s, b: set_flag("rivalries", b.get("on")),
     "/api/prime_time": lambda s, b: set_prime_time(b.get("on")),
     "/api/ceremonies": lambda s, b: set_ceremonies(b.get("on")),
     "/api/honors_seen": lambda s, b: farewell.mark_seen(s, b.get("what")),

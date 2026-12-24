@@ -26,8 +26,8 @@ def next_game(save):
     if mine.empty:
         return None
     r = mine.iloc[0]
-    from Game import memories, prime_time
-    return {"game_id": int(r["GameId"]), "week": int(r["Week"]), "home": r["Home"], "away": r["Away"], "slot": memories.safe(prime_time.of_game, save, int(r["GameId"])) or {},
+    from Game import memories, prime_time, rivalries
+    return {"rival": memories.safe(rivalries.brief, save, r["Home"], r["Away"]), "game_id": int(r["GameId"]), "week": int(r["Week"]), "home": r["Home"], "away": r["Away"], "slot": memories.safe(prime_time.of_game, save, int(r["GameId"])) or {},
             "opponent": r["Away"] if r["Home"] == save["team"] else r["Home"], "at_home": bool(r["Home"] == save["team"])}
 
 
@@ -42,7 +42,8 @@ def next_playoff_game(save):
     _, label, games = nxt
     for home, away, gid in games:
         if save["team"] in (home, away):
-            return {"game_id": gid, "week": label, "round": label, "home": home, "away": away, "playoff": True,
+            from Game import memories, rivalries
+            return {"rival": memories.safe(rivalries.brief, save, home, away), "game_id": gid, "week": label, "round": label, "home": home, "away": away, "playoff": True,
                     "opponent": away if home == save["team"] else home, "at_home": home == save["team"]}
     return {"round": label, "none": True}
 

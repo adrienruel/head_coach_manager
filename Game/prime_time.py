@@ -113,7 +113,7 @@ def _stars():
 
 def _context(save):
     """Ce qui rend une équipe intéressante avant tout match : son bilan passé, ses stars, le titre."""
-    from Game import hall_of_fame as HOF, memories
+    from Game import hall_of_fame as HOF, memories, rivalries
     year = int(save["year"])
     before = _table(year - 1)
     strength = {}
@@ -129,7 +129,7 @@ def _context(save):
         if m["opponent"] and year - m["year"] <= 6:
             k = frozenset((m["team"], m["opponent"]))
             shared[k] = shared.get(k, 0) + 1
-    return {"base": strength or {t: _pct(w, n) for t, (w, n) in before.items()}, "champion": last["champion"].iloc[0] if len(last) else None, "stars": _stars(), "shared": shared, "year": year}
+    return {"base": strength or {t: _pct(w, n) for t, (w, n) in before.items()}, "champion": last["champion"].iloc[0] if len(last) else None, "stars": _stars(), "shared": shared, "rivals": memories.safe(rivalries.by_teams, save) or {}, "year": year}
 
 
 def appeal(home, away, kind, ctx, now=None, dead=()):
@@ -140,7 +140,7 @@ def appeal(home, away, kind, ctx, now=None, dead=()):
         return (1 - k) * ctx["base"].get(t, 0.5) + k * _pct(w, n)
     a, b = s(home), s(away)
     v = a + b + 1.2 * min(a, b) + 0.25 * (kind == "Division") + 0.35 * (ctx["champion"] in (home, away))
-    v += 0.06 * min(4, ctx["stars"].get(home, 0) + ctx["stars"].get(away, 0)) + 0.12 * min(2, ctx["shared"].get(frozenset((home, away)), 0))
+    v += 0.06 * min(4, ctx["stars"].get(home, 0) + ctx["stars"].get(away, 0)) + 0.12 * min(2, ctx["shared"].get(frozenset((home, away)), 0)) + 0.18 * ctx.get("rivals", {}).get(frozenset((home, away)), 0)
     return v - 0.5 * len({home, away} & set(dead))
 
 

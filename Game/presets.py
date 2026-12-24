@@ -29,7 +29,8 @@ STATE_FILES = ["Rosters/roster_flags.csv", "Rosters/depth_chart.csv", "Rosters/s
                "Players/suspensions.csv", "Players/conduct_log.csv", "Players/character_known.csv", "Teams/team_chemistry.csv",
                "Players/hall_of_fame.csv", "Players/hof_ballot.csv", "Players/season_honors.csv", "Players/champions.csv", "Players/grade_history.csv",
                "Players/memories.csv", "Players/memory_watch.csv", "Players/hidden_traits.csv", "Draft/legends_seen.csv", "Players/personas.csv",
-               "Players/farewells.csv", "Coaches/hc_history.csv", "Teams/franchise_hof.csv", "Players/press_prospects.csv", "Coaches/coach_legends_seen.csv"]
+               "Players/farewells.csv", "Coaches/hc_history.csv", "Teams/franchise_hof.csv", "Players/press_prospects.csv", "Coaches/coach_legends_seen.csv",
+               "Coaches/rivalries.csv", "Coaches/coach_meetings.csv", "Coaches/staff_history.csv"]
 FIXED_FILES = ("legends.csv", "coach_legends.csv")      # fiches du jeu (Draft/legends.py) : ni enregistrées ni écrasées par un preset
 
 
