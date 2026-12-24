@@ -1,6 +1,6 @@
 # Spec : personnages vivants (souvenirs, prospects emblématiques, presse)
 
-Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026, lots 5 (presse, prime time, retraites et Hall of Fame) et 6 (coachs emblématiques, rivalités, conférences de presse, rituels) le 24/12/2026, lot 7 (Weekly Report) et lot 8 (Record Watch) le 24/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
+Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026, lots 5 (presse, prime time, retraites et Hall of Fame) et 6 (coachs emblématiques, rivalités, conférences de presse, rituels) le 24/12/2026, lot 7 (Weekly Report) et lot 8 (Record Watch) le 24/12/2026. **Chantier fermé le 24/12/2026 : les huit lots sont codés.** Laissés de côté : la reformulation par le LLM des répliques de presse (section 13) et des textes du Weekly Report (section 18). À mesurer au prochain Health check long : stabilité des gems et des busts, Hall of Famers par tour de draft, records par saison. Base lue au départ : branche `develop`, commit `fa9fc477`.
 
 ## 1. Objectif
 
