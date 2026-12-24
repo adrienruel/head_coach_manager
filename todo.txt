@@ -27,8 +27,9 @@ LES CHANTIERS RESTANTS (décidés le 24/12/2026 ; le n°2, les versions, est fai
 EN COURS
 --------
 - Cycle de 25 saisons relancé le 21/12 avec les correctifs audibles / salaires initiaux / rôles IA / tags de situation (log Game/reports/cycle25c.log) ; à comparer à l'ancien rapport : payroll_ratio 2026 ~0,86 (pas 0,23), guards manquants, écart de yards des audibles >= -0,5, taux des situations, parité.
-  Pistes d'accélération mesurées : un match abstrait = 0,11 s (30 s par saison), donc le temps vient de l'intersaison (coachs 16 s, évaluation des effectifs 15 s dont 13,7 s de scheme_need.shifts = 32 load_team non cachés, progression 15 s, marché des coachs IA 14 s) et des relectures de fichiers ;
-  à faire après le cycle : cache de load_team, vectoriser recalculate_grade / ai_offers, profil complet d'une saison (le premier a manqué de mémoire), parallélisme à résultats identiques à seed égal.
+  Accélération faite le 24/12 (résultats identiques, fichier par fichier) : saison 242 s -> 104 s, intersaison 46 s -> 26 s, match abstrait 205 ms -> 111 ms (mesures sur 2 coeurs). Tests : Tests/test_speed.py.
+  Reste le plus lourd dans une saison : apprentissage du playbook (~13 s), échanges IA (~11 s), réduction des effectifs (~10 s), prospects universitaires (~10 s), chimie (~8 s). Pour aller plus loin : plusieurs ligues en parallèle (--report-dir= différent pour chacune).
+  À DÉCIDER : les saisons simulées (Game/headless.play_season) sautent les training camps (playbook_learning.ai_camps) et la pré-saison, contrairement à une vraie partie. Mesuré sur 2 séries de 3 ans : avec les camps, 58,9 % de passes réussies au lieu de 61,1 % (écart présent les 6 saisons), points par équipe 26,5 / 26,3 (pas d'écart net), courses identiques. Dans les deux cas les points montent d'année en année (~25 en 2026, ~28 en 2028).
   Nettoyage : 89 anciens dossiers league_health_* dans %TEMP% (4,9 Go) à supprimer si tu es d'accord.
 - (Ancien) Health check 25 saisons (python -m Game.league_health 25 --cycle) lancé après la fusion de fix/review-bugs et avec : rôles OL corrigés, 40 yards selon le poids, saisons perdues (jeunes / QB), patience des coachs et GM IA,
   garanties, Hall of Fame. ATTENTION : ce run est parti d'un preset de base qui contenait encore le Hall of Fame du run précédent (corrigé depuis : presets nettoyés, reset au lancement) ;
