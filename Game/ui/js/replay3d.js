@@ -186,6 +186,7 @@ function build(){
 }
 /* arbitres, coachs et bancs : refaits seulement quand l'équipe à domicile ou les maillots changent */
 function dress(p,kitO,kitD){
+  St.mood(api.mood||"dusk");
   const home=api.home||p.defense,away=api.away||(home===p.offense?p.defense:p.offense),kit=t=>t===p.offense?kitO:kitD,key=[home,away,kit(home).fill,kit(away).fill].join("|");if(key===dressed)return;dressed=key;
   St.dress(home,kit(home),away,kit(away));for(const o of[...crew,...coaches,...gang])scene.remove(o.root);if(bench){scene.remove(bench);bench.geometry.dispose()}
   crew=[0,1,2,3,4].map(i=>S.rig({g:"S"},i*3+1,kit(home),i+1,"ref"));coaches=[home,away].map((t,i)=>S.rig({g:"S"},i*4+1,kit(t),i*2+2,"coach"));for(const o of[...crew,...coaches])scene.add(o.root);

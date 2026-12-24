@@ -11,7 +11,7 @@ const BCAST=(()=>{
   const named=(p,name)=>{const n=p.name||name||"",i=n.indexOf(" ");return p.nick&&i>0?`${n.slice(0,i)} “${p.nick}”${n.slice(i)}`:n};
   const last=n=>String(n||"").split(" ").slice(-1)[0];
   async function open(view){el=document.createElement("div");el.className="bc";el.setAttribute("role","status");view.append(el);show=null;left=0;quiet=0;cand=[];seen=new Set();told=new Set();drive=null;batch={n:0,box:null};face=null;sticky=false;
-    if(!on)return;try{show=await api("/api/live_show");if(!show||!show.teams)show=null}catch(e){show=null}}
+    if(!on)return;try{show=await api("/api/live_show");if(!show||!show.teams)show=null;if(typeof R3D!=="undefined")R3D.mood=show?show.mood:"dusk"}catch(e){show=null}}
   function put(html,cls,secs,stay){if(!el)return;seq++;el.className="bc on "+(cls||"");el.innerHTML=html;left=secs;sticky=!!stay}
   const hide=only=>{if(only&&!sticky)return;if(el&&el.classList.contains("on")){el.classList.remove("on");left=0;sticky=false;face=null}};
   /* le visage du joueur, dessiné par le moteur 3D : ajouté quand il est prêt */
@@ -22,8 +22,9 @@ const BCAST=(()=>{
 
   /* ---------- avant-match ---------- : une suite de plans, espace pour passer au suivant */
   function beats(l){if(!on||!show)return[];const T=show.teams,a=l.away,h=l.home,out=[];
+    if(show.prime)out.push({secs:4,shot:"fly",cls:"wide prime",html:`<div class="bn"><b>${esc(show.prime)}</b><span>${esc(show.when)}</span><i>${esc(a)} at ${esc(h)}</i></div>`});
     const side=(t,c)=>`<div class="${c}" style="${ink(t)}"><b>${esc(t)}</b>${T[t].record?`<strong>${T[t].record}</strong>`:""}<span>${esc([T[t].standing,T[t].streak].filter(Boolean).join(" · "))}</span></div>`;
-    out.push({secs:6.5,shot:"fly",cls:"wide",html:`<div class="bt">${esc(show.title||"Kickoff")}${show.stakes?` <span>${esc(show.stakes)}</span>`:""}</div><div class="bv">${side(a,"l")}<i>at</i>${side(h,"r")}</div>${show.shared?memo(show.shared):show.last?`<p class="bm"><b>Last meeting</b> ${esc(show.last)}</p>`:""}`});
+    out.push({secs:6.5,shot:"fly",cls:"wide",html:`<div class="bt">${esc(show.prime||show.title||"Kickoff")}${show.stakes?` <span>${esc(show.stakes)}</span>`:""}</div><div class="bv">${side(a,"l")}<i>at</i>${side(h,"r")}</div>${show.shared?memo(show.shared):show.last?`<p class="bm"><b>Last meeting</b> ${esc(show.last)}</p>`:""}`});
     for(const t of[a,h]){const c=T[t].coach,s=T[t];if(c&&c.name&&(c.memory||s.scored!=null))out.push({secs:3.8,shot:"coach",coach:t,html:`<div class="bh" style="${ink(t)}"><div><b>${esc(c.name)}</b><span>${esc(t)} head coach</span></div></div>${s.scored!=null?`<p>${s.scored} points scored per game, ${s.allowed} allowed</p>`:""}${memo(c.memory)}`})}
     const w=[a,h].flatMap(t=>(T[t].watch||[]).map(id=>[t,id])).filter(([,id])=>P(id));
     if(w.length>1)out.push({secs:7,shot:"fly",cls:"wide",html:`<div class="bt">Players to watch</div><div class="bw">${w.map(([t,id])=>{const p=P(id);return`<div><div class="bp" style="background:${kit(t).fill};border-color:${kit(t).trim}">${pic(id,p.pos,t)}</div><b>${esc(p.name)}</b><span>${esc(t)} ${esc(p.pos)}${num(t,id)?" · "+num(t,id):""}</span>${p.line?`<p>${esc(p.line)}${show.stat_year!==show.year?` in ${show.stat_year}`:""}</p>`:""}${p.honor?`<em>${esc(p.honor)}</em>`:""}</div>`}).join("")}</div>`});

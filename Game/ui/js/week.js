@@ -274,11 +274,12 @@ const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary"
 /* ---------- Semaine de jeu jour par jour ---------- */
 function weekCard(m,wd){
   if(!m.available||!m.next_game||!wd||!wd.available||wd.bye||!wd.can_coach)return meetingCard(m)+(m.available&&m.next_game&&m.can_scout?collegeCard():"");
-  const stepper=`<div class="card"><div class="row g6">${wd.days.map(d=>`<span class="chip ${d.state==="current"?"good":""}" style="${d.state==="done"?"opacity:.55":""}${d.state==="current"?";font-weight:700":""}">${d.state==="done"?"✓ ":""}${d.label} <span class="muted fs11">${d.role}</span></span>`).join('<span class="muted">›</span>')}</div></div>`;
-  const next=wd.day!=="sun"?`<p class="row"><button class="btn primary" onclick="weekAdvance()">${{mon:"Finish the coaches meeting → Wednesday",wed:"Next day → Thursday",thu:"Next day → Friday",fri:"Next day → Saturday",sat:"Finish Saturday → Sunday (game)"}[wd.day]}</button>
+  const after=wd.days[wd.days.findIndex(d=>d.id===wd.day)+1]||{},gameDay=wd.days.find(d=>d.id==="sun").label,slot=(wd.game||{}).slot||{};
+  const stepper=`<div class="card"><div class="row g6">${wd.days.map(d=>`<span class="chip ${d.state==="current"?"good":""}" style="${d.state==="done"?"opacity:.55":""}${d.state==="current"?";font-weight:700":""}">${d.state==="done"?"✓ ":""}${d.label} <span class="muted fs11">${d.role}</span></span>`).join('<span class="muted">›</span>')}</div>${slot.label||wd.short?`<p class="my4">${slot.label?`<span class="chip prime">${esc(slot.label)}</span> ${esc(slot.day)}, ${esc(slot.date)}, ${esc(slot.time)}. `:""}${wd.short?`<span class="warn">Short week: ${num(wd.rest,0)} days since your last game, ${wd.short===2?"two practices":"one practice"} fewer, and tired players recover less.</span>`:""}</p>`:""}</div>`;
+  const next=wd.day!=="sun"?`<p class="row"><button class="btn primary" onclick="weekAdvance()">${esc(({mon:"Finish the coaches meeting",sat:"Finish the day"}[wd.day]||"Next day")+" → "+after.label+(after.id==="sun"?" (game)":""))}</button>
     ${wd.day==="mon"?`<button class="btn" onclick="weekSkip()">Skip to game</button>`:""}</p>`:"";
   let body="";
-  const bld=wd.day==="sun"?"":`<div class="card"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" ${wd.team_building?"checked":""} onchange="setTeamBuilding(this.checked)"> <b>Team building this week</b> <span class="muted fs12">morale +3 for everyone and team cohesion up, but Friday's session is skipped (today's focus lost).</span></label></div>`;
+  const bld=wd.day==="sun"?"":`<div class="card"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" ${wd.team_building?"checked":""} onchange="setTeamBuilding(this.checked)"> <b>Team building this week</b> <span class="muted fs12">morale +3 for everyone and team cohesion up, but the last practice of the week is skipped.</span></label></div>`;
   if(wd.day==="mon"){
     const tabs=[["review","📋 Review & Scouting",meetingCard(m,false,"review")],["focus","🎯 Focus & Practices",meetingCard(m,false,"focus")],["sheet","📝 Play calling sheet",sheetCard()],
       ...(m.can_scout?[["college","🎓 College Scouting",collegeCard()]]:[]),["team","🤝 Team building",bld]];
@@ -287,7 +288,7 @@ function weekCard(m,wd){
       tabs.map(t=>`<div class="mpanel" data-mt="${t[0]}" style="display:${t[0]===cur?"block":"none"}">${t[2]}</div>`).join("")+`<div class="card mt8">${next}</div>`;
   }
   else if(wd.day==="sat")body=saturdayCard()+`<div class="card mt8">${next}</div>`;
-  else if(wd.day==="sun")body=`<div class="card"><h2>Sunday · Game Day</h2>${accumHtml(wd)}${matchButtons(m)}</div>`;
+  else if(wd.day==="sun")body=`<div class="card"><h2>${esc(gameDay)} · Game Day</h2>${accumHtml(wd)}${matchButtons(m)}</div>`;
   else{
     const curDay=wd.days.find(d=>d.id===wd.day);
     if(curDay.team_building)return stepper+`<div class="card"><h2>${curDay.label} · Team building</h2><p class="muted">Today's practice is replaced by a team building session: morale +3 for everyone and team cohesion up. Untick it below to practice instead.</p>${accumHtml(wd)}${next}</div>`+bld;

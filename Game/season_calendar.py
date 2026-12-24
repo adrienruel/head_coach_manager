@@ -79,12 +79,18 @@ def rest_days(game_day: int, previous_game_day: Optional[int]) -> int:
 
 
 # ----------------------------------------------------------------------------- jours de match et repos entre deux matchs
-THURSDAY, SUNDAY, MONDAY = 3, 6, 7                 # jour de la semaine (lundi de la semaine suivante = 7)
+THURSDAY, SATURDAY, SUNDAY, MONDAY = 3, 5, 6, 7                 # jour de la semaine (lundi de la semaine suivante = 7)
 THURSDAY_GAMES, MONDAY_GAMES = 1, 1                # un match du jeudi soir, un du lundi soir par semaine (hors semaine 1 : le jeudi est le match d'ouverture)
 
 
 def game_days(year: int, week: int, games) -> Dict[str, int]:
-    """Jour de match de chaque équipe (3 jeudi, 6 dimanche, 7 lundi) : un match le jeudi, un le lundi, les autres le dimanche. Tirage déterministe (année, semaine)."""
+    """Jour de match de chaque équipe (3 jeudi, 5 samedi, 6 dimanche, 7 lundi), lu dans le programme de la saison (Game/prime_time.py) ; sans programme, le tirage `drawn_days`."""
+    from Game import prime_time
+    return prime_time.days_of_week(year, week, [(h, a) for h, a in games]) or drawn_days(year, week, games)
+
+
+def drawn_days(year: int, week: int, games) -> Dict[str, int]:
+    """Un match le jeudi, un le lundi, les autres le dimanche. Tirage déterministe (année, semaine)."""
     import random
     games = sorted((h, a) for h, a in games)
     days = {}

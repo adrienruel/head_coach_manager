@@ -22,7 +22,8 @@ TRAINING_RISK_PER_DAY = 0.15       # sur le risque de blessure à l'entraînemen
 def _state(save, game):
     st = save.get("week_days")
     if not st or st.get("game_id") != game["game_id"] or st.get("year") != save["year"]:
-        st = {"year": save["year"], "game_id": game["game_id"], "day": "mon", "training": {}}
+        day, rest = _calendar(save, game)
+        st = {"year": save["year"], "game_id": game["game_id"], "day": "mon", "training": {}, "game_day": int(day), "off": _off_days(day, rest), "rest": rest}
         save["week_days"] = st
     return st
 
@@ -35,13 +36,39 @@ def _ensure_monday(save, game, st):
         st["monday"] = {"offense": list(plan.get("offense", [])) if same else [], "defense": list(plan.get("defense", [])) if same else []}
 
 
+# semaine courte ou match un autre jour que le dimanche : les noms des étapes suivent le vrai calendrier (Game/prime_time.py)
+SHORT_LABELS = {3: {"mon": "Monday", "wed": "Tuesday", "thu": "Tuesday", "fri": "Tuesday", "sat": "Wednesday", "sun": "Thursday"},
+                5: {"mon": "Monday", "wed": "Wednesday", "thu": "Thursday", "fri": "Thursday", "sat": "Friday", "sun": "Saturday"},
+                7: {"mon": "Tuesday", "wed": "Thursday", "thu": "Friday", "fri": "Saturday", "sat": "Sunday", "sun": "Monday"}}
+
+
+def _calendar(save, game):
+    """(jour du match, jours depuis le match précédent) de votre prochain match de saison régulière ; dimanche et 7 sinon."""
+    from Game import season_calendar as CAL
+    try:
+        sched, week = gameweek._sched(save["year"]), int(game["week"])
+        week_games = [(h, a) for w, h, a in zip(sched["Week"], sched["Home"], sched["Away"]) if int(w) == week]
+        return CAL.game_days(save["year"], week, week_games)[save["team"]], CAL.rest_days_for_week(save["year"], week, sched)[save["team"]]
+    except (TypeError, ValueError, KeyError, OSError):
+        return CAL.SUNDAY, 7.0
+
+
+def _off_days(day, rest):
+    """Séances qui sautent : deux avant un match du jeudi (ou quatre à cinq jours de repos), une avant un samedi ou après un lundi."""
+    return ["thu", "fri"] if rest <= 5 or day == 3 and rest < 10 else ["fri"] if rest < 7 or day == 5 else []
+
+
+def _open_days(st):
+    return [d for d in gameplan.TRAINING_DAYS if d not in (st.get("off") or [])]
+
+
 def _dropped_day(st):
     """Le jour d'entraînement pris par le team building (None sans team building)."""
-    return gameplan.TRAINING_DAYS[-1] if st.get("team_building") else None
+    return _open_days(st)[-1] if st.get("team_building") else None
 
 
 def _training_list(st):
-    days = [d for d in gameplan.TRAINING_DAYS if d != _dropped_day(st)]      # le team building prend la dernière séance
+    days = [d for d in _open_days(st) if d != _dropped_day(st)]      # le team building prend la dernière séance
     return [st["training"].get(d, {}) for d in days]
 
 
@@ -53,7 +80,7 @@ def set_team_building(save, on):
     if not game:
         raise ValueError("No games this week.")
     st = _state(save, game)
-    if DAYS.index(st["day"]) > DAYS.index(gameplan.TRAINING_DAYS[-1]):
+    if DAYS.index(st["day"]) > DAYS.index(_open_days(st)[-1]):
         raise ValueError("Too late: the last practice of the week has passed.")
     _ensure_monday(save, game, st)
     st["team_building"] = bool(on)
@@ -98,15 +125,16 @@ def view(save):
         return {"available": True, "game": None, "bye": True, "days": []}
     st = _state(save, game)
     cur = DAYS.index(st["day"])
-    days = [{"id": d, "label": LABELS[d], "role": ROLES[d], "state": "done" if i < cur else "current" if i == cur else "todo",
-             "choice": None if d == _dropped_day(st) else st["training"].get(d), "team_building": d == _dropped_day(st)} for i, d in enumerate(DAYS)]
+    names = {**LABELS, **SHORT_LABELS.get(st.get("game_day"), {})}
+    days = [{"id": d, "label": names[d], "role": ROLES[d], "state": "done" if i < cur else "current" if i == cur else "todo",
+             "choice": None if d == _dropped_day(st) else st["training"].get(d), "team_building": d == _dropped_day(st)} for i, d in enumerate(DAYS) if d not in (st.get("off") or [])]
     opts = {"offense": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
             "defense": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()]}
     off, dfn, weights = gameplan.week_focus(st.get("monday", {}).get("offense", []), st.get("monday", {}).get("defense", []), _training_list(st), _film(save, game))
     return {"available": True, "game": game, "bye": False, "day": st["day"], "days": days, "options": opts, "can_coach": modes.runs_week(save), "can_plan": {"offense": modes.can_plan(save, "offense"), "defense": modes.can_plan(save, "defense")},
             "accumulated": {"offense": [{"id": f, "label": gameplan.OFFENSE_FOCUS[f], "weight": weights[f]} for f in off],
                             "defense": [{"id": f, "label": gameplan.DEFENSE_FOCUS[f], "weight": weights[f]} for f in dfn]},
-            "team_building": bool(st.get("team_building")), "max_weight": gameplan.MAX_WEIGHT, "injury_risk": round(training_intensity(save), 2),
+            "short": len(st.get("off") or []), "rest": st.get("rest", 7), "team_building": bool(st.get("team_building")), "max_weight": gameplan.MAX_WEIGHT, "injury_risk": round(training_intensity(save), 2),
             "sheet_ready": bool(adapter.load_call_sheet(save["year"], save["team"])), "film": _film(save, game)}
 
 
@@ -140,6 +168,8 @@ def set_training(save, day, offense, defense):
     if day not in gameplan.TRAINING_DAYS:
         raise ValueError("No practice that day.")
     st = _state(save, game)
+    if day in (st.get("off") or []):
+        raise ValueError("Short week: there is no practice that day.")
     if day == _dropped_day(st):
         raise ValueError("That practice is replaced by the team building session.")
     if DAYS.index(day) < DAYS.index(st["day"]):
@@ -162,9 +192,9 @@ def advance(save):
     st = _state(save, game)
     if st["day"] == "mon":
         _ensure_monday(save, game, st)
-    i = DAYS.index(st["day"])
-    if i + 1 < len(DAYS):
-        st["day"] = DAYS[i + 1]
+    left = [d for d in DAYS[DAYS.index(st["day"]) + 1:] if d not in (st.get("off") or [])]
+    if left:
+        st["day"] = left[0]
     write_save(save)
     return view(save)
 

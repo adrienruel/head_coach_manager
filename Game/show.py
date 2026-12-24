@@ -196,7 +196,10 @@ def build(save, live):
                        "watch": [p.id for p in (qb + stars if qb and rank.get(qb[0].id, 99) <= QB_WATCH else stars)[:2] if p.id in players]}
     both = sorted((m for m in log if {m["team"], m["opponent"]} == {home, away}), key=lambda m: -m["intensity"])
     title = "Preseason" if pre else next((v for k, v in ROUNDS.items() if gid.startswith(k)), None) if live.playoff else f"Week {week}" if week else ""
-    return {"title": title or "", "year": year, "stat_year": stat_year, "stakes": "" if pre else _stakes(save, gid, home, away, week, kind, rec, info, live.playoff),
+    from Game import prime_time
+    slot = {} if pre or live.playoff else prime_time.of_game(save, gid)
+    mood = "dusk" if pre or not slot and not live.playoff else "night" if live.playoff or slot["prime"] and slot["time"] not in ("12:30 PM", "4:30 PM") else "day" if slot["time"] in ("1:00 PM", "12:30 PM", "TBD") else "dusk"
+    return {"title": title or "", "prime": slot.get("label", ""), "when": f"{slot['day']}, {slot['date']}, {slot['time']}" if slot else "", "mood": mood, "year": year, "stat_year": stat_year, "stakes": "" if pre else _stakes(save, gid, home, away, week, kind, rec, info, live.playoff),
             "last": "" if pre else _last_meeting(year, home, away), "shared": memories.view(both[0]) if both else None, "teams": teams, "players": players}
 
 

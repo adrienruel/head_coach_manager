@@ -31,9 +31,13 @@ function ring(d0,y0,d1,y1,mat,uw){const A=39,B=74,Rr=20,P=[],U=[],I=[];let s=0,l
   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("uv",new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return new T.Mesh(g,mat)}
 function world(scene){
   const o={ends:[]},flat=(w,h,m,y,z=CZ)=>{const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.rotation.x=-PI/2;q.position.set(0,y,z);scene.add(q);return q};
-  /* ciel du soir */
-  const sky=new T.Mesh(new T.SphereGeometry(420,32,16),new T.MeshBasicMaterial({side:T.BackSide,fog:false,toneMapped:false,map:canvasTex(1024,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h*.56);[[0,"#26306e"],[.45,"#4b57a8"],[.72,"#8f7fc0"],[.88,"#e0a08f"],[1,"#ffc987"]].forEach(([a,c])=>q.addColorStop(a,c));g.fillStyle=q;g.fillRect(0,0,w,h);
-    for(let i=0;i<70;i++){const x=Math.random()*w,y=h*(.18+Math.random()*.3),l=40+Math.random()*130;const c=g.createRadialGradient(0,0,0,0,0,1);c.addColorStop(0,"rgba(255,205,190,.20)");c.addColorStop(1,"rgba(255,205,190,0)");for(const s of[-w,0,w]){g.save();g.translate(x+s,y);g.scale(l,7+l*.09);g.fillStyle=c;g.fillRect(-1,-1,2,2);g.restore()}}})}));sky.position.z=CZ;scene.add(sky);
+  /* ciel : l'après-midi (match de 13 h), le soir (fin d'après-midi, et par défaut), la nuit (prime time, playoffs) */
+  const SKY={day:{c:[[0,"#2f6fc4"],[.5,"#6aa6e4"],[.85,"#b9dcf6"],[1,"#e6f3fb"]],p:"255,255,255",fog:0xb4cfe8,hemi:[0xe8f2ff,.72],sun:[0xfff6e2,.98],rim:.25,crowd:0xd2d2e2,halo:0},
+    dusk:{c:[[0,"#26306e"],[.45,"#4b57a8"],[.72,"#8f7fc0"],[.88,"#e0a08f"],[1,"#ffc987"]],p:"255,205,190",fog:0x8a80b8,hemi:[0xd8dcff,.56],sun:[0xfff4e0,.86],rim:.42,crowd:0xb9b4d6,halo:1},
+    night:{c:[[0,"#04060f"],[.5,"#0a1130"],[.85,"#1a2350"],[1,"#33396e"]],p:"90,110,170",fog:0x141a38,hemi:[0xc4d0ff,.50],sun:[0xf4f7ff,.92],rim:.55,crowd:0x8f8cba,halo:1.35}};
+  const skyTex=k=>canvasTex(1024,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h*.56);SKY[k].c.forEach(([a,c])=>q.addColorStop(a,c));g.fillStyle=q;g.fillRect(0,0,w,h);
+    for(let i=0;i<70;i++){const x=Math.random()*w,y=h*(.18+Math.random()*.3),l=40+Math.random()*130;const c=g.createRadialGradient(0,0,0,0,0,1);c.addColorStop(0,`rgba(${SKY[k].p},.20)`);c.addColorStop(1,`rgba(${SKY[k].p},0)`);for(const s of[-w,0,w]){g.save();g.translate(x+s,y);g.scale(l,7+l*.09);g.fillStyle=c;g.fillRect(-1,-1,2,2);g.restore()}}if(k==="night")for(let i=0;i<170;i++){g.fillStyle=`rgba(255,255,255,${.25+Math.random()*.6})`;const r=Math.random()*1.1+.4;g.fillRect(Math.random()*w,Math.random()*h*.40,r,r)}});
+  const sky=new T.Mesh(new T.SphereGeometry(420,32,16),new T.MeshBasicMaterial({side:T.BackSide,fog:false,toneMapped:false,map:skyTex("dusk")}));sky.position.z=CZ;scene.add(sky);
   scene.fog=new T.Fog(0x8a80b8,130,420);
   flat(130,190,new T.MeshLambertMaterial({color:0x2c3550}),-.06);const apron=flat(FW+12,132,new T.MeshLambertMaterial({color:0x38552b}),-.04);apron.receiveShadow=true;
   const side=flat(FW+4,124,new T.MeshLambertMaterial({color:0xf2f3ee}),-.02);side.receiveShadow=true;
@@ -56,7 +60,7 @@ function world(scene){
   for(const x of[-FW/2,FW/2])for(const z of[0,10,-100,-110]){const m=new T.Mesh(new T.BoxGeometry(.16,.5,.16),new T.MeshLambertMaterial({color:0xff7a1a}));m.position.set(x,.25,z);scene.add(m)}
   /* lumières : projecteurs blancs, ciel bleu-violet, contre-jour chaud */
   const sun=o.sun=new T.DirectionalLight(0xfff4e0,.86);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:120});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=3;
-  const rim=new T.DirectionalLight(0xa9b8ff,.42);rim.position.set(30,24,-140);scene.add(new T.HemisphereLight(0xd8dcff,0x6d8a55,.56),sun,sun.target,rim);
+  const rim=new T.DirectionalLight(0xa9b8ff,.42);rim.position.set(30,24,-140);const hemi=new T.HemisphereLight(0xd8dcff,0x6d8a55,.56);scene.add(hemi,sun,sun.target,rim);
   /* écrans géants, un derrière chaque en-but : redessinés seulement quand leur contenu change */
   const bc=document.createElement("canvas");bc.width=1024;bc.height=480;const bt=new T.CanvasTexture(bc);bt.encoding=T.sRGBEncoding;bt.anisotropy=4;const bm=new T.MeshBasicMaterial({map:bt,toneMapped:false,fog:false});
   for(const s of[1,-1]){const m=new T.Mesh(new T.PlaneGeometry(32,15),bm),b=new T.Mesh(new T.BoxGeometry(33.4,16.4,.8),dark);m.position.set(0,26.4,CZ-s*96);b.position.set(0,26.4,CZ-s*96.6);if(s<0)m.rotation.y=PI;scene.add(b,m)}
@@ -71,6 +75,7 @@ function world(scene){
     o.crest.material.map=canvasTex(1024,1024,(g,w,h)=>crest(g,w,h,home,kit));o.crest.material.needsUpdate=true;crowd.map=crowdTex(kit);crowd.needsUpdate=true;
     const band=(names)=>canvasTex(2048,96,(g,w,h)=>{const n=names.length;names.forEach(([s,k],i)=>{g.fillStyle=k.fill;g.fillRect(i*w/n,0,w/n+1,h);g.fillStyle=lum(k.trim)-lum(k.fill)>.2||lum(k.fill)-lum(k.trim)>.2?k.trim:k.text;g.fillRect(i*w/n,0,w/n+1,7);g.fillRect(i*w/n,h-7,w/n+1,7);g.fillStyle=k.text;g.font=`800 60px ${FONT}`;g.textAlign="center";g.textBaseline="middle";g.fillText(s,(i+.5)*w/n,h/2+4,w/n*.9)})},true);
     const H=(home||"").toUpperCase(),A=(away||"").toUpperCase();led.map=band([[`GO ${H}`,kit],["MAKE SOME NOISE",kit],[`${H} vs ${A}`,kit],["DEFENSE!",kit]]);led.needsUpdate=true;wall.map=band([[H,kit],["★ ★ ★",kit],[H,kit],["FOOTBALL",kit],[A,akit]]);wall.needsUpdate=true};
+  let mood="dusk";o.mood=k=>{k=SKY[k]?k:"dusk";if(k===mood)return;mood=k;const m=SKY[k];sky.material.map.dispose();sky.material.map=skyTex(k);sky.material.needsUpdate=true;scene.fog.color.setHex(m.fog);hemi.color.setHex(m.hemi[0]);hemi.intensity=m.hemi[1];sun.color.setHex(m.sun[0]);sun.intensity=m.sun[1];rim.intensity=m.rim;crowd.color.setHex(m.crowd);haloM.opacity=Math.min(1,m.halo);haloM.visible=m.halo>0};
   o.tick=(now,cheer)=>{if(led.map)led.map.offset.x=(now*.012)%1;if(crowd.map)crowd.map.offset.y=cheer?Math.abs(Math.sin(now*7.5))*.012*cheer:0};
   return o}
 

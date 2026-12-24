@@ -135,6 +135,8 @@ def angles(review, recent, streak, injured, rec_table, team, next_opp):
         out.append({"angle": "nail_biter", "why": f"decided by {abs(margin)} point(s)"})
     if pa == 0 or pf == 0:
         out.append({"angle": "shutout", "why": "one side was blanked"})
+    if review.get("prime_time"):
+        out.append({"angle": "prime_time", "why": f"played in prime time, on {review['prime_time']}"})
     d = review.get("detail") or {}
     to = (d.get("teams") or {}) if isinstance(d, dict) else {}
     if to:

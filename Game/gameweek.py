@@ -26,7 +26,8 @@ def next_game(save):
     if mine.empty:
         return None
     r = mine.iloc[0]
-    return {"game_id": int(r["GameId"]), "week": int(r["Week"]), "home": r["Home"], "away": r["Away"],
+    from Game import memories, prime_time
+    return {"game_id": int(r["GameId"]), "week": int(r["Week"]), "home": r["Home"], "away": r["Away"], "slot": memories.safe(prime_time.of_game, save, int(r["GameId"])) or {},
             "opponent": r["Away"] if r["Home"] == save["team"] else r["Home"], "at_home": bool(r["Home"] == save["team"])}
 
 
@@ -105,7 +106,8 @@ def _last_game_review(save):
     home = g["Home"] == team
     pf, pa = int(g["Home_Score"] if home else g["Away_Score"]), int(g["Away_Score"] if home else g["Home_Score"])
     opp = g["Away"] if home else g["Home"]
-    out = {"week": int(g["Week"]), "opponent": opp, "at_home": bool(home), "for": pf, "against": pa,
+    from Game import memories, prime_time
+    out = {"week": int(g["Week"]), "opponent": opp, "at_home": bool(home), "for": pf, "against": pa, "prime_time": (memories.safe(prime_time.of_game, save, g["GameId"]) or {}).get("label", ""),
            "result": "W" if pf > pa else "L" if pf < pa else "T", "detail": None,
            "game_id": str(g["GameId"]), "replay": os.path.exists(adapter.replay_path(year, g["GameId"]))}
     events_path = f"Games/{year}/GameLogs/{g['GameId']}_events.json"

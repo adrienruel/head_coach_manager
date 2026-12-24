@@ -141,6 +141,8 @@ def _prepare_season(save, progress):
     team_mode.write_lineup_preferences(save)                  # les équipes en reconstruction préfèrent leurs jeunes pour leurs titulaires
     progress("Schedule...")
     generate_schedule.main(year)
+    from Game import prime_time
+    prime_time.build(save)                                     # jour et créneau de chaque match, affiches de prime time
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
     pd.DataFrame(columns=["Home", "Away", "Home_Score", "Away_Score"]).to_csv(f"Games/{year}/season_results.csv", index=False)
     from Game import memories
@@ -397,6 +399,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     save.setdefault("injuries", []).extend({"week": week, "year": int(save["year"]), **i} for i in injuries)
     from Game import news
     if not playoffs:
+        from Game import memories, prime_time
+        memories.safe(prime_time.on_week, save, week)       # affiches de prime time déplacées, soirées de la dernière semaine
         news.on_week(save, week)                            # actualités : mise à jour du big board toutes les 4 semaines (fil séparé, sans bloquer)
     write_status(status)
     flags = load_flags()                                   # les joueurs guéris quittent la liste des blessés
@@ -1048,8 +1052,10 @@ def season_progress(save):
     mine["result"] = mine.apply(lambda r: "" if pd.isna(r["Home_Score"]) else
                                 ("T" if r["Home_Score"] == r["Away_Score"] else
                                  ("W" if (r["Home_Score"] > r["Away_Score"]) == (r["Home"] == team) else "L")), axis=1)
-    return {"played": False, "in_progress": True, "week": int(save.get("week", 0)), "weeks": int(sched["Week"].max()),
-            "regular_done": bool(save.get("regular_done")), "standings": _fmt(standings), "my_games": _fmt(mine),
+    from Game import memories, prime_time
+    slate = memories.safe(prime_time.by_game, save) or {}                                     # jour, date et créneau de chaque match
+    return {"played": False, "in_progress": True, "week": int(save.get("week", 0)), "weeks": int(sched["Week"].max()), "showcase": memories.safe(prime_time.showcase, save) or [],
+            "regular_done": bool(save.get("regular_done")), "standings": _fmt(standings), "my_games": [{**g, "slot": slate.get(str(g["GameId"]))} for g in _fmt(mine)],
             "leaders": season_leaders(year), "owner_expected": save.get("owner_expected"),
             "notices": save.get("notices", []), "scenario": scenarios.progress_view(save), "week_plan": save.get("week_plan") or {"practice": "balanced", "plan": "balanced"},
             "plan_options": coaching.week_plan_options(), "until": until_options(save)}

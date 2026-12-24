@@ -829,6 +829,7 @@ def week_update(save, week, game_ids=(), day_target=None, teams=None):
         st["pending"] = []
         st["pending_learn"] = []
     skip = save.get("team") if (daily or day_calendar.driving(save)) else None
+    book.short = {} if teams is not None else short_weeks(save, week)
     _train(save, players, book, base, calls, skip_team=skip)
     _train_defense(save, dplayers, book, calls, skip_team=skip)
     if skip:
@@ -974,6 +975,15 @@ def _learn_snaps(book, snaps):
             book.learn(pid, play, 1.0 - (1.0 - SNAP_RATE * g) ** n, skills=[job] if job else None)
 
 
+def short_weeks(save, week):
+    """{équipe: part d'une semaine normale d'entraînement} avant le match suivant : quatre jours avant un jeudi, c'est moins de séances. 1 au plus."""
+    from Game import gameweek, season_calendar
+    sched = gameweek._sched(save["year"])
+    if sched is None or int(week) < 1 or int(week) >= int(sched["Week"].max()):
+        return {}
+    return {t: max(0.5, min(1.0, d / 7.0)) for t, d in season_calendar.rest_days_for_week(int(save["year"]), int(week) + 1, sched).items() if d < 7}
+
+
 def _train(save, players, book, base, calls, skip_team=None):
     for team, g in players.groupby("team"):
         if skip_team and team == skip_team:
@@ -986,7 +996,7 @@ def _train(save, players, book, base, calls, skip_team=None):
         if not plays:
             continue
         coord = _teaching(team)
-        teach = coord * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team)      # temps donné au playbook (coaches meeting)
+        teach = coord * training.share(save, team) / training.DEFAULT_SHARE * training.time_factor(save, team) * getattr(book, "short", {}).get(team, 1.0)      # temps donné au playbook (coaches meeting)
         if team in (save.get("ai_building") or ()):
             teach *= chemistry.AI_BUILDING_TEACH_COST                  # team building organisé par le staff : une séance de moins
         dil = min(1.0, 6.0 / len(plays)) ** 0.7 / scheme_complexity(team)

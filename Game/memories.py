@@ -30,6 +30,7 @@ RACE_WEEK = 13                                                # course à la qua
 # match monumental : (statistique, seuil, valeur d'un cran, texte)
 GAMES = [("pass_td", 7, 1, "{v} touchdown passes"), ("pass_yds", 500, 25, "{v} passing yards"), ("rush_yds", 240, 15, "{v} rushing yards"), ("rush_td", 5, 1, "{v} rushing touchdowns"),
          ("rec_yds", 240, 15, "{v} receiving yards"), ("rec_td", 4, 1, "{v} touchdown catches"), ("sacks", 5, 1, "{v} sacks"), ("ints", 4, 1, "{v} interceptions")]
+MNF_WEEK, MNF_TOP = 4, 3                                       # soirée du lundi : à partir de cette semaine, parmi les trois meilleurs matchs de la saison à ce poste
 RECORD_MIN_SEASONS = 5                                        # avant, un « record » ne veut rien dire : la ligue n'a pas d'histoire
 FRANCHISE_TOP = 3                                             # un record de franchise ne compte que s'il entre aussi dans les meilleures saisons de la ligue
 CONTRACT_TOP = {"QB": 4}                                      # haut du marché : les n plus gros salaires du poste (2 pour les autres)
@@ -266,6 +267,41 @@ def monster_games(save, week, gid, home, away, score, stats, high):
     return out
 
 
+def monday_night(save, week, gid, home, away, score, stats, season):
+    """Soirée magistrale au Monday Night Football : une des meilleures performances de la saison à ce poste (`season` : toutes les lignes de la saison jusqu'ici), dans une victoire."""
+    from Game.show import _score
+    if season is None or int(week) < MNF_WEEK or score[home] == score[away]:
+        return []
+    won, best = max(score, key=score.get), None
+    for r in stats.to_dict("records"):
+        if r["team"] != won or r["position"] in MINOR | {"OL"}:
+            continue
+        v, field = _score(r), season[season["position"] == r["position"]]
+        above = int((field["_s"] > v).sum())
+        if len(field) >= 100 and above < MNF_TOP and (best is None or above < best[0]):
+            best = (above, r)
+    if best is None:
+        return []
+    from Game.show import season_line
+    above, r = best
+    line, lost, name = season_line(r), away if won == home else home, nice(r["name"])
+    if not line:
+        return []
+    rank = "The best" if above == 0 else "One of the best"
+    return [_memory(save, week, "monday", f"{gid}-{r['player_id']}", 60 - 3 * above, won, lost, f"{name} owns Monday night", f"{line} against the {lost}, with the whole league watching. {rank} games of the season at his position.",
+                    [_player({"id": r["player_id"], "name": r["name"], "position": r["position"]}, won, "good", f"Monday Night Football: {line}")], gid)]
+
+
+def _season_lines(year):
+    """Toutes les lignes individuelles de la saison, notées, pour situer une soirée ; None sans statistiques."""
+    from Game.show import _score
+    path = f"Games/{year}/player_stats.csv"
+    if not os.path.exists(path):
+        return None
+    t = pd.read_csv(path)
+    return t.assign(_s=_score(t.fillna(0))) if len(t) and "position" in t.columns else None
+
+
 def _season_highs(year, week):
     """Meilleur match de la saison par statistique, avant cette semaine."""
     path = f"Games/{year}/player_stats.csv"
@@ -298,6 +334,8 @@ def on_games(save, week, rows, game_ids, playoffs=False):
         sched = pd.read_csv(f"Games/{year}/schedule.csv", dtype={"GameId": str})
         kinds = dict(zip(sched["GameId"], sched["Type"])) if "Type" in sched.columns else {}
     people, found, high = staff(save), [], _season_highs(year, week)
+    from Game import prime_time
+    slots = {} if playoffs else {g: s["slot"] for g, s in (safe(prime_time.by_game, save) or {}).items()}
     for gid, r in zip(game_ids, rows.itertuples()):
         events = game_events(year, gid)
         if events is None:
@@ -309,7 +347,10 @@ def on_games(save, week, rows, game_ids, playoffs=False):
             found += trick_plays(save, week, gid, r.Home, r.Away, score, events, people, playoffs)
         stats = f"Games/{year}/GameLogs/{gid}_player_stats.csv"
         if os.path.exists(stats):
-            found += monster_games(save, week, gid, r.Home, r.Away, score, pd.read_csv(stats), high)
+            lines = pd.read_csv(stats)
+            found += monster_games(save, week, gid, r.Home, r.Away, score, lines, high)
+            if slots.get(str(gid)) == "mnf":
+                found += safe(monday_night, save, week, gid, r.Home, r.Away, score, lines, _season_lines(year)) or []
     return record(save, [m for m in found if m], WEEK_MAX)
 
 
@@ -574,7 +615,7 @@ def on_season_end(save):
 
 
 # ---------------------------------------------------------------- lecture
-LABELS = {"playoff": "Playoffs", "trick": "Bold call", "game": "Monster game", "trade": "Trade", "steal": "Draft steal", "flop": "Draft flop", "contract_good": "Contract", "contract_bad": "Contract",
+LABELS = {"playoff": "Playoffs", "trick": "Bold call", "game": "Monster game", "monday": "Monday night", "trade": "Trade", "steal": "Draft steal", "flop": "Draft flop", "contract_good": "Contract", "contract_bad": "Contract",
           "record": "Record"}
 
 
