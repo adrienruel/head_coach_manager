@@ -3,18 +3,21 @@ Cache de lecture des CSV : le jeu relit des dizaines de fois par semaine les mê
 analyse le fichier en entier ; ce cache garde le DataFrame tant que le fichier n'a pas changé (chemin + date de modification + taille) et en
 renvoie une copie, donc rien ne change pour l'appelant.
 
-Garde-fous : un fichier modifié il y a moins de 150 ms n'est jamais servi depuis le cache (la date de modification est trop grossière pour
+Garde-fous : un fichier modifié il y a moins de 20 ms n'est jamais servi depuis le cache (la date de modification est trop grossière pour
 les distinguer), toute écriture via DataFrame.to_csv invalide l'entrée, et les journaux de match / options exotiques ne sont pas mis en cache.
 """
+import csv
 import os
 import time
 from collections import OrderedDict
 
+import numpy as np
 import pandas as pd
 
 MAX_ENTRIES = 64
 MAX_BYTES = 40_000_000          # on ne garde pas les très gros fichiers
-FRESH_NS = 150_000_000
+FRESH_NS = 20_000_000
+_COW = int(pd.__version__.split(".")[0]) >= 3          # pandas 3 : la copie est différée jusqu'à la première écriture (copy-on-write), donc presque gratuite
 _CACHE: "OrderedDict[tuple, pd.DataFrame]" = OrderedDict()
 _STATS = {"hits": 0, "misses": 0}
 _original_read_csv = pd.read_csv
@@ -44,10 +47,10 @@ def read_csv(path, *args, **kwargs):
     if hit is not None:
         _CACHE.move_to_end(key)
         _STATS["hits"] += 1
-        return hit.copy()
+        return hit.copy(deep=not _COW)
     _STATS["misses"] += 1
     df = _original_read_csv(path, **kwargs)
-    _CACHE[key] = df.copy()
+    _CACHE[key] = df.copy(deep=not _COW)
     while len(_CACHE) > MAX_ENTRIES:
         _CACHE.popitem(last=False)
     return df
@@ -59,9 +62,42 @@ def _drop(path):
         del _CACHE[key]
 
 
+def _columns(df):
+    """Colonnes prêtes pour le module csv, ou None si un type demande le travail complet de pandas (dates, catégories...)."""
+    out = []
+    for i in range(df.shape[1]):
+        a = df.iloc[:, i].to_numpy() if isinstance(df.dtypes.iloc[i], np.dtype) else None
+        if a is None or a.dtype.kind not in "iubfO" or (a.dtype.kind == "f" and a.dtype != np.float64):
+            return None
+        values = a.tolist()
+        if a.dtype.kind in "fO":
+            missing = pd.isna(a)
+            if missing.any():
+                values = ["" if m else v for m, v in zip(missing.tolist(), values)]
+        out.append(values)
+    return out
+
+
+def _write_fast(df, path):
+    """Le même fichier que DataFrame.to_csv(path, index=False), à l'octet près, en moitié moins de temps. False : à écrire par pandas."""
+    if not df.shape[1] or df.columns.nlevels > 1 or not all(type(c) is str for c in df.columns):
+        return False
+    columns = _columns(df)
+    if columns is None:
+        return False
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator=os.linesep)
+        w.writerow(list(df.columns))
+        w.writerows(zip(*columns))
+    return True
+
+
 def to_csv(self, path_or_buf=None, *args, **kwargs):
     if isinstance(path_or_buf, (str, os.PathLike)):
         _drop(path_or_buf)
+        if not args and kwargs == {"index": False} and str(path_or_buf).endswith(".csv") and _write_fast(self, path_or_buf):
+            _drop(path_or_buf)
+            return None
     result = _original_to_csv(self, path_or_buf, *args, **kwargs)
     if isinstance(path_or_buf, (str, os.PathLike)):
         _drop(path_or_buf)

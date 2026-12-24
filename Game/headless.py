@@ -11,7 +11,7 @@ import json
 import os
 import sys
 
-from Game import core, draft_api, lifecycle, offseason, season, trade_api  # noqa: F401  (trade_api enregistre les échanges IA de saison)
+from Game import core, draft_api, lifecycle, offseason, playbook_learning, season, trade_api  # noqa: F401  (trade_api enregistre les échanges IA de saison)
 
 HEADLESS_SAVE = "Game/headless_save.json"
 
@@ -88,6 +88,8 @@ def play_season(year, progress=print):
         save = core.load_save()
         save.update(year=year, team=None, team_index=-1, cap=core.salary_cap(year), phase="preseason", regular_done=False)
         season._prepare_season(save, progress)               # effectifs IA complétés / réduits, calendrier
+        progress("Training camps...")
+        playbook_learning.ai_camps(save)                      # comme dans une vraie partie (season.start_season) : chaque équipe apprend sa base
         season._init_season_status(save)
         save.update(phase="season", week=0)
         core.write_save(save)

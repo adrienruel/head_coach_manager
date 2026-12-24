@@ -135,7 +135,7 @@ class TradeContext:
             ti = self.teams.index(team)
             grades = self.team_eval(team)
             df = self.players[self.players["team"] == ti]
-            cache[team] = [self.entry(r, grades, team) for _, r in df.iterrows()]
+            cache[team] = [self.entry(r, grades, team) for r in df.to_dict("records")]
         return cache[team]
 
     def entry(self, r, grades, team=None):
@@ -220,15 +220,26 @@ class TradeContext:
     CLOCK_PREMIUM = 1.25            # le pick à l'horloge vaut davantage : il se joue maintenant, on ne le cède pas au prix d'un pick ordinaire
 
     def pick_values(self, keys):
-        dc = self.capital
-        if self._capital_keys is None:                             # clés des picks calculées une fois (la concaténation de textes sur tout le capital coûtait cher)
-            self._capital_keys = self.trading.pick_keys(dc)
-        chosen = dc[self._capital_keys.isin(keys)]
-        value = float(chosen["Value"].sum())
+        if self._capital_keys is None:                             # {clé: [(ligne, valeur, pick à l'horloge ?)]} calculé une fois : le capital ne change pas pendant la vie du contexte
+            dc, table = self.capital, {}
+            hot = ((dc["Pick"] == self.on_clock) & (dc["Year"] == self.save["year"])).tolist() if self.on_clock is not None else [False] * len(dc)
+            for i, (k, v, h) in enumerate(zip(self.trading.pick_keys(dc), dc["Value"].astype(float), hot)):
+                table.setdefault(k, []).append((i, float(v), h))
+            self._capital_keys = table
+        table = self._capital_keys
+        chosen = sorted(x for k in set(keys) for x in table.get(k, ()))
+        value = float(np.nansum([v for _, v, _ in chosen])) if chosen else 0.0
         if self.on_clock is not None:
-            hot = chosen[(chosen["Pick"] == self.on_clock) & (chosen["Year"] == self.save["year"])]
-            value += (self.CLOCK_PREMIUM - 1.0) * float(hot["Value"].sum())
+            value += (self.CLOCK_PREMIUM - 1.0) * float(np.nansum([v for _, v, h in chosen if h]) if chosen else 0.0)
         return value
+
+    def _of_capital(self, name, *args, **kwargs):
+        """Fonction de Draft/trading.py appliquée au capital de picks, gardée en mémoire : des milliers d'appels identiques par semaine d'échanges."""
+        memo = self.__dict__.setdefault("_capital_memo", {})
+        key = (name, args, tuple(kwargs.items()))
+        if key not in memo:
+            memo[key] = getattr(self.trading, name)(self.capital, *args, **kwargs)
+        return memo[key]
 
     def home_value(self, keys, team):
         """Valeur brute, parmi `keys`, des picks dont `team` est l'équipe d'origine."""
@@ -239,7 +250,7 @@ class TradeContext:
         """Variation de valeur pour `team` (selon ses propres notes) si elle reçoit/cède ces joueurs et ces picks."""
         grades = self.team_eval(team)
         roster = self.roster(team)
-        by_id = {p["player_id"]: p for p in roster}
+        by_id = {p["player_id"]: p for p in roster} if outgoing_ids else {}
         inc = [self.entry(self.players.loc[i], grades, team) for i in incoming_ids]
         out = [by_id[i] for i in outgoing_ids]
         phil = self.philosophy.loc[team] if team in self.philosophy.index else {}
@@ -250,16 +261,16 @@ class TradeContext:
             pick_out += (self.trading.HOME_PICK_PREMIUM - 1.0) * self.home_value(pick_out_keys, team)
             own_out = [k for k in pick_out_keys if str(k).endswith("-" + team) and int(str(k).split("-")[1]) > self.trading.PREMIUM_FREE_ROUNDS]
             if own_out:                                              # il a déjà cédé beaucoup de ses propres picks : malus exponentiel sous 70 % gardés
-                pick_out += (self.trading.retention_multiplier(self.capital, team, giving_own=len(own_out)) - 1.0) * self.home_value(pick_out_keys, team)
+                pick_out += (self._of_capital("retention_multiplier", team, giving_own=len(own_out)) - 1.0) * self.home_value(pick_out_keys, team)
         if team != self.save["team"] and len(pick_in_keys) > len(pick_out_keys):   # une équipe IA qui accumule les picks en valorise moins de nouveaux
-            pick_in /= self.trading.glut_multiplier(self.capital, team, receiving=len(pick_in_keys) - len(pick_out_keys))
+            pick_in /= self._of_capital("glut_multiplier", team, receiving=len(pick_in_keys) - len(pick_out_keys))
         if team != self.save["team"]:                               # fourchette de 1ers / 2es tours (Draft/trading.TIER_BANDS) : ni vide, ni accumulation
             for tier in self.trading.TIER_BANDS:
                 outs = [k for k in pick_out_keys if int(str(k).split("-")[1]) == tier]
                 ins = [k for k in pick_in_keys if int(str(k).split("-")[1]) == tier]
                 if len(outs) == len(ins):
                     continue
-                after = self.trading.tier_count(self.capital, team, tier) - len(outs) + len(ins)
+                after = self._of_capital("tier_count", team, tier) - len(outs) + len(ins)
                 below, above = self.trading.tier_multipliers(after, tier)
                 if len(outs) > len(ins) and below > 1.0:
                     pick_out += (below - 1.0) * self.pick_values(outs)
@@ -270,11 +281,12 @@ class TradeContext:
             mult = 1.0
             own_keys = [k for k in pick_out_keys if str(k).endswith("-" + team)]       # pas de malus à nombre égal ni sur des picks acquis ailleurs
             if net_out > 0:                                          # une équipe IA à court de picks cède plus difficilement SES PROPRES picks (malus doux)
-                mult = self.trading.scarcity_multiplier(self.capital, team, giving=net_out)
-            near = int(self.capital["Year"].min())
+                mult = self._of_capital("scarcity_multiplier", team, giving=net_out)
+            near = self.__dict__.setdefault("_near_year", None) or int(self.capital["Year"].min())
+            self._near_year = near
             far_out = sum(1 for k in pick_out_keys if int(str(k).split("-")[0]) > near)
             far_in = sum(1 for k in pick_in_keys if int(str(k).split("-")[0]) > near)
-            if far_out > far_in and self.trading.survivors(self.capital, team) - far_out + far_in < self.trading.survivor_floor(self.capital):
+            if far_out > far_in and self._of_capital("survivors", team) - far_out + far_in < self._of_capital("survivor_floor"):
                 mult = self.trading.PICK_FORBIDDEN                  # il ne lui resterait pas assez de picks après la prochaine draft pour garder 14 picks sur 3 saisons
             if mult >= self.trading.PICK_FORBIDDEN:                  # plancher dur : sous le seuil, AUCUN pick ne part (même ceux acquis ailleurs)
                 pick_out += (mult - 1.0) * self.pick_values(pick_out_keys)
@@ -562,9 +574,11 @@ def _best_picks(ctx, team, limit):
 
 
 def _can_afford(ctx, save, team, incoming_salary, outgoing_salary=0.0):
-    ti = ctx.teams.index(team)
-    size = int((ctx.players["team"] == ti).sum())
-    return ctx.payroll(team) - outgoing_salary + incoming_salary <= team_cap(save, team) and size < OFFSEASON_ROSTER_LIMIT
+    known = ctx.__dict__.setdefault("_room", {})                  # effectif et salaires d'une équipe : ils ne changent pas pendant la vie du contexte
+    if team not in known:
+        known[team] = (int((ctx.players["team"] == ctx.teams.index(team)).sum()), ctx.payroll(team))
+    size, payroll = known[team]
+    return payroll - outgoing_salary + incoming_salary <= team_cap(save, team) and size < OFFSEASON_ROSTER_LIMIT
 
 
 def offer_for_player(ctx, save, team, player_id):
@@ -840,7 +854,8 @@ def _poor_teams(ctx, candidates):
 
 
 def _position_minimum(position):
-    return int(pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position").loc[position, "minimum"])
+    df = pd.read_csv("Rosters/roster_minimum.csv", sep=";")
+    return int(df["minimum"].to_numpy()[df["position"].to_numpy() == position][0])
 
 
 AI_SWAP_CANDIDATES = 5        # joueurs les plus chers de chaque équipe étudiés

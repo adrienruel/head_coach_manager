@@ -172,15 +172,11 @@ def _morale_contracts(save, week, frame, morale, status):
 
 def snap_shares(year, game_ids):
     """{player_id: part des actions de son équipe (attaque ou défense) jouées} sur les matchs de la semaine ; absent = n'a pas joué."""
-    import json
+    from FootballEngine import gamelog
     count, total = {}, {}
     for gid in game_ids:
         path = f"Games/{year}/GameLogs/{gid}_events.json"
-        if not os.path.exists(path):
-            continue
-        with open(path, encoding="utf-8") as f:
-            events = json.load(f)
-        for e in events:
+        for e in gamelog.events(path) or ():
             if e.get("type") not in ("run", "pass", "sack") or not e.get("on_field"):
                 continue
             sit = e["situation"]
@@ -309,7 +305,7 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
     write_status(status.reset_index())
     # cohésion d'équipe
     coach_z = {t: float((staff or {}).get(t, {}).get("chemistry", 0.0)) for t in teams}
-    out = []
+    out, leader = [], dict(zip(frame["player_id"], frame["leadership"]))
     started = frame[frame["starter"]] if "starter" in frame.columns else frame
     for t in teams:
         pids = [p for p in started[started["team_name"] == t]["player_id"] if p in morale.index]
@@ -324,7 +320,7 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
         if boost and t == save.get("team"):
             bld += float(boost.get("chem", 0.0))
         chem = 0.35 * m_avg + 0.20 * res + 0.20 * coach + 0.25 * float(np.clip(50.0 + (lead[t] - LEAD_NEUTRAL) * 1.2, 10.0, 95.0)) - trouble_pen - min(15.0, inj_pen) + bld
-        cap_lead = [float(frame.set_index("player_id").loc[p, "leadership"]) for p in caps[t]]
+        cap_lead = [float(leader[p]) for p in caps[t]]
         out.append({"Team": t, "chemistry": round(float(np.clip(chem, 15.0, 95.0)), 1), "lead": round(float(np.mean(cap_lead)) if cap_lead else 40.0, 1),
                     "results": round(res, 1), "morale": round(m_avg, 1), "coaches": round(coach, 1), "leaders": round(lead[t], 1),
                     "trouble": round(trouble_pen, 1), "injury_pen": round(inj_pen, 2), "building": bld})
@@ -346,6 +342,7 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
     import zlib
     snaps = snaps or {}
     news = []
+    order, morale = morale.index, morale.to_dict()                                # un dictionnaire : des milliers de lectures et d'écritures joueur par joueur
     rng = np.random.default_rng(zlib.crc32(f"locker-{save['year']}-{week}".encode()))
     fi = frame.set_index("player_id")
     me = save.get("team")
@@ -357,7 +354,7 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
         p = float(np.clip(0.03 + 0.025 * max(0.0, trouble_rel.get(t, 0.0)) - 0.02 * lead_n, 0.004, 0.2))
         if rng.random() >= p:
             continue
-        mates = [x for x in fi[(fi["team_name"] == t) & fi["starter"]].index if x in morale.index]
+        mates = [x for x in fi[(fi["team_name"] == t) & fi["starter"]].index if x in morale]
         if len(mates) < 2:
             continue
         w = np.array([1.0 + 1.5 * (1 if _level(x) else 0) + max(0.0, (55.0 - morale[x]) / 25.0) for x in mates])
@@ -375,9 +372,9 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
     cooldown = dict(save.get("request_cooldown") or {})
     starters_min = fi[fi["starter"]].groupby(["team_name", "position"])["grade"].min()
     deficits = {}
-    for pid, r in fi.iterrows():
+    for pid, r in zip(fi.index, fi.to_dict("records")):
         share = snaps.get(pid)
-        if share is None or pid not in morale.index or r["position"] in ("K", "P", "LS"):
+        if share is None or pid not in morale or r["position"] in ("K", "P", "LS"):
             continue
         floor = starters_min.get((r["team_name"], r["position"]))
         entitled = bool(r["starter"]) or (floor is not None and r["grade"] >= floor - 2.0 and r["age"] <= 31)
@@ -408,7 +405,7 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
             promises.pop(pid)
             cooldown[pid] = week + REQUEST_COOLDOWN
     save["requests"], save["promises"], save["request_cooldown"] = reqs, promises, cooldown
-    return morale, news
+    return pd.Series(morale, dtype=float).reindex(order), news
 
 
 def _level(pid):

@@ -69,7 +69,7 @@ def after_snap(on_field: Dict[str, List[Player]], teams: Dict[str, TeamSheet], r
         for pos, plist in team.players.items():
             threshold = REST_BELOW.get(pos, 0.0)
             for p in plist:
-                if p.out:
+                if p.out or p.energy == 100.0 and p.tired == 0.0 and not p.resting and p.id not in active:      # sur le banc, déjà frais : rien ne bouge
                     continue
                 if p.id in active:
                     stamina = p.a.get("stamina", 80.0)

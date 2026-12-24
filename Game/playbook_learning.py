@@ -13,7 +13,6 @@ Apprentissage du playbook offensif (la maîtrise est lue par le moteur : Footbal
 Fichiers : Players/playbook_mastery.csv (player_id, play, mastery, team) ; Teams/base_offense.csv (team, play).
 Une maîtrise progresse vers 100 : m += (100 - m) x taux.
 """
-import json
 import math
 import os
 from collections import Counter, defaultdict
@@ -707,14 +706,11 @@ def knowledge_motion_key(motion_id):
 def _called(year, game_ids):
     """Jeux appelés par chaque équipe dans les matchs de la semaine, et snaps de chaque joueur offensif par jeu. Les appels défensifs (clés front / couverture /
     blitz) et les snaps des défenseurs sont comptés dans les mêmes tables : calls[équipe défensive] et snaps[joueur défensif]."""
+    from FootballEngine import gamelog
     calls, snaps = defaultdict(Counter), defaultdict(Counter)
     for gid in game_ids:
         path = f"Games/{year}/GameLogs/{gid}_events.json"
-        if not os.path.exists(path):
-            continue
-        with open(path, encoding="utf-8") as f:
-            events = json.load(f)
-        for e in events:
+        for e in gamelog.events(path) or ():
             if e.get("type") not in ("run", "pass", "sack"):
                 continue
             play = (e.get("offense_call") or {}).get("play")

@@ -169,20 +169,31 @@ def compute_grades(df, weights_by_pos):
     return grades
 
 
-def recalculate_grade(actual_row, weights_df):
-    # filtre les pondérations pertinentes
-    weights = weights_df[
-        (weights_df['Philosophy'] == 'Balanced') &
-        (weights_df['Position'] == actual_row['position'])
-    ].drop(columns=['Philosophy', 'Position'])
+_BALANCED = {"table": None, "rows": {}}
 
-    if weights.empty:
+
+def _balanced_weights(weights_df, position):
+    """([(attribut, poids)], somme) de la note équilibrée d'un poste, ou None ; gardé tant que la même table sert (un appel par joueur et par progression)."""
+    if _BALANCED["table"] is not weights_df:
+        _BALANCED.update(table=weights_df, rows={})
+    if position not in _BALANCED["rows"]:
+        w = weights_df[(weights_df['Philosophy'] == 'Balanced') & (weights_df['Position'] == position)].drop(columns=['Philosophy', 'Position'])
+        _BALANCED["rows"][position] = None if w.empty else ([(c, float(v)) for c, v in w.iloc[0].items()], float(w.iloc[0].sum()))
+    return _BALANCED["rows"][position]
+
+
+def recalculate_grade(actual_row, weights_df):
+    found = _balanced_weights(weights_df, actual_row['position'])
+    if found is None:
         actual_row['grade'] = np.nan
         return actual_row
-
-    row = weights.iloc[0]
-    grade = (actual_row[row.index] * row).sum() / row.sum()
-    actual_row['grade'] = grade
+    total = 0.0
+    values = dict(zip(actual_row.index, actual_row.array)) if isinstance(actual_row, pd.Series) else actual_row
+    for c, w in found[0]:
+        points = values[c] * w
+        if points == points:                                  # attribut ou poids absent : ne compte pas
+            total += points
+    actual_row['grade'] = total / found[1]
     return actual_row
 
 

@@ -1,6 +1,6 @@
 """Joueurs, coachs et équipes tels que le moteur les voit (aucune dépendance au reste du jeu hors lecture des CSV)."""
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -53,8 +53,8 @@ class Player:
 
     def mix(self, **weights) -> float:
         """Moyenne pondérée d'attributs : p.mix(speed=.4, catching=.6) (bonus de coach, fatigue, forme du jour et maîtrise du jeu inclus)."""
-        total = sum(weights.values())
-        return (sum(self.a.get(k.replace("__", " "), 40.0) * w for k, w in weights.items()) / total + self.boost - self.tired - self.misfit
+        a = self.a
+        return (sum([a.get(k if "__" not in k else k.replace("__", " "), 40.0) * w for k, w in weights.items()]) / sum(weights.values()) + self.boost - self.tired - self.misfit
                 + self.day_form + self.play_adj + self.mom)
 
     def copy(self) -> "Player":
@@ -139,7 +139,7 @@ def _player(row, mastery=None, traits=None, wear=None, body=None, morale=None) -
     attrs = {}
     for k in ATTRIBUTES:
         v = row.get(k)
-        if v is not None and not pd.isna(v):
+        if v is not None and v == v:                          # ni absent, ni NaN
             attrs[k] = float(v)
     if str(row["position"]) == "QB":                           # courbe du QB : pente réduite au-dessus de la moyenne, renforcée en dessous (knowledge.qb_curve)
         attrs = {k: (knowledge.qb_curve(k, v) if k in knowledge.QB_PIVOTS else v) for k, v in attrs.items()}
@@ -215,9 +215,13 @@ def effective_grades(g: pd.DataFrame, mastery, plays) -> pd.Series:
     de l'équipe, exactement comme le moteur les applique en match (knowledge.exec_points). Un rookie très talentueux qui ne connaît pas le
     playbook peut donc passer derrière un vétéran moins doué qui le maîtrise : le staff arbitre entre talent et connaissance.
     """
+    return pd.Series(_effective_grades(_records(g), mastery, plays), index=g.index)
+
+
+def _effective_grades(rows: List[dict], mastery, plays) -> List[float]:
     mastery = mastery or {}
     out = []
-    for r in _records(g):
+    for r in rows:
         pid = str(r["player_id"])
         exp, age, learn = r.get("exp"), r.get("age"), r.get("learning")
         exp = 0.0 if exp is None or pd.isna(exp) else float(exp)
@@ -230,7 +234,7 @@ def effective_grades(g: pd.DataFrame, mastery, plays) -> pd.Series:
         default = knowledge.default_mastery(exp, learn)
         vals = [knowledge.mastery_of(player, pl) for pl in plays] if plays else (list(known.values()) or [default])
         out.append(float(r["grade"]) + PLAYBOOK_SELECTION * knowledge.exec_points(sum(vals) / len(vals)))
-    return pd.Series(out, index=g.index)
+    return out
 
 
 PHILOSOPHY_SELECTION = 5.0       # poids de l'écart (note selon la philosophie de l'équipe - note équilibrée) dans le choix des titulaires par le staff
@@ -244,13 +248,30 @@ PHILOSOPHY_PATH = "Teams/team_players_philosophy.csv"
 WEIGHTS_PATH = "Players/Players_weights.csv"
 
 
+_PHILO = {"key": None, "table": {}}
+
+
 def philosophy_weights(path=PHILOSOPHY_PATH, weights_path=WEIGHTS_PATH):
-    """{équipe: {poste: (pondérations de la philosophie, pondérations équilibrées)}} ; {} si les fichiers manquent."""
+    """{équipe: {poste: (pondérations de la philosophie, pondérations équilibrées)}} ; {} si les fichiers manquent. Gardé tant que les deux fichiers ne changent pas (relu des centaines de fois par saison)."""
     if not (os.path.exists(path) and os.path.exists(weights_path)):
         return {}
+    key = tuple((os.path.abspath(p), os.stat(p).st_mtime_ns, os.stat(p).st_size) for p in (path, weights_path))
+    if _PHILO["key"] != key:
+        _PHILO.update(key=key, table=_philosophy_weights(path, weights_path))
+    return _PHILO["table"]
+
+
+def _philosophy_weights(path, weights_path):
     philo, table = pd.read_csv(path, index_col=0), pd.read_csv(weights_path, sep=";")
 
+    rows = {}
+
     def row(position, kind):
+        if (position, kind) not in rows:
+            rows[(position, kind)] = _row(position, kind)
+        return rows[(position, kind)]
+
+    def _row(position, kind):
         r = table[(table["Position"] == position) & (table["Philosophy"] == kind)]
         return None if r.empty else r.iloc[0].drop(["Position", "Philosophy"]).dropna().astype(float)
 
@@ -279,51 +300,87 @@ def team_youth(path=YOUTH_PATH) -> Dict[str, float]:
 
 def youth_bonus(ages, youth: float) -> pd.Series:
     """Points de sélection selon l'âge et la préférence du coach (youth 0 = vétérans, 100 = jeunes) : un coach « jeunes » pousse les moins de 27 ans, un coach « vétérans » les plus âgés."""
-    term = pd.Series(np.interp(ages.astype(float), YOUTH_CURVE_AGES, YOUTH_CURVE), index=ages.index)
-    return YOUTH_SELECTION * (float(youth) - 50.0) / 50.0 * term
+    return pd.Series(_youth_points(ages.astype(float), youth), index=ages.index)
+
+
+def _youth_points(ages, youth: float) -> np.ndarray:
+    return YOUTH_SELECTION * (float(youth) - 50.0) / 50.0 * np.interp(np.asarray(ages, dtype=float), YOUTH_CURVE_AGES, YOUTH_CURVE)
 
 
 def philosophy_delta(g: pd.DataFrame, weights) -> pd.Series:
     """Note du joueur selon la philosophie de l'équipe moins sa note équilibrée (points ; > 0 : le profil colle à ce que le coordinateur recherche)."""
-    def grade(w):
-        cols = [c for c in w.index if c in g.columns]
-        values = g[cols].astype(float)
-        return (values * w[cols]).sum(axis=1) / w[cols].sum()
-    return grade(weights[0]) - grade(weights[1])
+    data = _Position(g)
+    rows = np.arange(len(g))
+    return pd.Series(data.grade(weights[0], rows) - data.grade(weights[1], rows), index=g.index)
+
+
+class _Position:
+    """Joueurs d'un poste (toute la ligue, ou une équipe) : leur note selon chaque philosophie n'est calculée qu'une fois, puis partagée par les équipes qui l'appliquent."""
+
+    def __init__(self, g: pd.DataFrame):
+        self.g, self._grades = g, {}
+
+    def grade(self, w, rows) -> np.ndarray:
+        """Note pondérée des lignes `rows` d'une équipe, au dernier chiffre près celle de DataFrame.sum(axis=1) : il départage deux joueurs interchangeables (garde droit ou gauche)."""
+        if id(w) not in self._grades:
+            cols = [c for c in w.index if c in self.g.columns]
+            coef, total = w[cols].to_numpy(dtype=float), w[cols].sum()
+            points = self.g[cols].to_numpy(dtype=float) * coef
+            missing = np.isnan(points)
+            points = np.ascontiguousarray(np.where(missing, 0.0, points))
+            seq = points[:, 0].copy() if points.shape[1] else np.zeros(len(points))
+            for j in range(1, points.shape[1]):               # addition colonne par colonne (équipe complète) ...
+                seq += points[:, j]
+            self._grades[id(w)] = (w, seq / total, points.sum(axis=1) / total, missing.any(axis=1))      # ... ou ligne par ligne (joueur seul, valeurs absentes)
+        _, seq, alone, missing = self._grades[id(w)]
+        return alone[rows] if len(rows) == 1 or missing[rows].any() else seq[rows]
+
+
+def _best_first(sel) -> np.ndarray:
+    """Ordre décroissant, comme DataFrame.sort_values(ascending=False) (mêmes ex aequo), sans construire de DataFrame."""
+    sel = np.asarray(sel, dtype=float)
+    ok = np.flatnonzero(~np.isnan(sel))[::-1]
+    return np.concatenate([ok[sel[ok].argsort(kind="quicksort")][::-1], np.flatnonzero(np.isnan(sel))])
 
 
 def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = None, coaches: Optional[Dict[str, Coach]] = None,
                mastery=None, traits=None, wear=None, body=None, morale=None, base_plays=None, philo=None, base_def=None, youth: Optional[float] = None) -> TeamSheet:
     """roster : lignes de l'équipe (player_id, name, position, grade + attributs). depth : composition choisie (position, rank, player_id)."""
+    groups = {pos: (_Position(g), np.arange(len(g)), _records(g)) for pos, g in roster.groupby("position")}
+    return _build_team(name, groups, depth, coaches, mastery, traits, wear, body, morale, base_plays, philo, base_def, youth)
+
+
+def _build_team(name, groups, depth, coaches, mastery, traits, wear, body, morale, base_plays, philo, base_def, youth) -> TeamSheet:
+    """groups : {poste: (_Position, lignes de l'équipe dans ce poste, ces lignes sous forme de dicts)}."""
     order = {}
     if depth is not None and len(depth) and "team" in depth.columns:
         for pos, g in depth[depth["team"] == name].groupby("position"):
             order[pos] = {pid: i for i, pid in enumerate(g.sort_values("rank")["player_id"])}
     players = {}
-    for pos, g in roster.groupby("position"):
-        if pos in OFFENSE_POS and pos not in order:                   # composition automatique : talent ET maîtrise du playbook
-            g = g.assign(grade_sel=effective_grades(g, mastery, base_plays or []))
-        elif pos in DEFENSE_POS and pos not in order and base_def:        # défense : talent ET maîtrise de la base défensive (fronts, couvertures, blitzes)
-            g = g.assign(grade_sel=effective_grades(g, mastery, base_def))
+    hc = (coaches or {}).get("HC")
+    pref = youth if youth is not None else (getattr(hc, "youth", 50.0) if hc is not None else 50.0)       # préférence de l'équipe (reconstruction, réglage du joueur) ou, à défaut, celle du head coach
+    for pos, (data, where, rows) in groups.items():
+        if pos in order:                                              # composition choisie : son ordre, puis la note
+            rows = sorted(rows, key=lambda r: (order[pos].get(r["player_id"], 10_000), -r["grade"] if r["grade"] == r["grade"] else np.inf))
+            players[pos] = [_player(r, mastery, traits, wear, body, morale) for r in rows]
+            continue
+        if pos in OFFENSE_POS or pos in DEFENSE_POS and base_def:     # composition automatique : talent ET maîtrise du playbook (base offensive, ou fronts, couvertures et blitzes de base)
+            sel = np.array(_effective_grades(rows, mastery, (base_plays or []) if pos in OFFENSE_POS else base_def), dtype=float)
         else:
-            g = g.assign(grade_sel=g["grade"])
-        if pos not in order:                                           # + philosophie de l'équipe (playbook des coordinateurs) et moral
-            if philo and pos in philo:
-                g = g.assign(grade_sel=g["grade_sel"] + PHILOSOPHY_SELECTION * philosophy_delta(g, philo[pos]))
-            hc = (coaches or {}).get("HC")
-            pref = youth if youth is not None else (getattr(hc, "youth", 50.0) if hc is not None else 50.0)       # préférence de l'équipe (reconstruction, réglage du joueur) ou, à défaut, celle du head coach
-            if "age" in g.columns and pref != 50.0:
-                g = g.assign(grade_sel=g["grade_sel"] + youth_bonus(g["age"], pref))
-            if morale:
-                g = g.assign(grade_sel=g["grade_sel"] + MORALE_SELECTION * g["player_id"].astype(str).map(
-                    lambda pid: (morale.get(pid, knowledge.MORALE_NEUTRAL) - knowledge.MORALE_NEUTRAL) * knowledge.MORALE_SLOPE))
-        g = g.sort_values("grade_sel", ascending=False)
-        if pos in order:
-            g = g.assign(_o=g["player_id"].map(order[pos]).fillna(10_000)).sort_values(["_o", "grade_sel"], ascending=[True, False])
-        elif pos in roles.SLOTS and "role" in g.columns:             # composition automatique : chaque rôle à son emplacement
-            g = pd.DataFrame(roles.auto_order(pos, g.assign(grade_raw=g["grade"], grade=g["grade_sel"]).to_dict("records")))
-            g["grade"] = g["grade_raw"]                                # la composition utilise la note de sélection, le joueur garde sa vraie note
-        players[pos] = [_player(r, mastery, traits, wear, body, morale) for r in _records(g)]
+            sel = np.array([r["grade"] for r in rows], dtype=float)
+        if philo and pos in philo:                                    # + philosophie de l'équipe (playbook des coordinateurs) et moral
+            sel = sel + PHILOSOPHY_SELECTION * (data.grade(philo[pos][0], where) - data.grade(philo[pos][1], where))
+        if "age" in data.g.columns and pref != 50.0:
+            sel = sel + _youth_points([r["age"] for r in rows], pref)
+        if morale:
+            sel = sel + MORALE_SELECTION * np.array([(morale.get(str(r["player_id"]), knowledge.MORALE_NEUTRAL) - knowledge.MORALE_NEUTRAL) * knowledge.MORALE_SLOPE for r in rows])
+        best = _best_first(sel)
+        if pos in roles.SLOTS and "role" in data.g.columns:           # composition automatique : chaque rôle à son emplacement
+            picks = roles.auto_order(pos, [{"grade": float(sel[i]), "role": rows[i]["role"], "row": rows[i]} for i in best])      # l'ordre suit la note de sélection, le joueur garde sa vraie note
+            rows = [p["row"] for p in picks]
+        else:
+            rows = [rows[i] for i in best]
+        players[pos] = [_player(r, mastery, traits, wear, body, morale) for r in rows]
     coaches = coaches or {}
     extra = {k: v for k, v in coaches.items() if k not in ("HC", "OC", "DC")}
     return TeamSheet(name, players, coaches.get("HC", Coach()), coaches.get("OC", Coach()), coaches.get("DC", Coach()), extra)
@@ -332,8 +389,8 @@ def build_team(name: str, roster: pd.DataFrame, depth: Optional[pd.DataFrame] = 
 class _LazyTeams(dict):
     """{équipe: TeamSheet} dont les effectifs ne sont construits qu'à la première lecture (les clés, elles, sont connues d'emblée : sorted() et len() fonctionnent)."""
 
-    def __init__(self, groups, make):
-        super().__init__({t: None for t in groups})
+    def __init__(self, names, make):
+        super().__init__({t: None for t in names})
         self._make = make
 
     def __getitem__(self, t):
@@ -384,7 +441,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
         depth = pd.read_csv(depth_path) if os.path.exists(depth_path) else None
         team_col = "Team"
-        coaches = _load_coaches(coaches_dir)
+        coaches = {t: {pos: replace(c) for pos, c in staff.items()} for t, staff in coach_table(coaches_dir).items()}      # des copies : un outil qui modifie un coach ne change pas la table
         mastery, traits, wear, body = knowledge.load_mastery(), knowledge.load_trait_overrides(), knowledge.load_wear(), knowledge.load_body()
         morale = knowledge.load_morale()
         base = load_base_offense()
@@ -395,10 +452,18 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
         sit_ready = load_sit_readiness()
         sit_focus = load_sit_focus()
         chem_all = knowledge.load_team_chemistry()
-        groups = dict(tuple(frame.groupby(team_col)))
+        records = _records(frame)
+        groups: Dict[str, dict] = {t: {} for t in sorted(frame[team_col].dropna().unique())}
+        for pos, g in frame.reset_index(drop=True).groupby("position"):
+            data, rows_of = _Position(g), {}
+            for j, t in enumerate(g[team_col]):
+                rows_of.setdefault(t, []).append(j)
+            for t, js in rows_of.items():
+                if t in groups:
+                    groups[t][pos] = (data, np.array(js), [records[g.index[j]] for j in js])
 
         def make(t):
-            sheet = build_team(t, groups[t], depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t), philo.get(t), base_def.get(t), youth.get(t))
+            sheet = _build_team(t, groups[t], depth, coaches.get(t), mastery, traits, wear, body, morale, base.get(t), philo.get(t), base_def.get(t), youth.get(t))
             if t in st_ready:
                 sheet.st_ready = float(st_ready[t])
             if t in sit_ready:

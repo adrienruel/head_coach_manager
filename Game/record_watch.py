@@ -76,6 +76,10 @@ class Book:
         return self.past.groupby("player_id")[[*SEASON, "td"]].sum() if len(self.past) else pd.DataFrame(columns=[*SEASON, "td"])
 
     @functools.cached_property
+    def career_rows(self):
+        return self.career.to_dict("index")
+
+    @functools.cached_property
     def best(self):
         """{(stat, None ou équipe): (valeur, nom, année)} : records de saison avant celle-ci."""
         out = {}
@@ -167,7 +171,7 @@ def marks(book, pid, r):
         for v in steps:
             add("season", "mark", col, v, r[col], big=v >= big)
     if book.complete(pid):
-        old = book.career.loc[pid] if pid in book.career.index else None
+        old = book.career_rows.get(pid)
         for col, (steps, big) in CAREER_MARKS.items():
             cur = r[col] + (old[col] if old is not None else 0)
             if cur <= 0:
@@ -219,7 +223,7 @@ def chases(save, week=None, book=None):
     if not week or not len(book.now):
         return []
     out = {}
-    for pid, r in book.now.iterrows():
+    for pid, r in zip(book.now.index, book.now.to_dict("records")):
         n = left.get(r["team"], 0)
         if not n or (book.people.get(pid) or {}).get("team") != r["team"]:                 # échangé, coupé, retraité : la suite s'écrira ailleurs
             continue
@@ -384,7 +388,7 @@ def _faced(year, week):
 def reached(book, prev, people=None):
     """Ce qui est tombé cette semaine : objectifs manqués avant, atteints maintenant."""
     out = []
-    for pid, r in book.now.iterrows():
+    for pid, r in zip(book.now.index, book.now.to_dict("records")):
         was = prev.now.loc[pid] if pid in prev.now.index else None
         if was is not None and all(was[c] == r[c] for c in SEASON):
             continue

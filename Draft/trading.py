@@ -30,6 +30,7 @@ Corrections par rapport à la première version :
 """
 import collections
 import itertools
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -127,6 +128,16 @@ def board_gap(board):
     if len(top) < 2:
         return 0.0
     return float(top.iloc[0]["Grade"] - top.iloc[1]["Grade"])
+
+
+def board_gaps(board):
+    """{équipe: board_gap} de toutes les équipes, en un seul tri."""
+    codes, teams = pd.factorize(board["Team"], sort=True)
+    final, grade = board["Final Grade"].to_numpy(dtype=float), board["Grade"].to_numpy(dtype=float)
+    order = np.lexsort((-final, codes))
+    starts = np.searchsorted(codes[order], np.arange(len(teams)))
+    sizes = np.bincount(codes, minlength=len(teams))
+    return {t: float(grade[order[s]] - grade[order[s + 1]]) if n >= 2 else 0.0 for t, s, n in zip(teams, starts, sizes)}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -227,10 +238,12 @@ RETAIN_CAP = 8.0
 def retention_multiplier(draft_capital, team, giving_own=0):
     """Multiplicateur de ce que `team` exige pour céder `giving_own` de ses propres picks : 1 tant qu'elle en garde au moins 70 %, exponentiel en dessous."""
     own = draft_capital["Team"] == team
-    total = int(own.sum())
+    return _retention(int(own.sum()), int((own & (draft_capital["Owner"] == team)).sum()) - int(giving_own))
+
+
+def _retention(total, kept):
     if total <= 0:
         return 1.0
-    kept = int((own & (draft_capital["Owner"] == team)).sum()) - int(giving_own)
     return min(RETAIN_CAP, float(np.exp(RETAIN_RATE * max(0.0, RETAIN_COMFORT - kept / total))))
 
 
@@ -326,6 +339,10 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
     far_all = years_all > years_all.min()                           # picks qui survivront à la prochaine draft
     survivor_floor_value = survivor_floor(draft_capital)
     clock_far = int(far_all[clock_pos])
+    teams_all, rounds_all, owners_all = (draft_capital[c].to_numpy() for c in ("Team", "Round", "Owner"))
+    issued = Counter(teams_all.tolist())                              # comptes de la ligue, faits une fois pour les 32 acheteurs
+    kept_own = Counter(teams_all[teams_all == owners_all].tolist())
+    in_tier = {tier: Counter(owners_all[rounds_all == tier].tolist()) for tier in TIER_BANDS}
     survivors_buyer = lambda t: int(far_all[owner_positions.get(t, [])].sum())      # noqa: E731
 
     seller_phil = philosophy.loc[seller] if seller in philosophy.index else {}
@@ -364,21 +381,21 @@ def find_trade(selection, rnd, seller, draft_capital, philosophy, gaps, trade_co
         vals = values_all[positions]
         # malus de l'acheteur (rétention : il a déjà dispersé ses propres picks ; rareté : il en manque et le lot en réduit le nombre) : seulement sur
         # SES PROPRES picks du lot (payer avec des picks acquis ailleurs ne coûte rien de plus) et seulement si le nombre de picks baisse (k > 1)
-        buyer_own = (draft_capital["Team"].to_numpy()[positions] == buyer) & (draft_capital["Round"].to_numpy()[positions] > PREMIUM_FREE_ROUNDS)
-        penalty = retention_multiplier(draft_capital, buyer, giving_own=0) * _scarcity(len(positions) + 1, min_bundle(rnd), mean_picks)
+        buyer_own = (teams_all[positions] == buyer) & (rounds_all[positions] > PREMIUM_FREE_ROUNDS)
+        penalty = _retention(issued[buyer], kept_own[buyer]) * _scarcity(len(positions) + 1, min_bundle(rnd), mean_picks)
         cost = vals * np.where(buyer_own, penalty, 1.0)
-        rounds_p = draft_capital["Round"].to_numpy()[positions]
+        rounds_p = rounds_all[positions]
         for tier in TIER_BANDS:                                   # ses propres 1ers / 2es tours coûtent plus cher à l'acheteur s'il tombe sous son minimum ; trop en recevoir l'en dissuade
-            after = tier_count(draft_capital, buyer, tier) + (1 if int(rnd) == tier else 0)
+            after = in_tier[tier][buyer] + (1 if int(rnd) == tier else 0)
             cost = cost * np.where(rounds_p == tier, tier_multipliers(after - 1, tier)[0], 1.0)
         if int(rnd) in TIER_BANDS:
-            willingness /= tier_multipliers(tier_count(draft_capital, buyer, int(rnd)) + 1, int(rnd))[1]
+            willingness /= tier_multipliers(in_tier[int(rnd)][buyer] + 1, int(rnd))[1]
             if willingness <= low:
                 continue
-        home = np.where((draft_capital["Team"].to_numpy()[positions] == seller) & (draft_capital["Round"].to_numpy()[positions] > PREMIUM_FREE_ROUNDS),
+        home = np.where((teams_all[positions] == seller) & (rounds_all[positions] > PREMIUM_FREE_ROUNDS),
                         HOME_PICK_PREMIUM - 1.0, 0.0) * vals
         if year:                                                      # les picks de cette draft disparaissent aussitôt : ils déplacent moins de capital futur que des picks futurs
-            home = home + np.where(draft_capital["Year"].to_numpy()[positions] == year, CURRENT_YEAR_PREFERENCE, 0.0) * vals
+            home = home + np.where(years_all[positions] == year, CURRENT_YEAR_PREFERENCE, 0.0) * vals
         found = _bundle(vals, low, willingness, "max", min_bundle(rnd), cost=cost, bonus=home, max_k=max_k, far=far_all[positions], max_far=max_far)
         if found is not None and (best is None or found[1] > best["bundle_value"] + 1e-9):
             idx, total = found

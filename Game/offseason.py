@@ -674,10 +674,14 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     gms = gm.by_team()
     rookies = rookie_reserve(save)
     wealth = _pick_wealth()
+    least = {p: int(minimum.loc[p, "minimum"]) for p in POSITIONS}
+    rated = {p: int(minimum.loc[p, "for_ratings"]) for p in POSITIONS}
     for ti, team in enumerate(teams):
         if (team == save["team"] and not ai_for_user) or team not in ev_idx:
             continue
         grades = ev_idx[team]
+        known = grades.to_dict()
+        penalty = {pid: char.penalty(team, pid) for pid in fa_ids if pid in known}
         mine = rt_pos[rt_pos["team"] == ti]
         size = len(mine)
         counts, thresholds = {}, {}
@@ -685,15 +689,15 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
             ids = mine[mine["position"] == p]["player"]
             counts[p] = len(ids)
             g = sorted(grades.reindex(ids).dropna().tolist(), reverse=True)
-            k = int(minimum.loc[p, "for_ratings"])
+            k = rated[p]
             thresholds[p] = g[k - 1] if len(g) >= k else -1e9
         states[team] = {"cap_room": caps[team] - float(payroll.get(ti, 0.0)), "size": size, "counts": counts,
-                        "thresholds": thresholds, "minimum": {p: int(minimum.loc[p, "minimum"]) for p in POSITIONS},
-                        "starters": {p: int(minimum.loc[p, "for_ratings"]) for p in POSITIONS},
+                        "thresholds": thresholds, "minimum": dict(least),
+                        "starters": dict(rated),
                         "reserve": max(0, ROSTER_LIMIT - size) * FA.MIN_SALARY + rookies.get(team, 0.0), "neg_factor": neg_factors.get(team, 1.0), "gm": gms.get(team),
                         "spend": team_mode.spend_pressure(wealth.get(team, 1.0), (caps[team] - float(payroll.get(ti, 0.0))) / max(1.0, caps[team])),
-                        "grades": {pid: float(grades[pid]) - char.penalty(team, pid) for pid in fa_ids if pid in grades.index},
-                        "behavior": {pid: SG.behavior_risk(char.penalty(team, pid)) for pid in fa_ids if pid in grades.index}}
+                        "grades": {pid: float(known[pid]) - bad for pid, bad in penalty.items()},
+                        "behavior": {pid: SG.behavior_risk(bad) for pid, bad in penalty.items()}}
     return states
 
 
