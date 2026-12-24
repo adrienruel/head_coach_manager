@@ -65,7 +65,7 @@ def _run_due(save, st, elapsed):
 def _make_offer(save, st, k):
     """Une équipe IA appelle pour un de vos joueurs : meilleure offre de picks qu'elle accepterait d'exécuter, au-dessus de la valeur du joueur pour vous."""
     from Game import modes
-    if not modes.controls_gm(save):
+    if not modes.handles(save, "trades"):
         return None
     rng = np.random.default_rng(zlib.crc32(f"deadline-offer-{save['year']}-{k}".encode()))
     ctx = trade_api.TradeContext(save)

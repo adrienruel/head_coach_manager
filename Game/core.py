@@ -206,10 +206,10 @@ def purge_orphan_contracts():
     return int((~keep).sum())
 
 
-def release_contract(team_index, player_id, year):
+def release_contract(team_index, player_id, year, share=1.0):
     """
     Coupe un joueur : il quitte l'effectif et son contrat est remplacé par de la masse salariale morte (voir economy.dead_cap).
-    Retourne le montant de masse salariale morte.
+    Retourne le montant de masse salariale morte. `share` : part qui reste due (arbre de compétences du GM, Game/skill_tree.py).
     """
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
@@ -226,6 +226,7 @@ def release_contract(team_index, player_id, year):
     except OSError:
         age = 27
     dead = guarantees.dead_cap(salary, years, guarantees.pct_for(player_id, salary, age, year), year)
+    dead = int(round(dead * share, -3))
     guarantees.drop(player_id)
     rt[~mine].to_csv("Rosters/roster_table.csv", index=False)
     ct = ct[~((ct["Team"] == team_index) & (ct["Player"] == player_id))]
@@ -321,7 +322,7 @@ def overview(save):
         "payroll": float(pay.get(ti, 0)), "committed": float(committed),
         "cap_space": float(cap - committed), "roster_size": int(len(mine)),
         "expiring": int(len(expiring)), "trade_window": trade_windows.window(save["phase"], int(save.get("week", 0))),
-        "colors": _team_colors(save["team"]),
+        "colors": _team_colors(save["team"]), **__import__("Game.versions", fromlist=["overview"]).overview(save),
         "camps_stage": save["phase"] == "preseason" and not ((save.get("preseason") or {}).get("year") == save.get("year") and int((save.get("preseason") or {}).get("step", 0)) >= 1),
     }
 

@@ -184,8 +184,8 @@ def building_scales(save, week, frame, morale, old, staff, user_building):
     moral des titulaires et à la cohésion de la semaine passée ; probabilité selon le besoin et la cohésion du head coach (+ physio), efficacité selon la même qualité.
     Retient les équipes IA qui ont organisé une session dans save["ai_building"] (coût en apprentissage du playbook) et la dernière semaine dans save["ai_building_last"].
     """
-    from Game import modes
-    me = save.get("team") if modes.controls_coach(save) else None
+    from Game import delegation, modes
+    me = save.get("team") if modes.controls_coach(save) and not delegation.is_delegated(save, "locker") else None
     last = dict(save.get("ai_building_last") or {})
     scales, held = {}, []
     started = frame[frame["starter"]] if "starter" in frame.columns else frame
@@ -265,6 +265,10 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
     t_ser = team_of
     margin_v = t_ser.map(margin)
     delta = (np.clip(margin_v / 14.0, -1.5, 1.5) * 3.0).fillna(0.0)                       # victoire ou défaite
+    from Game import skill_tree
+    after_loss, after_win = skill_tree.result_shares(save)                                # votre coach a la mémoire courte (arbre Leader of Men)
+    if after_loss != 1.0:
+        delta = delta * np.where(t_ser == save.get("team"), np.where(delta < 0, after_loss, after_win), 1.0)
     if stakes:                                                                            # match contre le rival du head coach (Game/rivalries.py)
         delta = delta * t_ser.map(stakes).fillna(1.0)
     delta = delta + (production - 50.0) * 0.05                                          # sa propre forme
@@ -326,6 +330,8 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
     rng = np.random.default_rng(zlib.crc32(f"locker-{save['year']}-{week}".encode()))
     fi = frame.set_index("player_id")
     me = save.get("team")
+    from Game import delegation
+    asks_you = not delegation.is_delegated(save, "locker")                       # vestiaire confié : vos adjoints reçoivent les joueurs, aucune demande ne vous arrive
     # conflits : plus fréquents avec des troublemakers et peu de leadership
     for t in sorted(frame["team_name"].dropna().unique()):
         lead_n = float(np.clip((lead.get(t, LEAD_NEUTRAL) - LEAD_NEUTRAL) / 25.0, -1.0, 1.0))
@@ -363,7 +369,7 @@ def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=Non
         deficits[pid] = deficit
         if deficit > 0.15:
             morale[pid] = max(5.0, morale[pid] - FRUSTRATION * deficit * float(sens.get(pid, 1.0)))
-        if r["team_name"] == me and deficit > 0.3 and morale[pid] < REQUEST_BELOW and pid not in promises and cooldown.get(pid, -99) <= week                 and not any(q["player_id"] == pid for q in reqs):
+        if asks_you and r["team_name"] == me and deficit > 0.3 and morale[pid] < REQUEST_BELOW and pid not in promises and cooldown.get(pid, -99) <= week                 and not any(q["player_id"] == pid for q in reqs):
             reqs.append({"player_id": pid, "name": r["name"], "position": r["position"], "week": int(week), "share": round(share * 100)})
             news.append(f"Locker room: {r['name']} ({r['position']}) requests more playing time ({round(share * 100)} % of plays).")
     # promesses : tenues si le joueur a vraiment joué ce qu'il attendait, rompues à l'échéance sinon

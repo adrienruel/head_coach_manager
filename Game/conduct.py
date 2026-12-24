@@ -136,12 +136,20 @@ def week_update(save, week, players, rng):
     from Game import personas
     risk = personas.risks(save)                                            # rachat et rechute : le risque d'un repenti n'est plus celui de son niveau
     from Game import special_skills
+    from Game import skill_tree
     iron = special_skills.iron_teams(save)                                 # head coach à la main de fer : moins d'incidents
+    user = save.get("team") if skill_tree.K.roles(save) else None
+    mine, quiet = skill_tree.incident_factors(save)                        # arbres de compétences de votre coach (Game/skill_tree.py)
+    strict = skill_tree.RULES_RISK if skill_tree.owns(save, "house_rules") else special_skills.IRON_RISK
+    discreet = skill_tree.owns(save, "quiet_room")
     for pid, name, team in zip(players["player_id"].astype(str), players["name"], players["team_name"]):
         level = character_level(pid)
-        if not level or pid in served or rng.random() >= WEEKLY_INCIDENT[level] * risk.get(pid, 1.0) * (special_skills.IRON_RISK if team in iron else 1.0):
+        own = team == user
+        if not level or pid in served or rng.random() >= WEEKLY_INCIDENT[level] * risk.get(pid, 1.0) * ((strict if own else special_skills.IRON_RISK) if team in iron else 1.0) * (mine if own else 1.0) or own and pid in quiet:
             continue
         text, games, fine = draw_incident(level, rng)
+        if own and discreet and games:                                     # Quiet Room : l'affaire se règle à la maison
+            games = max(1, games - 1)
         event = {"year": int(save["year"]), "week": int(week), "player_id": pid, "name": name, "team": team, "level": level, "incident": text,
                  "games": games, "fine": fine, "cut": 0}
         events.append(event)

@@ -240,6 +240,29 @@ class UiOptions(Env):
             self.assertNotIn("_", o["label"])
 
 
+class StaffSessions(unittest.TestCase):
+    """Les séances de jeux du staff portent sur l'attaque que l'équipe joue, pas sur des familles génériques."""
+    BASE = ["slant", "curl", "post", "dig", "inside_left", "outside_left", "mesh", "flat", "corner", "power"]
+
+    def session(self, act, plays=None):
+        with mock.patch.object(DC, "_week_plays", lambda save: list(self.BASE if plays is None else plays)):
+            return DC._real_session({}, act)
+
+    def test_a_play_session_works_five_plays_of_the_real_offense(self):
+        self.assertEqual(self.session("package:run_inside"), "plays:" + ",".join(self.BASE[:5]))
+
+    def test_the_week_goes_through_the_whole_offense(self):
+        seen = set()
+        for family in ("run_inside", "pass_intermediate", "run_outside", "pass_short"):
+            seen |= set(self.session("package:" + family)[len("plays:"):].split(","))
+        self.assertEqual(seen, set(self.BASE))
+
+    def test_other_sessions_and_a_missing_offense_change_nothing(self):
+        for act in ("rest", "workout", "situation:red_zone", "package:def_coverage"):
+            self.assertEqual(self.session(act), act)
+        self.assertEqual(self.session("package:run_inside", []), "package:run_inside")
+
+
 if __name__ == "__main__":
     unittest.main()
 

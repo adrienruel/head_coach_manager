@@ -139,7 +139,9 @@ for _k, _d in SCENES.items():
 
 
 def enabled(save):
-    from Game import modes
+    from Game import delegation, modes
+    if delegation.is_delegated(save, "media"):                                   # vos adjoints parlent à la presse (Game/versions.py)
+        return False
     return bool(save.get("pressroom", True)) and bool(save.get("team")) and not save.get("unemployed") and (modes.runs_week(save) or modes.controls_gm(save))
 
 
@@ -442,7 +444,8 @@ def hints(save, option):
 
 def weigh(save, step, option):
     """Effets d'une réponse, avec l'écho que lui donne ce journaliste."""
-    fx = tradeoffs.worn(option["fx"], tradeoffs.fresh(save.get("press_log"), option["tone"]))
+    from Game import skill_tree
+    fx = skill_tree.press_fx(save, tradeoffs.worn(option["fx"], tradeoffs.fresh(save.get("press_log"), option["tone"])))
     if fx.get("pop"):
         fx["pop"] = echo(save, step["by"], fx["pop"])
     return fx

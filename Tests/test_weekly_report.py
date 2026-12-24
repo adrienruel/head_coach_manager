@@ -143,6 +143,10 @@ class Rerun(unittest.TestCase):
         self.assertEqual(rerun.event(e).to_dict()["yards"], e["yards"])
         self.assertFalse(rerun.supported({**e, "type": "timeout"}))
 
+    def test_a_quarterback_scramble_is_not_replayed(self):
+        e = next(e for e in played("Patriots", "Chiefs", 0)[1] if e["type"] == "run" and rerun.supported(e))
+        self.assertFalse(rerun.supported({**e, "offense_call": {**e["offense_call"], "play": "glance"}}))
+
     def test_a_missing_player_means_no_footage(self):
         e = next(e for e in played("Patriots", "Chiefs", 0)[1] if e["type"] == "run" and rerun.supported(e))
         self.assertIsNone(self.show({**e, "on_field": {**e["on_field"], "offense": ["nobody"] + e["on_field"]["offense"][1:]}}))

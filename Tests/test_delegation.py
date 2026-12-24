@@ -34,11 +34,8 @@ class Delegation(unittest.TestCase):
         s["delegation"] = {"offense_live": True}
         self.assertEqual(oc_career.delegated_decisions(s), set())
 
-    def test_scouting_needs_assistant_and_blocks_route(self):
+    def test_scouting_blocks_its_route(self):
         s = {"mode": "gm", "phase": "regular", "team": "A"}
-        with self.assertRaises(ValueError):
-            delegation.set_delegation(s, "scouting", True)
-        s["assistant_gm"] = {"name": "X"}
         delegation.set_delegation(s, "scouting", True)
         with self.assertRaises(ValueError):
             modes.check_route(s, "/api/prospect_scout", {})
@@ -54,7 +51,7 @@ class Delegation(unittest.TestCase):
     def test_view_lists_all(self):
         s = {"mode": "coach"}
         rows = {r["key"]: r for r in delegation.view(s)["rows"]}
-        self.assertTrue(rows["offense_live"]["available"])
+        self.assertTrue(rows["offense_live"]["held"])
         self.assertFalse(rows["scouting"]["held"])
 
 

@@ -158,9 +158,10 @@ def _special_teams_keep(team, players_df):
         return {}
 
 
-def roster_cuts(n_players, team):
+def roster_cuts(n_players, team, exclude=()):
+    """Ramène l'équipe à n_players. `exclude` : joueurs qui ne comptent pas et ne sont jamais coupés (liste des blessés, équipe d'entraînement)."""
     full_roster = pandas.read_csv("Rosters/full_roster.csv")
-    team_roster = full_roster[full_roster['Team'] == team]
+    team_roster = full_roster[(full_roster['Team'] == team) & ~full_roster['player'].isin(exclude)]
     roster_minimum = pandas.read_csv("Rosters/roster_minimum.csv", sep=";")
     players_eval = pandas.read_csv("Teams/team_players_evaluation.csv")
     players_df = pandas.read_csv("Players/all_players_ratings.csv")
@@ -182,7 +183,7 @@ def roster_cuts(n_players, team):
             list_cuts += list(players_to_cut.Player)
 
     # --- Retire ces joueurs
-    players_to_remove = players_df.loc[players_df['name'].isin(list_cuts), 'player_id']
+    players_to_remove = team_roster.loc[team_roster['name'].isin(list_cuts), 'player']          # par identifiant : un homonyme d'une autre équipe ne part pas
     roster_table = pandas.read_csv("Rosters/roster_table.csv")
     contracts = pandas.read_csv("Rosters/contracts.csv")
     roster_table = roster_table[~roster_table['player'].isin(players_to_remove)]
@@ -193,7 +194,7 @@ def roster_cuts(n_players, team):
 
     # --- Étape 2 : coupes supplémentaires pour atteindre n_players
     full_roster = pandas.read_csv("Rosters/full_roster.csv")
-    team_roster = full_roster[full_roster['Team'] == team]
+    team_roster = full_roster[(full_roster['Team'] == team) & ~full_roster['player'].isin(exclude)]
     team_players_eval = players_eval[players_eval['Team'] == team]
     team_players_eval = team_players_eval[team_players_eval['Player'].isin(team_roster.name)]
 
@@ -213,7 +214,7 @@ def roster_cuts(n_players, team):
     potential_cuts = potential_cuts.sort_values('Keep')          # un joueur qui sert aux équipes spéciales se garde un peu plus volontiers
     list_cuts = potential_cuts.head(team_roster.shape[0] - n_players)
     list_cuts = list(list_cuts.Player)
-    players_to_remove = players_df.loc[players_df['name'].isin(list_cuts), 'player_id']
+    players_to_remove = team_roster.loc[team_roster['name'].isin(list_cuts), 'player']          # par identifiant : un homonyme d'une autre équipe ne part pas
 
     roster_table = pandas.read_csv("Rosters/roster_table.csv")
     contracts = pandas.read_csv("Rosters/contracts.csv")

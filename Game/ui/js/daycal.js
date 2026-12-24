@@ -19,7 +19,7 @@ function dcSelect(day,slot,kind,d){
   const opts=d.options[kind==="field"?"field":"evening"], rec=day.recommended&&day.recommended[slot], cur=day[slot];
   const known=opts.some(o=>o.id===cur), groups={};
   opts.forEach(o=>(groups[o.group]=groups[o.group]||[]).push(o));
-  const extra=known?"":`<option value="${esc(cur)}" selected>${esc(dcActLabel(cur,d.options))}</option>`;
+  const extra=(known?"":`<option value="${esc(cur)}" selected>${esc(dcActLabel(cur,d.options))}${cur===rec?" ★":""}</option>`)+(rec&&rec!==cur&&!opts.some(o=>o.id===rec)?`<option value="${esc(rec)}">${esc(dcActLabel(rec,d.options))} ★</option>`:"");
   const body=Object.entries(groups).map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(o=>`<option value="${esc(o.id)}" ${o.id===cur?"selected":""}>${esc(o.label)}${o.id===rec?" ★":""}</option>`).join("")}</optgroup>`).join("");
   const locked=!!(day.locked&&day.locked[slot]), off=!d.can_plan||day.status==="past"||locked;
   const tip=locked&&d.role&&d.role!=="coach"?` title="${d.role==="oc"?"The head coach decides this slot (rest, special teams, fitness or film)":"The head coach decides this slot"}"`:"";

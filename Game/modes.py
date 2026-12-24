@@ -40,6 +40,18 @@ def recruits_staff(save):
     return not (save or {}).get("unemployed") and mode_of(save) in ("gm", "coach", "gm_coach")
 
 
+def handles(save, key):
+    """Cette tâche de GM est-elle vraiment à vous : vous tenez le rôle et vous ne l'avez pas confiée (Game/delegation.py) ?"""
+    from Game import delegation
+    return controls_gm(save) and not delegation.is_delegated(save, key)
+
+
+def sets_lineup(save):
+    """Vous composez toute l'équipe : head coach, et la composition n'est pas confiée au staff."""
+    from Game import delegation
+    return controls_coach(save) and not delegation.is_delegated(save, "depth")
+
+
 def controls_coach(save):
     if (save or {}).get("unemployed"):
         return False

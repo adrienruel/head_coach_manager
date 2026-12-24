@@ -228,14 +228,15 @@ Acquisition : une compétence à la création (`Game/profile.py`), d'autres par 
 
 ### 8.1 Choix faits au lot 4 (`Game/special_skills.py`)
 
-- **Noms en jeu** : Big Brother, Leader of Men, Teacher, Iron Fist (coach) ; Smooth Talker, Investigator, Shark (GM).
+- **Noms en jeu** : Big Brother, Leader of Men, Teacher, Iron Fist (coach) ; Closer (appelé Smooth Talker jusqu'au 24/12/2026), Investigator, Shark (GM) ; Smooth Talker est depuis l'arbre de la parole, ouvert aux deux rôles.
+- **Arbres** (`Game/skill_tree.py`, 24/12/2026) : chaque compétence est la racine d'un arbre de quatre cases, achetées avec les points de progression (salaire et objectifs). Deux cases de natures différentes, puis une dernière qui demande aussi un exploit. La première racine d'un rôle est offerte, les suivantes coûtent 6, 9, 12 points ; une case 8, la dernière 14. L'expérience n'ouvre plus de compétence : ce qui restait à choisir dans une ancienne partie est rendu en points.
 - **Acquisition** : une par rôle à la création, la 2e après 3 saisons, la 3e après 7 ; un titre compte pour deux saisons de plus. Une partie en cours choisit sa première compétence sur la page Staff.
 - **IA** : tirées de l'identifiant et des attributs du coach ou du GM, deux au plus, rien à stocker. Leurs effets sont automatiques. Un ancien Repenti devenu coach est Big Brother 8 fois sur 10 environ. L'Investigator de l'IA n'a pas encore d'effet.
 - **Big Brother** : écouter porte sur les sensibles, recadrer sur les autres, responsabiliser sur ceux qui ont l'étoffe d'un cadre ; aucune approche ne domine (48 % de réussite chacune en moyenne, 60 % en choisissant la bonne). Réussi : 20 points de plus au tirage de rachat. Raté : moral en baisse, fuite dans la presse une fois sur trois (article). L'estimation affichée a une marge d'erreur.
 - **Leader of Men** : possible sous 50 de moral moyen des titulaires, trois tons, 5 à 12 points gagnés selon le groupe.
 - **Teacher** : une séance fait gagner environ 10 % du chemin restant sur les jeux de la feuille d'appels ; l'équipe perd sa séance de jeux suivante. Une fois par semaine.
 - **Iron Fist** : 30 % d'incidents en moins, les plus sensibles perdent un peu de moral chaque semaine.
-- **Smooth Talker** : 3 fois par saison, prix 10 % plus bas et préférence à offre égale, avec une promesse (être titulaire, ou 10 victoires) jugée en fin de saison. Une promesse rompue coûte 20 points de moral et rend les suivantes moins crédibles.
+- **Closer** : 3 fois par saison, prix 10 % plus bas et préférence à offre égale, avec une promesse (être titulaire, ou 10 victoires) jugée en fin de saison. Une promesse rompue coûte 20 points de moral et rend les suivantes moins crédibles.
 - **Investigator** : 3 enquêtes par saison (caractère, sincérité d'un Repenti), justes 4 fois sur 5.
 - **Shark** : 12 points d'échange en plus, 4 de moins à chaque échange conclu, jusqu'à la saison suivante.
 - **Scènes** : boutons sur la fiche du joueur, répliques écrites dans le code. [ ] Les faire formuler par le LLM reste à faire.

@@ -17,7 +17,7 @@ import numpy as np
 
 from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
-from Game import farewell, franchise_hof, moments, rivalries, special_skills, weekly_report, record_watch, reviews, assistant_gm, delegation, career_points, goals, job_market, deadline_day, engine, offseason_calendar, sim_to
+from Game import farewell, franchise_hof, moments, rivalries, special_skills, skill_tree, weekly_report, record_watch, reviews, assistant_gm, delegation, career_points, goals, versions, job_market, deadline_day, engine, offseason_calendar, sim_to
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
@@ -70,6 +70,7 @@ GET = {
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
     "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True)), "ceremonies": farewell.enabled(s), "prime_time": bool(s.get("prime_time", True)), "rivalries": rivalries.enabled(s), "pressroom": bool(s.get("pressroom", True)), "rituals": bool(s.get("rituals", True)), "owner_whim": bool(s.get("owner_whim", True)), "weekly_report": weekly_report.enabled(s), "record_watch": record_watch.enabled(s), "season_goals": goals.enabled(s), "bidding_calls": bool(s.get("bidding_calls", True))},
+    "/api/skill_tree": lambda s, q: skill_tree_view(s),
     "/api/skills": lambda s, q: special_skills.view(s),
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/news": lambda s, q: __import__("Game.news", fromlist=["view"]).view(s),
@@ -125,6 +126,8 @@ GET = {
     "/api/career_points": lambda s, q: career_points.view(s),
     "/api/job_market": lambda s, q: job_market.view(s),
     "/api/assistant_gm": lambda s, q: assistant_gm.view(s),
+    "/api/version": lambda s, q: versions.view(s),
+    "/api/version_template": lambda s, q: versions.template((q.get("mode") or ["gm_coach"])[0]),
     "/api/delegation": lambda s, q: delegation.view(s),
     "/api/staff": lambda s, q: engine.staff.staff_view(s),
     "/api/staff_candidates": lambda s, q: engine.staff.candidates(s, q["role"][0], (q.get("q") or [None])[0] or None),
@@ -183,11 +186,14 @@ def post_coach_finish(s, b):
     if not engine.modes.controls_gm(s):
         _job("Offseason", lambda p: engine.lifecycle.auto_offseason(engine.load_save(), p))
         result["offseason_started"] = True
+    elif versions._next_step(engine.load_save()):
+        _job("Offseason", versions.run)
+        result["offseason_started"] = True
     return result
 
 
 def post_new_game(s, b):
-    return _job("New Game", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start"), b.get("character"), staff_step=True))
+    return _job("New Game", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start"), b.get("character"), staff_step=True, setup=b.get("setup")))
 
 
 def set_match_engine(engine_name):
@@ -222,6 +228,28 @@ def set_ceremonies(on):
     save["ceremonies"] = bool(on)
     engine.write_save(save)
     return {"ceremonies": save["ceremonies"]}
+
+
+def calendar_next(save):
+    """Joue l'étape en cours, puis celles que vous avez confiées (scouting d'avant-draft, semaines de free agency), sans dépasser la porte de la draft."""
+    played = offseason_calendar.play_current(save, calls=True)
+    more = []
+    while played:
+        sv = engine.load_save()
+        cur = offseason_calendar.current_index(sv)
+        if sv.get("phase") != "free_agency" or cur is None or offseason_calendar.STEPS[cur][2] == "draft" or versions._next_step(sv) is None:
+            break
+        more.append(offseason_calendar.play_current(sv))
+    return {"played": played, "more": more, "calendar": offseason_calendar.view(engine.load_save())}
+
+
+def skill_tree_view(save):
+    """Arbres de compétences ; au premier passage d'une ancienne partie, les compétences d'expérience pas encore choisies sont rendues en points."""
+    back = skill_tree.migrate(save) if save.get("team") and not (save.get("skills") or {}).get("tree") else 0
+    if (save.get("skills") or {}).get("tree") and save.get("team"):
+        if back:
+            engine.write_save(save)
+    return {**skill_tree.view(save), "refund": back}
 
 
 def set_flag(name, on):
@@ -277,7 +305,7 @@ def set_live_engine(engine_name):
 
 
 def post_resign_finish(s, b):
-    return _job("Re-signings ended", lambda p: (p("AI teams re-sign their players..."), engine.finish_resign(engine.load_save())))
+    return _job("Re-signings ended", lambda p: (p("AI teams re-sign their players..."), engine.finish_resign(engine.load_save()), versions.run(p)))
 
 
 def post_fa_finish(s, b):
@@ -290,11 +318,12 @@ def post_fa_finish(s, b):
         n = engine.finish_free_agency(save)
         engine.prepare_draft(save, progress)
         progress(f"Free agency finished ({n} AI signings). Draft ready.")
+        versions.run(progress)
     return _job("Free agency", run)
 
 
 def post_draft_finish(s, b):
-    return _job("Draft end", lambda p: engine.finish_draft(engine.load_save(), p))
+    return _job("Draft end", lambda p: (engine.finish_draft(engine.load_save(), p), versions.run(p)))
 
 
 def post_sim_season(s, b):
@@ -347,7 +376,7 @@ def post_reset(s, b):
 
 POST = {
     "/api/new_game": post_new_game,
-    "/api/scenario_start": lambda s, b: _job("Scenario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"), b.get("team"), b.get("character"))),
+    "/api/scenario_start": lambda s, b: _job("Scenario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"), b.get("team"), b.get("character"), b.get("setup"))),
     "/api/home": lambda s, b: engine.go_home(),
     "/api/preset_save": lambda s, b: engine.preset_save(s, b.get("label", "")),
     "/api/preset_load": lambda s, b: engine.preset_load(b["name"]),
@@ -424,7 +453,10 @@ POST = {
     "/api/prospect_watch": lambda s, b: prospect_view.watch(s, b["player_id"], bool(b.get("on", True))),
     "/api/predraft_pick": lambda s, b: predraft.pick(s, b["event"], b.get("targets", [])),
     "/api/predraft_next": lambda s, b: (offseason_calendar.assert_current(s, "predraft"), predraft.next_stage(s))[1],
-    "/api/calendar_next": lambda s, b: {"played": offseason_calendar.play_current(s, calls=True), "calendar": offseason_calendar.view(engine.load_save())},
+    "/api/calendar_next": lambda s, b: calendar_next(s),
+    "/api/version_set": lambda s, b: versions.set_version(s, b.get("version")),
+    "/api/feature_set": lambda s, b: versions.set_feature(s, b.get("key"), b.get("on")),
+    "/api/preseason_staff": lambda s, b: live_match.guard() or _job("Preseason", versions.play_preseason),
     "/api/news_generate": lambda s, b: __import__("Game.news", fromlist=["generate_prospects_now"]).generate_prospects_now(s),
     "/api/news_mode": lambda s, b: __import__("Game.news", fromlist=["set_mode"]).set_mode(s, b.get("mode")),
     "/api/prospect_scout": lambda s, b: prospect_scouting.assign(s, b.get("positions", []), b.get("players", [])),
@@ -498,7 +530,7 @@ POST = {
     "/api/farewell_job": lambda s, b: farewell.offer_job(s, b.get("coach_id")),
     "/api/franchise_vote": lambda s, b: franchise_hof.vote(s, b.get("id")),
     "/api/special_skills": lambda s, b: set_special_skills(b.get("on")),
-    "/api/skill_learn": lambda s, b: special_skills.choose(s, b.get("role"), b.get("skill")),
+    "/api/skill_learn": lambda s, b: skill_tree.buy(s, b.get("skill"), b.get("role")),
     "/api/skill_use": lambda s, b: special_skills.use(s, b.get("skill"), b.get("player_id"), b.get("choice")),
     "/api/nickname": lambda s, b: rename_player(s, b.get("player_id"), b.get("nickname")),
     "/api/legends": lambda s, b: set_legends(b.get("on")),

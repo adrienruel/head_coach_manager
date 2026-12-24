@@ -85,6 +85,9 @@ def play_current(save, calls=False):
         raise ValueError("The offseason schedule is complete.")
     sid, label, kind, ref = STEPS[cur]
     if kind == "predraft":
+        from Game import delegation
+        if delegation.is_delegated(save, "scouting"):
+            predraft.auto_picks(save)
         predraft.next_stage(save)
     elif kind == "fa_week":
         if not calls:

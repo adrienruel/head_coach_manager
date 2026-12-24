@@ -31,7 +31,9 @@ def supported(e) -> bool:
     """Cette action (dict du journal) peut-elle être montrée ?"""
     if e["type"] in ("run", "pass", "sack"):
         call = e.get("offense_call") or {}
-        return bool(e.get("on_field")) and not call.get("custom") and (call.get("play") in PASS_CONCEPTS or call.get("play") in RUN_PLAYS)
+        if not e.get("on_field") or call.get("custom"):
+            return False
+        return call.get("play") in RUN_PLAYS or (e["type"] != "run" and call.get("play") in PASS_CONCEPTS)      # course sur un jeu de passe (le QB s'échappe) : pas de rediffusion
     return e["type"] == "field_goal" or e["type"] in ("kickoff", "punt") and bool(e.get("touchdown"))
 
 

@@ -50,14 +50,14 @@ def _read(rng, case):
     return READS[level]
 
 
-def open_case(p, bid, credit, rivals, week, rng):
+def open_case(p, bid, credit, rivals, week, rng, raises=RAISES):
     """
     Situation d'un joueur visé. p : dict du joueur (asking, market...) ; bid : votre offre {max, years, guarantee} ; credit : son crédit, promesses comprises ;
     rivals : offres des équipes IA (free_agency.team_offers).
     """
     value = float(bid["max"]) * credit
     rivals = [o for o in rivals if o["max"] >= p["asking"]]
-    case = {"status": "lead", "kind": None, "asking": float(p["asking"]), "rivals": rivals, "standing": None, "left": RAISES, "value": value,
+    case = {"status": "lead", "kind": None, "asking": float(p["asking"]), "rivals": rivals, "standing": None, "left": raises, "raises": raises, "value": value,
             "firm": False, "agreed": False, "counter": None, "read": None, "log": []}
     if rivals:
         top = max(o["max"] for o in rivals)
@@ -112,6 +112,14 @@ def raise_offer(case, value, rng):
     else:
         case["read"] = _read(rng, case)
     return case
+
+
+def inside(case, rng):
+    """Inside Man (Game/skill_tree.py) : le salaire autour duquel la rivale en tête s'arrêtera, à 3 % près ; None si personne n'est devant vous."""
+    if not case["standing"]:
+        return None
+    top = next(o for o in case["rivals"] if o["team"] == case["standing"]["team"])
+    return float(round(top["max"] / top["credit"] * rng.uniform(0.97, 1.03), -5))
 
 
 def walk_away(case):

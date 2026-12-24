@@ -515,6 +515,9 @@ def _redemption(save, S, year, ratings, now, rng):
             help_ = special_skills.talk_bonus(save, d, team, year)                        # le grand frère : une conversation qui a porté
             if rng.random() < reform_chance(int(ratings.loc[pid, "age"]), lead.get(team, 50.0), disc.get(team, 50.0), d.get("falls", 0)) + help_:
                 d.update(state="reformed", since=year, sincere=round(rng.random(), 2))
+                if team == save.get("team") and (d.get("talk") or {}).get("year") == year and d["talk"].get("ok"):
+                    from Game import skill_tree
+                    skill_tree.feat(save, "reformed")                                         # exploit de l'arbre Big Brother
                 _tell(save, team, f"{name} says he has turned the page: no incident since {d['last']}.")
                 _portrait(save, pid, team, "reformed", d, name, rank)
         elif d["state"] == "reformed" and year - d["since"] >= SETTLE_YEARS - 1:
@@ -535,7 +538,14 @@ def risk(d):
 
 def risks(save):
     """{player_id: multiplicateur} des joueurs dont le risque d'incident a changé (vide si désactivé)."""
-    return {p: risk(d) for p, d in load().items() if d.get("state") in ("reformed", "relapsed", "settled")} if enabled(save) else {}
+    if not enabled(save):
+        return {}
+    out = {p: risk(d) for p, d in load().items() if d.get("state") in ("reformed", "relapsed", "settled")}
+    from Game import skill_tree
+    if skill_tree.owns(save, "family"):                                                       # chez vous, un repenti retombe rarement
+        teams, rows = _teams(), load()
+        out = {p: r * (skill_tree.FAMILY_RISK if teams.get(p) == save["team"] and rows[p]["state"] == "reformed" else 1.0) for p, r in out.items()}
+    return out
 
 
 # ---------------------------------------------------------------- contrats

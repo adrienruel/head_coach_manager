@@ -15,7 +15,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from Game import gameweek, memories, modes, pressroom, tradeoffs
+from Game import delegation, gameweek, memories, modes, pressroom, skill_tree, tradeoffs
 from Game.core import load_status, write_save
 
 QUESTIONS_PER_PRESSER = 3
@@ -268,7 +268,7 @@ def view(save):
     speech = sat.get("speech")
     said = sat.get("before") if speech else save.get("last_speech")
     meeting = {"options": [{"id": k, "label": v[0], "detail": v[1], "again": k == said and k != "short", "effect": _speech_effect(k, rv, said), "hints": tradeoffs.hints(tradeoffs.NEUTRAL if k == "short" else "", _speech_effect(k, rv, said))} for k, v in SPEECHES.items()], "chosen": speech}
-    return {"available": True, "bye": False, "game": game, "recap": recap, "press": press, "meeting": meeting, "can_act": modes.runs_week(save)}
+    return {"available": True, "bye": False, "game": game, "recap": recap, "press": press, "meeting": meeting, "can_act": modes.runs_week(save) and not delegation.is_delegated(save, "media")}
 
 
 def answer(save, index, choice):
@@ -295,7 +295,7 @@ def answer(save, index, choice):
     quote = text.format(**q["facts"])
     share = tradeoffs.fresh(save.get("press_log"), tone)
     sat.setdefault("shares", {})[str(int(index))] = share               # le même ton, encore : il rapporte moins
-    memories.safe(pressroom.saturday_said, save, q, tone, tradeoffs.worn(fx, share), quote, game["week"], game["opponent"])
+    memories.safe(pressroom.saturday_said, save, q, tone, skill_tree.press_fx(save, tradeoffs.worn(fx, share)), quote, game["week"], game["opponent"])
     log = save.setdefault("press_log", [])
     log.append({"year": save["year"], "week": game["week"], "question": q["text"], "quote": quote, "tone": tone, "index": int(index), "by": pressroom.journalist(q.get("by"))["name"]})
     del log[:-20]
@@ -353,7 +353,7 @@ def settle(save, rows):
             continue
         q = questions[int(i)]
         tone, text, fx = TOPICS[q["topic"]]["a"][int(c)]
-        fx = tradeoffs.worn(fx, float((sat.get("shares") or {}).get(str(i), 1.0)))
+        fx = skill_tree.press_fx(save, tradeoffs.worn(fx, float((sat.get("shares") or {}).get(str(i), 1.0))))
         morale += fx.get("morale", 0.0)
         pop += tradeoffs.POP_SCALE * (pressroom.echo(save, q["by"], fx.get("pop", 0.0)) if q.get("by") else fx.get("pop", 0.0))
         if fx.get("promise") == "win" and review:

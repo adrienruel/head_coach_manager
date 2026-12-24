@@ -62,20 +62,12 @@ async function vStaff(){
     `<tr><td><b>${esc(r.label)}</b></td><td colspan="4" class="warn">Open position</td><td>${d.open?`<button class="btn primary" onclick="ST.role='${r.role}';SUBS.staff='hire';vStaff()">${d.market?"Search":"Hire"}</button>`:""}</td></tr>`}).join("");
   const team=`<div class="card"><h2>Staff — ${esc(d.team)}</h2><p class="muted">Staff payroll: <b>${money(d.payroll)}</b> / budget ${money(d.budget)}</p>
     <p class="muted">${d.open?"Fire a starter to free up his spot, then hire a free agent coach. The grade takes into account the coach's preferred position and role (head coach: everything except play calling and development; coordinator: play calling and gameplanning; position coach: development and teaching). A coach on your staff can hold a second role with a penalty.":esc(d.reason)}</p>
-    <table class="scores">${rows}</table>${ATTR_LEGEND}</div>${await rivalsCard()}${await skillsCard()}${await delegationCard()}${await assistantCard()}`;
+    <table class="scores">${rows}</table>${ATTR_LEGEND}</div>${await rivalsCard()}${await skillsCard()}${await assistantCard()}`;
   const hire=mk||(ST.role&&d.open);
   $("#main").innerHTML=hire?subNav("staff",[["team","👥 Your staff"],["hire","🔍 Hiring"]])+`<div class="sub" data-sub="team">${team}</div><div class="sub" data-sub="hire">${mk}<div id="cands"></div></div>`:team;
   if(hire)setSub("staff",SUBS.staff||(ST.role||mk?"hire":"team"));
   if(ST.role&&d.open)loadCandidates();
 }
-/* Tableau de délégation (Game/delegation.py) */
-async function delegationCard(){
-  let d;try{d=await api("/api/delegation")}catch(e){return ""}
-  const rows=d.rows.filter(r=>r.held).map(r=>`<tr><td>${esc(r.label)}</td><td class="muted">${esc(r.to)}</td><td>${r.available?`<label><input type="checkbox" ${r.delegated?"checked":""} onchange="delegate('${r.key}',this.checked)"> Delegate</label>`:`<span class="muted">${esc(r.note||"")}</span>`}</td></tr>`).join("");
-  if(!rows)return "";
-  return `<div class="card"><h2>Delegation</h2><p class="muted">Whatever you do not take, your staff decides: coordinators call their side, the AI head coach manages the game. You can also hand over your own tasks.</p><table class="scores">${rows}</table></div>`;
-}
-async function delegate(key,on){try{await api("/api/delegation_set",{key,delegated:on});toast(on?"Delegated":"Taken back");cache={};vStaff()}catch(e){toast(e.message,true);vStaff()}}
 /* GM adjoint: complète votre fiche de GM (négociation, échanges) ; recruté parmi les GM libres (Game/assistant_gm.py) */
 async function assistantCard(){
   let a;try{a=await api("/api/assistant_gm")}catch(e){return ""}

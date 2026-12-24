@@ -650,6 +650,9 @@ def trade_offers(save, max_per_player=3):
     """
     win = trade_windows.window(save["phase"], int(save.get("week", 0)))
     out = {"window": win, "block": [], "unsolicited": [], "league": list(reversed(save.get("ai_trades", [])[-8:]))}
+    from Game import modes
+    if modes.controls_gm(save) and not modes.handles(save, "trades"):                # offres confiées à votre GM IA : il les refuse, rien ne vous arrive
+        return out
     if not win["open"]:
         return out
     ctx = TradeContext(save)

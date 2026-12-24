@@ -22,7 +22,7 @@ async function vSetup(){
     html=homeBack("menu","Home")+`<div class="card"><h2>Settings</h2>${startSettings(templates)}</div>${eng}`;
   }else if(step==="mode"){
     html=homeBack("menu","Home")+`<div class="card"><h2>New game · game mode</h2><div class="teams">${MODES.map(m=>`<button class="${m.id===MODE?"sel":""}" onclick="MODE='${m.id}';vSetup()"><b>${esc(m.label)}</b><div class="muted fs12 fw4">${esc(m.detail||"")}</div></button>`).join("")}</div></div>
-      ${charCard()}<div class="card"><h2>Starting type</h2><div class="teams">
+      ${await verSetup()}${charCard()}<div class="card"><h2>Starting type</h2><div class="teams">
         <button class="${START==="league"?"sel":""}" onclick="START='league';vSetup()"><b>🏟️ League established</b><div class="muted fs12 fw4">The rosters exist (simulated league over 25 years): offseason, re-signings, 7-round draft.</div></button>
         <button class="${START==="initial"?"sel":""}" onclick="START='initial';vSetup()"><b>🧱 Initial Draft</b><div class="muted fs12 fw4">All teams with 0 players: 53-round snake draft, no trades, all picks to their team.</div></button></div></div>
       <div class="card"><h2>Starting settings</h2>${startSettings(templates)}</div>
@@ -128,14 +128,14 @@ const charPayload=()=>({name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.s
 async function newGame(team){
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
   if(!await uiConfirm(`Start with the ${team}?`))return;
-  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:charPayload()});
+  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:charPayload(),setup:verPayload()});
 }
 async function startScenario(id,team){
   if(MODE==="career"){toast("Scenarios are not available in Career Mode.",true);return}
   const wx=((HOME.scenarios||[]).find(y=>y.id===id)||{}).warning;
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
   if(!await uiConfirm(`Run this scenario with the ${team}? The current game is saved in the autosave.${wx?"\n\n"+wx:""}`))return;
-  startJob("/api/scenario_start",{id,team,mode:MODE,character:charPayload()});
+  startJob("/api/scenario_start",{id,team,mode:MODE,character:charPayload(),setup:verPayload()});
 }
 async function regenReady(){if(!await uiConfirm("Delete the ready offseason? The next part will recalculate the offseason from the starting league."))return;try{await api("/api/preset_regen",{});toast("Preset deleted");vSetup()}catch(e){toast(e.message,true)}}
 function presetTable(list){

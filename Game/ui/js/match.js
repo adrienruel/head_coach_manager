@@ -90,8 +90,11 @@ const blitzFor=p=>((LIVE&&LIVE.options&&LIVE.options.blitz)||[]).some(x=>x.id===
 const coverFor=p=>{const x=((LIVE&&LIVE.options&&LIVE.options.coverage)||[]).find(x=>x.id===LS.d_coverage);return x&&x.personnel&&x.personnel!==p?"cover_3":LS.d_coverage};
 let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",formation:"",motion:"",nh:null,press:false,show:false};
 /* deux façons de jouer : 2D action par action (cet écran), ou 3D en temps réel (gameday.js) */
-async function startLive(){
-  const mode=await GD.choose(modeOf()==="gm");if(!mode)return;
+/* le bouton NEXT un jour de match : jouer, ou laisser le staff */
+async function playOrSim(){return startLive(true)}
+async function startLive(sim){
+  const mode=await GD.choose(modeOf()==="gm",sim===true);if(!mode)return;
+  if(mode==="sim"){const s=await api("/api/season");return s.regular_done?simRound():simWeeks(1)}
   if(mode==="3d"&&R3D.ok!==true&&!await R3D.load()){toast("3D is not available in this browser: play in 2D instead.",true);return}
   try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{mode});LS.play=LS.custom=null;renderLive()}catch(e){toast(e.message,true)}
 }

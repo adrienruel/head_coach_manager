@@ -139,6 +139,32 @@ def pick(save, event_id, targets):
     return view(save)
 
 
+def auto_picks(save):
+    """Scouting confié à vos recruteurs : ils choisissent les cibles de l'étape, dans le budget, d'après votre tableau (sinon le classement des médias)."""
+    st = _fresh(save)
+    if st["stage"] >= len(EVENTS):
+        return []
+    event = EVENTS[st["stage"]]
+    if event["kind"] == "auto" or st["picks"].get(event["id"]):
+        return st["picks"].get(event["id"], [])
+    n, pool = int(budget(save, event) // max(1, event["cost"])), _pool(save)
+    elig = _eligible(event, pool).assign(score=lambda d: -d["rank"].astype(float))
+    import os
+    if os.path.exists("Draft/draftboards.csv"):
+        b = pd.read_csv("Draft/draftboards.csv", index_col=0)
+        b = b[b["Team"] == save["team"]].drop_duplicates("player_id").set_index("player_id")["Final Grade"]
+        elig["score"] = elig["player_id"].map(b).fillna(b.min() - 1 if len(b) else 0.0)
+    best = elig.sort_values("score", ascending=False)
+    if event["kind"] in ("player", "visit"):
+        out = best["player_id"].astype(str).head(n).tolist()
+    elif event["kind"] == "position":
+        out = best["position"].drop_duplicates().head(n).tolist()
+    else:
+        out = best.head(80)["college"].value_counts().index[:n].tolist()
+    st["picks"][event["id"]] = out
+    return out
+
+
 def _targets_to_players(event, targets, pool):
     if event["kind"] in ("player", "visit"):
         return list(targets)

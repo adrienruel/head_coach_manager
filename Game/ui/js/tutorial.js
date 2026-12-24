@@ -54,8 +54,11 @@ const TOURS={
   staff:{tab:"staff",name:"Staff",steps:[
     {find:()=>tutH("Staff —"),title:"Your coaching staff",text:"Head coach, coordinators and position coaches. The line at the top compares your staff payroll with your budget."},
     {find:()=>tutQ("table.scores"),title:"Reading a row",text:"Each row shows the coach, his rating, his attributes and his contract. An open position says so, and Hire or Search lets you fill it. Fire a coach to free his spot, then hire a free agent coach."},
-    {find:()=>tutH("Delegation"),title:"Delegation",text:"Whatever you do not take, your staff decides. You can also hand over your own tasks (play calling, game management, plans, weekly scouting) by ticking Delegate, and take them back any time."},
-    {find:()=>tutH("Assistant GM"),title:"Assistant GM",text:"Recruit an assistant GM among free agents to run the weekly prospect scouting while you do other things."}]},
+    {find:()=>tutH("Assistant GM"),title:"Assistant GM",text:"An assistant GM covers your weak spots: where he beats your own sheet, your negotiation and trading skills move toward his."}]},
+  profile:{tab:"profile",name:"My Profile",steps:[
+    {find:()=>tutQ(".profhead"),title:"Progress points",text:"Your salary and your season goals pay progress points. Spend them on your skills, or on the skill trees below."},
+    {find:()=>tutH("Skill trees"),title:"Skill trees",text:"Each special skill opens a tree. The last skill of a tree also takes an achievement. You will not get everything, so pick a style."},
+    {find:()=>tutH("Game version"),title:"Game version",text:"Hardcore leaves everything to you. Light plays a week in one click. Custom lets you choose, task by task, what your staff does for you. Change it whenever you like."}]},
   scouting:{tab:"scouting",name:"Opponent report",steps:[
     {find:()=>tutH("Scouting report"),title:"Opponent report",text:"Pick any team and season. The Next opponent button jumps to your next game. The report is built from games already played, so it fills up as the season goes."},
     {find:()=>tutH("Key points"),title:"Key points",text:"A short summary of the tendencies worth exploiting."},
@@ -99,7 +102,7 @@ const TOURS={
     {find:()=>tutP("Scouting:"),title:"Scouting the opponent",text:"Key points about the team you face. The Full report button opens the complete opponent report with their tendencies."},
     {find:()=>tutP("Decisions: focus of the week")||tutH("Decisions"),title:"Focus of the week",text:"Pick a few focuses on offense and defense. Each gives execution points to the plays and positions concerned, multiplied by the efficiency of your coordinators. The scouting advice below suggests focuses you can apply in one click."},
     {find:()=>tutP("Plays worked this week"),title:"Plays worked this week",text:"The plays your team rehearses this week, with their average mastery. The higher it is when you call them on Sunday, the better they work."},
-    {find:()=>tutB("startLive"),title:"Play it or simulate it",text:"Play live game puts you in charge of the calls. Simulate week lets your staff play it for you. You can delegate parts of the game from the Staff screen."}]},
+    {find:()=>tutB("startLive"),title:"Play it or simulate it",text:"Play live game puts you in charge of the calls. Simulate week lets your staff play it for you. You can leave parts of the game to your staff in My Profile, under Game version."}]},
   live:{tab:"season",name:"Live game",manual:true,steps:[
     {find:()=>tutQ(".card"),title:"The scoreboard",text:"Score, quarter and clock, timeouts left, down and distance, and the field: the blue dot is the ball and the yellow line is the first down. Touchdowns and turnovers shift the momentum, which affects morale."},
     {find:()=>tutQ(".csheet"),title:"Call the play",text:"This is your play calling sheet. The box for the current situation is on top: one click calls the play. Turn the sheet over (All plays) to search your whole playbook. The more your players know a play, the better it works. On defense you choose the front, coverage and pressure."},
