@@ -159,14 +159,27 @@ def _weights_by_position(weights_df):
 
 def compute_grades(df, weights_by_pos):
     """Grade pondéré de chaque ligne de df (ratings ou potentiels)."""
-    grades = pd.Series(np.nan, index=df.index)
+    out, position = np.full(len(df), np.nan), df['position'].to_numpy(dtype=object)
     for pos, w in weights_by_pos.items():
-        mask = df['position'] == pos
-        if mask.any():
+        rows = np.flatnonzero(position == pos)
+        if len(rows):
             cols = [c for c in w.index if c in df.columns]
             ww = w[cols]
-            grades[mask] = (df.loc[mask, cols] * ww).sum(axis=1) / ww.sum()
-    return grades
+            out[rows] = _weighted_sum(df[cols].to_numpy(dtype=float)[rows] * ww.to_numpy(dtype=float)) / ww.sum()
+    return pd.Series(out, index=df.index)
+
+
+def _weighted_sum(points):
+    """Somme de chaque ligne, une valeur absente comptant pour rien : au dernier chiffre près celle de DataFrame.sum(axis=1), sans construire de DataFrame."""
+    missing = np.isnan(points)
+    absent = bool(missing.any())
+    points = np.ascontiguousarray(np.where(missing, 0.0, points))
+    if len(points) == 1 or absent:                       # joueur seul ou valeurs absentes : pandas additionne ligne par ligne
+        return points.sum(axis=1)
+    total = points[:, 0].copy() if points.shape[1] else np.zeros(len(points))
+    for j in range(1, points.shape[1]):                  # sinon colonne après colonne
+        total += points[:, j]
+    return total
 
 
 _BALANCED = {"table": None, "rows": {}}

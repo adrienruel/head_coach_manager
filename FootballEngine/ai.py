@@ -451,11 +451,15 @@ class OffenseAI:
         refait son plan chaque semaine, le Power Run garde son identité) et de la qualité de lecture du coordinateur."""
         if not self.plan or not self.plan.offense:
             return 1.0
-        gain = self.scheme.get("plan_adapt", 0.4) * self.plan.quality_off
-        m = 1.0
-        for f in self.plan.offense:
-            if GP.play_in_focus(f, play_id):
-                m *= 1.0 + gain * self.plan.w(f)
+        memo = self._memo("plan", self.plan, self.scheme)
+        m = memo.get(play_id)
+        if m is None or "custom" in play_id:                    # un jeu créé par le joueur peut changer en cours de partie
+            gain = self.scheme.get("plan_adapt", 0.4) * self.plan.quality_off
+            m = 1.0
+            for f in self.plan.offense:
+                if GP.play_in_focus(f, play_id):
+                    m *= 1.0 + gain * self.plan.w(f)
+            memo[play_id] = m
         return m
 
     def _motion(self, kind: str, personnel: str, formation: str, s: State, tend: Tendencies, opp_name: str, opp_dc: Coach) -> Optional[str]:

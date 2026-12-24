@@ -314,15 +314,14 @@ def ai_extension_candidates(players, status, rng, weekly_probability=0.10):
     Joueurs d'équipes IA (en dernière année, ne refusant pas) qui prolongent cette semaine.
     players : DataFrame (player_id, years, starter, age).
     """
-    st = status.set_index("player_id")
+    known = dict(zip(status["player_id"], zip(status["refuses_extension"].tolist(), status["injured_weeks"].tolist())))
     out = []
-    for _, p in players.iterrows():
-        pid = p["player_id"]
-        if int(p["years"]) != 1 or pid not in st.index or bool(st.loc[pid, "refuses_extension"]):
+    for pid, years, starter in zip(players["player_id"].tolist(), players["years"].tolist(), players["starter"].tolist()):
+        if int(years) != 1 or pid not in known or bool(known[pid][0]):
             continue
-        if st.loc[pid, "injured_weeks"] > 0:
+        if known[pid][1] > 0:
             continue
-        prob = weekly_probability * (1.5 if p["starter"] else 0.5)
+        prob = weekly_probability * (1.5 if starter else 0.5)
         if rng.random() < prob:
             out.append(pid)
     return out

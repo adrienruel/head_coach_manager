@@ -19,13 +19,15 @@ MAX_BYTES = 40_000_000          # on ne garde pas les très gros fichiers
 FRESH_NS = 20_000_000
 _COW = int(pd.__version__.split(".")[0]) >= 3          # pandas 3 : la copie est différée jusqu'à la première écriture (copy-on-write), donc presque gratuite
 _CACHE: "OrderedDict[tuple, pd.DataFrame]" = OrderedDict()
+_GAMES: "OrderedDict[tuple, pd.DataFrame]" = OrderedDict()
+MAX_GAMES = 20
 _STATS = {"hits": 0, "misses": 0}
 _original_read_csv = pd.read_csv
 _original_to_csv = pd.DataFrame.to_csv
 
 
 def _key(path, kwargs):
-    if not isinstance(path, (str, os.PathLike)) or not str(path).endswith(".csv") or "GameLogs" in str(path):
+    if not isinstance(path, (str, os.PathLike)) or not str(path).endswith(".csv") or "GameLogs" in str(path) and not str(path).endswith("_player_stats.csv"):
         return None
     try:
         items = tuple(sorted((k, repr(v)) for k, v in kwargs.items()))
@@ -40,26 +42,34 @@ def _key(path, kwargs):
 
 
 def read_csv(path, *args, **kwargs):
+    wanted = kwargs.get("usecols")
+    if callable(wanted) and not args:                             # choix des colonnes par une fonction : la table entière, elle, peut venir du cache
+        rest = {k: v for k, v in kwargs.items() if k != "usecols"}
+        if _key(path, rest) is not None:
+            df = read_csv(path, **rest)
+            return df[[c for c in df.columns if wanted(c)]]
     key = _key(path, kwargs) if not args else None
     if key is None:
         return _original_read_csv(path, *args, **kwargs)
-    hit = _CACHE.get(key)
+    cache = _GAMES if "GameLogs" in key[0] else _CACHE            # les 16 matchs de la semaine, relus par les statistiques puis les souvenirs, sans chasser les tables du jeu
+    hit = cache.get(key)
     if hit is not None:
-        _CACHE.move_to_end(key)
+        cache.move_to_end(key)
         _STATS["hits"] += 1
         return hit.copy(deep=not _COW)
     _STATS["misses"] += 1
     df = _original_read_csv(path, **kwargs)
-    _CACHE[key] = df.copy(deep=not _COW)
-    while len(_CACHE) > MAX_ENTRIES:
-        _CACHE.popitem(last=False)
+    cache[key] = df.copy(deep=not _COW)
+    while len(cache) > (MAX_GAMES if cache is _GAMES else MAX_ENTRIES):
+        cache.popitem(last=False)
     return df
 
 
 def _drop(path):
     target = os.path.abspath(str(path))
-    for key in [k for k in _CACHE if k[0] == target]:
-        del _CACHE[key]
+    for cache in (_CACHE, _GAMES):
+        for key in [k for k in cache if k[0] == target]:
+            del cache[key]
 
 
 def _columns(df):
@@ -78,10 +88,55 @@ def _columns(df):
     return out
 
 
+_TEXT: "OrderedDict[tuple, list]" = OrderedDict()          # colonnes déjà mises en texte : d'une écriture à l'autre, presque toutes les colonnes d'une table sont les mêmes
+MAX_TEXT = 400
+_SPECIAL = ('"', "\n", "\r")
+
+
+def _text_columns(df):
+    """Chaque colonne en textes prêts à écrire, ou None si une colonne demande le module csv (guillemets, retours à la ligne) ou pandas."""
+    out, keep = [], len(df) >= 200
+    for i in range(df.shape[1]):
+        a = df.iloc[:, i].to_numpy() if isinstance(df.dtypes.iloc[i], np.dtype) else None
+        if a is None or a.dtype.kind not in "iubfO" or (a.dtype.kind == "f" and a.dtype != np.float64):
+            return None
+        kind = a.dtype.kind
+        key = (a.dtype.str, a.tobytes()) if keep and kind != "O" else None
+        text = _TEXT.get(key) if key is not None else None
+        if text is not None:
+            _TEXT.move_to_end(key)
+        else:
+            values = a.tolist()
+            text = list(map(repr if kind == "f" else str, values))
+            if kind in "fO":
+                missing = pd.isna(a)
+                if missing.any():
+                    text = ["" if m else t for m, t in zip(missing.tolist(), text)]
+            if kind == "O":
+                joined = "\0".join(text)
+                if any(c in joined for c in _SPECIAL):
+                    return None
+                if "," in joined:
+                    text = [f'"{t}"' if "," in t else t for t in text]
+            if key is not None:
+                _TEXT[key] = text
+                while len(_TEXT) > MAX_TEXT:
+                    _TEXT.popitem(last=False)
+        out.append(text)
+    return out
+
+
 def _write_fast(df, path):
-    """Le même fichier que DataFrame.to_csv(path, index=False), à l'octet près, en moitié moins de temps. False : à écrire par pandas."""
+    """Le même fichier que DataFrame.to_csv(path, index=False), à l'octet près, bien plus vite. False : à écrire par pandas."""
     if not df.shape[1] or df.columns.nlevels > 1 or not all(type(c) is str for c in df.columns):
         return False
+    if df.shape[1] > 1 and not any(c in name for name in df.columns for c in _SPECIAL + (",",)):
+        columns = _text_columns(df)
+        if columns is not None:
+            lines = [",".join(df.columns), *map(",".join, zip(*columns)), ""]
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(os.linesep.join(lines))
+            return True
     columns = _columns(df)
     if columns is None:
         return False
@@ -116,6 +171,7 @@ def uninstall():
     pd.read_csv = _original_read_csv
     pd.DataFrame.to_csv = _original_to_csv
     _CACHE.clear()
+    _GAMES.clear()
 
 
 def stats():

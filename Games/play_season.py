@@ -1,5 +1,6 @@
 import MatchEngine.match_engine as match_engine
 import ast
+import contextlib
 import os
 import time
 
@@ -12,13 +13,16 @@ from typing import Tuple
 # FONCTION HELPER POUR PARALLÉLISATION
 # ========================================
 
-def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_playoff: bool = False, preseason: int = 0) -> Tuple[str, str, int, int]:
+def _simulate_single_game(home: str, away: str, year: str, game_id: str, is_playoff: bool = False, preseason: int = 0, known=None) -> Tuple[str, str, int, int]:
     """
-    Simule un seul match et retourne le résultat
+    Simule un seul match et retourne le résultat (`known` : FootballEngine.knowledge.written_mastery du processus principal)
     Fonction helper pour la parallélisation.
     Un match qui plante est rejoué (3 essais, courte pause : une panne de mémoire passagère n'est pas une erreur de jeu) ; s'il plante toujours, l'erreur remonte (avant : 0-0 silencieux, compté comme un nul
     en saison régulière et qualifiant l'équipe à l'extérieur en playoffs).
     """
+    if known:
+        from FootballEngine import knowledge
+        knowledge.trust_mastery(known)
     last_error = None
     for attempt in range(3):
         try:
@@ -224,6 +228,9 @@ def compute_playoffs_seeding(year):
 # PLAYOFFS
 # ========================================
 
+MATCH_POOL = {"pool": None, "workers": None}          # réglé par Game/season.sim_playoffs : processus de match déjà ouverts, ou nombre à ouvrir
+
+
 def play_wildcard_round(year, parallel=True, max_workers=None):
     """
     Simule le Wild Card round
@@ -251,7 +258,7 @@ def play_wildcard_round(year, parallel=True, max_workers=None):
         # Version parallélisée
         print(f"\n🏈 Wild Card Round - {len(wildcard_matches)} games")
         
-        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+        with contextlib.nullcontext(MATCH_POOL["pool"]) if MATCH_POOL["pool"] is not None else ProcessPoolExecutor(max_workers=max_workers or MATCH_POOL["workers"]) as executor:
             futures = {
                 executor.submit(
                     _simulate_single_game,

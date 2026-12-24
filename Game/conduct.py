@@ -20,6 +20,7 @@ Trouble_Averse / Neutral / Troublemaker_Risk_Taker, voir draft_penalty).
 Les suspensions sont dans Players/suspensions.csv (matchs restants) et l'historique dans Players/conduct_log.csv ; un joueur suspendu ne joue pas
 (Game/season._write_game_roster).
 """
+import functools
 import hashlib
 import os
 import random
@@ -59,14 +60,19 @@ SUSPENSION_SHARE = {1: 0.60, 2: 0.80, 3: 0.95}     # part des incidents « à ma
 
 
 # ----------------------------------------------------------------------------- niveau (trait caché)
+@functools.lru_cache(maxsize=50_000)
+def _drawn_level(player_id) -> int:
+    h = int(hashlib.sha1(f"character-{player_id}".encode()).hexdigest()[:12], 16)
+    r = random.Random(h).random()
+    return next(level for limit, level in LEVEL_SHARE if r < limit)
+
+
 def character_level(player_id) -> int:
     """0 (sans histoire) à 3 (Major) ; stable pour un identifiant."""
     fixed = knowledge.fixed_trait(player_id, "character")                       # personnage emblématique : caractère écrit sur sa fiche
     if fixed is not None:
         return int(fixed)
-    h = int(hashlib.sha1(f"character-{player_id}".encode()).hexdigest()[:12], 16)
-    r = random.Random(h).random()
-    return next(level for limit, level in LEVEL_SHARE if r < limit)
+    return _drawn_level(str(player_id))
 
 
 def level_info(level):

@@ -102,14 +102,17 @@ def perceived_values(position, pos_df, pot, weights, scouts, attribute_cat, z_by
     return grade, potential_gain
 
 
-_WEIGHTS = {"table": None, "rows": {}}
+_WEIGHTS = {"table": None, "engine": None, "rows": {}}
 
 
 def team_weights(position, player_philo, player_weights, columns, fit=0.0):
     """Pondérations normalisées de l'équipe pour un poste (selon sa philosophie) ; `fit` : part du jugement qui suit le moteur de match (Teams/engine_fit.py)."""
     pos_philo = player_philo[position].values[0] if position in player_philo.columns else "Balanced"
-    if _WEIGHTS["table"] is not player_weights:
-        _WEIGHTS.update(table=player_weights, rows={})
+    from Teams import engine_fit
+    engine = engine_fit.engine_weights() if fit > 0 else _WEIGHTS["engine"]
+    if _WEIGHTS["table"] is not player_weights or _WEIGHTS["engine"] is not engine:          # même table relue du disque : ce qui est calculé reste bon (trois évaluations de la ligue par intersaison)
+        same = _WEIGHTS["table"] is not None and _WEIGHTS["engine"] is engine and _WEIGHTS["table"].equals(player_weights)
+        _WEIGHTS.update(table=player_weights, engine=engine, rows=_WEIGHTS["rows"] if same and len(_WEIGHTS["rows"]) < 5000 else {})
     key = (position, pos_philo, float(fit), getattr(fit, "sigma", 0.0), getattr(fit, "key", ""), tuple(columns))          # chaque GM a ses propres erreurs de lecture (engine_fit.Eye)
     if key not in _WEIGHTS["rows"]:
         _WEIGHTS["rows"][key] = _team_weights(position, pos_philo, player_weights, columns, fit)

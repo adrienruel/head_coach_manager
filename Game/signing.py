@@ -26,6 +26,9 @@ def _clip01(x):
 
 def injury_risk(durability, age, fragility=1.0, injured_weeks=0.0, injury_total=0.0, wear=0.0):
     """Risque de blessure d'un joueur, 0 (solide) à 1 (très exposé). Les paramètres peuvent être des tableaux."""
+    if type(durability) is float and type(age) in (int, float) and type(injured_weeks) is float and (fragility, injury_total, wear) == (1.0, 0.0, 0.0) and durability == durability and injured_weeks == injured_weeks:
+        clip = lambda x: 0.0 if x < 0.0 else 1.0 if x > 1.0 else x            # noqa: E731    un seul joueur (échanges) : le même calcul sans tableaux
+        return clip(0.30 * 0.0 + 0.25 * clip((75.0 - durability) / 45.0) + 0.15 * 0.0 + 0.15 * clip(injured_weeks / 16.0) + 0.10 * 0.0 + 0.05 * clip((age - 29.0) / 8.0))
     body = _clip01((np.asarray(fragility, dtype=float) - 1.0) / 1.5)                 # zones du corps abîmées : même échelle que knowledge.fragility
     dura = _clip01((75.0 - np.asarray(durability, dtype=float)) / 45.0)
     history = _clip01(np.asarray(injury_total, dtype=float) / 40.0)
