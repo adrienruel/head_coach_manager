@@ -25,7 +25,7 @@ function facRow(c){
     const say=c.kind==="outbid"?`The <b>${esc(c.rival.team)}</b> offer ${deal(c.rival)}.${c.others?` ${c.others} other team${c.others>1?"s are":" is"} still in.`:""} You offered ${deal(c.bid)}.`
       :`Nobody met his price, and your ${money(c.bid.salary)} is too low. He would sign now for <b>${money(need)}</b> a year with your terms. If you pass, he lowers his price next week, for everyone.`;
     body=`${log}<p class="my4">${say}</p>
-      ${c.read?`<p class="muted my4">Your staff thinks they ${esc(c.read)}. It is not always right.</p>`:""}
+      ${c.stop?`<p class="good my4">🕶️ Your inside man: the ${esc(c.rival.team)} will stop somewhere around ${money(c.stop)} a year, on their terms.</p>`:c.read?`<p class="muted my4">Your staff thinks they ${esc(c.read)}. It is not always right.</p>`:""}
       <div class="row facline"><input id="cs_${id}" type="number" step="0.1" min="1" value="${(typed/1e6).toFixed(2)}" aria-label="Salary, M$ per year" oninput="facHint('${id}')"><span class="muted">M$/yr</span>
         <input id="cy_${id}" class="small" type="number" min="1" max="5" value="${y}" aria-label="Years" oninput="facHint('${id}')"><span class="muted">yrs</span>
         <input id="cg_${id}" class="small" type="number" min="0" max="90" step="5" value="${Math.round(g*100)}" aria-label="Guaranteed %" oninput="facHint('${id}')"><span class="muted">% guar.</span>

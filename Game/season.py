@@ -230,7 +230,8 @@ def _set_owner_objective(save):
     pct = float(strength.get(save.get("team_index"), 0.5)) if save.get("team_index") is not None else 0.5
     from Game import scenarios
     from Game import hype, memories
-    save["owner_expected"] = scenarios.owner_expected(save, career.expected_wins(pct) + (memories.safe(hype.expected_bonus, save) or 0.0))      # un rookie très attendu : on en veut un peu plus
+    from Game import skill_tree
+    save["owner_expected"] = scenarios.owner_expected(save, career.expected_wins(pct) + (memories.safe(hype.expected_bonus, save) or 0.0) + skill_tree.expected_bonus(save))      # un rookie très attendu : on en veut un peu plus
     from Game import goals
     memories.safe(goals.set_season, save, save["owner_expected"])
     if save.get("career_mode"):                                   # mode Carrière : objectifs personnels du coordinateur
@@ -782,6 +783,9 @@ def sim_playoffs(save, progress, one_round=False):
             break
         key, label, games = nxt
         progress(f"Playoffs: {label}...")
+        from Game import memories, skill_tree
+        if key == "wildcard" and save.get("team") and _team_playoff_seed(year, save["team"]):
+            memories.safe(skill_tree.on_playoffs, save)                          # January Voice : le vestiaire se lève avec vous
         _write_game_roster(set())                        # les blessés et suspendus ne jouent pas (la liste ne bougeait plus depuis la fin de la saison régulière)
         rounds[key](year)
         rows = pd.read_csv(f"Games/{year}/{results[key]}.csv")
@@ -900,6 +904,11 @@ def play_season(save, progress):
     while not save.get("regular_done"):       # une simulation groupée s'arrête avant la dernière fenêtre d'échanges : on enchaîne
         sim_weeks(save, "regular", progress)
     sim_playoffs(save, progress)
+
+
+def _team_playoff_seed(year, team):
+    path = f"Games/{year}/playoffs_seeding.csv"
+    return os.path.exists(path) and team in set(pd.read_csv(path)["Team"])
 
 
 def _team_playoff_stage(year, team):

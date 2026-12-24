@@ -17,7 +17,7 @@ import numpy as np
 
 from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
-from Game import farewell, franchise_hof, moments, rivalries, special_skills, weekly_report, record_watch, reviews, assistant_gm, delegation, career_points, goals, job_market, deadline_day, engine, offseason_calendar, sim_to
+from Game import farewell, franchise_hof, moments, rivalries, special_skills, skill_tree, weekly_report, record_watch, reviews, assistant_gm, delegation, career_points, goals, job_market, deadline_day, engine, offseason_calendar, sim_to
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
@@ -70,6 +70,7 @@ GET = {
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
     "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True)), "ceremonies": farewell.enabled(s), "prime_time": bool(s.get("prime_time", True)), "rivalries": rivalries.enabled(s), "pressroom": bool(s.get("pressroom", True)), "rituals": bool(s.get("rituals", True)), "owner_whim": bool(s.get("owner_whim", True)), "weekly_report": weekly_report.enabled(s), "record_watch": record_watch.enabled(s), "season_goals": goals.enabled(s), "bidding_calls": bool(s.get("bidding_calls", True))},
+    "/api/skill_tree": lambda s, q: skill_tree_view(s),
     "/api/skills": lambda s, q: special_skills.view(s),
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/news": lambda s, q: __import__("Game.news", fromlist=["view"]).view(s),
@@ -222,6 +223,15 @@ def set_ceremonies(on):
     save["ceremonies"] = bool(on)
     engine.write_save(save)
     return {"ceremonies": save["ceremonies"]}
+
+
+def skill_tree_view(save):
+    """Arbres de compétences ; au premier passage d'une ancienne partie, les compétences d'expérience pas encore choisies sont rendues en points."""
+    back = skill_tree.migrate(save) if save.get("team") and not (save.get("skills") or {}).get("tree") else 0
+    if (save.get("skills") or {}).get("tree") and save.get("team"):
+        if back:
+            engine.write_save(save)
+    return {**skill_tree.view(save), "refund": back}
 
 
 def set_flag(name, on):
@@ -498,7 +508,7 @@ POST = {
     "/api/farewell_job": lambda s, b: farewell.offer_job(s, b.get("coach_id")),
     "/api/franchise_vote": lambda s, b: franchise_hof.vote(s, b.get("id")),
     "/api/special_skills": lambda s, b: set_special_skills(b.get("on")),
-    "/api/skill_learn": lambda s, b: special_skills.choose(s, b.get("role"), b.get("skill")),
+    "/api/skill_learn": lambda s, b: skill_tree.buy(s, b.get("skill"), b.get("role")),
     "/api/skill_use": lambda s, b: special_skills.use(s, b.get("skill"), b.get("player_id"), b.get("choice")),
     "/api/nickname": lambda s, b: rename_player(s, b.get("player_id"), b.get("nickname")),
     "/api/legends": lambda s, b: set_legends(b.get("on")),

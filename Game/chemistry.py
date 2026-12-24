@@ -265,6 +265,10 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
     t_ser = team_of
     margin_v = t_ser.map(margin)
     delta = (np.clip(margin_v / 14.0, -1.5, 1.5) * 3.0).fillna(0.0)                       # victoire ou défaite
+    from Game import skill_tree
+    after_loss, after_win = skill_tree.result_shares(save)                                # votre coach a la mémoire courte (arbre Leader of Men)
+    if after_loss != 1.0:
+        delta = delta * np.where(t_ser == save.get("team"), np.where(delta < 0, after_loss, after_win), 1.0)
     if stakes:                                                                            # match contre le rival du head coach (Game/rivalries.py)
         delta = delta * t_ser.map(stakes).fillna(1.0)
     delta = delta + (production - 50.0) * 0.05                                          # sa propre forme

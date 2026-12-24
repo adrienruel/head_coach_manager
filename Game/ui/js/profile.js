@@ -22,7 +22,7 @@ async function vProfile(){
       return `<tr><td><b>${esc(name(a.attribute))}</b><span class="muted fs12">${esc(does(a.attribute))}</span></td><td><div class="capbar"><i style="width:${a.value}%"></i></div></td><td class="num"><b>${a.value}</b></td>
         <td class="num">${a.cost==null?`<span class="muted">Max</span>`:`<button class="btn ${can?"primary":""}" ${can?"":"disabled"} onclick="spendPoint('${key}','${a.attribute}')" aria-label="Raise ${esc(name(a.attribute))} by 1 for ${a.cost} points">+1 · ${a.cost} pt${a.cost>1?"s":""}</button>`}</td></tr>`}).join("")}</table></div>`;
   const pay=(d.salary.coach||0)+(d.salary.gm||0);
-  const log=d.log.slice().reverse().map(l=>`<tr><td>${l.year}</td><td>${l.spent?`${esc(ATTR_LONG[l.attribute]||GM_LONG[l.attribute]||l.attribute)} raised to ${l.value}`:l.palier==="goals"?`Season goals: ${l.met} of ${l.of} met`:l.palier==="regular"?"Salary, end of the regular season":"Salary, end of the playoffs"}</td><td class="num ${l.spent?"bad":"good"}">${l.spent?"−"+l.spent:"+"+pts(l.points)}</td></tr>`).join("");
+  const log=d.log.slice().reverse().map(l=>`<tr><td>${l.year}</td><td>${l.skill?`Learned ${esc(l.skill)}`:l.spent?`${esc(ATTR_LONG[l.attribute]||GM_LONG[l.attribute]||l.attribute)} raised to ${l.value}`:l.palier==="goals"?`Season goals: ${l.met} of ${l.of} met`:l.palier==="regular"?"Salary, end of the regular season":"Salary, end of the playoffs"}</td><td class="num ${l.spent?"bad":"good"}">${l.spent?"−"+l.spent:"+"+pts(l.points)}</td></tr>`).join("");
   const has=Object.keys(d.sheets).length;
   $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">${esc(d.name||"Your profile")}</h2><span class="muted">${esc(d.team||"")}${tr&&tr.years_left!=null?tr.years_left>0?` · contract: ${tr.years_left} year${tr.years_left>1?"s":""} left`:" · last year of your contract":""}</span></div>
       <div class="profhead"><div><b class="big">${pts(d.banked)}</b><span class="muted">progress points to spend</span></div>
@@ -30,7 +30,7 @@ async function vProfile(){
         <div><b class="big">up to +3</b><span class="muted">points for each season goal you meet</span></div></div>
       <p class="muted mb0">You improve with experience: your salary pays points at the end of the regular season and after the playoffs, and your goals add more. A better contract means faster progress. The higher the skill, the more a point costs.</p></div>
     ${has?`<div class="grid2">${sheet("coach","🧢 Coach",a=>ATTR_LONG[a]||a,a=>ATTR_DOES[a]||"")}${sheet("gm","💼 GM",a=>GM_LONG[a].split(":")[0],a=>{const t=GM_LONG[a].split(": ")[1];return t[0].toUpperCase()+t.slice(1)})}</div>`:`<div class="card muted">You did not create a character in this game, so there is nothing to improve here.</div>`}
-    ${await skillsCard("mine")}
+    ${await treeCard()}
     ${log?`<div class="card"><h2>Your points</h2><table class="scores">${log}</table></div>`:""}`;
 }
 async function spendPoint(sheet,attribute){

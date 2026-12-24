@@ -74,7 +74,9 @@ def roster_view(save):
     from Game import guarantees
     table = guarantees.stored()
     mine["guarantee"] = [round(guarantees.pct_for(pid, float(sal or 0), int(a), save["year"], table), 2) for pid, sal, a in zip(mine["player_id"], mine["salary"], mine["age"])]
-    mine["dead_if_cut"] = [guarantees.dead_cap(float(sal or 0), int(c), g, save["year"]) for sal, c, g in zip(mine["salary"], mine["contract"], mine["guarantee"])]
+    from Game import skill_tree
+    kept = skill_tree.WIZARD if skill_tree.owns(save, "cap_wizard") else 1.0
+    mine["dead_if_cut"] = [kept * guarantees.dead_cap(float(sal or 0), int(c), g, save["year"]) for sal, c, g in zip(mine["salary"], mine["contract"], mine["guarantee"])]
     keep += ["guarantee", "dead_if_cut", "flag"]
     mine = mine[keep].round({"grade": 1, "potential": 1, "final": 1})
     order = {p: i for i, p in enumerate(POSITIONS)}
@@ -257,7 +259,8 @@ def player_detail(save, player_id):
 
 def release_player(save, player_id):
     """Coupe un joueur de votre effectif. Retourne la masse salariale morte laissée à votre charge."""
-    dead = release_contract(save["team_index"], player_id, save["year"])
+    from Game import skill_tree
+    dead = release_contract(save["team_index"], player_id, save["year"], skill_tree.WIZARD if skill_tree.owns(save, "cap_wizard") else 1.0)
     return {"ok": True, "dead_cap": dead, "claimed_by": _waiver_claim(save, player_id)}
 
 

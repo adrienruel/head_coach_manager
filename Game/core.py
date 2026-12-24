@@ -206,10 +206,10 @@ def purge_orphan_contracts():
     return int((~keep).sum())
 
 
-def release_contract(team_index, player_id, year):
+def release_contract(team_index, player_id, year, share=1.0):
     """
     Coupe un joueur : il quitte l'effectif et son contrat est remplacé par de la masse salariale morte (voir economy.dead_cap).
-    Retourne le montant de masse salariale morte.
+    Retourne le montant de masse salariale morte. `share` : part qui reste due (arbre de compétences du GM, Game/skill_tree.py).
     """
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
@@ -226,6 +226,7 @@ def release_contract(team_index, player_id, year):
     except OSError:
         age = 27
     dead = guarantees.dead_cap(salary, years, guarantees.pct_for(player_id, salary, age, year), year)
+    dead = int(round(dead * share, -3))
     guarantees.drop(player_id)
     rt[~mine].to_csv("Rosters/roster_table.csv", index=False)
     ct = ct[~((ct["Team"] == team_index) & (ct["Player"] == player_id))]

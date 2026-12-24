@@ -5,17 +5,18 @@ Compétences spéciales du head coach et du GM (Specs/spec_personnages_vivants.m
               Leader of Men   relever un vestiaire au plus bas, une fois par saison
               Teacher         prendre un rookie à part : il apprend plus vite, le reste de l'équipe perd une séance de jeux
               Iron Fist       permanent : moins d'incidents, les plus sensibles y perdent du moral
-  GM          Smooth Talker   convaincre un joueur attiré par l'argent avec une promesse ; elle se juge en fin de saison
+  Les deux    Smooth Talker   permanent : ce que vos mots vous coûtent devant la presse baisse d'un tiers
+  GM          Closer          convaincre un joueur attiré par l'argent avec une promesse ; elle se juge en fin de saison
               Investigator    faire enquêter sur un joueur ; la réponse est parfois fausse
               Shark           permanent : de meilleurs termes en échange, que chaque échange conclu use pour la saison
 
-Vos compétences sont dans la sauvegarde : save["skills"] = {"hc": [...], "gm": [...], "xp": {...}}. Une à la création, d'autres avec l'expérience, trois au plus.
+Chacune est la racine d'un arbre (Game/skill_tree.py) : les autres et leurs branches s'achètent avec les points de progression.
+Vos compétences sont dans la sauvegarde : save["skills"] = {"hc": [...], "gm": [...], "nodes": [...]}. Une à la création.
 Les coachs et GM de l'IA en ont aussi, tirées de leur identifiant et de leurs attributs (rien à stocker, donc valable dans les parties en cours) ; leurs effets sont automatiques.
 Le code décide de tout ; les répliques ne sont que des mots. Se désactive : save["special_skills"] = False (Season > Settings), ou SKILLS=off.
 """
 import hashlib
 import os
-import random
 
 import pandas as pd
 
@@ -26,14 +27,12 @@ SKILLS = {
     "leader": {"role": "hc", "name": "Leader of Men", "icon": "🔥", "text": "Lift a locker room that has hit bottom.", "limit": "Once per season, only when morale is low."},
     "teacher": {"role": "hc", "name": "Teacher", "icon": "📘", "text": "Take a rookie aside: he learns the playbook much faster.", "limit": "Once per week. The rest of the team loses one playbook session."},
     "iron_fist": {"role": "hc", "name": "Iron Fist", "icon": "✊", "text": "Always on: fewer incidents in your locker room.", "limit": "Sensitive players lose a little morale every week."},
-    "smooth_talker": {"role": "gm", "name": "Smooth Talker", "icon": "🎙️", "text": "Win over a player who follows the money without paying more.", "limit": "Three talks per season. You make a promise, and he will hold you to it."},
+    "silver_tongue": {"role": "any", "name": "Smooth Talker", "icon": "🎙️", "text": "Always on: what your words cost you in front of the press drops by a third.", "limit": "The fans, the owner and your players still hear everything."},
+    "smooth_talker": {"role": "gm", "name": "Closer", "icon": "🤝", "text": "Win over a player who follows the money without paying more.", "limit": "Three talks per season. You make a promise, and he will hold you to it."},
     "investigator": {"role": "gm", "name": "Investigator", "icon": "🕵️", "text": "Have someone look into a player's character, or how sincere he is.", "limit": "Three times per season. The answer is sometimes wrong."},
     "shark": {"role": "gm", "name": "Shark", "icon": "🦈", "text": "Always on: better terms in trades.", "limit": "Every trade you close makes the other GMs warier until next season."},
 }
 ROLE_LABEL = {"hc": "Head coach", "gm": "GM"}
-MAX_SKILLS = 3
-XP_SLOTS = (0, 3, 7)                                # expérience qui ouvre la 1re, la 2e, la 3e compétence : une saison = 1, un titre = 2 de plus
-TITLE_XP = 2
 
 # grand frère
 TALK = {"listen": ("Listen to him", "Close the door and let him talk"), "firm": ("Set him straight", "Tell him what happens next time"),
@@ -143,8 +142,9 @@ def mine(save):
     """Vos compétences actives (celles des rôles que vous tenez en ce moment)."""
     if not enabled(save):
         return []
-    sk = save.get("skills") or {}
-    return [k for r in roles(save) for k in sk.get(r, []) if k in SKILLS]
+    sk, held = save.get("skills") or {}, roles(save)
+    own = [k for r in held for k in sk.get(r, []) if k in SKILLS]
+    return own + [k for k in {*sk.get("hc", []), *sk.get("gm", [])} - set(own) if held and SKILLS.get(k, {}).get("role") == "any"]          # celle des deux rôles vous suit de l'un à l'autre
 
 
 def has(save, skill):
@@ -158,15 +158,11 @@ def ai_has(save, team, skill):
     return team != (save or {}).get("team") or SKILLS[skill]["role"] not in roles(save)
 
 
-def slots(save, role):
-    xp = ((save.get("skills") or {}).get("xp") or {}).get(role, 0)
-    return sum(xp >= need for need in XP_SLOTS)
-
-
 def choices(save, role):
-    """Compétences que vous pouvez apprendre maintenant dans ce rôle."""
-    own = (save.get("skills") or {}).get(role, [])
-    return [k for k, s in SKILLS.items() if s["role"] == role and k not in own] if len(own) < min(MAX_SKILLS, slots(save, role)) else []
+    """Compétences (racines d'arbres) qu'il vous reste à apprendre dans ce rôle."""
+    sk = save.get("skills") or {}
+    own = {*sk.get("hc", []), *sk.get("gm", [])}
+    return [k for k, s in SKILLS.items() if s["role"] in (role, "any") and k not in own] if role in roles(save) else []
 
 
 def at_creation(mode_has, picked):
@@ -175,19 +171,11 @@ def at_creation(mode_has, picked):
     for role, skill in (picked or {}).items():
         if not skill or role not in mode_has:
             continue
-        if SKILLS.get(skill, {}).get("role") != role:
+        if SKILLS.get(skill, {}).get("role") not in (role, "any"):
             raise ValueError("Unknown special skill.")
-        out[role] = [skill]
+        if [skill] not in out.values():                                      # la même pour les deux rôles : elle ne compte qu'une fois, l'autre choix reste ouvert
+            out[role] = [skill]
     return out
-
-
-def choose(save, role, skill):
-    if role not in roles(save) or skill not in choices(save, role):
-        raise ValueError("You cannot learn this skill now.")
-    sk = save.setdefault("skills", {})
-    sk[role] = sk.get(role, []) + [skill]
-    write_save(save)
-    return {"learned": SKILLS[skill]["name"]}
 
 
 # ---------------------------------------------------------------- outils
@@ -304,7 +292,7 @@ def _talk(save, player_id, how):
         effect = "He got the message. His chances of turning the page this season are better, as long as nothing happens until then."
     else:
         _add_morale({str(player_id): -TALK_HURT * t["sens"] / 50.0})
-        leaked = _u("leak", player_id, save["year"]) < LEAK
+        leaked = _u("leak", player_id, save["year"]) < LEAK and not _tree().owns(save, "quiet_room")
         effect = "He took it badly and his morale drops."
         if leaked:
             effect += " Someone told the press about it."
@@ -319,7 +307,7 @@ def talk_bonus(save, d, team, year):
         return 0.0
     talk = d.get("talk") or {}
     if talk.get("year") == year and talk.get("ok"):
-        return TALK_BONUS
+        return _tree().FAMILY_BONUS if team == (save or {}).get("team") and _tree().owns(save, "family") else TALK_BONUS
     return AI_TALK_BONUS if ai_has(save, team, "big_brother") else 0.0
 
 
@@ -364,14 +352,16 @@ def _losing(save):
 def _speech(save, _player, tone):
     if tone not in SPEECH:
         raise ValueError("Unknown tone.")
-    if _peek(save, "leader"):
-        raise ValueError("You already did this once this season. It would not work twice.")
+    if _speeches_left(save) <= 0:
+        raise ValueError("They have heard you enough this season. It would not work again.")
     avg, frame = _locker(save, save["team"])
-    if avg >= LOW_MORALE:
+    if avg >= _low(save):
         raise ValueError("The locker room does not need it. Keep it for the day it does.")
     lift = SPEECH_LIFT[0] + SPEECH_LIFT[1] * speech_fit(tone, frame, _losing(save))
     _add_morale({str(p): lift * (0.6 + 0.4 * s / 50.0) for p, s in zip(frame["player_id"], frame["sens"])})
-    _used(save, "leader")["done"] = int(save.get("week") or 0)
+    box = _used(save, "leader")
+    box["n"] = box.get("n", int("done" in box)) + 1
+    box["done"] = int(save.get("week") or 0)
     after = _locker(save, save["team"])[0]
     return {"ok": True, "line": _say(SPEECH_LINES[tone], save["team"], save["year"]),
             "effect": f"Starters' morale goes from {avg:.0f} to {after:.0f}. " + ("Those were the right words for this group." if lift > 9.0 else "It helped. Another tone might have done more.")}
@@ -396,8 +386,8 @@ def _lesson(save, player_id, _choice):
         raise ValueError("Lessons are given during the season.")
     if not _rookie_of_mine(save, player_id):
         raise ValueError("This lesson is for a rookie of your team.")
-    if _peek(save, "teacher").get("week") == week:
-        raise ValueError("One lesson per week.")
+    if _lessons_left(save) <= 0:
+        raise ValueError("No lesson left this week.")
     book = PL.Book(PL.all_players())
     pid = str(player_id)
     offense = pid in book._offense
@@ -412,10 +402,15 @@ def _lesson(save, player_id, _choice):
         book.learn(pid, k, rate * book.factor(pid))
     after = sum(book.get(pid, k) for k in keys) / len(keys)
     book.save()
-    _used(save, "teacher")["week"] = week
-    save["lesson_debt"] = 1                                               # la séance de jeux suivante du reste de l'équipe (playbook_learning.apply_day_activities)
+    box, free = _used(save, "teacher"), _tree().owns(save, "professor")
+    box["n"], box["week"] = (box.get("n", 1) if box.get("week") == week else 0) + 1, week
+    taught = save.setdefault("skills", {}).setdefault("taught", [])
+    if pid not in taught:
+        taught.append(pid)                                                # un rookie formé qui finit titulaire : l'exploit de l'arbre
+    if not free:
+        save["lesson_debt"] = 1                                               # la séance de jeux suivante du reste de l'équipe (playbook_learning.apply_day_activities)
     return {"ok": True, "line": _say(LESSON_LINES, player_id, save["year"], week),
-            "effect": f"His knowledge of your {len(keys)} main calls goes from {before:.0f} to {after:.0f}. The team loses its next playbook session."}
+            "effect": f"His knowledge of your {len(keys)} main calls goes from {before:.0f} to {after:.0f}." + ("" if free else " The team loses its next playbook session.")}
 
 
 def tutored(save, players):
@@ -423,10 +418,13 @@ def tutored(save, players):
     if not enabled(save) or players is None or players.empty or "team" not in players.columns:
         return {}
     teams = {t for t in players["team"].dropna().unique() if ai_has(save, t, "teacher")}
-    if not teams:
-        return {}
-    from Game import playbook_learning as PL
-    return dict.fromkeys(PL.rookies_of(players[players["team"].isin(teams)]), TUTORED)
+    out = {}
+    if teams:
+        from Game import playbook_learning as PL
+        out = dict.fromkeys(PL.rookies_of(players[players["team"].isin(teams)]), TUTORED)
+    if _tree().owns(save, "study_hall"):                                     # votre salle d'étude : toute l'équipe
+        out.update({p: out.get(p, 1.0) * _tree().STUDY_RATE for p in players[players["team"] == save["team"]]["player_id"].astype(str)})
+    return out
 
 
 # ---------------------------------------------------------------- 4. main de fer
@@ -469,13 +467,13 @@ def _charm(save, player_id, promise):
     used, pid = _used(save, "smooth_talker"), str(player_id)
     if pid in used:
         raise ValueError("You already talked to him this season.")
-    if len(used) >= CHARMS:
-        raise ValueError(f"{CHARMS} talks per season, and you have had them all.")
+    if len(used) >= _charms(save):
+        raise ValueError(f"{_charms(save)} talks per season, and you have had them all.")
     from Game import assistant_gm
     row = _person(player_id)
     t = _traits(pid, row)
     used[pid] = promise
-    if t["loyal"] > MONEY_LOYALTY:
+    if t["loyal"] > MONEY_LOYALTY and not _tree().owns(save, "word_of_honor"):
         return {"ok": False, "line": "\"It was never about the money, you know.\" He listens politely.", "effect": "Money is not what drives him: your promise changes nothing, and he does not hold you to it."}
     ok = _u("charm", pid, save["year"], promise) < charm_chance(t, assistant_gm.effective(save, "negotiation"), _broken(save))
     if not ok:
@@ -510,6 +508,7 @@ def _judge_promises(save, starters, wins):
         changes[pid] = KEPT_MORALE if kept else -BROKEN_MORALE
         what = "a starting job" if c["promise"] == "starter" else "a winning team"
         if kept:
+            _tree().feat(save, "kept")
             text = f"You promised {c['name']} {what}, and you kept your word."
         else:
             save["broken_words"] = _broken(save) + 1
@@ -526,11 +525,12 @@ def _probe(save, player_id, what):
     state = (personas.load().get(pid) or {})
     if what not in ("character", "sincerity") or what == "sincerity" and state.get("state") != "reformed":
         raise ValueError("There is nothing to look into.")
-    if len(used) >= PROBES:
-        raise ValueError(f"{PROBES} investigations per season, and you have used them all.")
+    if len(used) >= _probes(save):
+        raise ValueError(f"{_probes(save)} investigations per season, and you have used them all.")
     if f"{pid}:{what}" in used:
         raise ValueError("You already looked into this. Asking again would not change the answer.")
-    true = _u("probe", pid, what, save["year"]) < PROBE_TRUE
+    sure = _tree().owns(save, "deep_files")
+    true = sure or _u("probe", pid, what, save["year"]) < PROBE_TRUE
     if what == "character":
         level = conduct.character_level(pid)
         bad = level >= 2 if true else level < 2
@@ -543,19 +543,27 @@ def _probe(save, player_id, what):
                     ["He says the right words, always the same ones, always in front of a microphone.", "The friends from back then are still around. They just use the back door."], pid)
         effect = "Your man believes he has really changed." if good else "Your man thinks it is a show."
     used[f"{pid}:{what}"] = 1
+    _tree().feat(save, "probes")
     save.setdefault("probes", {})[pid] = {"text": effect, "year": int(save["year"]), "what": what}
-    return {"ok": True, "line": line, "effect": effect + " He can be wrong."}
+    return {"ok": True, "line": line, "effect": effect + ("" if sure else " He can be wrong.")}
 
 
 # ---------------------------------------------------------------- 7. requin
 def shark_edge(save):
     """Points de compétence d'échange en plus (ou en moins, quand les autres se méfient)."""
-    return max(SHARK_FLOOR, SHARK_SKILL - SHARK_WEAR * _peek(save, "shark").get("trades", 0)) if has(save, "shark") else 0.0
+    if not has(save, "shark"):
+        return 0.0
+    cold = _tree().owns(save, "cold_blood")
+    edge = max(0.0 if cold else SHARK_FLOOR, SHARK_SKILL - SHARK_WEAR * (0.5 if cold else 1.0) * _peek(save, "shark").get("trades", 0))
+    return edge + (_tree().DEALER_EDGE if save.get("phase") == "draft" and _tree().owns(save, "draft_dealer") else 0.0)
 
 
 def on_trade(save):
     """Échange conclu par vous : les autres GM se méfient un peu plus jusqu'à la saison prochaine."""
     if has(save, "shark"):
+        _tree().feat(save, "trades")
+        if save.get("phase") == "draft" and _tree().owns(save, "draft_dealer"):
+            return
         box = _used(save, "shark")
         box["trades"] = box.get("trades", 0) + 1
 
@@ -570,7 +578,11 @@ def on_week(save, week, players):
     iron = iron_teams(save)
     st = chemistry.load_status()
     morale = dict(zip(st["player_id"].astype(str), st["morale"])) if len(st) and "morale" in st.columns else {}
-    changes = {str(p): -IRON_MORALE * KN.sensitivity(p) / 50.0 for p, t in zip(players["player_id"], players["team_name"]) if t in iron and KN.sensitivity(p) >= IRON_SENSITIVE}
+    changes = {str(p): -IRON_MORALE * KN.sensitivity(p) / 50.0 for p, t in zip(players["player_id"], players["team_name"])
+               if t in iron and KN.sensitivity(p) >= IRON_SENSITIVE and not (t == save.get("team") and _tree().owns(save, "house_rules"))}
+    if _tree().owns(save, "study_hall"):
+        for p in players[players["team_name"] == save["team"]]["player_id"].astype(str):
+            changes[p] = changes.get(p, 0.0) - _tree().STUDY_MORALE
     done = _used(save, "ai_leader")
     if "starter" in players.columns:
         for team, g in players.groupby("team_name"):
@@ -587,54 +599,69 @@ def on_week(save, week, players):
 
 
 def on_season_end(save, wins=0, champion=False):
-    """Promesses jugées, expérience gagnée ; une nouvelle compétence s'ouvre de temps en temps."""
+    """Promesses jugées, exploits de la saison."""
     if not enabled(save):
         return
     from Game import personas
     now = personas._grades(int(save["year"]))[0]
     starters = set(now[now["starter"].astype(bool)].index.astype(str)) if len(now) else set()
     _judge_promises(save, starters, wins)
-    xp = save.setdefault("skills", {}).setdefault("xp", {})
-    for role in roles(save):
-        before = slots(save, role)
-        xp[role] = xp.get(role, 0) + 1 + (TITLE_XP if champion else 0)
-        if slots(save, role) > before and choices(save, role):
-            save.setdefault("notices", []).append({"year": int(save["year"]), "week": int(save.get("week") or 0),
-                                                   "text": f"Your experience as {ROLE_LABEL[role].lower() if role == 'hc' else 'a GM'} pays off: you can learn a new special skill (My Profile page)."})
+    _tree().on_season_end(save, starters)
 
 
 # ---------------------------------------------------------------- écrans
 def view(save):
-    """Page Staff : vos compétences, ce qu'il en reste cette saison, ce que vous pouvez apprendre."""
+    """Vos compétences (page Staff et vestiaire) : celles de votre entourage, le discours, les promesses en cours. Vos arbres sont dans Game/skill_tree.py."""
     if not enabled(save) or not save.get("team"):
         return {"on": False}
-    rows = []
-    for role in roles(save):
-        own = (save.get("skills") or {}).get(role, [])
-        xp = ((save.get("skills") or {}).get("xp") or {}).get(role, 0)
-        nxt = next((n for n in XP_SLOTS if n > xp), None)
-        rows.append({"role": role, "label": ROLE_LABEL[role], "skills": [{"id": k, **SKILLS[k], "left": _left(save, k)} for k in own if k in SKILLS],
-                     "learn": [{"id": k, **SKILLS[k]} for k in choices(save, role)], "next_in": nxt - xp if nxt is not None and len(own) < MAX_SKILLS else None})
     staff = [{"id": k, **SKILLS[k]} for k in SKILLS if ai_has(save, save["team"], k)]
     speech = None
-    if has(save, "leader") and not _peek(save, "leader") and save.get("phase") == "season":
+    if has(save, "leader") and _speeches_left(save) > 0 and save.get("phase") == "season":
         avg = _locker(save, save["team"])[0]
-        speech = {"morale": round(avg), "ready": avg < LOW_MORALE, "options": [{"id": k, "label": a, "text": b} for k, (a, b) in SPEECH.items()]}
+        speech = {"morale": round(avg), "ready": avg < _low(save), "below": round(_low(save)), "options": [{"id": k, "label": a, "text": b} for k, (a, b) in SPEECH.items()]}
     promises = [{"player_id": p, "name": c["name"], "text": PROMISES[c["promise"]][1]} for p, c in (save.get("charmed") or {}).items()]
-    return {"on": True, "roles": rows, "staff": staff, "speech": speech, "promises": promises}
+    return {"on": True, "staff": staff, "speech": speech, "promises": promises}
+
+
+def _tree():
+    from Game import skill_tree
+    return skill_tree
+
+
+def _low(save):
+    return _tree().SPEECH_BELOW if _tree().owns(save, "second_speech") else LOW_MORALE
+
+
+def _speeches_left(save):
+    box = _peek(save, "leader")
+    return (2 if _tree().owns(save, "second_speech") else 1) - (box.get("n", 1) if box else 0)
+
+
+def _lessons_left(save):
+    box = _peek(save, "teacher")
+    done = box.get("n", 1) if box.get("week") == int(save.get("week") or 0) else 0
+    return (2 if _tree().owns(save, "professor") else 1) - done
+
+
+def _charms(save):
+    return _tree().HONOR_TALKS if _tree().owns(save, "word_of_honor") else CHARMS
+
+
+def _probes(save):
+    return _tree().DEEP_PROBES if _tree().owns(save, "deep_files") else PROBES
 
 
 def _left(save, skill):
     if skill == "leader":
-        return "Used this season" if _peek(save, skill) else "Ready"
+        return "Ready" if _speeches_left(save) > 0 else "Used this season"
     if skill == "teacher":
-        return "Used this week" if _peek(save, skill).get("week") == int(save.get("week") or 0) else "Ready"
+        return "Ready" if _lessons_left(save) > 0 else "Used this week"
     if skill in ("smooth_talker", "investigator"):
-        return f"{(CHARMS if skill == 'smooth_talker' else PROBES) - len(_peek(save, skill))} left this season"
+        return f"{(_charms(save) if skill == 'smooth_talker' else _probes(save)) - len(_peek(save, skill))} left this season"
     if skill == "shark":
         n = _peek(save, skill).get("trades", 0)
         return "Always on" if not n else f"{n} trade{'s' if n > 1 else ''} this season: " + ("the edge is fading" if shark_edge(save) > 0 else "they see you coming")
-    return "Always on" if skill == "iron_fist" else "One talk per player"
+    return "Always on" if skill in ("iron_fist", "silver_tongue") else "One talk per player"
 
 
 def scenes(save, player_id):
@@ -655,24 +682,25 @@ def scenes(save, player_id):
             out.append({"skill": "big_brother", "title": "Talk to him", "options": opts,
                         "done": ("You talked this season, and he listened." if d["talk"].get("ok") else "You talked this season. It went badly.") if done else None})
     if "teacher" in own and save.get("phase") in ("season", "preseason") and _rookie_of_mine(save, pid):
-        used = _peek(save, "teacher").get("week") == int(save.get("week") or 0)
-        out.append({"skill": "teacher", "title": "Take him aside", "options": [] if used else [{"id": "go", "label": "Give him a lesson", "text": "The team loses its next playbook session"}],
+        used = _lessons_left(save) <= 0
+        out.append({"skill": "teacher", "title": "Take him aside", "options": [] if used else [{"id": "go", "label": "Give him a lesson", "text": "Lessons no longer cost the team anything" if _tree().owns(save, "professor") else "The team loses its next playbook session"}],
                     "done": "Your lesson of the week is already given." if used else None})
     if "smooth_talker" in own and _negotiable(save, pid):
         used = _peek(save, "smooth_talker")
-        done = "He signed on to your promise." if pid in (save.get("charmed") or {}) else "You already talked to him this season." if pid in used else "No talk left this season." if len(used) >= CHARMS else None
+        done = "He signed on to your promise." if pid in (save.get("charmed") or {}) else "You already talked to him this season." if pid in used else "No talk left this season." if len(used) >= _charms(save) else None
         out.append({"skill": "smooth_talker", "title": "Make him a promise", "options": [] if done else [{"id": k, "label": a, "text": b} for k, (a, b) in PROMISES.items()], "done": done})
     if "investigator" in own:
         from Game import personas
         used, reformed = _peek(save, "investigator"), (personas.load().get(pid) or {}).get("state") == "reformed" and personas.enabled(save)
         known = (save.get("probes") or {}).get(pid)
-        opts = [o for o in [{"id": "character", "label": "Look into his character", "text": f"{PROBES - len(used)} left this season"}] +
-                ([{"id": "sincerity", "label": "Has he really changed?", "text": f"{PROBES - len(used)} left this season"}] if reformed else []) if f"{pid}:{o['id']}" not in used]
-        if len(used) >= PROBES:
+        opts = [o for o in [{"id": "character", "label": "Look into his character", "text": f"{_probes(save) - len(used)} left this season"}] +
+                ([{"id": "sincerity", "label": "Has he really changed?", "text": f"{_probes(save) - len(used)} left this season"}] if reformed else []) if f"{pid}:{o['id']}" not in used]
+        if len(used) >= _probes(save):
             opts = []
         if opts or known:
             out.append({"skill": "investigator", "title": "Investigate", "options": opts, "done": f"{known['text']} ({known['year']})" if known else None})
-    return [{**s, "name": SKILLS[s["skill"]]["name"], "icon": SKILLS[s["skill"]]["icon"]} for s in out] or None
+    out += _tree().scenes(save, pid)
+    return [{**s, **_tree().info(s["skill"])} for s in out] or None
 
 
 ACTIONS = {"big_brother": _talk, "leader": _speech, "teacher": _lesson, "smooth_talker": _charm, "investigator": _probe}
@@ -680,8 +708,10 @@ ACTIONS = {"big_brother": _talk, "leader": _speech, "teacher": _lesson, "smooth_
 
 def use(save, skill, player_id=None, choice=None):
     """Joue une scène : {ok, line (ce qui se passe), effect (ce que ça change)}."""
-    if skill not in ACTIONS or not has(save, skill):
+    T = _tree()
+    if not (skill in ACTIONS and has(save, skill) or skill in T.ACTIONS and T.owns(save, skill)):
         raise ValueError("You do not have this skill.")
-    out = ACTIONS[skill](save, player_id, choice)
+    out = (ACTIONS.get(skill) or T.ACTIONS[skill])(save, player_id, choice)
     write_save(save)
-    return {**out, "skill": SKILLS[skill]["name"], "icon": SKILLS[skill]["icon"]}
+    i = T.info(skill)
+    return {**out, "skill": i["name"], "icon": i["icon"]}

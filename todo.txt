@@ -1,6 +1,24 @@
 TODO
 ====
 
+LES 3 CHANTIERS RESTANTS (dans l'ordre, décidé le 24/12/2026)
+-------------------------------------------------------------
+1. ÉQUILIBRAGE
+   Le détail est plus bas (« EN COURS » et « Équilibrage restant »). À mesurer en plus, car ajouté depuis le dernier Health check :
+   - surenchères de la free agency (prix payés, part des joueurs gagnés), objectifs du propriétaire (taux de réussite selon la force de l'effectif) ;
+   - arbres de compétences : rythme des points, effet de chaque case sur les victoires ;
+   - tête de série n°1 désormais jugée sur son vrai parcours (Game/season._team_playoff_stage) : effet sur le renvoi des head coachs IA ;
+   - personnages : gems et busts, Hall of Famers par tour de draft, records par saison.
+2. VERSIONS DU JEU : HARDCORE, LIGHT, CUSTOM
+   - Hardcore : tout est à gérer, comme aujourd'hui. Light : les parties vont vite, le staff tient le reste. Custom : vous choisissez, partie par partie.
+   - Sur quoi s'appuyer : délégation (Game/delegation.py), modes de jeu (Game/modes.py), réglages On / Off (Season > Settings).
+   - À décider : ce que Light garde à la main ; si la version change aussi la difficulté (patience du propriétaire, IA des échanges) ; si on peut en changer en cours de partie.
+3. MIGRATION : UN JEU QUI TOURNE PARTOUT, ET PLUS VITE
+   - But : un code qui tourne sur ordinateur, téléphone et navigateur, sans installer Python, et des saisons simulées plus vite.
+   - Aujourd'hui : serveur Python, données en CSV relues sans cesse, interface JS et Three.js. Un match abstrait prend 0,11 s ; le plus long est l'intersaison (chiffres dans « EN COURS »).
+   - À décider : le langage du moteur et la cible (navigateur, application, Unity). L'interface et la 3D sont déjà en JS et peuvent rester.
+   - À faire après l'équilibrage et les versions : on ne traduit pas des règles qui bougent encore. Prévoir des parties de référence, à résultats identiques à graine égale, pour vérifier la traduction.
+
 EN COURS
 --------
 - Cycle de 25 saisons relancé le 21/12 avec les correctifs audibles / salaires initiaux / rôles IA / tags de situation (log Game/reports/cycle25c.log) ; à comparer à l'ancien rapport : payroll_ratio 2026 ~0,86 (pas 0,23), guards manquants, écart de yards des audibles >= -0,5, taux des situations, parité.
@@ -57,7 +75,7 @@ DETTE / QUALITÉ
 
 PLUS TARD
 ---------
-- Deepen Match Engine (todo_matchengine.txt) ; samedi (revue, conférence de presse, réunion) ; éditeur de jeux / playbook ; version « light » ; ligue personnalisée.
+- Deepen Match Engine (todo_matchengine.txt) ; samedi (revue, conférence de presse, réunion) ; éditeur de jeux / playbook ; ligue personnalisée. (La version « light » est dans le chantier 2.)
 
 COMMANDES
 ---------
@@ -78,6 +96,8 @@ FAIT (résumé)
 - Équilibrage : poids des postes dans les moteurs, salaires liés à l'importance et à la durabilité, RB plus fragiles, effet des coachs compressé ; rotation des coachs ; échanges IA validés ;
   rôles OL (C / OT / G à ~20 / 40 / 40 à tous les niveaux de note, plus de guards « restes ») ; 40 yards du Combine selon le poids.
 - Hall of Fame (Game/hall_of_fame.py) : éligibilité 5 ans, score par poste (OL / DL surtout All-Pro / Pro Bowl), élection annuelle, All-Pro et Pro Bowl par conférence aux effectifs réels ; remis à zéro à chaque health check.
+- Arbres de compétences (Game/skill_tree.py, 24/12/2026) : 8 arbres de 4 cases achetées avec les points de progression, exploit demandé pour la dernière, Smooth Talker (presse, fans, propriétaire) pour les deux rôles.
+  À surveiller en jouant : rythme des points (environ 7 à 9 par saison pour 36 par arbre).
 - Objectifs de la saison (Game/goals.py, 24/12/2026) : propriétaire (tous les modes) et head coach (coordinateur en Carrière), fixés selon la force de l'effectif ; chaque objectif rempli rapporte des points de progression en plus du salaire ;
   page My Profile (points à dépenser, fiches, compétences spéciales). Mesuré : un coordinateur remplit 2 objectifs sur 3 dans 45 à 48 % des cas (64 équipes). À relire au prochain Health check : taux de réussite des objectifs du propriétaire (32 équipes seulement).
 - Free agency : surenchères (Game/bidding_war.py, 24/12/2026) : avant la fin de la semaine, l'agent rappelle si une autre équipe est devant (3 surenchères fermes, limite des rivales cachée) ou si votre offre sous son prix est seule ;

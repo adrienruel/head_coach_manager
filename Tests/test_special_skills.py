@@ -60,21 +60,15 @@ class InTemp(unittest.TestCase):
 
 
 class Owning(InTemp):
-    def test_one_at_creation_then_experience(self):
+    def test_one_at_creation_then_the_trees(self):
         built = profile.build("gm_coach", {"name": "Me", "age": 40, "scheme": "West Coast", "skills": {"hc": "teacher", "gm": "shark"}})
         self.assertEqual(built["skills"], {"hc": ["teacher"], "gm": ["shark"]})
         self.assertEqual(profile.build("coach", {"name": "Me", "age": 40, "scheme": "West Coast", "skills": {"hc": "teacher", "gm": "shark"}})["skills"], {"hc": ["teacher"]})
         with self.assertRaises(ValueError):
             K.at_creation({"hc"}, {"hc": "shark"})
+        self.assertEqual(K.at_creation({"hc", "gm"}, {"hc": "silver_tongue", "gm": "silver_tongue"}), {"hc": ["silver_tongue"]})          # une seule fois, l'autre reste à choisir
         self.save["skills"] = {"hc": ["teacher"]}
-        self.assertEqual((K.choices(self.save, "hc"), len(K.choices(self.save, "gm"))), ([], 3))          # une partie en cours choisit la première quand elle veut
-        K.choose(self.save, "gm", "shark")
-        with self.assertRaises(ValueError):
-            K.choose(self.save, "gm", "investigator")
-        self.save["skills"]["xp"] = {"hc": 7}
-        K.choose(self.save, "hc", "leader")
-        K.choose(self.save, "hc", "iron_fist")
-        self.assertEqual(K.choices(self.save, "hc"), [])                                                   # trois au plus
+        self.assertEqual((len(K.choices(self.save, "hc")), len(K.choices(self.save, "gm"))), (4, 4))
 
     def test_your_role_decides_what_is_active(self):
         self.assertEqual(len(K.mine(self.save)), 6)
@@ -245,13 +239,6 @@ class Teaching(InTemp):
 
 
 class Everything(InTemp):
-    def test_season_end_opens_new_skills(self):
-        self.save["skills"] = {"hc": ["big_brother"], "gm": ["shark"], "xp": {"hc": 0, "gm": 2}}
-        with mock.patch("Game.personas._grades", return_value=(pd.DataFrame(columns=["starter"]),) * 3):
-            K.on_season_end(self.save, 12, champion=True)
-        self.assertEqual(self.save["skills"]["xp"], {"hc": 3, "gm": 5})
-        self.assertEqual(len(self.save["notices"]), 2)
-
     def test_off_means_off(self):
         self.trouble("star", talk={"year": 2030, "ok": 1})
         off = {**self.save, "special_skills": False, "charmed": {"money": {}}}

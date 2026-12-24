@@ -413,10 +413,12 @@ def _fa_credit(save, p, bid):
 def _open_war(save, fa, players, states):
     """Ouvre les appels pour vos offres de la semaine, du joueur le plus cher au moins cher ; une rivale en tête quelque part a déjà engagé cet argent."""
     week, cases, signed = fa["week"], {}, {}
+    from Game import skill_tree
+    raises = BW.RAISES + int(skill_tree.owns(save, "one_more_call"))
     for p in sorted((p for p in players if p["player_id"] in fa["bids"]), key=lambda x: -x["market"]):
         pid, bid = p["player_id"], fa["bids"][p["player_id"]]
         rng = BW.rng_for(save, week, pid)
-        case = BW.open_case(p, bid, _fa_credit(save, p, bid), FA.team_offers(p, states, week, rng, save["team"], signed), week, rng)
+        case = BW.open_case(p, bid, _fa_credit(save, p, bid), FA.team_offers(p, states, week, rng, save["team"], signed), week, rng, raises)
         case["terms"] = BW.credit_terms(p["age"], p["inj_risk"], _fa_credit(save, p, bid) / guarantees.credit(float(bid["guarantee"]), int(bid["years"]), p["age"], p["inj_risk"]))
         case["age"], case["inj_risk"], case["bids"] = p["age"], p["inj_risk"], len(case["rivals"]) + 1
         if case["standing"]:
@@ -466,12 +468,14 @@ def fa_calls_view(save, fa, ratings, ev):
     if not war:
         return None
     by = ratings.drop_duplicates("player_id").set_index("player_id")
-    rows = []
+    from Game import skill_tree
+    rows, spy = [], skill_tree.owns(save, "inside_man")
     for pid, c in war["cases"].items():
         bid, st = fa["bids"].get(pid), c["standing"]
         row = {"player_id": pid, "name": by.loc[pid, "name"], "position": by.loc[pid, "position"], "age": c["age"], "my_grade": round(float(ev["Grade"].get(pid, 0) or 0), 1),
                "status": c["status"], "kind": c["kind"], "left": c["left"], "asking": c["asking"], "firm": c["firm"], "log": c["log"], "terms": c["terms"],
-               "bid": bid and {"salary": bid["max"], "years": bid["years"], "guarantee": bid["guarantee"]}, "rival": None, "needed": None, "read": c["read"], "others": 0}
+               "bid": bid and {"salary": bid["max"], "years": bid["years"], "guarantee": bid["guarantee"]}, "rival": None, "needed": None, "read": c["read"], "others": 0,
+               "stop": BW.inside(c, BW.rng_for(save, fa["week"], pid, "inside")) if spy and c["status"] == "open" else None}
         if st:
             top = next(o for o in c["rivals"] if o["team"] == st["team"])
             row["rival"] = {"team": st["team"], "salary": round(st["value"] / top["credit"], -3), "years": top["years"], "guarantee": round(top["guarantee"], 2)}

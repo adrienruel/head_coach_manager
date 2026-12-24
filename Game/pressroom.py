@@ -442,7 +442,8 @@ def hints(save, option):
 
 def weigh(save, step, option):
     """Effets d'une réponse, avec l'écho que lui donne ce journaliste."""
-    fx = tradeoffs.worn(option["fx"], tradeoffs.fresh(save.get("press_log"), option["tone"]))
+    from Game import skill_tree
+    fx = skill_tree.press_fx(save, tradeoffs.worn(option["fx"], tradeoffs.fresh(save.get("press_log"), option["tone"])))
     if fx.get("pop"):
         fx["pop"] = echo(save, step["by"], fx["pop"])
     return fx

@@ -668,3 +668,14 @@ body.gdon{overflow:hidden}
 .profhead{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}.profhead .big{display:block;font-size:26px;line-height:1.15}.profhead .muted{font-size:13px}
 .prof td .fs12{display:block}.prof .capbar{width:110px}
 @media(max-width:640px){.prof .capbar{display:none}}
+/* arbres de compétences (Game/ui/js/skills.js) */
+.trees{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px;align-items:start}
+.tree{display:flex;flex-direction:column;gap:22px;position:relative}.tmid{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+.tcell{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2,var(--panel));display:flex;flex-direction:column}
+.tcell p{margin:5px 0 8px;font-size:13px;line-height:1.4;color:var(--muted)}.tcell .th{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tcell .ic,.treed summary .ic{font-size:19px}.tcell .why{color:var(--warn);margin-top:-2px}
+.tcell .tf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.tcell.owned{border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,var(--panel))}.tcell.owned p{color:inherit}.tcell.locked .th,.tcell.locked p:not(.why){opacity:.6}.tcell.open{border-color:var(--accent)}
+.tree .tmid::before,.tree>.tcell.top::before{content:"";position:absolute;left:50%;top:-23px;height:22px;border-left:2px solid var(--line)}.tree>.tcell.top{border-style:dashed}.tree>.tcell.top.owned{border-style:solid}
+.treed{border:1px solid var(--line);border-radius:10px;padding:0 12px}.treed summary{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;list-style:none}.treed summary::-webkit-details-marker{display:none}.treed summary>span:nth-child(2){flex:1;min-width:0}.treed summary b{display:block}.treed[open]{padding-bottom:12px}
+@media(max-width:520px){.tmid{grid-template-columns:1fr}.treed summary{flex-wrap:wrap}}
+.tcell .feat{color:inherit;margin-top:-2px}

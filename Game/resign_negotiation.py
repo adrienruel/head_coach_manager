@@ -45,7 +45,8 @@ def walked(save, player_id):
 def refuse(save, player_id, shortfall, loyalty):
     """Enregistre une offre refusée ; retourne (nouvelle irritation, hausse, a-t-il claqué la porte)."""
     p = state(save).setdefault(player_id, {"irritation": 0.0, "rounds": 0})
-    g = gain(shortfall, loyalty)
+    from Game import skill_tree
+    g = round(gain(shortfall, loyalty) * (skill_tree.LISTEN if skill_tree.owns(save, "listener") else 1.0), 1)          # Good Listener : il encaisse mieux
     p["irritation"] = float(min(LIMIT, p["irritation"] + g))
     p["rounds"] += 1
     return p["irritation"], g, p["irritation"] >= LIMIT

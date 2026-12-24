@@ -7,6 +7,7 @@ Le coût d'un point augmente avec le niveau de l'attribut, et un plafond de poin
 
   objectifs de la saison remplis (Game/goals.py) : des points en plus, hors plafond, versés au bilan de fin de saison (award_goals) ;
   points d'une saison = salaire (M$) x POINTS_PER_MILLION, plafonné à SEASON_CAP, versé en deux paliers égaux ;
+  elles achètent aussi les cases des arbres de compétences (Game/skill_tree.py) ;
   coût du point qui fait passer un attribut de v à v+1 : 1 + (v - 52) // 8  (1 jusqu'à 59, 2 à 60-67, 3 à 68-75, 4 à 76-83, 5 à 84+).
 """
 import pandas as pd
@@ -89,7 +90,7 @@ def award_goals(save, goals):
     met = sum(1 for g in goals if g.get("met"))
     st["log"] = (st["log"] + [{"year": save.get("year"), "palier": "goals", "points": points, "met": met, "of": len(goals)}])[-40:]
     if sheets(save):
-        save.setdefault("notices", []).append({"year": int(save["year"]), "week": int(save.get("week") or 0), "text": f"{met} of your {len(goals)} season goals met: {points:g} more progress points (My Profile page)."})
+        save.setdefault("notices", []).append({"year": int(save["year"]), "week": int(save.get("week") or 0), "text": f"{met} of your {len(goals)} season goals met: {points:g} more progress point{'s' if points != 1 else ''} (My Profile page)."})
     return points
 
 
@@ -99,7 +100,8 @@ def ready(save):
     if bank < 1 or not save.get("team"):
         return 0
     caps = {"coach": COACH_MAX, "gm": GM_MAX}
-    return int(bank) if any(v < caps[s] and point_cost(v) <= bank for s, attrs in sheets(save).items() for v in attrs.values()) else 0
+    from Game import skill_tree
+    return int(bank) if skill_tree.affordable(save) or any(v < caps[s] and point_cost(v) <= bank for s, attrs in sheets(save).items() for v in attrs.values()) else 0
 
 
 def _coach_row():
