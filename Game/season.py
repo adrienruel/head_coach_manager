@@ -280,7 +280,13 @@ def start_season(save, progress):
     write_save(save)
 
 
-MAX_WORKERS = max(2, min(12, (os.cpu_count() or 4) - 4))      # processus de match en parallèle : au-delà, la mémoire (fichier de pagination) peut saturer et faire échouer un match (MemoryError)
+def match_workers():
+    """Processus de match en parallèle : au-delà de 12, la mémoire (fichier de pagination) peut saturer et faire échouer un match (MemoryError). MATCH_WORKERS : fixé par
+    Game/health_leagues.py quand plusieurs ligues se partagent la machine."""
+    return max(1, int(os.environ["MATCH_WORKERS"])) if os.environ.get("MATCH_WORKERS", "").isdigit() else max(2, min(12, (os.cpu_count() or 4) - 4))
+
+
+MAX_WORKERS = match_workers()
 
 def _schedule(year):
     return pd.read_csv(f"Games/{year}/schedule.csv").sort_values(["Week", "GameId"]).reset_index(drop=True)

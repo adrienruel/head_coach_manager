@@ -32,6 +32,9 @@ class StubBook:
     def factor(self, pid):
         return 1.0
 
+    def skill_mult(self, team, pid, coordinator_teaching):
+        return PL._skill_mult(team, self._pos.get(pid, ""), coordinator_teaching)
+
     def learn(self, pid, key, rate, skill_mult=1.0):
         self.gains[(pid, key)] += rate * skill_mult
 

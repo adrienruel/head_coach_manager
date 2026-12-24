@@ -10,6 +10,7 @@ Santé de la ligue sur plusieurs saisons : mesures par saison, alertes de dériv
     --cold-playbook                      # départ à froid : tous les joueurs à 0 sur tous les jeux (attaque et défense) ; le rebase du cycle garde ensuite la connaissance acquise
                                          # (implicite avec --cycle ; --warm-playbook garde au contraire la connaissance du preset)
     --report-dir=NOM                     # écrit le rapport dans Game/reports/NOM (pour lancer deux runs en parallèle)
+    --leagues=N                          # N ligues indépendantes en même temps, une par groupe de coeurs, et un rapport commun (Game/health_leagues.py)
 
 Par défaut, l'état de la ligue est exporté à la fin de chaque saison dans Game/reports/etat_exporte (dossier remplacé à chaque saison) :
 un run peut être coupé à tout moment puis rebasé (python -m Game.make_base Game/reports/etat_exporte --start-year=2026).
@@ -990,6 +991,11 @@ if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr):                 # sortie redirigée sous Windows : évite l'UnicodeEncodeError sur les emojis
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+    leagues = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--leagues=")), 1)
+    if leagues > 1:
+        from Game import health_leagues
+        health_leagues.run(sys.argv[1:], leagues, root)
+        raise SystemExit(0)
     sandbox = None
     report_name = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--report-dir=")), "")     # sous-dossier de Game/reports (deux runs en parallèle sans écraser leurs rapports)
     REPORT_DIR = os.path.join(root, "Game", "reports", report_name)
