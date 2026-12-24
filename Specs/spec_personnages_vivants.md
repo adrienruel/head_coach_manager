@@ -1,6 +1,6 @@
 # Spec : personnages vivants (souvenirs, prospects emblématiques, presse)
 
-Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026, lots 5 (presse, prime time, retraites et Hall of Fame) et 6 (coachs emblématiques, rivalités, conférences de presse, rituels) le 24/12/2026, lot 7 (Weekly Report) le 24/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
+Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026, lots 5 (presse, prime time, retraites et Hall of Fame) et 6 (coachs emblématiques, rivalités, conférences de presse, rituels) le 24/12/2026, lot 7 (Weekly Report) et lot 8 (Record Watch) le 24/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
 
 ## 1. Objectif
 
@@ -546,3 +546,17 @@ Suivre un joueur qui approche d'un palier ou d'un record, jusqu'au moment où il
 - Un record de ligue par saison en moyenne, trois au plus, après dix saisons. À mesurer dans le Health check, avec le nombre de paliers.
 - Un record annoncé comme atteint l'est vraiment dans les statistiques de fin de match, en 2D, en 3D et en simulation.
 - Se désactive dans Season > Settings et, pour le match, dans Pause > Controls.
+
+### 19.5 Choix faits au lot 8 (`Game/record_watch.py`, `Game/record_live.py`)
+
+- **Histoire nécessaire** : cinq saisons pour un record de saison de la ligue, trois pour celui d'une franchise ou d'un match, dix pour un record de carrière.
+- **Carrières** : un record de carrière n'est suivi que si celui qui le détient est parti. Entre deux joueurs actifs, il changerait de main chaque semaine. Un joueur arrivé avant la première saison connue n'a pas de palier de carrière.
+- **Records sur un match** : gardés dans `Players/game_records.csv`, car les statistiques match par match ne sont conservées que deux saisons.
+- **Playoffs** : ils ne comptent ni dans la saison ni dans la carrière, comme en NFL.
+- **Vos joueurs et la ligue** : tous les paliers pour les vôtres ; pour les autres, seulement ceux dont toute la ligue parle (5 000 yards à la passe, 2 000 à la course, 100 sacks en carrière...).
+- **Séries** : sept victoires, sept matchs de suite avec un touchdown, vingt field goals sans échec. Elles s'affichent sur la carte, sans record à battre.
+- **Mesure** sur six saisons rejouées d'une ligue simulée : 0, 2, 1, 10, 2 et 1 records de ligue. Les dix tombent l'année où les records de saison s'ouvrent. Le Health check suit la moyenne à partir de la onzième saison (0,3 à 3 par an).
+- **Aussi dans** : la fiche du joueur, et une séquence du Weekly Report quand il y a quelque chose à dire.
+- **Dernier match** : la question ne vient que si votre saison est jouée (éliminé, ou première place assurée). Trois réponses, dont une neutre. Un joueur ménagé ne joue vraiment pas.
+- **Pendant le match en 3D** : le compteur et le bandeau suivent les mêmes comptes que le moteur (vérifié joueur par joueur dans `Tests/test_record_watch.py`). Un total en yards peut redescendre sur une action perdante après le bandeau.
+- **Après un saut dans le match** : le bandeau du dernier record tombé s'affiche au retour.

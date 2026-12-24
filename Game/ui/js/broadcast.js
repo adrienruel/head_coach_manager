@@ -1,16 +1,17 @@
 /* ---------- habillage de diffusion du match en 3D ----------
    L'avant-match (affiche, coachs, joueurs à suivre), les bandeaux pendant les temps morts (joueur, série, équipes), les souvenirs rappelés au bon moment, l'homme du match.
    Les faits viennent de Game/show.py (lus une fois) et des statistiques du match ; rien n'annonce une action qui n'a pas encore été montrée. Un seul bandeau à la fois, jamais
-   pendant une action, et rarement : GAP secondes au moins entre deux. Se coupe dans Pause > Controls. */
+   pendant une action, et rarement : GAP secondes au moins entre deux. Se coupe dans Pause > Controls.
+   Record Watch (Game/record_live.py) : chaque action porte ce qui vient de tomber et ce qui peut tomber dans la série ; montré seulement une fois l'action finie. */
 const BCAST=(()=>{
   const GAP=40,HOLD=6.5,G={QB:"Q",RB:"R",FB:"R",WR:"W",TE:"T",OL:"O",DL:"D",LB:"L",CB:"C",S:"S",K:"K",P:"K",LS:"O"};
-  let el=null,show=null,on=true,left=0,quiet=0,cand=[],seen=new Set(),told=new Set(),drive=null,batch={n:0,box:null},face=null,sticky=false,seq=0;
+  let el=null,show=null,on=true,left=0,quiet=0,cand=[],seen=new Set(),told=new Set(),drive=null,batch={n:0,box:null},face=null,sticky=false,seq=0,cnt=null,recOn=true;
   const kit=t=>(LIVE&&LIVE.kits&&LIVE.kits[t])||{fill:"#223",trim:"#fff",text:"#fff"},ink=t=>`background:${kit(t).fill};color:${kit(t).text}`;
   const num=(t,id)=>(kit(t).num||{})[id]||"",P=id=>(show&&show.players||{})[id];
   /* Prénom “Surnom” Nom */
   const named=(p,name)=>{const n=p.name||name||"",i=n.indexOf(" ");return p.nick&&i>0?`${n.slice(0,i)} “${p.nick}”${n.slice(i)}`:n};
   const last=n=>String(n||"").split(" ").slice(-1)[0];
-  async function open(view){el=document.createElement("div");el.className="bc";el.setAttribute("role","status");view.append(el);show=null;left=0;quiet=0;cand=[];seen=new Set();told=new Set();drive=null;batch={n:0,box:null};face=null;sticky=false;
+  async function open(view){el=document.createElement("div");el.className="bc";el.setAttribute("role","status");view.append(el);cnt=document.createElement("div");cnt.className="bcn";view.append(cnt);show=null;left=0;quiet=0;cand=[];seen=new Set();told=new Set();drive=null;batch={n:0,box:null};face=null;sticky=false;
     if(!on)return;try{show=await api("/api/live_show");if(!show||!show.teams)show=null;if(typeof R3D!=="undefined"){R3D.mood=show?show.mood:"dusk";R3D.wall=show&&show.wall||[]}}catch(e){show=null}}
   function put(html,cls,secs,stay){if(!el)return;seq++;el.className="bc on "+(cls||"");el.innerHTML=html;left=secs;sticky=!!stay}
   const hide=only=>{if(only&&!sticky)return;if(el&&el.classList.contains("on")){el.classList.remove("on");left=0;sticky=false;face=null}};
@@ -28,7 +29,7 @@ const BCAST=(()=>{
     const rv=show.rival;if(rv)out.push({secs:5,shot:"coach",coach:h,cls:"wide",html:`<div class="bt">${esc(rv.label)}</div><div class="bv">${[[a,rv.names[1],"l"],[h,rv.names[0],"r"]].map(([t,n,c])=>`<div class="${c}" style="${ink(t)}"><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("<i>and</i>")}</div><p class="bm">${rv.record?`<b>${esc(rv.record)}</b> `:""}${esc(rv.text)}</p>`});
     for(const t of[a,h]){const c=T[t].coach,s=T[t];if(c&&c.name&&(c.memory||s.scored!=null))out.push({secs:3.8,shot:"coach",coach:t,html:`<div class="bh" style="${ink(t)}"><div><b>${esc(c.name)}</b><span>${esc(t)} head coach</span></div></div>${s.scored!=null?`<p>${s.scored} points scored per game, ${s.allowed} allowed</p>`:""}${memo(c.memory)}`})}
     const w=[a,h].flatMap(t=>(T[t].watch||[]).map(id=>[t,id])).filter(([,id])=>P(id));
-    if(w.length>1)out.push({secs:7,shot:"fly",cls:"wide",html:`<div class="bt">Players to watch</div><div class="bw">${w.map(([t,id])=>{const p=P(id);return`<div><div class="bp" style="background:${kit(t).fill};border-color:${kit(t).trim}">${pic(id,p.pos,t)}</div><b>${esc(p.name)}</b><span>${esc(t)} ${esc(p.pos)}${num(t,id)?" · "+num(t,id):""}</span>${p.line?`<p>${esc(p.line)}${show.stat_year!==show.year?` in ${show.stat_year}`:""}</p>`:""}${p.honor?`<em>${esc(p.honor)}</em>`:""}</div>`}).join("")}</div>`});
+    if(w.length>1)out.push({secs:7,shot:"fly",cls:"wide",html:`<div class="bt">Players to watch</div><div class="bw">${w.map(([t,id])=>{const p=P(id);return`<div><div class="bp" style="background:${kit(t).fill};border-color:${kit(t).trim}">${pic(id,p.pos,t)}</div><b>${esc(p.name)}</b><span>${esc(t)} ${esc(p.pos)}${num(t,id)?" · "+num(t,id):""}</span>${p.line?`<p>${esc(p.line)}${show.stat_year!==show.year?` in ${show.stat_year}`:""}</p>`:""}${p.chase&&recOn?`<em class="ch">${esc(p.chase)}</em>`:p.honor?`<em>${esc(p.honor)}</em>`:""}</div>`}).join("")}</div>`});
     return out}
   const beat=b=>{put(b.html,b.cls,99,true);faces()};
 
@@ -45,8 +46,17 @@ const BCAST=(()=>{
       ${today?`<p><small>Today</small>${esc(today)}</p>`:""}${p.line?`<p><small>${show.stat_year===show.year?"Season":show.stat_year}</small>${esc(p.line)}</p>`:""}${memo(m)}`}}
   const nice=n=>{const w=String(n||"").split(/\s+/);return w.length>1?w.slice(1).join(" ")+" "+COMM.surname(w[0]):n};
   const present=(k,secs)=>{put(k.html,"",secs);faces();quiet=GAP;if(!k.id)return;face={...k};if(k.mem){told.add(k.id);COMM.say(`${last(k.name)}, ${k.mem.when}: ${k.mem.headline[0].toLowerCase()+k.mem.headline.slice(1)}. People still talk about it.`,4.5)}};
+  /* ---------- Record Watch ---------- */
+  const near=n=>{if(!cnt)return;const ok=n&&recOn;cnt.classList.toggle("on",!!ok);if(ok)cnt.innerHTML=`<b style="${ink(n.team)}">${esc(last(n.name))}</b><strong>${n.left.toLocaleString("en-US")}</strong><span>${esc(n.left===1?one(n.noun):n.noun)} to go<small>${esc(n.what)}</small></span>`};
+  const one=s=>({"touchdown passes":"touchdown pass",catches:"catch"})[s]||s.replace(/s$/,"");
+  function gold(h){seen.add("r"+h.id+h.text);const home=LIVE&&h.team===LIVE.home;
+    put(`<div class="bt">${esc(h.title)}</div><div class="bg">${pic(h.id,h.pos,h.team)}<div><b>${esc(named(P(h.id)||{},h.name))}</b><strong>${esc(h.text)}</strong>${h.old?`<span>${esc(h.old.split(", ")[0]===h.name?"His own mark was":"The old mark:")} ${esc(h.old.split(", ")[0]===h.name?h.old.split(", ").slice(1).join(", "):h.old)}</span>`:""}</div></div>`,"wide gold"+(h.gold?"":" sm"),h.gold?8:5.5);
+    faces();quiet=GAP;face={id:h.id,team:h.team,pos:h.pos,name:h.name};
+    if(h.gold){RSND.play(home?"cheer":"groan");if(home)setTimeout(()=>RSND.play("cheer"),1500)}
+    COMM.say(h.gold?`${h.name}! ${h.text}. ${home?"Listen to this place!":"You could hear a pin drop in here."}`:`${last(h.name)} gets there: ${h.text}.`,h.gold?6:4)}
+  function records(p){const r=p.rec;if(!recOn||!r)return false;near(r.near);const h=(r.hit||[])[0];if(!h)return false;gold(h);return true}
   /* une action vient de finir : le serveur désigne le joueur à montrer (LiveMatch.star), avec ses chiffres à cet instant ; les longues séries se remarquent aussi */
-  function note(p){if(!on||!show||p.replay)return;
+  function note(p){if(p.replay)return;if(records(p))return;if(!on||!show)return;
     if(["run","pass","sack","scramble"].includes(p.type)&&p.down){if(!drive||drive.o!==p.offense)drive={o:p.offense,n:0,y:0};drive.n++;drive.y+=p.yards||0;if(drive.n===8&&!p.hl)ask(`d${p.id}`,1,()=>drive&&drive.o===p.offense?{html:`<div class="bh" style="${ink(p.offense)}"><div><i>This drive</i><b>${esc(p.offense)}</b></div></div><p>${drive.n} plays, ${drive.y} yards</p>`}:null)}else drive=null;
     const x=p.star,k=x&&(quiet<=0||p.hl==="td"||p.hl==="turnover")&&player(x.id,x.team,nice(x.name),x.pos,x.title,x.box);if(k)present(k,HOLD)}
   /* moments de la partie : cap des 100 yards, fin de match serrée, botte importante */
@@ -68,7 +78,8 @@ const BCAST=(()=>{
   /* mi-temps : l'intronisé de l'année dans le Hall of Fame de la franchise */
   const honor=()=>{const h=on&&show&&show.honor;if(!h||!LIVE)return"";const t=LIVE.home;if(!seen.has("honor")){seen.add("honor");COMM.say(`Please welcome the newest member of the ${t} Hall of Fame, ${h.name}!`,6);RSND.play("cheer")}
     return`<div class="hh" style="${ink(t)}"><i>${esc(t)} Hall of Fame</i><b>${esc(h.name)}</b><span>${h.kind==="coach"?"Head coach":esc(h.position)} · ${esc(h.summary)}</span></div>`};
-  return{honor,nick:id=>on&&(P(id)||{}).nick||"",open,beats,beat,take,note,tick,quarter,mvp,hide,skipped(){drive=null;cand=[];hide()},get face(){return face},get title(){return show?show.title:""},get on(){return on},
+  return{honor,nick:id=>on&&(P(id)||{}).nick||"",open,beats,beat,take,note,tick,quarter,mvp,hide,skipped(){drive=null;cand=[];hide();near(null);const d=recOn&&LIVE&&LIVE.records&&LIVE.records.done||[],h=d[d.length-1];if(h&&!seen.has("r"+h.id+h.text)){seen.add("r"+h.id+h.text);if(!LIVE.finished)setTimeout(()=>{if(el&&el.isConnected&&!sticky)gold(h)},5600)}},quietCounter(v){if(cnt)cnt.classList.toggle("off",!!v)},get face(){return face},get title(){return show?show.title:""},get on(){return on},
     set(v){on=v;try{localStorage.setItem("gd_bcast",v?"1":"0")}catch(e){}if(!v)hide();else if(LIVE&&!show&&el)api("/api/live_show").then(s=>{show=s&&s.teams?s:null}).catch(()=>{})},
-    init(){try{on=localStorage.getItem("gd_bcast")!=="0"}catch(e){}}}})();
+    get rec(){return recOn},setRec(v){recOn=v;try{localStorage.setItem("gd_rec",v?"1":"0")}catch(e){}if(!v)near(null)},
+    init(){try{on=localStorage.getItem("gd_bcast")!=="0";recOn=localStorage.getItem("gd_rec")!=="0"}catch(e){}}}})();
 BCAST.init();

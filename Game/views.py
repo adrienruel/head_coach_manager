@@ -243,6 +243,8 @@ def player_detail(save, player_id):
         from Game import memories, personas
         if personas.enabled(save):
             detail["persona"] = {**personas.view(player_id), "mine": bool(own)}              # réputation : tags observés, surnom
+        from Game import record_watch
+        detail["record"] = memories.safe(record_watch.of_player, save, player_id)          # un record ou un palier à portée
         from Game import special_skills
         detail["scenes"] = memories.safe(special_skills.scenes, save, player_id)          # ce que vos compétences permettent avec lui
         if memories.enabled(save):

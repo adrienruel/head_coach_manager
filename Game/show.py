@@ -195,6 +195,15 @@ def build(save, live):
                        "scored": round(sum(g[0] for g in games) / len(games), 1) if games else None, "allowed": round(sum(g[1] for g in games) / len(games), 1) if games else None,
                        "coach": {"name": personas.quoted(memories.nice(hc["name"]), (known.get(str(hc["id"])) or {}).get("nick") or coach_legends.nickname(hc["id"])) if hc else "", "memory": mem[0] if mem else None},
                        "watch": [p.id for p in (qb + stars if qb and rank.get(qb[0].id, 99) <= QB_WATCH else stars)[:2] if p.id in players]}
+    chase = live.records.watch() if getattr(live, "records", None) else {}                                                 # un record ou un palier peut tomber aujourd'hui : il passe devant
+    for pid, c in sorted(chase.items(), key=lambda x: x[1]["w"]):
+        p = next((p for t in (live.game.home, live.game.away) for grp in t.players.values() for p in grp if str(p.id) == pid), None)
+        if p is None or c["w"] < 55 and c["team"] != live.user:
+            continue
+        me = players.setdefault(p.id, {"name": memories.nice(p.name), "pos": p.position, "team": c["team"], "line": season_line({**by_id[p.id], "position": p.position}) if p.id in by_id else "", "honor": honors.get(p.id, ""), "memory": None, **who(p.id)})
+        me["chase"] = c["text"]
+        w = teams[c["team"]]["watch"]
+        teams[c["team"]]["watch"] = [p.id, *[x for x in w if x != p.id]][:2]
     both = sorted((m for m in log if {m["team"], m["opponent"]} == {home, away}), key=lambda m: -m["intensity"])
     title = "Preseason" if pre else next((v for k, v in ROUNDS.items() if gid.startswith(k)), None) if live.playoff else f"Week {week}" if week else ""
     from Game import prime_time

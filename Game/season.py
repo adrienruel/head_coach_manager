@@ -445,6 +445,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     from Game import memories
     memories.safe(memories.on_games, save, week, rows, game_ids, playoffs)            # les rares moments dont on se souviendra
     memories.safe(rivalries.on_games, save, week, rows, game_ids, playoffs)           # bilan entre head coachs, épisodes de rivalité
+    from Game import record_watch
+    memories.safe(record_watch.on_week, save, week, playoffs)                         # paliers et records tombés, ou manqués de peu
     from Game import moments, owner, pressroom, rituals
     memories.safe(moments.expire, save)                                               # trop tard pour les questions de la semaine passée
     memories.safe(pressroom.on_week, save, week, rows, game_ids, events, playoffs)    # match marquant, incident : la presse attend dans le couloir
@@ -666,6 +668,8 @@ def sim_weeks(save, weeks, progress):
             games = sched[sched["Week"] == week]
             rested = _rest_plan(save, year, week, last_week, sched, results)
             rested |= _dead_season_plan(save, year, week, sched, results)
+            from Game import record_watch
+            rested |= record_watch.held_out(save, week)               # votre joueur ménagé au dernier match
             _write_game_roster(rested)                # les joueurs blessés ou ménagés ne jouent pas cette semaine
             out = {}
             futures = {pool.submit(ps._simulate_single_game, r["Home"], r["Away"], year, r["GameId"]): idx

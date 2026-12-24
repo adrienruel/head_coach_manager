@@ -236,6 +236,9 @@ class LiveMatch:
         self.mark = 0                   # nombre d'événements au moment de la dernière décision publiée
         self.recent_from = 0
         self._view_cache = {}
+        from Game import record_live
+        regular = self.real and not self.playoff and not self.preseason and isinstance(self.week, int)
+        self.records = memories.safe(record_live.Live, save, home.name, away.name, self.week) if regular else None      # records et paliers à portée (Game/record_live.py)
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
 
@@ -666,9 +669,16 @@ class LiveMatch:
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
                 "pending": self.pending, "skips": [] if self.finished else self.skips(), "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
-                "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final,
+                "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final, "records": self.records_now(events),
                 "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options(self.user)}
+
+    def records_now(self, events):
+        """Ce qui est déjà tombé (après un saut dans le match, l'écran rattrape son retard) et, à la fin, le bilan. None en dehors du mode 3D."""
+        if not self.records or not events:
+            return None
+        memories.safe(self.records.play, events, events[-1])
+        return {"done": self.records.done[-4:], "recap": memories.safe(self.records.recap, self.user) if self.finished else None}
 
     def recent_plays(self, events):
         """Actions jouées depuis ta dernière décision, y compris celles que tu n'as pas appelées (coups de pied, défense en tant que OC...) :
@@ -680,7 +690,7 @@ class LiveMatch:
             if e.type == "injury" or (e.type == "timeout" and not self.real):
                 continue
             if e.play_id not in self._view_cache:
-                self._view_cache[e.play_id] = {**view2d.play_view(e), **({"star": memories.safe(self.star, e, events)} if self.real else {})}
+                self._view_cache[e.play_id] = {**view2d.play_view(e), **({"star": memories.safe(self.star, e, events), "rec": memories.safe(self.records.play, events, e) if self.records else None} if self.real else {})}
             out.append(self._view_cache[e.play_id])
         return out[-30:]                                  # une possession entière peut avoir été passée (spectateur)
 
@@ -800,7 +810,8 @@ def start(save, mode=None):
         raise ValueError("This game has already been played live.")
     os.makedirs(f"Games/{save['year']}/GameLogs", exist_ok=True)            # preseason: the folder does not exist yet
     from Game import season
-    season._write_game_roster()                       # les blessés ne jouent pas
+    from Game import record_watch
+    season._write_game_roster(record_watch.held_out(save, int(save.get("week") or 0) + 1) if save.get("phase") == "season" else ())                       # les blessés ne jouent pas
     roster.clear_cache()
     CURRENT = LiveMatch(save, game, real=mode == "3d")
     CURRENT.cond.acquire()

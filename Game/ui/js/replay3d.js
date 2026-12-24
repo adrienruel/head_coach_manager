@@ -149,6 +149,7 @@ function acting(q,tr,who,mk,land){
   q.stretch=q.final>=0&&!q.sk&&q.how==="tackled"&&p.down>0&&p.dist>0&&Math.abs((p.yards||0)-p.dist)<=1;
   /* la fête : un homme au centre, son geste, et ceux qui courent vers lui */
   q.star=p.hl==="td"?(q.last>=0?q.last:q.h.reduce((a,x)=>x>=0?x:a,-1)):p.hl==="sack"?q.tk:p.hl==="turnover"&&q.got&&q.got.type==="interception"||p.hl==="turnover"&&q.fum&&!q.fum.pile?q.last:-1;
+  if(q.star<0&&p.rec&&p.rec.hit&&p.rec.hit.length&&!q.place){const k=q.pl.findIndex(x=>x.i===p.rec.hit[0].id);if(k>=0&&k!==q.final&&k!==q.last)q.star=k}                       // record battu sans touchdown : son équipe vient le chercher (pas s'il est au sol)
   if(q.star>=0){q.party=hash(q.pl[q.star].i||q.pl[q.star].n)%6;q.mob=q.pl.map((x,i)=>({i,d:gap(i,q.star,n-1)})).filter(x=>x.i!==q.star&&q.pl[x.i].t===q.pl[q.star].t&&x.d<26).sort((a,b)=>a.d-b.d).slice(0,6).map((x,j,l)=>({i:x.i,a:PI+(l.length>1?j/(l.length-1)-.5:0)*3.5,d:x.d}))}}
 const at=(len,t,dt)=>{const f=clamp(t/dt,0,len-1),k=Math.max(0,Math.min(len-2,Math.floor(f)));return[k,f-k]};
 function posAt(a,t,dt){const[k,u]=at(a.length,t,dt),g=i=>a[clamp(i,0,a.length-1)],p0=g(k-1),p1=g(k),p2=g(k+1),p3=g(k+2);

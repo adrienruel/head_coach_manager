@@ -91,7 +91,7 @@ def record_from_save(save, awards):
 def reset():
     """Efface la mémoire de la ligue (Hall of Fame, bulletin, honneurs, champions, notes par saison) : nouvelle ligue, nouveau health check. Retourne le nombre de fichiers supprimés."""
     n = 0
-    for path in (MEMBERS, BALLOT, HONORS, CHAMPIONS, GRADES, "Players/memories.csv", "Players/memory_watch.csv", "Players/farewells.csv", "Coaches/hc_history.csv", "Teams/franchise_hof.csv", "Coaches/rivalries.csv", "Coaches/coach_meetings.csv", "Coaches/staff_history.csv"):
+    for path in (MEMBERS, BALLOT, HONORS, CHAMPIONS, GRADES, "Players/memories.csv", "Players/memory_watch.csv", "Players/farewells.csv", "Coaches/hc_history.csv", "Teams/franchise_hof.csv", "Coaches/rivalries.csv", "Coaches/coach_meetings.csv", "Coaches/staff_history.csv", "Players/game_records.csv"):
         if os.path.exists(path):
             os.remove(path)
             n += 1

@@ -97,6 +97,8 @@ def apply(save, fx, scale=1.0):
         save["learn_factor"] = 1.0 + fx["learn"]                                 # jusqu'au samedi suivant (Game/playbook_learning.py)
     if fx.get("captains"):
         save["captains"] = list(fx["captains"])
+    if fx.get("hold_out"):                                                       # il regarde le prochain match (Game/record_watch.py)
+        save["held_out"] = {"year": int(save["year"]), "week": int(save.get("week") or 0) + 1, "ids": [str(fx["hold_out"])]}
     if fx.get("memory"):
         m = fx["memory"]
         memories.record(save, [memories._memory(save, int(save.get("week") or 0), m["kind"], m["key"], m["intensity"], save["team"], "", m["headline"], m["detail"], m["people"])])
