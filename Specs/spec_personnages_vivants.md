@@ -24,8 +24,9 @@ Donner au jeu un univers dont on se souvient : des personnages reconnaissables, 
 | 3 | Tags, surnoms, rachat et rechute | 6, 7 |
 | 4 | Compétences spéciales et scènes avec les joueurs | 8 |
 | 5 | Presse, prime time, Hall of Fame | 9, 10, 11 |
-| 6 | Rivalités, conférences de presse, figures et rituels | 12, 13, 14 |
+| 6 | Coachs emblématiques, rivalités, conférences de presse, figures et rituels | 5.6, 12, 13, 14 |
 | 7 | Weekly Report : l'émission du mardi | 18 |
+| 8 | Record Watch : paliers de carrière et records en vue, pendant la saison et pendant le match en 3D | 19 |
 | 3D | Présentation pendant le match en 3D : indépendant des autres lots, enrichi par chacun | 17 |
 
 Après le lot 1, jouer une saison entière avant de poursuivre : c'est le test de l'immersion.
@@ -127,6 +128,24 @@ L'écart de potentiel caché (écart-type 6,5), le drive, le coaching, la chance
 - **Ce que tout le monde voit** : surnom, accroche et lien, sur la page des prospects, le tableau de draft, la mock draft, la fiche du joueur, le big board et le commentaire du pick. La qualité signature et la faille ne sont jamais affichées.
 - **Réglage** : Season > Settings > Star prospects, ou `LEGENDS=off`. `Game/league_health.py` les coupe par défaut, car l'état qu'il exporte peut devenir la ligue de départ (`LEGENDS=on` pour les mesurer).
 - **Mesures** : sur 12 classes avec et 12 sans, note moyenne 67,4 contre 67,3 et top 32 à 75,3 dans les deux cas. Sur 148 personnages suivis quatre fois pendant cinq ans (progression seule, coachs et temps de jeu inégaux), 51 % atteignent 85, 33 % restent sous 83 et 16 % sous 80 ; le même personnage varie de 6 points en moyenne d'une carrière à l'autre.
+
+### 5.6 Coachs emblématiques
+
+Dix fiches de coachs, sur le même principe que les prospects : écrites une fois, relues, puis figées dans `Coaches/coach_legends.csv`.
+
+| Champ | Contenu |
+| --- | --- |
+| Identité | Nom, surnom facultatif, âge d'arrivée, poste d'origine, ancien joueur ou non |
+| Jeu | Schéma, philosophie, une qualité signature, une faille |
+| Tempérament | De placide à explosif : règle la vitesse à laquelle il se fait des rivaux |
+| Compétence | Une compétence spéciale (section 8) |
+| Lien | Rival ou ancien mentor, facultatif et réciproque |
+| Accroche | Une phrase, faite de faits publics |
+
+- Aucun dans la ligue de départ. Ils arrivent un par un sur le marché des coachs, un tous les deux ans environ, une seule fois par carrière.
+- Chacun prend la place d'un coach généré : la classe garde sa taille.
+- N'importe quelle équipe peut le recruter, la vôtre aussi. Il peut échouer et être renvoyé comme un autre.
+- On voit son histoire et son surnom. Sa faille se découvre à l'usage.
 
 ## 6. Tags, rachat et rechute
 
@@ -354,7 +373,7 @@ On reprend les modes de `Game/news.py` (IA, gabarit, désactivé) avec repli si 
 - [x] Le nombre de souvenirs et de surnoms par saison reste dans le budget de rareté.
 - [x] Une sauvegarde existante se charge avec une mémoire vide.
 - [x] La mock draft ESPN et la fiche de scouting affichent les emblématiques.
-- [ ] Hall of Famers par tour de draft (ci-dessous) : la mesure est dans `Game/league_health.py`, reste à la lire sur une longue simulation.
+- [x] Hall of Famers par tour de draft : la mesure et ses alertes font partie du Health check (`python -m Game.league_health`, 25 saisons par défaut). Elle se lit donc à chaque passage, sans test à part.
 
 `Game/league_health.py` ventile les membres par tour (`hof_r1`, `hof_r1_3`, `hof_late`) et donne la part des emblématiques (`hof_legends`). Les fourchettes sont des propositions, à caler sur les chiffres NFL.
 
@@ -408,3 +427,51 @@ Une émission disponible chaque mardi de la saison, présentée par une personne
 - **Point technique** : seuls les matchs joués en 2D ou en 3D ont une trace. Pour montrer l'action d'un match simulé, on rejoue cette action dans le moteur 2D jusqu'à retrouver le même résultat, comme pour les conversions à deux points.
 - **Lien avec les souvenirs** : l'émission puise dans le journal (section 4) sans créer de souvenir elle-même.
 - **Semaine de playoffs** : même émission, centrée sur la ronde jouée. Après le Super Bowl, une édition spéciale.
+
+## 19. Record Watch
+
+Suivre un joueur qui approche d'un palier ou d'un record, jusqu'au moment où il y arrive ou le manque. Le code calcule tout ; le LLM ne fait que raconter.
+
+### 19.1 Ce qu'on suit
+
+| Type | Exemples |
+| --- | --- |
+| Palier de carrière | 10 000 yards à la passe, 5 000 à la course, 100 touchdowns, 100 sacks, 300e victoire d'un head coach |
+| Palier de saison | 4 000 yards à la passe, 1 000 à la course ou à la réception, 10 sacks |
+| Record de saison | De la franchise, puis de la ligue |
+| Record de carrière | De la franchise, puis de la ligue |
+| Record sur un match | Yards, touchdowns, sacks, interceptions |
+| Série en cours | Victoires de suite, matchs de suite avec un touchdown, field goals de suite |
+
+- Sources : `Game/records.py`, `Game/career_stats.py` et `Coaches/hc_history.csv`.
+- Un record de la ligue n'est suivi qu'après cinq saisons d'histoire, comme pour les souvenirs.
+- Les vétérans ont joué avant le début de la partie, sans statistiques. Pour eux, pas de palier de carrière : seulement les records de saison et de match.
+
+### 19.2 Pendant la saison
+
+- **Carte « Record Watch »** sur la page Saison : cinq lignes au plus, avec le total, ce qui manque et le rythme (« 1 412 yards, 213 de moins que le record, en avance de 40 »). Vos joueurs d'abord, puis le reste de la ligue.
+- **Entrée dans la liste** : à partir de la semaine 6, si la projection sur la saison atteint 95 % du record ; un palier, s'il est à portée dans les trois prochains matchs. Un joueur qui décroche quitte la liste.
+- **Avant le match** : l'affiche dit ce qui peut tomber dimanche.
+- **Presse** : un article quand un record de ligue devient crédible, un autre quand il tombe ou échappe de peu au dernier match. Deux articles au plus par joueur et par saison.
+- **Suites** : un record battu devient un souvenir (section 4), et ceux qui le détenaient sont cités.
+- **Un choix** : dernier match sans enjeu, un joueur à quelques yards d'un record. Le faire jouer malgré le risque de blessure, ou le ménager. Il s'en souviendra.
+
+### 19.3 Pendant un match en 3D
+
+| Moment | À l'écran |
+| --- | --- |
+| Avant le match | Dans les joueurs à suivre : « 38 yards du record de la franchise » |
+| À portée d'une action | Compteur discret dans un coin, mis à jour après chaque jeu |
+| Record ou palier atteint | Bandeau doré, nom sur les écrans géants, clameur du public, coéquipiers autour de lui |
+| Fin de match | Rappel dans le résumé : atteint, ou combien il manque |
+
+- Le compteur n'apparaît que si le total peut tomber dans la série en cours. Un seul à la fois, le plus important d'abord.
+- Rien ne s'affiche avant la fin de l'action montrée, comme pour le reste de l'habillage (section 17).
+- Aucun effet sur le résultat des actions.
+- À l'extérieur, un record adverse est accueilli froidement par le public.
+
+### 19.4 Rareté et tests
+
+- Un record de ligue par saison en moyenne, trois au plus, après dix saisons. À mesurer dans le Health check, avec le nombre de paliers.
+- Un record annoncé comme atteint l'est vraiment dans les statistiques de fin de match, en 2D, en 3D et en simulation.
+- Se désactive dans Season > Settings et, pour le match, dans Pause > Controls.
