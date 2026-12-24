@@ -53,6 +53,8 @@ class Tuning:
     COMP_CONTEXT = 0.5          # part des points de contexte qui compte pour la complétion
     INT_CONTEXT = 0.0           # part des points de contexte qui compte pour les interceptions (le 2D n'en montre presque pas)
     INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
+    READ_SLOPE = 0.0145         # chance de bien lire la défense par point de lecture (awareness + maîtrise du jeu) ; 0,588 pour une lecture de 78 (la moyenne des QB titulaires)
+    READ_EDGE, READ_P_REF = 3.0, 0.62     # lecture de la défense : un QB qui a bien lu le jeu trouve une fenêtre plus ouverte que celle qu'il a, un QB qui s'est trompé lance dans une défense qu'il n'a pas vue ; écart en points d'ouverture, centré sur la lecture moyenne de la ligue (READ_P_REF : part des jeux bien lus) pour que la moyenne ne bouge pas
     INT_AWARE, INT_ACC = 0.0009, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
     INT_DEPTH = {"short": 0.35, "intermediate": 1.1, "deep": 1.15}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
@@ -176,9 +178,14 @@ def read_skill(qb: Player, play: str) -> float:
     return (1.0 - READ_MASTERY_WEIGHT) * qb["awareness"] + READ_MASTERY_WEIGHT * (70.0 + KN.mastery_of(qb, play) - READ_MASTERY_REF)
 
 
+def read_edge(read_ok: bool, edge: float, p_ref: float) -> float:
+    """Points d'ouverture gagnés (bonne lecture) ou perdus (mauvaise lecture) : leur moyenne est nulle quand la lecture réussit p_ref du temps."""
+    return edge * ((1.0 - p_ref) if read_ok else -p_ref)
+
+
 def read_probability(skill: float, dc_quality: float, oc_quality: float, read_bonus: float) -> float:
     """Chance que le QB lise correctement la défense : sa lecture du jeu, les coordinateurs (offensif qui prépare, défensif qui brouille), le coach des QB."""
-    return clip(0.50 + 0.011 * (skill - 70) - dc_points(dc_quality) * 0.02 + coach_points(oc_quality) * READ_OC_SLOPE + read_bonus, 0.25, 0.97)
+    return clip(0.588 + Tuning.READ_SLOPE * (skill - 78.0) - dc_points(dc_quality) * 0.02 + coach_points(oc_quality) * READ_OC_SLOPE + read_bonus, 0.25, 0.97)
 
 
 def star_rusher_plan(edge: float, oc_quality: float, rng) -> Optional[str]:
@@ -771,6 +778,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         chosen, _, chosen_o, chosen_d, idx = best
         reads[idx]["thrown"] = reads[idx]["forced"] = True
         flags.append("forced_throw")
+    chosen_o += read_edge(read_ok, Tuning.READ_EDGE, Tuning.READ_P_REF)
     # 4. lancer
     pressure_penalty = Tuning.COMP_PRESSURE * (0.3 if concept.id == "screen" else 1.0)
     # le contexte (plan de jeu, préparation, tags, zone rouge) ferme les fenêtres, mais moins qu'un corner supérieur : ni les ballons manqués ni les interceptions n'en dépendent autant
