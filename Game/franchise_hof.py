@@ -21,7 +21,7 @@ from Game.core import write_save
 PATH = "Teams/franchise_hof.csv"
 COLS = ["year", "team", "id", "kind", "name", "position", "score", "summary", "by"]        # by : fans (leur favori), you (votre choix contre le leur), both
 WAIT, YEARS_MIN = 2, 3                             # saisons depuis le dernier match, saisons dans la franchise
-MIN_SCORE = 26.0                                   # valeur pour la franchise
+MIN_SCORE = 30.0                                   # valeur pour la franchise
 FINALISTS = 4
 SEASON_POINT, MEMORY_POINT = 1.2, 0.10             # par saison dans la franchise ; par point d'intensité au-dessus de 40 d'un bon souvenir
 COACH = {"win": 0.45, "title": 14.0, "years": 4}
