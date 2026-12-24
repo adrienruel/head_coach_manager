@@ -175,6 +175,8 @@ def register(df, rows, draft_year, rng=None):
         traits.append({"player_id": str(df.loc[row, "player_id"]), **t})
     if len(old) or traits:
         pd.concat([old, pd.DataFrame(traits, columns=TRAIT_COLUMNS)], ignore_index=True).to_csv(TRAITS_PATH, index=False)
+        from FootballEngine import knowledge
+        knowledge.forget_fixed_traits()
 
 
 def potential_floors(player_ids):

@@ -30,10 +30,10 @@ def _z(value):
 
 def staff_profiles(team_coaches, coaches):
     """{équipe: {"recovery": facteur de durée des blessures, "oc": z jeu d'appel, "dc": z, "scheme_oc", "scheme_dc"}}."""
-    c = coaches.drop_duplicates("coach_id").set_index("coach_id")
+    c = {r["coach_id"]: r for r in coaches.drop_duplicates("coach_id").to_dict("records")}
     out = {}
     for team, g in team_coaches.groupby("Team"):
-        by = {r.Position: c.loc[r.Coach] for r in g.itertuples() if r.Coach in c.index}
+        by = {position: c[coach] for position, coach in zip(g["Position"], g["Coach"]) if coach in c}
         hc = by.get("HC")
         med = 0.0 if hc is None else (_z(hc["discipline"]) + _z(hc["team_chemistry"])) / 2
         oc, dc = by.get("OC"), by.get("DC")
@@ -46,10 +46,10 @@ def staff_profiles(team_coaches, coaches):
         chem = [_z(hc["team_chemistry"])] if hc is not None else []
         if physio is not None:
             chem.append(_z(physio["team_chemistry"]) * 0.5)
-        teach = [float(by[r]["teaching"]) for r in ("HC", "OC", "DC") if r in by and "teaching" in by[r].index and not pd.isna(by[r]["teaching"])]
-        aggr = float(hc["aggressiveness"]) if hc is not None and "aggressiveness" in hc.index and not pd.isna(hc["aggressiveness"]) else 50.0
-        gp = lambda c: float(c["gameplanning"]) if c is not None and "gameplanning" in c.index and not pd.isna(c["gameplanning"]) else MEAN
-        pc = lambda c: float(c["play_calling"]) if c is not None and "play_calling" in c.index and not pd.isna(c["play_calling"]) else MEAN
+        teach = [float(by[r]["teaching"]) for r in ("HC", "OC", "DC") if r in by and "teaching" in by[r] and not pd.isna(by[r]["teaching"])]
+        aggr = float(hc["aggressiveness"]) if hc is not None and "aggressiveness" in hc and not pd.isna(hc["aggressiveness"]) else 50.0
+        gp = lambda c: float(c["gameplanning"]) if c is not None and "gameplanning" in c and not pd.isna(c["gameplanning"]) else MEAN
+        pc = lambda c: float(c["play_calling"]) if c is not None and "play_calling" in c and not pd.isna(c["play_calling"]) else MEAN
         from FootballEngine import gameplan
         days = gameplan.ai_training_days(gameplan.plan_quality(gp(oc), pc(oc), gp(dc), gp(hc)))       # la semaine d'entraînement du staff IA, avec son risque de blessure
         out[team] = {"training_intensity": 1.0 + 0.15 * days, "hc_aggressiveness": aggr, "recovery": recovery, "injury_risk": risk, "chemistry": float(np.mean(chem)) if chem else 0.0,

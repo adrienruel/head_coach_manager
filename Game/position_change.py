@@ -39,7 +39,8 @@ def _converted(row, position, role, technical):
 
 def _grade(row):
     weights = _weights_by_position(pd.read_csv("Players/Players_weights.csv", sep=";"))
-    frame = pd.DataFrame([row])
+    weights = {p: w for p, w in weights.items() if p == row["position"]}
+    frame = pd.DataFrame([row[[c for c in row.index if c == "position" or any(c in w.index for w in weights.values())]]])      # seulement ce qui entre dans la note
     for col in frame.columns:                                                  # pandas 3 a retiré errors="ignore" : on convertit ce qui est numérique, le reste reste du texte
         try:
             frame[col] = pd.to_numeric(frame[col])

@@ -70,10 +70,16 @@ def archive(years=None):
     return done
 
 
-def season_table():
-    """Toutes les saisons : l'historique, complété (et remplacé) par les saisons encore détaillées dans Games/ (la saison en cours)."""
+def sources(before=None):
+    """Fichiers dont dépend `season_table` : l'historique et les saisons encore détaillées dans Games/ (celles d'avant `before`)."""
+    return [p for p in [PATH] if os.path.exists(p)] + [game_stats.season_path(y) for y in _live_years() if before is None or y < int(before)]
+
+
+def season_table(before=None):
+    """Toutes les saisons : l'historique, complété (et remplacé) par les saisons encore détaillées dans Games/ (la saison en cours).
+    `before` : ne calcule pas les saisons détaillées à partir de cette année (l'appelant ne lit que les précédentes)."""
     df = load_archive()
-    live = [r for r in (season_rows(y) for y in _live_years()) if r is not None]
+    live = [r for r in (season_rows(y) for y in _live_years() if before is None or y < int(before)) if r is not None]
     if live:
         lv = pd.concat(live, ignore_index=True)
         df = pd.concat([df[~df["year"].isin(set(lv["year"]))], lv], ignore_index=True)

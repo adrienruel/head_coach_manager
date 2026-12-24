@@ -12,9 +12,11 @@ import hashlib
 import json
 import os
 import random
+import time
 from functools import lru_cache
 from typing import Dict, Optional, Tuple
 
+import numpy as np
 import pandas as pd
 
 from FootballEngine import assignments as AS
@@ -184,15 +186,64 @@ def learn_factor(learning: float) -> float:
     return (max(learning, 30.0) / 75.0) ** 1.5
 
 
+_MASTERY = {"key": None, "levels": {}, "teams": {}}          # dernier fichier des maîtrises lu ou écrit par ce processus (100 000 à 200 000 lignes, relues plusieurs fois par semaine)
+_MASTERY_FRESH_NS = 20_000_000                               # un fichier écrit à l'instant est relu : la date ne suffit pas encore à distinguer deux écritures
+
+
+def _mastery_key(path):
+    st = os.stat(path)
+    return os.path.abspath(path), st.st_mtime_ns, st.st_size
+
+
+def mastery_rows(path: str = MASTERY_PATH):
+    """({(joueur, jeu): maîtrise}, {joueur: équipe}) du fichier des maîtrises, dans l'ordre du fichier. À ne pas modifier : partagés tant que le fichier ne change pas."""
+    if not os.path.exists(path):
+        return {}, {}
+    key = _mastery_key(path)
+    if _MASTERY["key"] != key or time.time_ns() - key[1] < _MASTERY_FRESH_NS:
+        df = pd.read_csv(path, dtype={"player_id": str})
+        pids = df["player_id"].tolist()
+        _MASTERY.update(key=key, levels=dict(zip(zip(pids, df["play"].tolist()), df["mastery"].astype(float).tolist())), teams=dict(zip(pids, df["team"].tolist())) if "team" in df.columns else {})
+    return _MASTERY["levels"], _MASTERY["teams"]
+
+
+def write_mastery(levels, team_of, path: str = MASTERY_PATH):
+    """
+    Écrit le fichier des maîtrises (player_id, play, mastery au dixième, team), trié par joueur puis par jeu, et le garde en mémoire pour la prochaine lecture.
+    levels : {(joueur, jeu): maîtrise} ; team_of : {joueur: équipe}. Une maîtrise absente (NaN) n'est pas écrite.
+    """
+    pairs = sorted(k for k, v in levels.items() if v == v)
+    values = np.round(np.array([levels[k] for k in pairs], dtype=float), 1).tolist()
+    names, teams = {}, {}                                    # texte déjà prêt par joueur : « identifiant, » et « ,équipe »
+    for p in {p for p, _ in pairs}:
+        t = team_of.get(p)
+        teams[p] = t if isinstance(t, str) else None
+        names[p] = (_csv_text(p) + ",", "," + (_csv_text(t) if isinstance(t, str) else "") + os.linesep)
+    plays = {j: _csv_text(j) + "," for j in {j for _, j in pairs}}
+    lines = ["player_id,play,mastery,team" + os.linesep]
+    for (p, j), v in zip(pairs, values):
+        a, b = names[p]
+        lines.append(f"{a}{plays[j]}{v!r}{b}")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("".join(lines))
+    _MASTERY.update(key=_mastery_key(path), levels=dict(zip(pairs, values)), teams=teams)
+
+
+def _csv_text(value):
+    """Un champ tel que le module csv l'écrit (guillemets seulement s'il en faut)."""
+    s = str(value)
+    return '"' + s.replace('"', '""') + '"' if any(c in s for c in ',"\n\r') else s
+
+
 def load_mastery(path: str = MASTERY_PATH) -> Dict[str, Dict[str, float]]:
     if not module_on(PLAYBOOK):
         return _EveryoneKnows()
-    if not os.path.exists(path):
-        return {}
-    df = pd.read_csv(path, dtype={"player_id": str})
     out: Dict[str, Dict[str, float]] = {}
-    for pid, play, m in zip(df["player_id"], df["play"], df["mastery"]):
-        out.setdefault(pid, {})[play] = float(m)
+    last, mine = None, None
+    for (pid, play), m in mastery_rows(path)[0].items():
+        if pid != last:
+            last, mine = pid, out.setdefault(pid, {})
+        mine[play] = m
     return out
 
 
@@ -316,20 +367,31 @@ CLUTCH_SLOPE = 0.06           # points par point de clutch au-dessus / en dessou
 FORM_SD_MIN, FORM_SD_SPAN = 0.5, 5.0       # écart type de la forme du jour : 0,5 (consistency 100) à 5,5 (consistency 0)
 
 
-_FIXED = {"key": None, "rows": {}}
+_FIXED = {"key": None, "rows": {}, "until": 0.0}
+_FIXED_CHECK = 0.005                       # secondes : lu joueur par joueur dans des boucles, le fichier n'est pas revérifié à chaque appel (l'écrivain, Draft/legends.py, prévient)
+
+
+def forget_fixed_traits():
+    _FIXED.update(key=None, rows={}, until=0.0)
 
 
 def fixed_trait(player_id, trait: str) -> Optional[float]:
     """Trait caché imposé à ce joueur (personnages emblématiques, Draft/legends.py : Players/hidden_traits.csv), ou None : il découle alors de son identifiant."""
-    try:
-        key = os.stat(TRAITS_PATH).st_mtime_ns
-    except OSError:
+    if time.perf_counter() >= _FIXED["until"]:
+        try:
+            key = (os.getcwd(), os.stat(TRAITS_PATH).st_mtime_ns)
+        except OSError:
+            key = None
+        if key is None:
+            _FIXED.update(key=None, rows={})
+        elif _FIXED["key"] != key:
+            df = pd.read_csv(TRAITS_PATH, dtype={"player_id": str})
+            _FIXED.update(key=key, rows={r["player_id"]: r for r in df.to_dict("records")})
+        _FIXED["until"] = time.perf_counter() + _FIXED_CHECK
+    row = _FIXED["rows"].get(str(player_id)) if _FIXED["rows"] else None
+    if row is None:
         return None
-    key = (os.getcwd(), key)
-    if _FIXED["key"] != key:
-        df = pd.read_csv(TRAITS_PATH, dtype={"player_id": str})
-        _FIXED.update(key=key, rows={r["player_id"]: r for r in df.to_dict("records")})
-    v = _FIXED["rows"].get(str(player_id), {}).get(trait)
+    v = row.get(trait)
     return None if v is None or pd.isna(v) else float(v)
 
 

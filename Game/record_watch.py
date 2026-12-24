@@ -116,11 +116,18 @@ def _add_td(t):
     return t.assign(td=t["rush_td"] + t["rec_td"])
 
 
+_PAST = {"key": None, "table": None}
+
+
 def _past(year):
+    """Saisons d'avant `year`, une ligne par joueur et par saison. Elles ne changent pas pendant la saison : gardées tant que leurs fichiers sont les mêmes."""
     from Game import career_stats
-    t = career_stats.season_table()
-    t = _add_td(t[t["year"] < year]).reset_index(drop=True)
-    return t.assign(player_id=t["player_id"].astype(str))
+    key = (os.getcwd(), int(year), *((p, st.st_mtime_ns, st.st_size) for p in career_stats.sources(before=year) for st in (os.stat(p),)))
+    if _PAST["key"] != key:
+        t = career_stats.season_table(before=year)
+        t = _add_td(t[t["year"] < year]).reset_index(drop=True)
+        _PAST.update(key=key, table=t.assign(player_id=t["player_id"].astype(str)))
+    return _PAST["table"].copy()
 
 
 def _rows(year):
@@ -387,9 +394,9 @@ def _faced(year, week):
 # ---------------------------------------------------------------- après chaque semaine
 def reached(book, prev, people=None):
     """Ce qui est tombé cette semaine : objectifs manqués avant, atteints maintenant."""
-    out = []
+    out, before = [], dict(zip(prev.now.index, prev.now.to_dict("records")))
     for pid, r in zip(book.now.index, book.now.to_dict("records")):
-        was = prev.now.loc[pid] if pid in prev.now.index else None
+        was = before.get(pid)
         if was is not None and all(was[c] == r[c] for c in SEASON):
             continue
         for m in marks(book, pid, r):

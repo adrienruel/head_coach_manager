@@ -167,15 +167,28 @@ def ai_round(teams, levels, needs, boards, budget_of, position_cost, player_cost
     puis les meilleurs prospects de ces postes d'après leur propre tableau. Les séances sont définitives tout de suite.
     teams : liste ; needs : {équipe: {poste: besoin}} ; boards : DataFrame du tableau de draft (Team, Position, Final Grade, player_id) ou None.
     """
-    df = load()
-    rank = {"Heavy Need": 0, "Need": 1}
+    rows = [[t, k, x, int(r) if r == r else 0, int(p) if p == p else 0] for t, k, x, r, p in load()[COLUMNS].itertuples(index=False, name=None)]
+    of_team = {}
+    for row in rows:
+        of_team.setdefault(row[0], []).append(row)
+    public = {"pub:" + str(r[2]): r[3] for r in of_team.get(PUBLIC_TEAM, [])}
+    by_team = dict(tuple(boards.groupby("Team"))) if boards is not None else {}
     for team in teams:
         budget = budget_of(levels.get(team, 3.0))
-        pos_reps, ply_reps = reps_for(team, df)
-        board = boards[boards["Team"] == team] if boards is not None else None
+        mine = of_team.setdefault(team, [])
+        pos_reps = {r[2]: r[3] + r[4] for r in mine if r[1] == "position"}                    # voir reps_for
+        ply_reps = {**{r[2]: r[3] + r[4] for r in mine if r[1] == "player"}, **public}
+        board = by_team.get(team, boards.iloc[:0]) if boards is not None else None
         positions, players = plan_week(team, budget, needs.get(team) or {}, board, pos_reps, ply_reps, position_cost, player_cost, week_key)
-        df = _add_rows(df, team, positions, players)
-        hit = (df["team"] == team) & (df["pending"].fillna(0) > 0)
-        df.loc[hit, "reps"] = df.loc[hit, "reps"].fillna(0).astype(int) + 1
-        df.loc[hit, "pending"] = 0
-    _save(df)
+        known = {(r[1], r[2]): r for r in mine}
+        for target in [("position", t) for t in positions] + [("player", str(t)) for t in players]:
+            if target in known:
+                known[target][4] = 1
+            else:
+                row = known[target] = [team, *target, 0, 1]
+                rows.append(row)
+                mine.append(row)
+        for r in mine:
+            if r[4] > 0:                                                                       # la séance est faite tout de suite
+                r[3], r[4] = r[3] + 1, 0
+    _save(pd.DataFrame([r for r in rows if r[3] > 0 or r[4] > 0], columns=COLUMNS))

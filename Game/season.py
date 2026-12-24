@@ -107,20 +107,23 @@ def ai_cutdown(save, progress=None):
     teams = teams_info()["Team"].tolist()
     ratings = pd.read_csv("Players/all_players_ratings.csv").drop_duplicates("player_id").set_index("player_id")
     report = []
-    for i, t in enumerate(teams):
-        if t == save["team"]:
-            continue
-        if progress:
-            progress(f"AI Roster: {t} ({i + 1}/{len(teams)})")
-        rf.fill_roster(t)
-        before = set(pd.read_csv("Rosters/roster_table.csv").query("team == @i")["player"])
-        rf.roster_cuts(ROSTER_LIMIT, t)
-        after = set(pd.read_csv("Rosters/roster_table.csv").query("team == @i")["player"])
-        _ai_practice_squad(i, before)
-        cut = [p for p in before - after if p in ratings.index]
-        if cut:
-            report.append({"team": t, "cut": [{"player_id": p, "name": ratings.loc[p, "name"], "position": ratings.loc[p, "position"], "age": int(ratings.loc[p, "age"]),
-                                                "grade": float(ratings.loc[p, "grade"])} for p in sorted(cut, key=lambda p: -float(ratings.loc[p, "grade"]))]})
+    with rf.held_table():
+        for i, t in enumerate(teams):
+            if t == save["team"]:
+                continue
+            if progress:
+                progress(f"AI Roster: {t} ({i + 1}/{len(teams)})")
+            rf.fill_roster(t)
+            table = pd.read_csv("Rosters/roster_table.csv")
+            before = set(table[table["team"] == i]["player"])
+            rf.roster_cuts(ROSTER_LIMIT, t)
+            table = pd.read_csv("Rosters/roster_table.csv")
+            after = set(table[table["team"] == i]["player"])
+            _ai_practice_squad(i, before)
+            cut = [p for p in before - after if p in ratings.index]
+            if cut:
+                report.append({"team": t, "cut": [{"player_id": p, "name": ratings.loc[p, "name"], "position": ratings.loc[p, "position"], "age": int(ratings.loc[p, "age"]),
+                                                    "grade": float(ratings.loc[p, "grade"])} for p in sorted(cut, key=lambda p: -float(ratings.loc[p, "grade"]))]})
     return report
 
 

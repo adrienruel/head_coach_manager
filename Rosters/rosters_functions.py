@@ -2,7 +2,9 @@ import pandas
 import numpy as np
 import Teams.team_needs_generate as team_needs_generate
 import os
+import itertools
 import random
+from contextlib import contextmanager
 import config
 
 def init_table():
@@ -23,6 +25,36 @@ def _write_csv(df, path, attempts=6):
             time.sleep(0.2 * (attempt + 1))
 
 
+_HELD = {"on": False, "frame": None}
+_VERSIONS = itertools.count(1)
+
+
+@contextmanager
+def held_table():
+    """
+    Pendant les coupes de toute la ligue, Rosters/full_roster.csv est refait une centaine de fois alors que seule la dernière version compte : elle reste en mémoire et
+    n'est écrite qu'à la sortie. Les fonctions de ce module la lisent par `full_table`.
+    """
+    if _HELD["on"]:
+        yield
+        return
+    _HELD.update(on=True, frame=None)
+    try:
+        yield
+    finally:
+        frame = _HELD["frame"]
+        _HELD.update(on=False, frame=None)
+        if frame is not None:
+            _write_csv(frame, "Rosters/full_roster.csv")
+
+
+def full_table():
+    """Effectif complet (tous les joueurs sous contrat, leur équipe et leurs notes)."""
+    if _HELD["on"] and _HELD["frame"] is not None:
+        return _HELD["frame"].copy()
+    return pandas.read_csv("Rosters/full_roster.csv")
+
+
 def create_full_table():
     roster_table = pandas.read_csv("Rosters/roster_table.csv")
     teams = pandas.read_csv("Teams/team_info.csv", sep=";")
@@ -32,6 +64,10 @@ def create_full_table():
     merged_df = roster_table.merge(teams, how='left', left_on="team", right_on="index")
     merged_df = merged_df.merge(players, how='left', left_on="player", right_on="player_id")
     merged_df['contract'] = np.random.randint(1, 6, size=merged_df.shape[0])
+    if _HELD["on"]:
+        merged_df.attrs["version"] = next(_VERSIONS)                    # FootballEngine.roster.load_team reconnaît ainsi un effectif qui a changé
+        _HELD["frame"] = merged_df
+        return
     _write_csv(merged_df, "Rosters/full_roster.csv")
 
 
@@ -88,7 +124,7 @@ def _character_filter(team, players_id):
 
 def fill_roster(team):
     roster_minimum = pandas.read_csv("Rosters/roster_minimum.csv", sep=";")
-    full_roster = pandas.read_csv("Rosters/full_roster.csv")
+    full_roster = full_table()
     players_df = pandas.read_csv("Teams/team_players_evaluation.csv")
     players_id = pandas.read_csv("Players/all_players_ratings.csv")
     players_df = players_df[players_df['Team'] == team]
@@ -137,7 +173,7 @@ def fill_roster(team):
 
                 create_full_table()
 
-                full_roster = pandas.read_csv("Rosters/full_roster.csv")
+                full_roster = full_table()
                 team_roster = full_roster[full_roster['Team'] == team]
                 team_position = team_roster[team_roster['position'] == pos]
                 if team_position.shape[0] <= new_team_number:                # la signature n'a pas fait monter l'effectif du poste : on s'arrête plutôt que de boucler
@@ -153,14 +189,14 @@ def _special_teams_keep(team, players_df):
         from FootballEngine import roster as R
         from FootballEngine import special_teams as ST
         by_id = players_df.set_index("player_id")["name"]
-        return {by_id[pid]: ST.keep_bonus(e["phases"]) for pid, e in ST.profile(R.load_team(team), ST.load_depth().get(team, {})).items() if pid in by_id.index}
+        return {by_id[pid]: ST.keep_bonus(e["phases"]) for pid, e in ST.profile(R.load_team(team, frame=_HELD["frame"]), ST.load_depth().get(team, {})).items() if pid in by_id.index}
     except Exception:  # noqa: BLE001
         return {}
 
 
 def roster_cuts(n_players, team, exclude=()):
     """Ramène l'équipe à n_players. `exclude` : joueurs qui ne comptent pas et ne sont jamais coupés (liste des blessés, équipe d'entraînement)."""
-    full_roster = pandas.read_csv("Rosters/full_roster.csv")
+    full_roster = full_table()
     team_roster = full_roster[(full_roster['Team'] == team) & ~full_roster['player'].isin(exclude)]
     roster_minimum = pandas.read_csv("Rosters/roster_minimum.csv", sep=";")
     players_eval = pandas.read_csv("Teams/team_players_evaluation.csv")
@@ -193,7 +229,7 @@ def roster_cuts(n_players, team, exclude=()):
     create_full_table()
 
     # --- Étape 2 : coupes supplémentaires pour atteindre n_players
-    full_roster = pandas.read_csv("Rosters/full_roster.csv")
+    full_roster = full_table()
     team_roster = full_roster[(full_roster['Team'] == team) & ~full_roster['player'].isin(exclude)]
     team_players_eval = players_eval[players_eval['Team'] == team]
     team_players_eval = team_players_eval[team_players_eval['Player'].isin(team_roster.name)]

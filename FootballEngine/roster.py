@@ -431,14 +431,15 @@ def load_sit_readiness(path: str = SIT_READY_PATH) -> Dict[str, Dict[str, float]
     return out
 
 
-def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coaches", depth_path="Rosters/depth_chart.csv") -> TeamSheet:
-    """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
+def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coaches", depth_path="Rosters/depth_chart.csv", frame=None) -> TeamSheet:
+    """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif.
+    `frame` : effectif complet déjà en mémoire (coupes de la ligue, Rosters/rosters_functions.held_table), lu à la place du fichier."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
-    key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
+    key = (roster_path if frame is None else ("memory", frame.attrs.get("version", id(frame))), mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
            mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(SIT_READY_PATH), mtime(SIT_FOCUS_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH), mtime("Rosters/st_depth.csv"), knowledge.modules_off())
     if _LEAGUE["key"] != key:
         from Players import spread
-        frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
+        frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path) if frame is None else frame.copy()))                  # même échelle de notes que l'ancien moteur
         depth = pd.read_csv(depth_path) if os.path.exists(depth_path) else None
         team_col = "Team"
         coaches = {t: {pos: replace(c) for pos, c in staff.items()} for t, staff in coach_table(coaches_dir).items()}      # des copies : un outil qui modifie un coach ne change pas la table

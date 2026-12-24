@@ -157,9 +157,10 @@ def has(save, skill):
     return skill in mine(save)
 
 
-def ai_has(save, team, skill):
-    """Compétence automatique de l'équipe : son coach ou son GM de l'IA (dans votre équipe, seulement pour le rôle que vous ne tenez pas)."""
-    if not enabled(save) or skill not in _ai_teams().get(team, ()):
+def ai_has(save, team, skill, teams=None):
+    """Compétence automatique de l'équipe : son coach ou son GM de l'IA (dans votre équipe, seulement pour le rôle que vous ne tenez pas).
+    `teams` : résultat de `_ai_teams`, à passer dans une boucle sur les équipes (évite de revérifier les fichiers à chaque tour)."""
+    if not enabled(save) or skill not in (_ai_teams() if teams is None else teams).get(team, ()):
         return False
     return team != (save or {}).get("team") or SKILLS[skill]["role"] not in roles(save)
 
@@ -426,7 +427,8 @@ def tutored(save, players):
     """{player_id: multiplicateur} d'apprentissage des rookies dont le head coach (IA) est un pédagogue."""
     if not enabled(save) or players is None or players.empty or "team" not in players.columns:
         return {}
-    teams = {t for t in players["team"].dropna().unique() if ai_has(save, t, "teacher")}
+    known = _ai_teams()
+    teams = {t for t in players["team"].dropna().unique() if ai_has(save, t, "teacher", known)}
     out = {}
     if teams:
         from Game import playbook_learning as PL
@@ -440,7 +442,8 @@ def tutored(save, players):
 def iron_teams(save):
     if not enabled(save):
         return set()
-    out = {t for t in _ai_teams() if ai_has(save, t, "iron_fist")}
+    known = _ai_teams()
+    out = {t for t in known if ai_has(save, t, "iron_fist", known)}
     return out | ({save["team"]} if has(save, "iron_fist") else set())
 
 
@@ -594,8 +597,9 @@ def on_week(save, week, players):
             changes[p] = changes.get(p, 0.0) - _tree().STUDY_MORALE
     done = _used(save, "ai_leader")
     if "starter" in players.columns:
+        known = _ai_teams()
         for team, g in players.groupby("team_name"):
-            if team in done or not ai_has(save, team, "leader"):
+            if team in done or not ai_has(save, team, "leader", known):
                 continue
             vals = [morale[str(p)] for p in g[g["starter"].astype(bool)]["player_id"] if morale.get(str(p)) == morale.get(str(p)) and morale.get(str(p)) is not None]
             if vals and sum(vals) / len(vals) < AI_LOW_MORALE:

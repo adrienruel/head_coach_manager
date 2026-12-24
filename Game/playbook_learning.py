@@ -338,10 +338,11 @@ class Book:
     """Maîtrises en mémoire pendant une mise à jour : (player_id, jeu) -> maîtrise, avec la maîtrise par défaut des joueurs."""
 
     def __init__(self, players):
-        df = load()
+        levels, teams = knowledge.mastery_rows(knowledge.MASTERY_PATH)
         self.tutored = {}
-        self.m = {(p, j): float(v) for p, j, v in zip(df["player_id"], df["play"], df["mastery"])}
-        self.team_of = {p: t for p, t in zip(df["player_id"], df["team"])} if len(df) else {}
+        self.m, self.team_of = dict(levels), dict(teams)
+        self._mults = {}
+        self._plans = {}                                       # {(poste, jeu): [(technique, est un tracé, tracés de la même famille)]}
         self.players = players.set_index("player_id")
         learning = self.players["learning"].astype(float)
         self._career = {p: (float(e), float(l)) for p, e, l in zip(self.players.index, self.players["exp"], learning)}
@@ -360,17 +361,36 @@ class Book:
     def learn(self, pid, play, rate, skill_mult=1.0, skills=None):
         """`skill_mult` : rapport entre l'apprentissage des assignations et celui du jeu (staff : coordinateur + coach de poste, voir _skill_mult)."""
         rate = max(0.0, min(0.6, rate * self.tutored.get(pid, 1.0)))                    # rookies d'un head coach pédagogue (Game/special_skills.py)
-        m = self.get(pid, play)
-        self.m[(pid, play)] = min(100.0, m + (100.0 - m) * rate)
-        for s in assignments.skills_for(self._pos.get(pid, ""), play) if skills is None else skills:          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
-            ms = self.get(pid, s)
-            is_route = s.startswith(assignments.PREFIX + "route:")
+        levels, k = self.m, (pid, play)
+        m = levels.get(k)
+        if m is None:
+            m = self.default(pid, play)
+        levels[k] = min(100.0, m + (100.0 - m) * rate)
+        for s, is_route, mates in self._plan(self._pos.get(pid, ""), play) if skills is None else self._steps(skills):          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
+            k = (pid, s)
+            ms = levels.get(k)
+            if ms is None:
+                ms = self.default(pid, s)
             gain = min(0.6, rate * SKILL_RATE * skill_mult * (ROUTE_SPEED if is_route else 1.0))
-            self.m[(pid, s)] = min(100.0, ms + (100.0 - ms) * gain)
-            if is_route:                                                                                       # le tracé travaillé fait progresser sa famille
-                for mate in assignments.route_mates(s):
-                    mm = self.get(pid, mate)
-                    self.m[(pid, mate)] = min(100.0, mm + (100.0 - mm) * gain * ROUTE_TRANSFER)
+            levels[k] = min(100.0, ms + (100.0 - ms) * gain)
+            for mate in mates:                                                                                 # le tracé travaillé fait progresser sa famille
+                k = (pid, mate)
+                mm = levels.get(k)
+                if mm is None:
+                    mm = self.default(pid, mate)
+                levels[k] = min(100.0, mm + (100.0 - mm) * gain * ROUTE_TRANSFER)
+
+    @staticmethod
+    def _steps(skills):
+        route = assignments.PREFIX + "route:"
+        return [(s, s.startswith(route), assignments.route_mates(s) if s.startswith(route) else ()) for s in skills]
+
+    def _plan(self, position, play):
+        """Techniques travaillées avec un jeu à ce poste (les mêmes pour toute la mise à jour)."""
+        plan = self._plans.get((position, play))
+        if plan is None:
+            plan = self._plans[(position, play)] = self._steps(assignments.skills_for(position, play))
+        return plan
 
     def effective(self, pid, play):
         """Maîtrise d'un jeu telle que le moteur la lit (knowledge.mastery_of) : assignations partagées + maîtrise propre."""
@@ -382,13 +402,19 @@ class Book:
         w = assignments.WEIGHTS[pos]
         return w * sum(self.get(pid, s) for s in skills) / len(skills) + (1.0 - w) * own
 
+    def skill_mult(self, team, pid, coordinator_teaching):
+        """`_skill_mult` de ce joueur, gardé par équipe et par poste : relire les coachs à chaque joueur coûtait des milliers de vérifications de fichiers par semaine."""
+        key = (team, self._pos.get(pid, ""), coordinator_teaching)
+        v = self._mults.get(key)
+        if v is None:
+            v = self._mults[key] = _skill_mult(*key)
+        return v
+
     def factor(self, pid):
         return self._factor[pid]
 
     def save(self):
-        rows = [{"player_id": p, "play": j, "mastery": v, "team": self._team[p] if p in self._team else self.team_of.get(p)}
-                for (p, j), v in self.m.items()]
-        _write(pd.DataFrame(rows, columns=["player_id", "play", "mastery", "team"]))
+        knowledge.write_mastery(self.m, {**self.team_of, **self._team}, knowledge.MASTERY_PATH)
 
 
 def _change_of_team(book):
@@ -533,7 +559,7 @@ def _camp_gain(book, pids, plays, teach, complexity=1.0, team=None):
     dil_players = min(1.25, (22.0 / max(10, len(pids))) ** 0.3)
     for pid in pids:
         rate = CAMP_RATE * book.factor(pid) * teach * dil_plays * dil_players / complexity
-        mult = _skill_mult(team, book._pos.get(pid, ""), teach) if team else 1.0
+        mult = book.skill_mult(team, pid, teach) if team else 1.0
         for play in plays:
             book.learn(pid, play, rate, mult)
 
@@ -904,21 +930,21 @@ def apply_day_activities(save, book, activities):
         passive = bool(eff["learn"]) and any(":" not in k for k in eff["learn"]) and base_def
         for pid in mine:
             if passive and pid not in book._offense:
-                mult = _skill_mult(team, book._pos.get(pid, ""), coord_def)
+                mult = book.skill_mult(team, pid, coord_def)
                 for key, rate in passive_learn.items():
                     book.learn(pid, key, rate * book.factor(pid) * coord_def, mult)
             offense = pid in book._offense
             f = book.factor(pid)
             if eff["learn"]:
                 if offense:                                                   # les jeux : l'attaque ; les clés « front: / cov: / blitz: » : la défense (séances de défense)
-                    mult = _skill_mult(team, book._pos.get(pid, ""), coord)
+                    mult = book.skill_mult(team, pid, coord)
                     for play, rate in learn_off.items():
                         book.learn(pid, play, rate * f * coord / cx, mult)
                     rates = [r for k, r in eff["learn"].items() if ":" not in k]
                     for key in concepts if rates else ():           # toute séance de jeux fait aussi répéter vos concepts
                         book.learn(pid, key, sum(rates) / len(rates) * concept_dil * f * coord / cx, mult)
                 else:
-                    mult = _skill_mult(team, book._pos.get(pid, ""), coord_def)
+                    mult = book.skill_mult(team, pid, coord_def)
                     for key, rate in learn_def.items():
                         book.learn(pid, key, rate * f * coord_def, mult)
                     rates = [r for k, r in eff["learn"].items() if ":" in k]
@@ -1002,11 +1028,15 @@ def _train_special_teams(save, book):
 
 
 def _learn_snaps(book, snaps):
+    complexity = {}
     for pid, per_play in snaps.items():
         if pid not in book.players.index:
             continue
         offense = pid in book._offense
-        f = book.factor(pid) / (scheme_complexity(book._team.get(pid)) if offense else 1.0)
+        team = book._team.get(pid)
+        if offense and team not in complexity:
+            complexity[team] = scheme_complexity(team)
+        f = book.factor(pid) / (complexity[team] if offense else 1.0)
         for key, n in per_play.items():
             play, sep, job = key.partition("|skill:")          # "jeu|skill:route:x" : tracé couru sur ce snap
             job = "skill:" + job if sep else ""
@@ -1041,7 +1071,7 @@ def _train(save, players, book, base, calls, skip_team=None):
         dil = min(1.0, 6.0 / len(plays)) ** 0.7 / scheme_complexity(team)
         for pid in g["player_id"]:
             rate = WEEK_RATE * book.factor(pid) * teach * dil
-            mult = _skill_mult(team, book._pos.get(pid, ""), coord)
+            mult = book.skill_mult(team, pid, coord)
             for play in plays:
                 book.learn(pid, play, rate, mult)
 
@@ -1063,7 +1093,7 @@ def _train_defense(save, dplayers, book, calls, skip_team=None):
         dil = min(1.0, 6.0 / len(keys)) ** 0.7
         for pid in g["player_id"]:
             rate = WEEK_RATE * book.factor(pid) * teach * dil
-            mult = _skill_mult(team, book._pos.get(pid, ""), coord)
+            mult = book.skill_mult(team, pid, coord)
             for key in keys:
                 book.learn(pid, key, rate, mult)
 
@@ -1084,7 +1114,7 @@ def _review_defense(save, dplayers, book, calls, team):
     dil = min(1.0, 6.0 / (len(base) + len(top))) ** 0.7
     for pid in g["player_id"]:
         rate = WEEK_RATE * book.factor(pid) * coord * dil
-        mult = _skill_mult(team, book._pos.get(pid, ""), coord)
+        mult = book.skill_mult(team, pid, coord)
         for key in top:
             book.learn(pid, key, rate, mult)
 

@@ -85,8 +85,9 @@ def _lead_score(frame, team, caps):
     mine = frame[frame["team_name"] == team]
     if mine.empty:
         return 50.0
-    cap = mine[mine["player_id"].isin(caps)]["leadership"]
-    rest = mine[mine["starter"] & ~mine["player_id"].isin(caps)]["leadership"] if "starter" in mine.columns else mine["leadership"]
+    lead, chosen = mine["leadership"].to_numpy(dtype=float), mine["player_id"].isin(caps).to_numpy()
+    cap = lead[chosen]
+    rest = lead[mine["starter"].to_numpy(dtype=bool) & ~chosen] if "starter" in mine.columns else lead
     cap_v = float(cap.mean()) if len(cap) else 40.0
     rest_v = float(rest.mean()) if len(rest) else 45.0
     return 0.7 * cap_v + 0.3 * rest_v
@@ -270,11 +271,12 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
                 news.append(f"Locker room: the injury of {names[pid]} ({inj['weeks']} week(s) weighs on team morale.")
     # troublemakers (niveau réel) et capitaines par équipe
     trouble, caps, lead = {}, {}, {}
+    squads = dict(tuple(frame.groupby("team_name")))
     for t in teams:
-        mine = frame[frame["team_name"] == t]
+        mine = squads[t]
         trouble[t] = sum(TROUBLE_WEIGHT.get(conduct.character_level(p), 0.0) for p in mine["player_id"])
-        caps[t] = captains(save, t, frame)
-        lead[t] = _lead_score(frame, t, caps[t])
+        caps[t] = captains(save, t, mine)
+        lead[t] = _lead_score(mine, t, caps[t])
     mean_trouble = float(np.mean(list(trouble.values()))) if trouble else 0.0
     trouble_rel = {t: v - mean_trouble for t, v in trouble.items()}            # seule la présence au-dessus de la moyenne de la ligue pèse
     t_ser = team_of

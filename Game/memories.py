@@ -280,11 +280,12 @@ def monday_night(save, week, gid, home, away, score, stats, season):
     if season is None or int(week) < MNF_WEEK or score[home] == score[away]:
         return []
     won, best = max(score, key=score.get), None
+    fields = {pos: v.to_numpy() for pos, v in season.groupby("position")["_s"]}
     for r in stats.to_dict("records"):
         if r["team"] != won or r["position"] in MINOR | {"OL"}:
             continue
-        v, field = _score(r), season[season["position"] == r["position"]]
-        above = int((field["_s"] > v).sum())
+        v, field = _score(r), fields.get(r["position"], ())
+        above = int((field > v).sum()) if len(field) else 0
         if len(field) >= 100 and above < MNF_TOP and (best is None or above < best[0]):
             best = (above, r)
     if best is None:

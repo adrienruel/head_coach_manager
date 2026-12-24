@@ -193,11 +193,12 @@ def candidates(year, career=None, retired=None):
     if career is None or career.empty:
         return pd.DataFrame()
     last = table.groupby("player_id")["year"].max()
-    scored = score_players(career)
-    if scored.empty:
-        return scored
-    scored["last_year"] = scored["player_id"].map(last)
     done = set(members()["player_id"].astype(str))
+    career = career[career["player_id"].isin(retired) & (career["player_id"].map(last) <= year - WAIT_YEARS) & ~career["player_id"].isin(done)]      # noter une carrière est long : seulement celles qui peuvent être élues
+    if career.empty:
+        return pd.DataFrame()
+    scored = score_players(career)
+    scored["last_year"] = scored["player_id"].map(last)
     seen = ballot().set_index("player_id")["ballots"].to_dict()
     ok = scored[scored["player_id"].isin(retired) & (scored["last_year"] <= year - WAIT_YEARS) & ~scored["player_id"].isin(done)].copy()
     ok["ballots"] = ok["player_id"].map(seen).fillna(0).astype(int)

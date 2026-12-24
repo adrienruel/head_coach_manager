@@ -246,14 +246,23 @@ class TradeContext:
         mine = [k for k in keys if str(k).endswith("-" + team) and int(str(k).split("-")[1]) > self.trading.PREMIUM_FREE_ROUNDS]       # tours 1-2 : pas d'attachement
         return self.pick_values(mine) if mine else 0.0
 
+    def _player_row(self, player_id):
+        rows = self.__dict__.get("_player_rows")
+        if rows is None:
+            rows = self._player_rows = {r["player_id"]: r for r in reversed(self.players.to_dict("records"))}
+        return rows[player_id]
+
     def side(self, team, incoming_ids, outgoing_ids, pick_in_keys=(), pick_out_keys=()):
         """Variation de valeur pour `team` (selon ses propres notes) si elle reçoit/cède ces joueurs et ces picks."""
         grades = self.team_eval(team)
         roster = self.roster(team)
         by_id = {p["player_id"]: p for p in roster} if outgoing_ids else {}
-        inc = [self.entry(self.players.loc[i], grades, team) for i in incoming_ids]
+        inc = [self.entry(self._player_row(i), grades, team) for i in incoming_ids]
         out = [by_id[i] for i in outgoing_ids]
-        phil = self.philosophy.loc[team] if team in self.philosophy.index else {}
+        phils = self.__dict__.setdefault("_phils", {})
+        if team not in phils:
+            phils[team] = self.philosophy.loc[team] if team in self.philosophy.index else {}
+        phil = phils[team]
         pick_in = self.pick_values(pick_in_keys) * self.trading.acquire_multiplier(phil)
         pick_out = self.pick_values(pick_out_keys) * (wealth_relief(self, team) if getattr(self, "ai_only", False) and team != self.save["team"] else 1.0)      # entre équipes IA seulement (jamais contre vous) : une équipe très riche en capital cède ses picks à meilleur prix
         if team != self.save["team"]:                               # attachement à ses propres picks : récupérer le sien vaut plus, le céder coûte plus (malus doux)

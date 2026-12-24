@@ -23,3 +23,5 @@ except Exception:
 
 from FootballEngine.events import PlayEvent  # noqa: F401
 from FootballEngine.game import Game, simulate_game  # noqa: F401
+import gc as _gc
+_gc.set_threshold(200_000, 50, 100)          # des millions de petits objets vivants (joueurs, maîtrises, actions) : le ramasse-miettes les parcourait sans cesse (~10 % du temps d'une saison)

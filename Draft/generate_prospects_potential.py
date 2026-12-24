@@ -135,6 +135,8 @@ def main():
     output_df = full_ratings.copy()
     growth = growth_factors(full_ratings)
 
+    category = dict(zip(reversed(att_cat.Attribute.tolist()), reversed(att_cat.Category.tolist())))
+    grown = {att: output_df[att].tolist() for att in att_cat.Attribute}          # colonnes complétées en mémoire, écrites d'un bloc à la fin
     for pos_index, (index,row) in enumerate(output_df.iterrows()):
         g = float(growth[pos_index])
         exp = row['exp']
@@ -142,17 +144,19 @@ def main():
         for att in att_cat.Attribute:
             
             if row[att] > 10:
-                cat = att_cat[att_cat['Attribute'] == att].Category
+                cat = category[att]
                 if att not in SIZE_CATS:
-                    if cat.values[0] == 'physical':
+                    if cat == 'physical':
                         potential_value = row[att] + round(random.randint(0,int(phy_modifier/exp)) * g)
-                    if cat.values[0] == 'mental':
+                    if cat == 'mental':
                         potential_value = row[att] + round(random.randint(0,int(mental_modifier/exp)) * g)
-                    if cat.values[0] == 'technical':
+                    if cat == 'technical':
                         potential_value = row[att] + round(random.randint(0,int(tech_modifier/exp)) * g)
                     if potential_value > 99:
                         potential_value = 99 
-                    output_df.loc[index,att] = potential_value
+                    grown[att][pos_index] = potential_value
+    for att, values in grown.items():
+        output_df[att] = numpy.array(values, dtype=output_df[att].dtype)
     weights_df = pandas.read_csv("Players/Players_weights.csv", sep=";")
     output_df = lift_potentials(output_df, att_cat, _weights_by_position(weights_df))
     from Draft import legends
