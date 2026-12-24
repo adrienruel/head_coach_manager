@@ -4,15 +4,16 @@ const SKILL_TXT={hc:{big_brother:["🫂","Big Brother","Talk to a troubled playe
   gm:{smooth_talker:["🎙️","Smooth Talker","Win over a player who follows the money without paying more."],investigator:["🕵️","Investigator","Have someone look into a player's character, or how sincere he is."],shark:["🦈","Shark","Always on: better terms in trades."]}};
 const skillPick=role=>`<div class="skillpick" role="radiogroup" aria-label="Special skill"><p class="muted fs12 mb0">Pick a special skill. Experience brings others, three at most.</p>${Object.entries(SKILL_TXT[role]).map(([k,[i,n,t]])=>`<button class="skill ${CHAR.skills[role]===k?"on":""}" role="radio" aria-checked="${CHAR.skills[role]===k}" onclick="CHAR.skills['${role}']='${k}';vSetup()"><span class="ic">${i}</span><span><b>${n}</b><span class="muted fs12">${esc(t)}</span></span></button>`).join("")}</div>`;
 const skillRow=(s,side="")=>`<div class="skill"><span class="ic">${s.icon}</span><span><b>${esc(s.name)}</b><span class="muted fs12">${esc(s.text)} ${esc(s.limit)}</span></span>${side}</div>`;
-async function skillsCard(){
-  const d=await api("/api/skills");if(!d.on||!d.roles.length&&!d.staff.length)return"";
+async function skillsCard(part){
+  const d=await api("/api/skills");if(!d.on)return"";if(part==="mine")d.staff=[];else{d.roles=[];d.promises=[]}
+  if(!d.roles.length&&!d.staff.length)return"";
   return `<div class="card"><h2>Special skills</h2>${d.roles.map(r=>`<h3 style="margin:8px 0 2px">You, ${esc(r.label==="GM"?"the GM":"the head coach")}</h3>
       ${r.skills.map(s=>skillRow(s,`<span class="chip">${esc(s.left)}</span>`)).join("")||`<p class="muted">None yet.</p>`}
       ${r.learn.length?`<div class="learn"><p><b>You can learn a new skill.</b> <span class="muted">Your choice is final.</span></p>${r.learn.map(s=>skillRow(s,`<button class="btn primary" onclick="learnSkill('${r.role}','${s.id}','${esc(s.name)}')">Learn</button>`)).join("")}</div>`
         :r.next_in?`<p class="muted fs12">Next one in ${r.next_in} season${r.next_in>1?"s":""}, sooner with a title.</p>`:""}`).join("")}
     ${d.staff.length?`<h3 style="margin:8px 0 2px">The people around you</h3>${d.staff.map(s=>skillRow(s,`<span class="chip">Works on its own</span>`)).join("")}`:""}
     ${d.promises.length?`<h3 style="margin:8px 0 2px">Your word</h3>${d.promises.map(p=>`<p class="my4"><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a> <span class="muted">${esc(p.text)}. Judged at the end of the season.</span></p>`).join("")}`:""}</div>`}
-async function learnSkill(role,id,name){if(!await uiConfirm(`Learn ${name}?`))return;try{const r=await api("/api/skill_learn",{role,skill:id});toast(`New skill: ${r.learned}`);vStaff()}catch(e){toast(e.message,true)}}
+async function learnSkill(role,id,name){if(!await uiConfirm(`Learn ${name}?`))return;try{const r=await api("/api/skill_learn",{role,skill:id});toast(`New skill: ${r.learned}`);vProfile()}catch(e){toast(e.message,true)}}
 /* vestiaire au plus bas : le discours du meneur d'hommes */
 async function speechCard(){
   const d=await api("/api/skills"),s=d.on&&d.speech;if(!s)return"";

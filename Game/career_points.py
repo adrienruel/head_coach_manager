@@ -5,6 +5,7 @@ Votre salaire (coach et / ou GM) se convertit en POINTS DE PROGRESSION, versés 
 Vous les dépensez librement entre vos deux fiches : celle du coach (Coaches/coaches.csv, attributs de coach_model.ATTRS) et celle du GM (négociation, échanges).
 Le coût d'un point augmente avec le niveau de l'attribut, et un plafond de points par saison empêche de tout monter d'un coup.
 
+  objectifs de la saison remplis (Game/goals.py) : des points en plus, hors plafond, versés au bilan de fin de saison (award_goals) ;
   points d'une saison = salaire (M$) x POINTS_PER_MILLION, plafonné à SEASON_CAP, versé en deux paliers égaux ;
   coût du point qui fait passer un attribut de v à v+1 : 1 + (v - 52) // 8  (1 jusqu'à 59, 2 à 60-67, 3 à 68-75, 4 à 76-83, 5 à 84+).
 """
@@ -70,7 +71,35 @@ def award(save, palier):
     st["banked"] = round(float(st["banked"]) + points, 2)
     st["log"].append({"year": save.get("year"), "palier": palier, "points": points})
     st["log"] = st["log"][-40:]
+    if points > 0 and sheets(save):
+        save.setdefault("notices", []).append({"year": int(save["year"]), "week": int(save.get("week") or 0), "text": f"Your salary earns you {points:.1f} progress points: spend them on the My Profile page."})
     return points
+
+
+def award_goals(save, goals):
+    """Objectifs de la saison remplis : des points en plus de ceux du salaire, hors plafond. Une seule fois par année. Retourne les points versés."""
+    from Game import goals as G
+    key, st, points = f"{save.get('year')}:goals", _state(save), round(G.earned(goals), 2)
+    if key in st["paid"] or not goals:
+        return 0.0
+    st["paid"].append(key)
+    if points <= 0:
+        return 0.0
+    st["banked"] = round(float(st["banked"]) + points, 2)
+    met = sum(1 for g in goals if g.get("met"))
+    st["log"] = (st["log"] + [{"year": save.get("year"), "palier": "goals", "points": points, "met": met, "of": len(goals)}])[-40:]
+    if sheets(save):
+        save.setdefault("notices", []).append({"year": int(save["year"]), "week": int(save.get("week") or 0), "text": f"{met} of your {len(goals)} season goals met: {points:g} more progress points (My Profile page)."})
+    return points
+
+
+def ready(save):
+    """Points à dépenser : le nombre entier disponible s'il suffit à monter au moins un attribut, sinon 0 (pastille du menu)."""
+    bank = float((save.get("career_points") or {}).get("banked", 0.0))
+    if bank < 1 or not save.get("team"):
+        return 0
+    caps = {"coach": COACH_MAX, "gm": GM_MAX}
+    return int(bank) if any(v < caps[s] and point_cost(v) <= bank for s, attrs in sheets(save).items() for v in attrs.values()) else 0
 
 
 def _coach_row():
@@ -79,6 +108,11 @@ def _coach_row():
     df = pd.read_csv(coach_hiring.COACHES)
     idx = df.index[df["coach_id"] == USER_COACH_ID]
     return df, (idx[0] if len(idx) else None)
+
+
+def coach_name():
+    df, i = _coach_row()
+    return None if i is None or "name" not in df.columns else str(df.at[i, "name"])
 
 
 def sheets(save):
@@ -99,7 +133,10 @@ def view(save):
     st = _state(save)
     sh = sheets(save)
     caps = {"coach": COACH_MAX, "gm": GM_MAX}
-    return {"banked": round(float(st["banked"]), 2), "season_points": round(season_points(save), 2), "season_cap": SEASON_CAP,
+    contract = save.get("user_contract") or {}
+    who = (save.get("career_mode") or {}).get("name") or (save.get("user_gm") or {}).get("name") or coach_name()
+    return {"name": who, "team": save.get("team"), "ready": ready(save), "contract": {"role": contract.get("role"), "years_left": contract.get("years_left")} if contract.get("team") == save.get("team") else None,
+            "per_million": POINTS_PER_MILLION, "banked": round(float(st["banked"]), 2), "season_points": round(season_points(save), 2), "season_cap": SEASON_CAP,
             "salary": {"coach": coach_salary(save), "gm": gm_salary(save)}, "log": st["log"][-8:],
             "sheets": {s: [{"attribute": a, "value": v, "cost": point_cost(v) if v < caps[s] else None, "max": caps[s]} for a, v in attrs.items()]
                        for s, attrs in sh.items()}}
@@ -128,7 +165,6 @@ def spend(save, sheet, attribute, steps=1):
         paid += cost
         value += 1
     if sheet == "coach":
-        from Coaches import coach_model as M
         df, i = _coach_row()
         df.at[i, attribute] = value
         pot = "pot_" + attribute

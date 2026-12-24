@@ -600,7 +600,7 @@ def on_season_end(save, wins=0, champion=False):
         xp[role] = xp.get(role, 0) + 1 + (TITLE_XP if champion else 0)
         if slots(save, role) > before and choices(save, role):
             save.setdefault("notices", []).append({"year": int(save["year"]), "week": int(save.get("week") or 0),
-                                                   "text": f"Your experience as {ROLE_LABEL[role].lower() if role == 'hc' else 'a GM'} pays off: you can learn a new special skill (Staff page)."})
+                                                   "text": f"Your experience as {ROLE_LABEL[role].lower() if role == 'hc' else 'a GM'} pays off: you can learn a new special skill (My Profile page)."})
 
 
 # ---------------------------------------------------------------- écrans

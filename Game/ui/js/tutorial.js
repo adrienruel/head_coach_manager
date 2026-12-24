@@ -139,7 +139,7 @@ const TOURS={
     {find:()=>tutQ("select"),title:"Writing mode",text:"News is written in the background and the simulation never waits for it. You can turn it off, use templates, or use a local AI model if one is available on your computer."},
     {find:()=>{const b=tutQ('button[onclick^="NEWS_FILTER"]');return b?b.parentElement:null},title:"Filters",text:"Filter the feed by series, for example only prospects or only the draft recap."}]},
   career:{tab:"career",name:"Career",steps:[
-    {find:()=>tutH("Season Goals"),title:"Season goals",text:"Your objectives for the season. Meeting them builds your reputation."},
+    {find:()=>tutH("Season Goals"),title:"Season goals",text:"Your head coach and your owner set them at kickoff, based on the strength of the roster. Meeting them builds your reputation, your owner's confidence, and earns progress points."},
     {find:()=>tutH("Responsibilities"),title:"Responsibilities",text:"What you control at your current level. Locked responsibilities open as you level up, and until then the AI handles them."},
     {find:()=>tutH("Offers"),title:"Offers",text:"Other teams make offers based on your reputation, for a higher role or a better team. Accepting makes you change teams in the same game, and the AI takes your old spot."},
     {find:()=>tutH("History"),title:"History",text:"Your results season by season and how your reputation moved."}]},

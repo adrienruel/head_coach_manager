@@ -662,3 +662,9 @@ body.gdon{overflow:hidden}
 .faccase.out,.faccase.lost{opacity:.65}
 .facline{gap:6px;flex-wrap:wrap}
 .facline input{width:84px}.facline input.small{width:58px}
+/* objectifs de la saison et page My Profile (Game/ui/js/profile.js) */
+.goals{list-style:none;margin:6px 0 0;padding:0}.goals li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.goals li>span:nth-child(2){flex:1}.goals b{display:block}.goals .fs12{display:block}
+.goals .gnow{text-align:right;white-space:nowrap}.goals li.lost b{color:var(--muted)}
+.profhead{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}.profhead .big{display:block;font-size:26px;line-height:1.15}.profhead .muted{font-size:13px}
+.prof td .fs12{display:block}.prof .capbar{width:110px}
+@media(max-width:640px){.prof .capbar{display:none}}

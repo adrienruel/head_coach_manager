@@ -231,6 +231,8 @@ def _set_owner_objective(save):
     from Game import scenarios
     from Game import hype, memories
     save["owner_expected"] = scenarios.owner_expected(save, career.expected_wins(pct) + (memories.safe(hype.expected_bonus, save) or 0.0))      # un rookie très attendu : on en veut un peu plus
+    from Game import goals
+    memories.safe(goals.set_season, save, save["owner_expected"])
     if save.get("career_mode"):                                   # mode Carrière : objectifs personnels du coordinateur
         from Game import oc_career
         oc_career.start_season(save, save["owner_expected"])
@@ -913,8 +915,11 @@ def _team_playoff_stage(year, team):
             break
         games = pd.read_csv(path)
         games = games[(games["Home"] == team) | (games["Away"] == team)]
+        if games.empty and name.startswith("wildcard"):
+            won += 1                                           # tête de série n°1 : exemptée du premier tour, elle est déjà au suivant
+            continue
         if games.empty:
-            break                                              # bye ou éliminé avant
+            break
         g = games.iloc[0]
         winner = g["Home"] if g["Home_Score"] > g["Away_Score"] else g["Away"]
         if winner != team:
@@ -980,11 +985,14 @@ def evaluate_owner(save):
     detail["whim"] = round(fancy, 1)
     grudge = memories.safe(rivalries.owner_delta, save) or 0.0  # vos matchs contre un rival : le propriétaire aussi les regarde
     detail["rivals"] = round(grudge, 1)
-    after = float(np.clip(after + grudge + fancy, 0.0, 100.0))
+    from Game import goals
+    judged, bonus = memories.safe(goals.on_season_end, save, year, team, stage) or ([], 0.0)     # ses objectifs de la saison (les victoires comptent déjà plus haut)
+    detail["goals"] = round(bonus, 1)
+    after = float(np.clip(after + grudge + fancy + bonus, 0.0, 100.0))
     after = scenarios.protected_patience(save, after)           # « Rebuild » : propriétaire à la patience maximale pendant 3 saisons
     entry = {"year": year, "team": team, "wins": wins, "losses": losses, "expected": round(expected, 1), "stage": stage,
              "patience_before": round(before), "patience": round(after), "verdict": career.verdict(after),
-             "popularity": round(fin["popularity"]), "profit": fin["profit"], "detail": detail, "scenario_result": result}
+             "popularity": round(fin["popularity"]), "profit": fin["profit"], "detail": detail, "scenario_result": result, "goals": judged}
     save["patience"] = after
     save.setdefault("career", []).append(entry)
     save["fired"] = career.is_fired(after)
@@ -999,6 +1007,9 @@ def evaluate_owner(save):
             st["history"].append({"year": year, "event": "Fired by " + team})
     elif save["fired"]:
         save["job_offers"] = career.job_offers(standings["Wins"].to_dict(), team, rng)
+    from Game import career_points
+    own = [o for o in ((entry.get("career") or {}).get("objectives") or []) if o["id"] not in ("wins", "path", "division")]      # ceux du head coach, sans compter deux fois ceux du propriétaire
+    memories.safe(career_points.award_goals, save, judged + own)
     if not save.get("career_mode"):                               # contrat qui se décompte, offres (prolongation, autres clubs) avec choix de la durée
         from Game import job_market
         job_market.ensure_contract(save)
