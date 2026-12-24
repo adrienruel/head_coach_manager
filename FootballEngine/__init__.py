@@ -11,5 +11,15 @@ FootballEngine : moteur de match indépendant de toute représentation.
     geometry / sim2d / plays2d   moteur 2D (Game(engine="2d")) : alignements, noyau spatial, jeux joués dans l'espace (+ trace)
     compare2d / view2d  calibrage 2D contre le moteur abstrait ; replay HTML des traces
 """
+# pandas 3 stocke les textes en Arrow par défaut : lecture élément par élément ~2-3 fois plus lente ; le jeu lit surtout ligne par ligne.
+try:
+    import warnings as _w
+    import pandas as _pd
+    with _w.catch_warnings():
+        _w.simplefilter("ignore")
+        _pd.options.future.infer_string = False
+except Exception:
+    pass
+
 from FootballEngine.events import PlayEvent  # noqa: F401
 from FootballEngine.game import Game, simulate_game  # noqa: F401
