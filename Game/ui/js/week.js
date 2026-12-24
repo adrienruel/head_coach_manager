@@ -405,11 +405,11 @@ function satRecap(r){
       · Fans' popularity: <b>${r.popularity}</b> · Owner's patience: <b>${r.owner.patience}</b>${r.owner.expected_wins?` <span class="muted">(goal ${num(r.owner.expected_wins,1)} wins)</span>`:""}</p>${clip}</div>`;
 }
 /* ce qu'une réponse déplace : ce qu'elle donne, ce qu'elle coûte (Game/tradeoffs.py) */
-const hintList=l=>(l||[]).map(h=>`<span class="${h.good?"good":"bad"}${h.big?" big":""}">${h.good?"+":"−"} ${esc(h.text)}</span>`).join("");
+const hintList=l=>(l||[]).map(h=>h.good==null?`<span class="muted">${esc(h.text)}</span>`:`<span class="${h.good?"good":"bad"}${h.big?" big":""}">${h.good?"+":"−"} ${esc(h.text)}</span>`).join("");
 function satPress(d){
   const act=d.can_act;
   return `<div class="card"><h2 class="mt0">Press conference</h2>
-    <p class="muted">Three questions, and no right answer: what pleases the locker room costs you somewhere else. A bold answer is a <b>promise</b> that Sunday's result will confirm or break, and repeating yourself wears thin.</p>
+    <p class="muted">Three questions, and no right answer: what pleases the locker room costs you somewhere else. A bold answer is a <b>promise</b> that Sunday's result will confirm or break, and repeating yourself wears thin. The last answer of each list changes nothing at all.</p>
     ${d.press.questions.map(q=>`<div style="margin:12px 0;padding:8px;border-left:3px solid var(--accent,#4a90d9)">${pressWho(q)}<p><b>“${esc(q.text)}”</b></p>
       ${q.answers.map(a=>`<p style="margin:3px 0"><button class="btn ${q.chosen===a.id?"primary":""}" ${(q.chosen!==null&&q.chosen!==undefined)||!act?"disabled":""} onclick="pressAnswer(${q.index},${a.id})">${esc(a.text)}</button> <span class="hints">${hintList(a.hints)}</span></p>`).join("")}</div>`).join("")}
     ${d.press.done?`<p class="good">Press conference over.</p>`:""}</div>`;

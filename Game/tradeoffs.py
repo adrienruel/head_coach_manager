@@ -4,7 +4,7 @@ L'arbitrage des réponses (conférences de presse, scènes de presse, discours d
 Axes d'une réponse (`fx`), tous du même ordre de grandeur (environ -2 à +2) :
   morale  le vestiaire       pop  les fans        owner  la patience du propriétaire      opp  ce que ça réveille chez l'adversaire du prochain match (positif = mauvais pour vous)
   player  un joueur précis   rival  « jab » ou « respect »     promise  une victoire promise     press  (selon le ton) la confiance du journaliste
-Les règles, vérifiées par Tests/test_tradeoffs.py : toute réponse coûte quelque chose, aucune n'en domine une autre, et leur valeur totale reste proche (SPREAD).
+Les règles, vérifiées par Tests/test_tradeoffs.py : une réponse neutre, sans aucun effet, ferme chaque liste ; toute autre réponse coûte quelque chose, aucune n'en domine une autre, et leur valeur totale reste proche (SPREAD).
 Et ce qui marche s'use : le même ton, semaine après semaine, rapporte de moins en moins (`fresh`).
 """
 TONE = {"own": 0.6, "praise": 0.4, "measured": 0.2, "confident": 0.2, "jab": 0.5, "respect": 0.3, "defend": -0.2, "callout": 0.4, "blame": 0.3, "deflect": -0.7}      # confiance des journalistes
@@ -13,6 +13,9 @@ WEIGHT = {"morale": 1.0, "pop": 1.0, "owner": 0.8, "opp": -0.7, "player": 0.15, 
 PROMISE, JAB, RESPECT, TRUST = -0.7, -0.3, 0.1, 0.5       # valeur moyenne d'une promesse (tenue une fois sur deux), d'une rivalité qui monte, qui retombe, de la confiance de la presse
 SPREAD = 0.75
 MEMORY, WEAR, WEAR_MAX = 6, 0.15, 0.5                     # réponses récentes prises en compte ; perte par répétition au-delà de deux
+
+
+NEUTRAL = "neutral"                                       # la réponse sans effet, toujours la dernière de la liste
 
 
 def value(tone, fx):
@@ -36,7 +39,10 @@ def dominates(a, b):
 
 def problems(name, options):
     """Défauts d'équilibre d'une question : liste de textes, vide si l'arbitrage tient."""
-    out = [f"{name}: {t} ne coûte rien" for t, fx in options if min(axes(t, fx).values()) >= 0]
+    last_tone, last_fx = options[-1]
+    out = [] if last_tone == NEUTRAL and not last_fx else [f"{name}: pas de réponse neutre à la fin"]
+    options = [o for o in options if o[0] != NEUTRAL]
+    out += [f"{name}: {t} ne coûte rien" for t, fx in options if min(axes(t, fx).values()) >= 0]
     out += [f"{name}: {a[0]} domine {b[0]}" for a in options for b in options if a is not b and dominates(a, b)]
     vals = [value(t, fx) for t, fx in options]
     if max(vals) - min(vals) > SPREAD:
@@ -57,6 +63,8 @@ def worn(fx, share):
 
 def hints(tone, fx, who="him", opponent="your opponent", share=1.0):
     """Ce que la réponse déplace, en clair : [{"text", "good"}]."""
+    if tone == NEUTRAL:
+        return [{"text": "No effect", "good": None, "big": False}]
     out = []
 
     def add(key, up, down, floor=0.15):

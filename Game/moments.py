@@ -153,7 +153,7 @@ def delegate(save, mid):
         raise ValueError("Nobody can do this for you.")
     from Game import pressroom
     for s in m["steps"][m["i"]:]:
-        o = next((x for x in s["options"] if x["tone"] == "measured"), s["options"][-1])
+        o = next((x for x in s["options"] if x["tone"] == "measured"), [x for x in s["options"] if x["tone"] != "neutral"][-1])
         apply(save, {k: v for k, v in o["fx"].items() if k in ("morale", "players", "pop", "owner")}, ASSISTANT)
     pressroom.skipped(save, m)
     _close(save, m)

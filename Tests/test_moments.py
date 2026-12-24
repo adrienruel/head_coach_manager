@@ -223,7 +223,9 @@ class Rituals(InTemp):
         self.roster.loc[self.roster["player_id"].isin(["b4", "b5"]), "exp"] = 8
         picks = [{"player_id": f"b{i}", "team": "Bears"} for i in (1, 2, 3)]
         self.assertTrue(R.on_rookies(self.save, picks))
-        for o in M.queue(self.save)[0]["steps"][0]["options"]:                 # chaque choix a son prix
+        *real, neutral = M.queue(self.save)[0]["steps"][0]["options"]
+        self.assertEqual((neutral["tone"], neutral["fx"]), ("neutral", {}))    # le dernier ne change rien
+        for o in real:                                                         # chaque choix a son prix
             self.assertTrue(any(h["good"] for h in o["hints"]) and any(not h["good"] for h in o["hints"]))
 
     def test_last_walk(self):

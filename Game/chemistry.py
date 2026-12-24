@@ -315,6 +315,7 @@ REQUEST_BELOW = 42.0               # sous ce moral, un remplaçant frustré dema
 PROMISE_WEEKS = 3
 PROMISE_BONUS, REFUSE_PENALTY, BROKEN_PENALTY, KEPT_BONUS = 10.0, 5.0, 15.0, 5.0
 REQUEST_COOLDOWN = 4
+LATER_COOLDOWN = 2             # « on verra » : semaines avant qu'il ne revienne
 
 
 def _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps=None, rested=()):
@@ -391,11 +392,11 @@ def _level(pid):
 
 
 def answer_request(save, player_id, answer):
-    """Réponse à une demande de temps de jeu : promettre (moral en hausse, à tenir sous 3 semaines), refuser (moral en baisse) ou « gagne ta place » (selon l'homme, Game/player_scenes.py)."""
+    """Réponse à une demande de temps de jeu : promettre (moral en hausse, à tenir sous 3 semaines), refuser (moral en baisse) « gagne ta place » (selon l'homme, Game/player_scenes.py) ou « on verra » (sans effet)."""
     reqs = save.get("requests") or []
     if not any(r["player_id"] == player_id for r in reqs):
         raise ValueError("No request from this player.")
-    if answer not in ("promise", "refuse", "earn"):
+    if answer not in ("promise", "refuse", "earn", "later"):
         raise ValueError("Unknown response.")
     status = load_status()
     i = status.index[status["player_id"] == player_id]
@@ -408,6 +409,9 @@ def answer_request(save, player_id, answer):
         case, move = player_scenes.earn(player_id)
         new = min(98.0, max(5.0, cur + move))
         save.setdefault("request_cooldown", {})[player_id] = int(save.get("week", 0)) + REQUEST_COOLDOWN
+    elif answer == "later":                          # sans effet : il repasse bientôt
+        new = cur
+        save.setdefault("request_cooldown", {})[player_id] = int(save.get("week", 0)) + LATER_COOLDOWN
     elif answer == "promise":
         new = min(98.0, cur + PROMISE_BONUS)
         save.setdefault("promises", {})[player_id] = int(save.get("week", 0)) + PROMISE_WEEKS

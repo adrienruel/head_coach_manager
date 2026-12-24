@@ -18,6 +18,7 @@ ANSWERS = {
     "promise": {"": ["He shakes your hand a second longer than usual. He will be counting.", "\"Thank you, coach.\" He is already on his phone when he leaves."], "mercenary": ["\"Good. I will tell my agent.\" He means it."],
                 "thin": ["He breathes out. You had not noticed that he was holding it."]},
     "refuse": {"": ["He nods, and does not say goodbye.", "\"Understood.\" It is the kind of word that means something else."], "troubled": ["The door slams. The whole hallway knows."], "worker": ["\"Alright.\" He goes back to the weight room."]},
+    "later": {"": ["\"You will think about it,\" he repeats. He knows where your office is.", "He nods. You both look at the clock."]},
     "earn_good": ["He almost smiles. \"That is all I wanted to hear.\"", "\"Tomorrow, six o'clock,\" he says. He will be there at five."],
     "earn_flat": ["He shrugs. \"I thought I had.\"", "He looks at you for a while. \"Fine.\""],
     "earn_bad": ["\"Earn it? With what, the warm-ups?\" He leaves the door open behind him.", "His face closes. That was the wrong sentence for him."],

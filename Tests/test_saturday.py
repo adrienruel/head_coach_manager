@@ -34,7 +34,7 @@ class Press(Base):
         self.assertEqual(len(topics), 3)
         self.assertEqual(len(set(topics)), 3)
         self.assertIn("streak_loss", topics)                         # 3 defeats in a row is the biggest story
-        self.assertTrue(all(len(q["answers"]) == 3 for q in v["press"]["questions"]))
+        self.assertTrue(all(len(q["answers"]) == 4 for q in v["press"]["questions"]))
         self.assertEqual(v["recap"]["record"], "1-3")
 
     def test_questions_are_stable_and_answers_only_once(self):

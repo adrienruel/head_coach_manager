@@ -61,6 +61,8 @@ TOPICS = {
 }
 
 
+for _k, _d in {**TOPICS, **pressroom.SATURDAY}.items():
+    _d["a"].append((tradeoffs.NEUTRAL, pressroom.NEUTRAL[_k], {}))
 TOPICS.update(pressroom.SATURDAY)                       # rival, promesses, joueur en difficulté, souvenir commun (Game/pressroom.py)
 
 
@@ -209,6 +211,7 @@ SPEECHES = {
              {"": {"morale": -1.0, "chem": 0.2, "learn": 0.40}, "W": {"morale": -0.8, "chem": 0.2, "learn": 0.30}, "L": {"morale": -1.4, "chem": 0.2, "learn": 0.50}}),
     "day_off": ("Day off", "Rest: fresher bodies, fewer practice injuries, and a playbook that stays closed.",
                 {"": {"morale": 2.6, "chem": 0.6, "learn": -0.30}, "W": {"morale": 2.8, "chem": 0.8, "learn": -0.30}, "L": {"morale": 2.9, "chem": 0.2, "learn": -0.25}}),
+    "short": ("Keep it short", "Bus times, meeting times, good night.", {"": {}, "W": {}, "L": {}}),
 }
 REST_RISK_FACTOR = 0.85        # multiplier of the practice injury risk after a day off
 SPEECH_WORN = 0.5              # the same speech two weeks in a row: half of the gains, all of the costs
@@ -264,7 +267,7 @@ def view(save):
              "done": len(answered) >= len(questions)}
     speech = sat.get("speech")
     said = sat.get("before") if speech else save.get("last_speech")
-    meeting = {"options": [{"id": k, "label": v[0], "detail": v[1], "again": k == said, "effect": _speech_effect(k, rv, said), "hints": tradeoffs.hints("", _speech_effect(k, rv, said))} for k, v in SPEECHES.items()], "chosen": speech}
+    meeting = {"options": [{"id": k, "label": v[0], "detail": v[1], "again": k == said and k != "short", "effect": _speech_effect(k, rv, said), "hints": tradeoffs.hints(tradeoffs.NEUTRAL if k == "short" else "", _speech_effect(k, rv, said))} for k, v in SPEECHES.items()], "chosen": speech}
     return {"available": True, "bye": False, "game": game, "recap": recap, "press": press, "meeting": meeting, "can_act": modes.runs_week(save)}
 
 
@@ -297,7 +300,8 @@ def answer(save, index, choice):
     log.append({"year": save["year"], "week": game["week"], "question": q["text"], "quote": quote, "tone": tone, "index": int(index), "by": pressroom.journalist(q.get("by"))["name"]})
     del log[:-20]
     from Game import news
-    news.on_press(save, log[-1])                         # the quote reaches the news feed (template, no LLM)
+    if tone != tradeoffs.NEUTRAL:
+        news.on_press(save, log[-1])                         # the quote reaches the news feed (template, no LLM)
     write_save(save)
     return view(save)
 

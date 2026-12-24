@@ -18,8 +18,17 @@ class Answers(unittest.TestCase):
         for name, d in P.SCENES.items():
             self.assertEqual(T.problems(name, [(a[0], a[2]) for a in d["a"]]), [])
 
+    def test_a_neutral_answer_closes_every_list(self):
+        """Toujours la dernière, sans aucun effet, et les autres réponses gagnent toutes quelque chose par rapport à elle."""
+        lists = [[(t, fx) for t, _, fx in d["a"]] for d in S.TOPICS.values()] + [[(a[0], a[2]) for a in d["a"]] for d in P.SCENES.values()]
+        for opts in lists:
+            self.assertEqual([o for o in opts if o[0] == T.NEUTRAL], [(T.NEUTRAL, {})])
+            self.assertEqual(opts[-1][0], T.NEUTRAL)
+            self.assertTrue(all(max(T.axes(*o).values()) > 0 for o in opts[:-1]))
+        self.assertEqual([h["text"] for h in T.hints(T.NEUTRAL, {})], ["No effect"])
+
     def test_the_checker_catches_a_free_lunch(self):
-        self.assertTrue(T.problems("x", [("measured", {"morale": 1.0, "pop": 1.0}), ("measured", {"morale": 0.5, "pop": -0.5}), ("deflect", {})]))
+        self.assertTrue(T.problems("x", [("measured", {"morale": 1.0, "pop": 1.0}), ("measured", {"morale": 0.5, "pop": -0.5}), (T.NEUTRAL, {})]))
 
     def test_no_tone_is_the_best_everywhere(self):
         """En jouant toujours le même ton, ou toujours la meilleure valeur totale, on ne gagne pas partout."""
@@ -35,14 +44,14 @@ class Answers(unittest.TestCase):
             for tone, _, fx in d["a"]:
                 h = T.hints(tone, fx)
                 self.assertTrue(h)
-                if tone != "measured":
+                if tone not in ("measured", T.NEUTRAL):
                     self.assertTrue(any(not x["good"] for x in h), (tone, fx))
 
 
 class Speeches(unittest.TestCase):
     def test_no_speech_dominates_another(self):
         for ctx in ("", "W", "L"):
-            opts = {k: d[2][ctx] for k, d in S.SPEECHES.items()}
+            opts = {k: d[2][ctx] for k, d in S.SPEECHES.items() if k != "short"}      # « short » : le discours sans effet
             val = {k: sum(T.WEIGHT.get(a, 0.0) * v for a, v in fx.items()) + 0.15 * fx.get("captains", 0.0) for k, fx in opts.items()}
             self.assertLessEqual(max(val.values()) - min(val.values()), 1.3, (ctx, val))
             for a in opts:

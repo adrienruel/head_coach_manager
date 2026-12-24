@@ -56,6 +56,21 @@ SATURDAY = {
                      ("deflect", "I forget everything after 24 hours. It is in my contract.", {"morale": 0.2, "pop": 0.5})]},
 }
 
+# La réponse neutre de chaque question : aucun effet, ni gain ni coût (Game/tradeoffs.py). (texte, réaction de la salle)
+NEUTRAL = {
+    "last_win": "It was a football game. We are on to the next one.", "last_loss": "You saw the same game I did.", "streak_win": "We have a game on Sunday. That is all I know.",
+    "streak_loss": "Next question.", "injury": "The depth chart will be out on time.", "opponent_strong": "We will find out on Sunday.", "opponent_weak": "They have a record, we have a record.",
+    "expectations": "Ask me again in January.", "rival": "He has a job, I have a job.", "rival_quote": "I heard. Anything else?", "broken": "I read the papers too.", "kept": "It is written down, as you said.",
+    "struggling": "The depth chart speaks for me.", "shared": "That was then.",
+    "trick_good": ("It was in the playbook.", "Pens go down. It was, indeed, in the playbook."), "trick_bad": ("It was in the playbook.", "Somebody writes it down, out of politeness."),
+    "playoff_win": ("When the clock said zero.", "Nobody can argue with that."), "playoff_loss": ("What I tell them stays in there.", "The door closes. That is all they will get."),
+    "monster_mine": ("I will look at the film.", "The film will say the same thing."), "monster_them": ("He had a good day.", "Someone laughs. You did not mean it as a joke."),
+    "heartbreak": ("I sleep fine.", "Nobody writes it down. Nobody believes it either."), "rival_win": ("It counts as one win.", "It does count as one win."), "rival_loss": ("No comment.", "The microphone moves on."),
+    "trade_in": ("The statement is on the website.", "It is. It is three lines long."), "trade_out": ("The statement is on the website.", "It is. It is three lines long."),
+    "incident": ("The league has the file.", "End of the topic. For today."), "draft_pass": ("Our board is our board.", "And it stays on the wall, facing the wall."), "draft_star": ("We had him on our board.", "Thirty-one other teams had him on theirs."),
+    "fired": ("The statement is on the website.", "It is. It thanks him for his time."),
+}
+
 # ---------------------------------------------------------------- après un match ou un événement : question, réponses (ton, texte, effets, réaction)
 SCENES = {
     "trick_good": {"title": "The fourth-down call", "q": ["Fourth down, the game on the line, and you call {what}. Walk us through it.", "Be honest. How long have you been saving {what}?"],
@@ -119,6 +134,8 @@ SCENES = {
                     ("measured", "We were not good enough, and that starts with me. It ended with him.", {"pop": 0.6, "owner": -0.5}, "The room nods. It is a strange kind of applause."),
                     ("blame", "Ask him. I got tired of asking.", {"morale": -0.8, "pop": 0.7, "owner": 0.9, "burn": True}, "He reads it. He cuts it out, too.")]},
 }
+for _k, _d in SCENES.items():
+    _d["a"].append((tradeoffs.NEUTRAL, NEUTRAL[_k][0], {}, NEUTRAL[_k][1]))
 
 
 def enabled(save):
@@ -443,6 +460,8 @@ def spoke(save, m, step, option):
     log = save.setdefault("press_log", [])
     log.append(entry)
     del log[:-20]
+    if option["tone"] == tradeoffs.NEUTRAL:
+        return                                                          # une phrase vide ne fait pas un article
     from Game import news
     memories.safe(news.on_press, save, {**entry, "index": f"{m['id']}-{m['i']}"})
 

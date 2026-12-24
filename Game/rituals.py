@@ -9,7 +9,7 @@ Tout passe par la file des moments (Game/moments.py). Réservé à celui qui dir
 """
 import pandas as pd
 
-from Game import memories, moments
+from Game import memories, moments, tradeoffs
 from Game.special_skills import _u
 
 VETERAN = {"QB": 37, "K": 38, "P": 38, "RB": 31}          # âge à partir duquel un match peut être le dernier (33 pour les autres postes)
@@ -32,11 +32,12 @@ def _mine(save):
 
 def _opt(tone, text, fx, line, *tell):
     """`tell` : ce qu'on voit avant de choisir, « + » ou « - » devant. Comme en salle de presse, chaque choix a un prix."""
-    return {"tone": tone, "text": text, "fx": fx, "line": line, "hints": [{"text": t[1:].strip(), "good": t[0] == "+", "big": False} for t in tell]}
+    return {"tone": tone, "text": text, "fx": fx, "line": line, "hints": [{"text": t[1:].strip(), "good": t[0] == "+", "big": False} for t in tell] or tradeoffs.hints(tone, fx)}
 
 
-def _push(save, key, title, place, text, options, until):
-    return moments.push(save, {"id": f"ritual-{save['year']}-{key}", "kind": "ritual", "title": title, "place": place, "until": until, "steps": [{"by": "", "text": text, "options": options}]})
+def _push(save, key, title, place, text, options, until, neutral):
+    """`neutral` : (texte, {}, réaction) de la réponse sans effet, toujours en dernier."""
+    return moments.push(save, {"id": f"ritual-{save['year']}-{key}", "kind": "ritual", "title": title, "place": place, "until": until, "steps": [{"by": "", "text": text, "options": [*options, _opt(tradeoffs.NEUTRAL, *neutral)]}]})
 
 
 # ---------------------------------------------------------------- arrivée des rookies
@@ -63,7 +64,7 @@ def on_rookies(save, picks):
         _opt("mentor", "Each rookie gets a veteran. He carries nothing but his playbook.", {"players": {**{p: 5.0 for p in k}, **{p: -1.5 for p in v}}, "chem": 1.0},
              f"{boss} folds the list and puts it away. \"Fine. {first} is with me.\" You will never know what was on that list.", "+Rookies happy", "+Cohesion up", "-Veterans lose their fun"),
         _opt("work", "No show, no dinner. Meetings at seven.", {"players": {p: -1.5 for p in k + v}, "owner": 0.8, "learn": 0.25}, "At seven, everybody is there. Nobody has learned anybody's name.", "+Camp practices pay off more", "+Owner up", "-Everybody a little colder"),
-    ], "phase")
+    ], "phase", ("Your list, your building. I was never here.", {}, f"{boss} shrugs and puts the list in his pocket. The day goes on."))
 
 
 # ---------------------------------------------------------------- vote des capitaines
@@ -96,7 +97,7 @@ def on_season_start(save):
                             f"{memories.nice(f[f['player_id'] == out[0]].iloc[0]['name'])} finds the folded papers in a bin. He keeps one.", "+The leaders you want", "+Owner up", "-The players feel ignored", "-Cohesion down"))
     else:
         options.append(_opt("speech", "Accept, and tell each of them why he was chosen.", {"captains": chosen, "players": {p: 8.0 for p in chosen}, "morale": -0.4, "chem": 1.0}, "You had not planned to speak for that long. A few players looked at the clock, and at who was not named.", "+Your captains will remember it", "-The others notice who was not named"))
-    return _push(save, "captains", "The vote", "Team meeting room", text, options, "week")
+    return _push(save, "captains", "The vote", "Team meeting room", text, options, "week", ("Thank them, and leave the letters as they are for now.", {}, "The helmet goes back to its owner. Nothing changes, and nobody asks."))
 
 
 # ---------------------------------------------------------------- dernier tour de piste
@@ -135,4 +136,4 @@ def on_week(save, week):
         _opt("walk", f"Introduce {last} last, alone. Let the stadium do the rest.", {"players": {pid: 12.0}, "pop": 1.2, "owner": -0.5, "learn": -0.15, "memory": note}, f"The noise starts before his name. {last} looks at the ground all the way to midfield, and it is not to check the grass.", "+He will never forget it", "+Fans up", "-A week of rehearsal and phone calls: practices pay off less", "-Owner down"),
         _opt("captain", f"Give {last} the coin toss, and say nothing to the press.", {"players": {pid: 7.0}, "morale": 0.6, "pop": -0.4}, "He calls heads. He always calls heads. He keeps the coin.", "+He is touched", "+Locker room up", "-The fans find out too late"),
         _opt("quiet", "It is a game like the others. Treat it like one.", {"players": {pid: -5.0}, "owner": 0.6, "learn": 0.10}, f"{last} says he prefers it that way. His parents had a sign.", "+Everybody works on the game", "+Owner up", "-He expected more"),
-    ], "week")
+    ], "week", ("Leave it to the stadium crew.", {}, "They do what they do every week. It is a good crew."))

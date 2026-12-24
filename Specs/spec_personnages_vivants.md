@@ -372,6 +372,7 @@ Chaque réponse déplace plusieurs axes : vestiaire, fans, propriétaire, advers
 - Le même ton répété rapporte de moins en moins ; son coût reste entier.
 - **Discours du samedi** : même règle, avec l'apprentissage du playbook comme troisième axe. Une séance vidéo apprend beaucoup et pèse sur le moral, un jour de repos fait l'inverse. Le résultat du dernier match change la donne, et le même discours deux semaines de suite vaut moitié moins.
 - Les gains et les coûts sont affichés sous chaque réponse.
+- **Une réponse neutre** ferme chaque liste : aucun effet, ni gain ni coût, et pas d'article. Elle existe aussi pour les discours (« Keep it short »), les rituels et les demandes de temps de jeu (« I will think about it », le joueur revient deux semaines plus tard). En moyenne, les autres réponses rapportent un peu plus : la neutre est le choix sûr, pas le meilleur.
 
 ### 13.2 Choix faits au lot 6 (`Game/pressroom.py`)
 
