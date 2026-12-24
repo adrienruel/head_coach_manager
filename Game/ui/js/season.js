@@ -130,6 +130,10 @@ async function engineCard(){
     <button class="btn ${m.special_skills?"primary":""}" aria-pressed="${m.special_skills}" onclick="setSkills(true)">On</button>
     <button class="btn ${m.special_skills?"":"primary"}" aria-pressed="${!m.special_skills}" onclick="setSkills(false)">Off</button>
     <span class="muted">Head coaches and GMs have a few gifts: talk to a troubled player, lift a locker room, charm a free agent. Yours are on the Staff page.</span></div>
+    <div class="row" style="margin-top:6px"><b>Prime time</b>
+    <button class="btn ${m.prime_time?"primary":""}" aria-pressed="${m.prime_time}" onclick="setPrime(true)">On</button>
+    <button class="btn ${m.prime_time?"":"primary"}" aria-pressed="${!m.prime_time}" onclick="setPrime(false)">Off</button>
+    <span class="muted">Big games move to Thursday, Sunday and Monday night, and some weeks are shorter. Applies to the next season.</span></div>
     <div class="row" style="margin-top:6px"><b>Farewells and honors</b>
     <button class="btn ${m.ceremonies?"primary":""}" aria-pressed="${m.ceremonies}" onclick="setCeremonies(true)">On</button>
     <button class="btn ${m.ceremonies?"":"primary"}" aria-pressed="${!m.ceremonies}" onclick="setCeremonies(false)">Off</button>
@@ -141,6 +145,7 @@ async function engineCard(){
 }
 async function setPersonas(on){try{await api("/api/personas",{on});toast(on?"Reputations are back":"Reputations are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setSkills(on){try{await api("/api/special_skills",{on});toast(on?"Special skills are back":"Special skills are off");vSeason()}catch(err){toast(err.message,true)}}
+async function setPrime(on){try{await api("/api/prime_time",{on});toast(on?"Next season will have its prime-time games":"Next season will be scheduled at random");vSeason()}catch(err){toast(err.message,true)}}
 async function setCeremonies(on){try{await api("/api/ceremonies",{on});toast(on?"Farewells and honors are back":"Farewells and honors are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setLegends(on){try{await api("/api/legends",{on});toast(on?"The next class will have its characters":"The next class will be ordinary");vSeason()}catch(err){toast(err.message,true)}}
 async function setMemories(on){try{await api("/api/memories",{on});toast(on?"The league will remember":"Nothing new will be remembered");vSeason()}catch(err){toast(err.message,true)}}

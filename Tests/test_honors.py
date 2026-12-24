@@ -240,11 +240,37 @@ class Hype(InTemp):
         self.assertEqual((facts["longest_wait"]["player"], facts["never_called"]), ("Bo Two", ["Cy Three"]))
         self.assertIn("number 41", NP.night_template(facts, {})[1])
 
+    def test_nobody_gets_the_same_promise_twice(self):
+        ranks = pd.Series({f"p{i}": i + 1 for i in range(30)})
+        pros = pd.DataFrame({"name": [f"DOE  N{i}" for i in range(30)], "position": "WR", "college": "Iowa", "production": 60.0}, index=ranks.index)
+        with mock.patch.object(Y, "_class", return_value=(2031, 0, pros, ranks)), mock.patch("Draft.legends.public_class", return_value={}):
+            rows = Y.board(self.save)
+            again = Y.board(self.save)
+        self.assertEqual(len(rows), Y.BOARD)
+        self.assertEqual([r["player_id"] for r in rows], [r["player_id"] for r in again])
+        self.assertNotEqual(rows[0]["claim"], rows[1]["claim"])
+
+    def test_ordinals(self):
+        from Game.news_series import _ordinal
+        self.assertEqual([_ordinal(n) for n in (1, 2, 3, 11, 12, 21, 41, 112, 123)], ["1st", "2nd", "3rd", "11th", "12th", "21st", "41st", "112th", "123rd"])
+
     def test_duel_prefers_the_same_position(self):
         self.follow(a={"hype": 95.0, "position": "QB"}, b={"hype": 90.0}, c={"hype": 70.0})
         with mock.patch.object(Y, "refresh", side_effect=lambda s: Y.load(2031).to_dict("records")):
             a, b, why = Y.duel(self.save)
         self.assertEqual((a["player_id"], b["player_id"], why), ("b", "c", "position"))
+
+
+class Rounds(InTemp):
+    def test_hall_of_famers_by_draft_round(self):
+        from Game import league_health as LH
+        ids = [f"p{i}" for i in range(10)] + ["before", "undrafted"]
+        first = {**{p: 2031 for p in ids}, "before": 2026}
+        with mock.patch.dict(LH.ROUND_OF, {f"p{i}": r for i, r in enumerate([1, 1, 1, 1, 1, 2, 2, 3, 5, 7])}, clear=True):
+            got = LH.hof_rounds(pd.DataFrame({"player_id": ids}), first)
+        self.assertEqual(got["hof_drafted"], 11)                                       # celui d'avant la partie ne compte pas
+        self.assertAlmostEqual(got["hof_r1"], 500 / 11)
+        self.assertAlmostEqual(got["hof_r1_3"] + got["hof_late"], 100.0)
 
 
 if __name__ == "__main__":

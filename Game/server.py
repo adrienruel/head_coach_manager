@@ -69,7 +69,7 @@ GET = {
     "/api/state": lambda s, q: full_state(),
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
-    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True)), "ceremonies": farewell.enabled(s)},
+    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True)), "ceremonies": farewell.enabled(s), "prime_time": bool(s.get("prime_time", True))},
     "/api/skills": lambda s, q: special_skills.view(s),
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/news": lambda s, q: __import__("Game.news", fromlist=["view"]).view(s),
@@ -214,6 +214,14 @@ def set_ceremonies(on):
     save["ceremonies"] = bool(on)
     engine.write_save(save)
     return {"ceremonies": save["ceremonies"]}
+
+
+def set_prime_time(on):
+    """Affiches de prime time et semaines courtes (Game/prime_time.py), à partir de la saison suivante : le programme de la saison en cours ne change pas."""
+    save = engine.load_save()
+    save["prime_time"] = bool(on)
+    engine.write_save(save)
+    return {"prime_time": save["prime_time"]}
 
 
 def honors(save):
@@ -456,6 +464,7 @@ POST = {
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),
     "/api/live_engine": lambda s, b: set_live_engine(b.get("engine")),
     "/api/personas": lambda s, b: set_personas(b.get("on")),
+    "/api/prime_time": lambda s, b: set_prime_time(b.get("on")),
     "/api/ceremonies": lambda s, b: set_ceremonies(b.get("on")),
     "/api/honors_seen": lambda s, b: farewell.mark_seen(s, b.get("what")),
     "/api/farewell_job": lambda s, b: farewell.offer_job(s, b.get("coach_id")),

@@ -26,6 +26,13 @@ def _last(e):
     return e["player"].split()[-1]
 
 
+JOBS = {"QB": "quarterback", "RB": "running back", "WR": "receiver", "TE": "tight end", "OL": "offensive lineman", "DL": "defensive lineman", "LB": "linebacker", "CB": "cornerback", "S": "safety", "K": "kicker", "P": "punter"}
+
+
+def _job(e):
+    return JOBS.get(e["position"], e["position"])
+
+
 def _prompt(brief):
     def make(facts, previous):
         from Game import news
@@ -50,10 +57,10 @@ def class_template(facts, persona):
     p, y = facts["prospects"], facts["draft_year"]
     title = _pick([f"The class of {y}: eight names to learn now", f"{y}: who will they be fighting over?", f"Before anyone plays a down, the class of {y}"], y)
     top = p[0]
-    body = [f"It starts with {_named(top)}, {top['position']} from {top['college']}. The talk is of {top['what_people_say']}, and he has not played a game this season yet."]
+    body = [f"It starts with {_named(top)}, {_job(top)} from {top['college']}. The talk is of {top['what_people_say']}, and he has not played a game this season yet." + (f" {top['story']}" if top.get("story") else "")]
     for e in p[1:]:
-        tail = f" {e['story']}" if e.get("story") else ""
-        body.append(f"{_named(e)} ({e['position']}, {e['college']}) is {_ordinal(e['consensus_rank'])} on the consensus board.{tail}")
+        tail = e.get("story") or f"People see {e['what_people_say']}."
+        body.append(f"{_named(e)}, {_job(e)}, {e['college']}. {_ordinal(e['consensus_rank'])} on the consensus board. {tail}")
     return title, body[0] + "\n\n" + "\n\n".join(body[1:]) + "\n\nHalf of these names will be wrong by the time it matters. We will keep the list and come back to it."
 
 
@@ -80,8 +87,8 @@ def _as_text(v):
 def phenomenon_template(facts, persona):
     n, last, k = _named(facts), _last(facts), facts["_n"]
     title = _pick([f"{last}, week after week", f"Everybody wants to see {facts['player']}", f"{facts['player']}: the noise and the player"], k)
-    out = [_pick([f"There are scouts in the stands at {facts['college']} every Saturday, and they are not there for the band. They come for {n}, {facts['position']}.",
-                  f"Ask around the league about {n} and the conversation gets longer. The {facts['college']} {facts['position']} sits {_ordinal(facts['consensus_rank'])} on the consensus board, and the buzz is {facts['buzz']}."], k)]
+    out = [_pick([f"There are scouts in the stands at {facts['college']} every Saturday, and they are not there for the band. They come for {n}, the {_job(facts)}.",
+                  f"Ask around the league about {n} and the conversation gets longer. The {facts['college']} {_job(facts)} sits {_ordinal(facts['consensus_rank'])} on the consensus board, and the buzz is {facts['buzz']}."], k)]
     if facts.get("story"):
         out.append(facts["story"])
     lines = []
@@ -121,37 +128,34 @@ def duel_template(facts, persona):
 
 # ---------------------------------------------------------------- Combine et Pro Days
 def stage_buzz_facts(save, ctx=None, previous=None):
-    """Après le Combine et les Pro Days : ce que les tests ont fait aux huit."""
-    ev = (ctx or {}).get("event")
-    before = {r["player_id"]: float(r["hype"]) for r in hype.load(int(save["year"])).to_dict("records")}
+    """Après le Combine : les chronos des huit, comparés à leur poste. Après les Pro Days : dont on parle plus, et moins."""
+    ev, year = (ctx or {}).get("event"), int(save["year"])
+    before = {r["player_id"]: float(r["hype"]) for r in hype.load(year).to_dict("records")}
     if ev not in ("combine", "pro_days") or not before:
         return None
-    from Game import predraft_info
-    rows = hype.refresh(save)
-    out = []
-    for r in rows:
-        e, row = _who(r), predraft_info.prospect_row(r["player_id"])
-        if row and ev == "combine":
-            m = predraft_info.measurables(row)
-            e["forty"], e["weight"] = m["forty"], m["weight"]
-        e["_move"] = r["hype"] - before.get(r["player_id"], r["hype"])
-        out.append(e)
+    if ev == "combine":
+        out = [{**_who(r), "forty": round(t, 2), "_move": gap, "faster_than_his_position_by": round(gap, 2)} for r, t, gap in hype.sprint(save)]
+    else:
+        out = [{**_who(r), "_move": r["hype"] - before.get(r["player_id"], r["hype"])} for r in hype.refresh(save)]
+    if not out:
+        return None
     up, down = max(out, key=lambda e: e["_move"]), min(out, key=lambda e: e["_move"])
     clean = lambda e: {k: v for k, v in e.items() if k[0] != "_"}      # noqa: E731
-    return {"event": "Combine" if ev == "combine" else "Pro Days", "helped_himself": clean(up), "people_talk_less_about": clean(down) if down is not up else None, "everyone": [clean(e) for e in out],
+    return {"event": "Combine" if ev == "combine" else "Pro Days", "helped_himself": clean(up), "people_talk_less_about": clean(down) if down is not up and down["_move"] < 0 else None, "everyone": [clean(e) for e in out],
             "_cite": [_last(up)], "_n": int(up["consensus_rank"])}
 
 
 def stage_buzz_template(facts, persona):
     u, d = facts["helped_himself"], facts["people_talk_less_about"]
-    t = f" in {u['forty']:.2f} seconds" if isinstance(u.get("forty"), float) else ""
     title = f"{facts['event']}: {_last(u)} did himself a favor"
-    body = f"{_named(u)} left the {facts['event']} with more friends than he came with." + (f" The {u['position']} from {u['college']} ran his 40{t}, and the phones came out." if t else f" The {u['position']} from {u['college']} looked like the player on the film.")
+    if "forty" not in u:
+        body = f"{_named(u)} worked out at home, in front of people who had come a long way. The {_job(u)} from {u['college']} looked like the player on the film, and more of them are talking about him tonight."
+        return title, body + (f"\n\nIt went the other way for {_named(d)}. Nothing broke. The phone just rings a little less." if d else "")
+    body = f"{_named(u)} left the Combine with more friends than he came with. The {_job(u)} from {u['college']} ran his 40 in {u['forty']:.2f} seconds, and the phones came out."
     if d:
-        body += f"\n\nThe room was quieter for {_named(d)}. Nothing went wrong" + (f": a 40 in {d['forty']:.2f}" if isinstance(d.get("forty"), float) else "") + ". But people had come to be amazed, and they were only satisfied."
-    if facts["event"] == "Combine":
-        body += "\n\nThe rest of the names we follow: " + "; ".join(f"{e['player']}, {e['position']}, {e['forty']:.2f}" for e in facts["everyone"] if isinstance(e.get("forty"), float) and e["player"] not in (u["player"], (d or {}).get("player"))) + "."
-    return title, body
+        body += f"\n\nThe room was quieter for {_named(d)}: {d['forty']:.2f}, slower than most at his position. He has a season of film that says otherwise. Some teams will watch it again. Some won't."
+    rest = [e for e in facts["everyone"] if e["player"] not in (u["player"], (d or {}).get("player"))]
+    return title, body + ("\n\nThe others we follow: " + "; ".join(f"{e['player']}, {e['position']}, {e['forty']:.2f}" for e in rest) + "." if rest else "")
 
 
 # ---------------------------------------------------------------- la nuit de la draft
@@ -200,7 +204,7 @@ def verdict_template(facts, persona):
     n, y, l = facts["seasons_later"], facts["draft_year"], facts["players"]
     title = f"The class of {y}, one season later" if n == 1 else f"The class of {y}, three seasons later: we kept the list"
     top = l[0]
-    out = [f"Of {_named(top)} we wrote: {top['we_wrote']}. That was before the draft. He plays for the {top['team']} now. {top['verdict']}."]
+    out = [f"Of {_named(top)} we wrote: {top['we_wrote']}. That was before the {top['team']} took him at {top['pick']}. {top['verdict']}."]
     out += [f"{e['player']} ({e['position']}, {e['team']}, pick {e['pick']}). We wrote: {e['we_wrote']}. {e['verdict']}." for e in l[1:]]
     w = facts["where_the_press_was_wrong"]
     if w:

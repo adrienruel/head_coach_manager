@@ -228,12 +228,18 @@ def _fill_week(board, games, week, turkey, ctx):
             best("sat", time=time)
 
 
+def enabled(save):
+    return bool(save.get("prime_time", True))
+
+
 def ensure(save):
     """Le programme de la saison en cours, créé au besoin (nouvelle saison, ou partie commencée avant cette version)."""
     year = int(save["year"])
     if not os.path.exists(f"Games/{year}/schedule.csv"):
         return None
     t = load(year)
+    if t is None and not enabled(save):                             # réglage coupé : les jours sont tirés au sort comme avant
+        return None
     if t is None:
         t = build(save, done=int(save.get("week") or 0) if save.get("phase") == "season" else LAST if save.get("phase") == "season_done" else 0)
     return t

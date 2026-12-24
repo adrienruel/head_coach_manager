@@ -1,6 +1,6 @@
 # Spec : personnages vivants (souvenirs, prospects emblématiques, presse)
 
-Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
+Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026, lot 5 (presse, prime time, retraites et Hall of Fame) le 24/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
 
 ## 1. Objectif
 
@@ -38,7 +38,7 @@ La mémoire couvre les joueurs, le head coach, le GM et la franchise.
 | --- | --- | --- |
 | Victoire ou défaite de justesse en playoffs | Écart d'un score ou moins, action décisive en fin de match | Retrouvailles, héros ou fautif |
 | Trick play sur 4e tentative | Match clé (playoffs, rival, course à la qualification), issue du match en jeu | Audace du coach, réussie ou ratée |
-| Soirée magistrale au Monday Night Football | Performance parmi les meilleures de la saison à ce poste (demande le lot 5) | Réputation nationale |
+| Soirée magistrale au Monday Night Football | Performance parmi les meilleures de la saison à ce poste | Réputation nationale |
 | Blockbuster trade | Star ou 1er tour échangé | Bilan à 1 et 3 ans |
 | Gros contrat qui tourne mal | Contrat du haut du marché, longue blessure ou net échec | Masse salariale, critiques du propriétaire |
 | Gros contrat réussi | Contrat du haut du marché et saison All-Pro ou titre | Crédit du GM |
@@ -55,7 +55,7 @@ Budget de rareté (valeurs de départ, à calibrer) :
 Choix faits au lot 1 (`Game/memories.py`) :
 
 - **Match clé** : playoffs, match de division, ou semaine 13 et plus entre deux équipes encore en vie. Les rivaux s'ajouteront avec le lot 6.
-- **Monday Night** : attend le lot 5.
+- **Monday Night** : ajouté au lot 5. À partir de la semaine 4, performance parmi les 3 meilleures de la saison à son poste.
 - **Échange géant** : une star change d'équipe, ou plusieurs 1ers tours contre un titulaire. Un simple échange de picks ne compte pas.
 - **Gros contrat** : les 2 plus gros salaires du poste (4 pour les QB), jugés pendant 3 saisons. Au premier passage, les contrats déjà signés sont seulement notés.
 - **Steal** : All-Pro ou Pro Bowler choisi au 4e tour ou après, dans ses 4 premières saisons. **Flop** : top 10 qui n'est toujours pas titulaire après 3 saisons.
@@ -283,6 +283,17 @@ Chaque franchise a son propre panthéon, à côté du Hall of Fame de la ligue. 
 - Pas de candidat à la hauteur : pas d'intronisation cette année-là.
 - Les équipes de l'IA tiennent aussi le leur.
 
+### 11.4 Choix faits au lot 5
+
+- **Presse** (`Game/hype.py`, `Game/news_prospects.py`) : huit prospects suivis, dont quatre emblématiques au plus. La hype part du rang au consensus, avec une part de hasard : la presse se trompe parfois et l'écrit au verdict. Portraits aux semaines 2, 6, 10 et 14, duel à la semaine 12.
+- **Effets de la hype** : 2 points de popularité au plus à la draft, 0,35 victoire attendue en plus au maximum, 1 point de popularité au verdict. Votre équipe seulement. Rien si les actualités sont coupées.
+- **Prime time** (`Game/prime_time.py`) : 5 soirées par équipe au départ, 7 avec les déplacements, 2 jeudis au plus. Une affiche n'est déplacée que si l'autre match est nettement meilleur. Avant un match du jeudi, on perd un ou deux entraînements.
+- **Départs** (`Game/farewell.py`) : trois pleins écrans au plus. Les saisons d'avant la partie sont comptées, pas leurs statistiques. Un poste promis devient une offre au tour du marché qui concerne ce poste.
+- **Vote de la franchise** (`Game/franchise_hof.py`) : les fans donnent 3, 2, 1 et 0 points, vous en donnez 3 à votre préféré. À égalité, vous tranchez. Un favori qui dépasse la moitié des voix gagne un point de plus : votre choix perd s'il était leur dernier. Éligible deux saisons après le dernier match, avec trois saisons dans l'équipe (quatre pour un head coach).
+- **Cérémonie de la franchise** : premier match à domicile à partir de la semaine 4.
+- **Réglages** : Season > Settings, « Prime time » et « Farewells and honors ». La presse suit le réglage des actualités.
+- [ ] Les rivalités entre coachs entreront dans le choix des affiches au lot 6.
+
 ## 12. Rivalité entre coachs
 
 Une rivalité naît de faits, reste rare et dure plusieurs saisons.
@@ -343,9 +354,9 @@ On reprend les modes de `Game/news.py` (IA, gabarit, désactivé) avec repli si 
 - [x] Le nombre de souvenirs et de surnoms par saison reste dans le budget de rareté.
 - [x] Une sauvegarde existante se charge avec une mémoire vide.
 - [x] La mock draft ESPN et la fiche de scouting affichent les emblématiques.
-- [ ] Hall of Famers par tour de draft (ci-dessous).
+- [ ] Hall of Famers par tour de draft (ci-dessous) : la mesure est dans `Game/league_health.py`, reste à la lire sur une longue simulation.
 
-`Game/league_health.py` compte déjà les titulaires par tour ; ajouter la même ventilation pour le Hall of Fame. Les fourchettes sont des propositions, à caler sur les chiffres NFL.
+`Game/league_health.py` ventile les membres par tour (`hof_r1`, `hof_r1_3`, `hof_late`) et donne la part des emblématiques (`hof_legends`). Les fourchettes sont des propositions, à caler sur les chiffres NFL.
 
 | Tranche | Part visée |
 | --- | --- |
@@ -371,7 +382,8 @@ Le match doit ressembler à une retransmission. Rien ne touche au moteur de matc
 | Dans le stade | Deux écrans géants : score, situation, annonces, visage du joueur mis en avant | Fait |
 | Entrée des joueurs | Sortie du tunnel, présentation des titulaires | À faire |
 | Autres matchs | Scores du jour en bas de l'écran | À faire |
-| Prime time | Habillage à part, soirée, générique (lot 5) | À faire |
+| Prime time | Plan d'ouverture à part, date et heure, stade de nuit (jour, crépuscule ou nuit selon l'horaire) | Fait |
+| Mi-temps | Cérémonie du Hall of Fame de la franchise ; les noms des derniers intronisés restent au bord du terrain | Fait |
 | Surnoms, rivalités | Affichés dans les bandeaux et l'affiche (lots 3 et 6) | À faire |
 | Super Bowl | Confettis, remise du trophée | À faire |
 

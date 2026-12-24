@@ -66,6 +66,8 @@ THRESHOLDS = {
     "sellers_rebuild_share": (0.25, 0.90),   # ... et les équipes en reconstruction vendent leurs vétérans
     # Hall of Fame (Game/hall_of_fame.py), mesuré à partir de la 15e saison : membres par saison écoulée (NFL : 5 à 8 par an ; ici une classe de 4 au plus), poids du poste le plus représenté, postes représentés
     "hof_per_year": (0.5, 4.0), "hof_max_position_share": (None, 0.40), "hof_positions": (8, None),
+    # Hall of Famers par tour de draft, en % des membres entrés par une draft de la partie, à partir de 40 membres (propositions, à caler sur la NFL)
+    "hof_r1": (35.0, 60.0), "hof_r1_3": (65.0, None), "hof_late": (8.0, 30.0),
     "age_rb_starters": (23.5, 27.5), "age_qb_starters": (25.0, 32.0),      # âge moyen des titulaires RB (NFL ~25,5) et QB (NFL ~29 ; borne basse large : première mesure, à resserrer)
     "partial_wins_qb": (0.08, 0.80),         # le QB doit compter dans les victoires, à effectif égal : corrélation partielle note du QB / victoires en retirant l'effet de la note des autres titulaires
                                              # (la corrélation brute est faussée : les équipes qui paient un grand QB ont un effectif moins bon, -0,3 entre les deux, ce qui la ramène vers 0)
@@ -391,6 +393,10 @@ def alerts(history):
         if last_hof["hof_members"] >= 10:
             check("hof_max_position_share", float(last_hof["hof_max_position_share"]), "Share of the most represented position among Hall of Fame members")
             check("hof_positions", int(last_hof["hof_positions"]), "Positions represented in the Hall of Fame")
+    if "hof_drafted" in history and history["hof_drafted"].notna().any() and float(history["hof_drafted"].dropna().iloc[-1]) >= HOF_MEASURED:
+        by_round = history.dropna(subset=["hof_drafted"]).iloc[-1]
+        for key, label in (("hof_r1", "Hall of Famers drafted in round 1 (%)"), ("hof_r1_3", "Hall of Famers drafted in rounds 1 to 3 (%)"), ("hof_late", "Hall of Famers from rounds 4 to 7 or undrafted (%)")):
+            check(key, float(by_round[key]), label)
     check("payroll_ratio", float(last["payroll_ratio"]), "Payroll / Salary Cap")
     check("teams_over_cap", int(last["teams_over_cap"]), "Teams over the cap")
     check("starter_age", float(last["starter_age"]), "Average Starter Age")
@@ -669,6 +675,27 @@ def round_shares(players):
     return out
 
 
+HOF_MEASURED = 40                    # membres entrés en cours de partie à partir desquels la ventilation veut dire quelque chose
+
+
+def hof_rounds(members, first_season):
+    """
+    Hall of Famers par tour de draft, en % : 1er tour, tours 1 à 3, tours 4 à 7 et non-draftés. `first_season` : {joueur: première saison jouée}. Seuls comptent les joueurs arrivés
+    pendant la partie : tour connu, ou première saison après la première de la ligue (non-drafté). `hof_legends` : part des personnages emblématiques.
+    """
+    start = min(first_season.values()) if first_season else 0
+    ids = [str(p) for p in members["player_id"]] if len(members) else []
+    ours = [p for p in ids if p not in INITIAL_CLASS and (p in ROUND_OF or first_season.get(p, start) > start)]
+    out = {"hof_drafted": len(ours), "hof_r1": None, "hof_r1_3": None, "hof_late": None, "hof_legends": None}
+    if not ours:
+        return out
+    from Draft import legends
+    part = lambda ok: 100.0 * sum(map(ok, ours)) / len(ours)      # noqa: E731
+    known = legends.public_class(ours)
+    out.update(hof_r1=part(lambda p: ROUND_OF.get(p) == 1), hof_r1_3=part(lambda p: ROUND_OF.get(p, 9) <= 3), hof_late=part(lambda p: ROUND_OF.get(p, 9) >= 4), hof_legends=part(lambda p: p in known))
+    return out
+
+
 def round_shares_real(starts, full):
     """Comme round_shares, mais sur les DÉPARTS RÉELS des matchs (un départ = un joueur au premier snap d'un match, K et P exclus) : mesure aussi les matchs où un remplaçant prend la place du titulaire."""
     keys = [f"starters_r{r}" for r in range(1, 8)] + ["starters_udfa"]
@@ -888,6 +915,8 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
             rows[-1]["hof_members"] = int(len(mem))
             rows[-1]["hof_max_position_share"] = float(mem["position"].value_counts(normalize=True).max()) if len(mem) else None
             rows[-1]["hof_positions"] = int(mem["position"].nunique()) if len(mem) else 0
+            from Game import career_stats
+            rows[-1].update(hof_rounds(mem, career_stats.season_table().groupby("player_id")["year"].min().to_dict() if len(mem) else {}))
         except (OSError, KeyError, ValueError):
             pass
         write_report(pd.DataFrame(rows))

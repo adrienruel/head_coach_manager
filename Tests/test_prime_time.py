@@ -191,5 +191,14 @@ class MondayNight(InTemp):
         self.assertEqual((run(120), run(190, week=2), run(190, score=(10, 20))), ([], [], []))
 
 
+class Setting(InTemp):
+    def test_off_means_no_slate(self):
+        self.save["prime_time"] = False
+        self.assertIsNone(PT.ensure(self.save))
+        self.assertEqual(PT.showcase(self.save), [])
+        self.assertEqual(PT.of_game(self.save, "1"), {})
+        self.assertEqual(PT.on_week(self.save, 6), [])
+
+
 if __name__ == "__main__":
     unittest.main()

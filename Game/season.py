@@ -144,7 +144,8 @@ def _prepare_season(save, progress):
     from Game import prime_time
     from Game import franchise_hof, memories
     memories.safe(franchise_hof.close, save)                   # scrutin du Hall of Fame de la franchise resté ouvert : les fans décident
-    prime_time.build(save)                                     # jour et créneau de chaque match, affiches de prime time
+    if prime_time.enabled(save):
+        prime_time.build(save)                                     # jour et créneau de chaque match, affiches de prime time
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
     pd.DataFrame(columns=["Home", "Away", "Home_Score", "Away_Score"]).to_csv(f"Games/{year}/season_results.csv", index=False)
     from Game import personas

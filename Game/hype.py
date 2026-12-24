@@ -82,11 +82,13 @@ def board(save):
         h.setdefault(p, level(ranks.get(p, 200), pros.loc[p].get("production"), True, _u("hype", year, p)))
     stories = sorted((p for p in told if p in h), key=lambda p: -h[p])[:STORIES]
     rest = sorted((p for p in h if p not in stories and p not in told), key=lambda p: -h[p])[:BOARD - len(stories)]
-    rows = []
+    rows, said = [], {}
     for p in sorted(stories + rest, key=lambda p: -h[p]):
         r = pros.loc[p]
         lines = CLAIMS.get(r["position"], ["a starter for a long time"])
-        rows.append([year, p, r["name"], r["position"], r.get("college"), int(ranks[p]), round(h[p], 1), round(h[p], 1), lines[int(_u("claim", p) * len(lines)) % len(lines)], 0, None, None, None, None, None])
+        first = said.setdefault(r["position"], int(_u("claim", year, r["position"]) * len(lines)))              # deux joueurs du même poste : pas la même promesse
+        said[r["position"]] += 1
+        rows.append([year, p, r["name"], r["position"], r.get("college"), int(ranks[p]), round(h[p], 1), round(h[p], 1), lines[first % len(lines)], 0, None, None, None, None, None])
     _store(rows, year)
     return load(year).to_dict("records")
 
@@ -111,6 +113,36 @@ def refresh(save):
             r["peak"], r["rank"] = max(float(r["peak"]), r["hype"]), int(ranks[p])
     _store([[r[c] for c in COLS] for r in rows], year)
     return rows
+
+
+SPRINT = 5.0                                            # au plus : points de hype gagnés ou perdus au 40 yards du Combine
+
+
+def sprint(save):
+    """
+    Après le Combine : chacun est comparé à la moyenne de son poste sur 40 yards, et la hype suit un peu.
+    Retourne [(ligne, chrono, écart au poste en secondes, positif s'il est plus rapide)].
+    """
+    from Game import predraft_info
+    got, rows = _class(), refresh(save)
+    if got is None or not rows:
+        return []
+    year, _, pros, ranks = got
+    out, norm = [], {}
+    for r in rows:
+        if r["player_id"] not in pros.index:
+            continue
+        pos = r["position"]
+        if pos not in norm:
+            same = [p for p in ranks.sort_values().index[:330] if pros.loc[p, "position"] == pos]
+            norm[pos] = float(np.mean([predraft_info.measurables({**pros.loc[p].to_dict(), "player_id": p})["forty"] for p in same])) if same else None
+        t = float(predraft_info.measurables({**pros.loc[r["player_id"]].to_dict(), "player_id": r["player_id"]})["forty"])
+        gap = (norm[pos] or t) - t
+        r["hype"] = round(float(np.clip(float(r["hype"]) + np.clip(gap * 40, -SPRINT, SPRINT), 5, 99)), 1)
+        r["peak"] = max(float(r["peak"]), r["hype"])
+        out.append((r, t, gap))
+    _store([[r[c] for c in COLS] for r in rows], year)
+    return out
 
 
 def next_profile(save):

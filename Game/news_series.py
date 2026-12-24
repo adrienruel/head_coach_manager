@@ -63,7 +63,7 @@ def _story(pid):
 
 
 def _ordinal(n, feminine=False):
-    return "1st" if n == 1 else "2nd" if n == 2 else "3rd" if n == 3 else f"{n}th"
+    return f"{n}th" if 10 < n % 100 < 14 else f"{n}" + {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
 
 
 def _millions(x):
