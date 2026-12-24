@@ -87,7 +87,7 @@ async function runCamp(){
 }
 /* ---------- training camp, défense : base défensive (fronts, couvertures, blitzes) et défenseurs qui la travaillent ---------- */
 let DCAMP=null;
-async function campCard(){return (await offenseCampCard())+(await defenseCampCard())}
+async function campCard(){return modOff("playbook_learning")?"":(await offenseCampCard())+(await defenseCampCard())}
 async function defenseCampCard(){
   let c; try{c=DCAMP=await api("/api/defense_camp")}catch(e){return ""}
   if(c.done){
@@ -142,12 +142,13 @@ async function runDefenseCamp(){
 function trainingBlock(t){
   const lab={playbook:"Playbook (75 %)",balanced:"Balanced (50 %)",personal:"Individual (25 % playbook)"};
   const r=t.report;
-  return `<p class="muted" style="margin-bottom:2px">Week's practices: time given to the playbook versus individual practice
+  const learn=!modOff("playbook_learning");
+  return `${learn?`<p class="muted" style="margin-bottom:2px">Week's practices: time given to the playbook versus individual practice
     (playbook = meeting plays progress faster; individual = players progress on their attributes, especially the young ones).</p>
-    <p class="row">${Object.entries(t.options).map(([k,v])=>`<button class="btn ${t.share===v?"primary":""}" onclick="setTraining(${v})">${lab[k]}</button>`).join("")}</p>
+    <p class="row">${Object.entries(t.options).map(([k,v])=>`<button class="btn ${t.share===v?"primary":""}" onclick="setTraining(${v})">${lab[k]}</button>`).join("")}</p>`:""}
     ${stBlock(t.special_teams)}
     ${sitBlock(t.situational)}
-    ${nhBlock(t.no_huddle)}
+    ${learn?nhBlock(t.no_huddle):""}
     ${r?`<p class="muted fs12">Week ${r.week}: ${r.players} player(s) improved (+${r.points} attribute points ; +${r.season} since the start of the season)${r.top&&r.top.length?" — "+r.top.map(x=>`${esc(x.name)} +${x.points}`).join(", "):""}</p>`:""}`;
 }
 function stBlock(st){
@@ -183,8 +184,8 @@ function sitBlock(sf){
     ${side("offense","Offense")}${side("defense","Defense")}
     <p class="muted" style="font-size:12px;margin:6px 0 2px">This week's priority (twice the practice time for it, a little less for the others; an edge in that situation this week):</p>
     <p class="row"><button class="btn ${!sf.focus?"primary":""}" onclick="setSitFocus('')">All equally</button>${sits.map(s=>`<button class="btn ${sf.focus===s?"primary":""}" onclick="setSitFocus('${s}')">${esc(sf.labels[s])}</button>`).join("")}</p>
-    ${m.offense?`<p class="muted fs12 my2">Starters' mastery — offense: ${row("offense")}</p>`:""}
-    ${m.defense?`<p class="muted fs12 my2">Starters' mastery — defense: ${row("defense")}</p>`:""}
+    ${m.offense&&!modOff("playbook_learning")?`<p class="muted fs12 my2">Starters' mastery — offense: ${row("offense")}</p>`:""}
+    ${m.defense&&!modOff("playbook_learning")?`<p class="muted fs12 my2">Starters' mastery — defense: ${row("defense")}</p>`:""}
     <p class="muted fs12">An AI team trains at 10% (preparation ~${Math.round(sf.reference)}).</p>${sitAdvice(sf.advice,sf.labels)}`;
 }
 function nhBlock(nh){
@@ -262,7 +263,7 @@ function meetingCard(m,withActions=true,part){
     <div class="grid2"><div><b>Offense</b>${planOf("offense")?"":` <span class="muted fs12">prepared by your offensive coordinator</span>`}<div>${opt(f.offense_options,f.offense,"offense")}</div>${dblBox("rushers","offense","Double team their pass rushers","One of your blockers (or your RB / TE if your line has none to spare) helps against each of them: fewer sacks, slightly less protection elsewhere.")}</div><div><b>Defense</b>${planOf("defense")?"":` <span class="muted fs12">prepared by your defensive coordinator</span>`}<div>${opt(f.defense_options,f.defense,"defense")}</div>${dblBox("receivers","defense","Double team their receivers","Bracket coverage on each of them: far fewer targets for him, a little more room for the others.")}</div></div>
     ${sug?`<p class="muted" style="margin-bottom:2px">Scouting advice:</p><ul>${sug}</ul>`:""}
     ${m.training?trainingBlock(m.training):""}
-    ${m.practice&&m.practice.length?`<p class="muted" style="margin-bottom:2px">Plays worked this week (play calling sheet + offensive focus; average mastery of your offense):</p>
+    ${m.practice&&m.practice.length&&!modOff("playbook_learning")?`<p class="muted" style="margin-bottom:2px">Plays worked this week (play calling sheet + offensive focus; average mastery of your offense):</p>
       <p>${m.practice.map(p=>`<span class="chip">${esc(p.label)} ${num(p.mastery,0)}</span>`).join(" ")}</p>`:""}
     ${withActions?matchButtons(m):""}</div>`;
   const staffBlock=staffCard(sc.staff,g.opponent)+lastSeasonBlock(sc.last_season,g.opponent);
@@ -385,9 +386,9 @@ function applySuggestion(side,id){
 function saturdayCard(){
   const d=window._sat;
   if(!d||!d.available||d.bye)return `<div class="card"><h2>Saturday</h2><p class="muted">Nothing this week.</p></div>`;
-  const tabs=[["recap","📰 Week recap"],["press","🎙️ Press conference"+(d.press.done?" ✓":"")],["meet","🤝 Team meeting"+(d.meeting.chosen?" ✓":"")]];
+  const tabs=[["recap","📰 Week recap"],["press","🎙️ Press conference"+(d.press.done?" ✓":"")],...(d.meeting?[["meet","🤝 Team meeting"+(d.meeting.chosen?" ✓":"")]]:[])];
   const cur=tabs.some(t=>t[0]===cache.satTab)?cache.satTab:"recap";
-  const panels={recap:satRecap(d.recap),press:satPress(d),meet:satMeeting(d)};
+  const panels={recap:satRecap(d.recap),press:satPress(d),meet:d.meeting?satMeeting(d):""};
   return `<div class="subnav">${tabs.map(t=>`<button class="mt ${t[0]===cur?"on":""}" data-mt="${t[0]}" onclick="setSatTab('${t[0]}')">${t[1]}</button>`).join("")}</div>`+
     tabs.map(t=>`<div class="mpanel" data-mt="${t[0]}" style="display:${t[0]===cur?"block":"none"}">${panels[t[0]]}</div>`).join("");
 }
@@ -402,15 +403,14 @@ function satRecap(r){
     <p>Record <b>${esc(r.record)}</b>${r.rank?` · ${satOrd(r.rank)} of ${r.teams} in the league`:""}${st?` · <span class="${st>0?"good":"bad"}">${Math.abs(st)} ${st>0?"wins":"losses"} in a row</span>`:""}</p>
     <p>Next: <b>${r.next.at_home?"vs":"at"} ${esc(r.next.opponent)}</b>${r.next.record?` <span class="muted">(${esc(r.next.record)})</span>`:""}</p>
     <h3>Injuries</h3>${inj}
-    <h3>Club</h3><p>Locker room: <b>${r.locker?esc(String(r.locker.label)):"–"}</b>${r.locker?` <span class="muted">(cohesion ${num(r.locker.value,0)}, morale ${num(r.locker.morale,0)})</span>`:""}
-      · Fans' popularity: <b>${r.popularity}</b> · Owner's patience: <b>${r.owner.patience}</b>${r.owner.expected_wins?` <span class="muted">(goal ${num(r.owner.expected_wins,1)} wins)</span>`:""}</p>${clip}</div>`;
+    <h3>Club</h3><p>${modOff("team_chemistry")?"":`Locker room: <b>${r.locker?esc(String(r.locker.label)):"–"}</b>${r.locker?` <span class="muted">(cohesion ${num(r.locker.value,0)}, morale ${num(r.locker.morale,0)})</span>`:""} · `}Fans' popularity: <b>${r.popularity}</b> · Owner's patience: <b>${r.owner.patience}</b>${r.owner.expected_wins?` <span class="muted">(goal ${num(r.owner.expected_wins,1)} wins)</span>`:""}</p>${clip}</div>`;
 }
 /* ce qu'une réponse déplace : ce qu'elle donne, ce qu'elle coûte (Game/tradeoffs.py) */
 const hintList=l=>(l||[]).map(h=>h.good==null?`<span class="muted">${esc(h.text)}</span>`:`<span class="${h.good?"good":"bad"}${h.big?" big":""}">${h.good?"+":"−"} ${esc(h.text)}</span>`).join("");
 function satPress(d){
   const act=d.can_act;
   return `<div class="card"><h2 class="mt0">Press conference</h2>
-    <p class="muted">Three questions, and no right answer: what pleases the locker room costs you somewhere else. A bold answer is a <b>promise</b> that Sunday's result will confirm or break, and repeating yourself wears thin. The last answer of each list changes nothing at all.</p>
+    <p class="muted">Three questions, and no right answer: what pleases ${modOff("team_chemistry")?"the fans":"the locker room"} costs you somewhere else. A bold answer is a <b>promise</b> that Sunday's result will confirm or break, and repeating yourself wears thin. The last answer of each list changes nothing at all.</p>
     ${d.press.questions.map(q=>`<div style="margin:12px 0;padding:8px;border-left:3px solid var(--accent,#4a90d9)">${pressWho(q)}<p><b>“${esc(q.text)}”</b></p>
       ${q.answers.map(a=>`<p style="margin:3px 0"><button class="btn ${q.chosen===a.id?"primary":""}" ${(q.chosen!==null&&q.chosen!==undefined)||!act?"disabled":""} onclick="pressAnswer(${q.index},${a.id})">${esc(a.text)}</button> <span class="hints">${hintList(a.hints)}</span></p>`).join("")}</div>`).join("")}
     ${d.press.done?`<p class="good">Press conference over.</p>`:""}</div>`;

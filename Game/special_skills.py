@@ -32,6 +32,7 @@ SKILLS = {
     "investigator": {"role": "gm", "name": "Investigator", "icon": "🕵️", "text": "Have someone look into a player's character, or how sincere he is.", "limit": "Three times per season. The answer is sometimes wrong."},
     "shark": {"role": "gm", "name": "Shark", "icon": "🦈", "text": "Always on: better terms in trades.", "limit": "Every trade you close makes the other GMs warier until next season."},
 }
+NEEDS = {"leader": "team_chemistry", "teacher": "playbook_learning"}          # arbres qui n'ont plus d'objet quand ce module est coupé (Game/versions.py)
 ROLE_LABEL = {"hc": "Head coach", "gm": "GM"}
 
 # grand frère
@@ -138,12 +139,17 @@ def _coaches_as_head(save):
     return bool(((tc["Coach"] == USER_COACH_ID) & (tc["Position"] == "HC") & (tc["Team"] == save["team"])).any())
 
 
+def alive(skill):
+    from FootballEngine import knowledge as KN
+    return skill not in NEEDS or KN.module_on(NEEDS[skill])
+
+
 def mine(save):
     """Vos compétences actives (celles des rôles que vous tenez en ce moment)."""
     if not enabled(save):
         return []
     sk, held = save.get("skills") or {}, roles(save)
-    own = [k for r in held for k in sk.get(r, []) if k in SKILLS]
+    own = [k for r in held for k in sk.get(r, []) if k in SKILLS and alive(k)]
     return own + [k for k in {*sk.get("hc", []), *sk.get("gm", [])} - set(own) if held and SKILLS.get(k, {}).get("role") == "any"]          # celle des deux rôles vous suit de l'un à l'autre
 
 
@@ -162,7 +168,7 @@ def choices(save, role):
     """Compétences (racines d'arbres) qu'il vous reste à apprendre dans ce rôle."""
     sk = save.get("skills") or {}
     own = {*sk.get("hc", []), *sk.get("gm", [])}
-    return [k for k, s in SKILLS.items() if s["role"] in (role, "any") and k not in own] if role in roles(save) else []
+    return [k for k, s in SKILLS.items() if s["role"] in (role, "any") and k not in own and alive(k)] if role in roles(save) else []
 
 
 def at_creation(mode_has, picked):
@@ -209,8 +215,10 @@ def _team_of(player_id):
 def _add_morale(changes):
     """{player_id: points} ajoutés au moral. Écrit Players/player_status.csv une fois."""
     from Game import chemistry
+    if not changes or not chemistry.on():
+        return
     st = chemistry.load_status()
-    if st.empty or not changes:
+    if st.empty:
         return
     if "morale" not in st.columns:
         st["morale"] = float("nan")
@@ -272,6 +280,7 @@ def _talk_target(save, player_id):
 
 
 def _talk(save, player_id, how):
+    from Game import chemistry
     from Game import personas
     d = _talk_target(save, player_id)
     if d is None:
@@ -293,7 +302,7 @@ def _talk(save, player_id, how):
     else:
         _add_morale({str(player_id): -TALK_HURT * t["sens"] / 50.0})
         leaked = _u("leak", player_id, save["year"]) < LEAK and not _tree().owns(save, "quiet_room")
-        effect = "He took it badly and his morale drops."
+        effect = "He took it badly and his morale drops." if chemistry.on() else "He took it badly."
         if leaked:
             effect += " Someone told the press about it."
             personas._tell(save, save["team"], f"The papers have the story: the talk between you and {name} went badly.")

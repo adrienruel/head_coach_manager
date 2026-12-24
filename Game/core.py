@@ -59,6 +59,7 @@ def load_save():
                 save = json.load(f)
             if save.get("match_engine"):                      # choix du moteur de match (« old » / « new »), lu par les processus de simulation
                 os.environ["FOOTBALL_ENGINE"] = save["match_engine"]
+            _sync_modules(save)
             return save
         except (json.JSONDecodeError, PermissionError):
             if attempt == 5:
@@ -66,8 +67,28 @@ def load_save():
             time.sleep(0.05)
 
 
+def _sync_modules(save):
+    """Modules coupés de cette partie (Game/versions.py), recopiés pour le moteur (Teams/modules.json) quand ils changent : le fichier suit donc la sauvegarde chargée."""
+    from FootballEngine import knowledge
+    from Game import versions
+    if not save.get("team"):
+        return
+    off = versions.modules_off(save)
+    if off == knowledge.modules_off():
+        return
+    if not off:
+        if os.path.exists(knowledge.MODULES_PATH):
+            os.remove(knowledge.MODULES_PATH)
+        return
+    tmp = knowledge.MODULES_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"off": sorted(off)}, f)
+    os.replace(tmp, knowledge.MODULES_PATH)
+
+
 def write_save(save):
     """Écriture atomique : fichier temporaire puis remplacement, pour qu'une lecture simultanée ne voie jamais un fichier tronqué."""
+    _sync_modules(save)
     os.makedirs(os.path.dirname(SAVE_PATH), exist_ok=True)
     tmp = SAVE_PATH + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:

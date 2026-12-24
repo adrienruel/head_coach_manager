@@ -53,7 +53,7 @@ async function vRoster(){
      {h:"Grade",k:"grade",num:1,f:r=>grL(r,"grade")},{h:"Pot.",k:"potential",num:1,f:r=>grL(r,"potential")},
      {h:"Form",k:"production",num:1,f:r=>r.production==null?"–":`<span class="${r.production>=58?"good":r.production<=42?"bad":""}">${num(r.production,0)}</span>`},
      {h:"Health",k:"injured_weeks",num:1,f:r=>r.suspended_weeks>0?`<span class="bad" title="Still suspended ${r.suspended_weeks} game(s)">⛔ ${r.suspended_weeks} m.</span>`:r.injured_weeks>0?`<span class="bad" title="Still Out ${r.injured_weeks} Week(s)">🩹 ${r.injured_weeks} wk</span>`:`<span class="muted">fit</span>`},
-     {h:"Morale",k:"morale",num:1,f:r=>moraleTag(r.morale)},
+     ...(modOff("team_chemistry")?[]:[{h:"Morale",k:"morale",num:1,f:r=>moraleTag(r.morale)}]),
      ...(modeOf()==="gm"?[]:[{h:"Focus",k:"focus",f:r=>`<select onchange="setFocusRow('${r.player_id}',this.value)" title="Player's offseason focus" style="font-size:11px;padding:1px">${[["auto","Auto"],["physical","Physical"],["technical","Technique"],["mental","Mental"],["balanced","Balanced"]].map(([k,n])=>`<option value="${k}"${(r.focus||"auto")===k?" selected":""}>${n}</option>`).join("")}</select>`}]),
      {h:"Wear",k:"wear",num:1,f:r=>r.wear==null?"":`<span class="${r.wear>=65?"bad":r.wear>=40?"warn":"muted"}" title="Season wear: it increases the risk of injury and deducts a few points in a game. It decreases with rest (bye) and a good medical staff.">${r.wear}</span>`},
      {h:"Status",k:"flag",f:r=>r.flag?`<span class="chip">${r.flag==="IR"?"IR":"Practice"}</span> <button class="btn" onclick="setFlag('${r.player_id}',null)">Activate</button>`:

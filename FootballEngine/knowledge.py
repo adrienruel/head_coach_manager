@@ -9,6 +9,7 @@ Ce que le joueur sait et qui il est les jours de match (côté moteur, sans dép
     Valeurs stables tirées de l'identifiant du joueur (aucune donnée à migrer) ; Players/hidden_traits.csv peut les surcharger.
 """
 import hashlib
+import json
 import os
 import random
 from typing import Dict, Optional, Tuple
@@ -21,6 +22,64 @@ MASTERY_PATH = "Players/playbook_mastery.csv"
 TRAITS_PATH = "Players/hidden_traits.csv"
 OFFENSE_POSITIONS = ("QB", "RB", "WR", "TE", "OL")
 DEFENSE_POSITIONS = ("DL", "LB", "CB", "S")
+
+# --- modules coupés dans cette partie (versions Light et Custom, Game/versions.py) : écrits par le jeu, lus par le moteur ; sans fichier, tout est actif
+MODULES_PATH = "Teams/modules.json"
+PLAYBOOK, CHEMISTRY = "playbook_learning", "team_chemistry"
+_OFF = {"key": None, "off": frozenset()}
+
+
+def modules_off() -> frozenset:
+    """Modules coupés, pour les 32 équipes : apprentissage du playbook, cohésion et moral."""
+    path = os.path.abspath(MODULES_PATH)
+    key = (path, os.stat(path).st_mtime_ns if os.path.exists(path) else 0)
+    if _OFF["key"] != key:
+        off = ()
+        if key[1]:
+            try:
+                with open(path, encoding="utf-8") as f:
+                    off = json.load(f).get("off", ())
+            except (OSError, ValueError):
+                off = ()
+        _OFF.update(key=key, off=frozenset(off))
+    return _OFF["off"]
+
+
+def module_on(name: str) -> bool:
+    return name not in modules_off()
+
+
+# Sans apprentissage du playbook, chacun joue au niveau moyen de la ligue sur une saison (mesuré sur les jeux appelés aux semaines 4, 8 et 18 ; défense mesurée à 79, ramenée à 74 pour garder
+# les yards par jeu). Sur 384 matchs, mêmes effectifs : 5,78 yards par jeu contre 5,75 avec le module, 24,3 points par équipe contre 25,2.
+KNOWN_OFFENSE, KNOWN_DEFENSE = 66.0, 74.0
+KNOWN = {"sit:": 57.0, "st:": 63.0, "nh:": 50.0, "motion:": 54.0}
+
+
+class Known(dict):
+    """Maîtrise d'un joueur quand le module est coupé : la même pour tous, quel que soit le jeu (y compris les vôtres)."""
+
+    def __bool__(self):
+        return True
+
+    def level(self, key, position):
+        for prefix, v in KNOWN.items():
+            if key.startswith(prefix):
+                return v
+        return KNOWN_DEFENSE if position in DEFENSE_POSITIONS else KNOWN_OFFENSE
+
+    def __deepcopy__(self, memo):
+        return self
+
+
+class _EveryoneKnows(dict):
+    def __bool__(self):
+        return True
+
+    def get(self, pid, default=None):
+        return EVERYONE
+
+
+EVERYONE = Known()
 
 # --- maîtrise du playbook
 NEUTRAL = 66.0                # maîtrise « moyenne de la ligue » : aucun effet
@@ -63,6 +122,8 @@ def unworked(exp: float, learning: float, position: str, key: str, player_id: st
 def own_mastery(player, key: str) -> float:
     """Maîtrise propre à un jeu, une technique ou un élément d'appel."""
     m = getattr(player, "mastery", None) or {}
+    if isinstance(m, Known):
+        return m.level(key, getattr(player, "position", ""))
     if key in m:
         return m[key]
     return unworked(getattr(player, "exp", 0.0), player.a.get("learning", 70.0), getattr(player, "position", ""), key, str(getattr(player, "id", "")))
@@ -119,6 +180,8 @@ def learn_factor(learning: float) -> float:
 
 
 def load_mastery(path: str = MASTERY_PATH) -> Dict[str, Dict[str, float]]:
+    if not module_on(PLAYBOOK):
+        return _EveryoneKnows()
     if not os.path.exists(path):
         return {}
     df = pd.read_csv(path, dtype={"player_id": str})
@@ -203,6 +266,7 @@ MORALE_NEUTRAL = 60.0
 MORALE_SLOPE = 1.0 / 40.0          # points d'attributs par point de moral (±1 pour 60 ± 40)
 CHEM_SLOPE = 1.0 / 40.0            # idem pour la cohésion de l'équipe (55 = neutre)
 CHEM_NEUTRAL = 55.0
+LEAD_AVERAGE = 83.0                 # leadership moyen des capitaines de la ligue : celui de tout le monde quand la cohésion est coupée
 MOMENTUM_SCALE = 0.6               # points d'attributs pour un momentum de +1 (joueur de sensibilité 50)
 
 
@@ -220,7 +284,7 @@ def sensitivity(player_id: str) -> float:
 
 
 def load_morale(path: str = STATUS_PATH) -> Dict[str, float]:
-    if not os.path.exists(path):
+    if not module_on(CHEMISTRY) or not os.path.exists(path):
         return {}
     df = pd.read_csv(path, dtype={"player_id": str})
     if "morale" not in df.columns:
@@ -230,7 +294,7 @@ def load_morale(path: str = STATUS_PATH) -> Dict[str, float]:
 
 def load_team_chemistry(path: str = CHEMISTRY_PATH) -> Dict[str, Tuple[float, float]]:
     """{équipe: (cohésion 0-100, leadership des capitaines 0-100)}."""
-    if not os.path.exists(path):
+    if not module_on(CHEMISTRY) or not os.path.exists(path):
         return {}
     df = pd.read_csv(path)
     return {t: (float(c), float(l)) for t, c, l in zip(df["Team"], df["chemistry"], df["lead"])}

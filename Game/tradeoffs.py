@@ -61,11 +61,18 @@ def worn(fx, share):
     return {k: (v * share if isinstance(v, (int, float)) and not isinstance(v, bool) and (v < 0 if k == "opp" else v > 0) else v) for k, v in fx.items()}
 
 
+def live(fx):
+    """Les effets qui existent dans cette partie : sans cohésion, plus de moral ; sans apprentissage du playbook, plus de séances qui rapportent (Game/versions.py)."""
+    from FootballEngine import knowledge as KN
+    dead = (() if KN.module_on(KN.CHEMISTRY) else ("morale", "chem", "player", "players", "told", "opp", "opponent")) + (() if KN.module_on(KN.PLAYBOOK) else ("learn",))
+    return {k: v for k, v in fx.items() if k not in dead} if dead else fx
+
+
 def hints(tone, fx, who="him", opponent="your opponent", share=1.0):
     """Ce que la réponse déplace, en clair : [{"text", "good"}]."""
     if tone == NEUTRAL:
         return [{"text": "No effect", "good": None, "big": False}]
-    out = []
+    out, fx = [], live(fx)
 
     def add(key, up, down, floor=0.15):
         v = float(fx.get(key) or 0.0)
@@ -86,4 +93,4 @@ def hints(tone, fx, who="him", opponent="your opponent", share=1.0):
         out.append({"text": "Press up" if TONE[tone] > 0 else "Press down", "good": TONE[tone] > 0, "big": False})
     if share < 1.0:
         out.append({"text": "They have heard this one before", "good": False, "big": False})
-    return out
+    return out or [{"text": "No effect", "good": None, "big": False}]

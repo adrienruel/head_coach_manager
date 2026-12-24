@@ -378,8 +378,8 @@ def advance(save, silent=False, progress=None):
         raise ValueError("Preseason is over: start the season.")
     before = {c["player_id"]: c["tier"] for c in candidates(save)}
     upcoming = int(st["step"])                                      # 0 = camps (minicamp des rookies, puis training camp), 1 à 3 = matchs
-    if upcoming == 0 and save.get("rookie_minicamp") != save.get("year"):          # sous-étape : le minicamp passe avant le camp, sans consommer d'étape
-        from Game import playbook_learning
+    from Game import playbook_learning
+    if upcoming == 0 and playbook_learning.on() and save.get("rookie_minicamp") != save.get("year"):          # sous-étape : le minicamp passe avant le camp, sans consommer d'étape
         n = playbook_learning.run_minicamp(save)
         st["spent"] = 0                                             # nouveau budget d'observation à chaque étape visible
         if not silent:
@@ -387,7 +387,6 @@ def advance(save, silent=False, progress=None):
         write_save(save)
         return {"step": "Rookie minicamp", "changes": []}
     if upcoming == 0:                                               # training camp de toute la ligue (le vôtre : base conseillée si vous ne l'avez pas fait vous-même, fiche « Training camp »)
-        from Game import playbook_learning
         if int(st.get("camp_week", 0)) == 0:
             _apply_start_wear(save)                                 # la date choisie pour la semaine 1 règle l'usure avec laquelle le camp commence
             playbook_learning.ai_camps(save)

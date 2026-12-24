@@ -33,11 +33,13 @@ ROUTE_KEY = {"/api/st_practice": "special_teams", "/api/prospect_scout": "scouti
              **dict.fromkeys(("/api/fa_bid", "/api/fa_cancel", "/api/fa_call"), "free_agency")}
 
 
-def holds(save, key):
-    """Tenez-vous cette responsabilité (donc peut-on la déléguer) ?"""
-    from Game import modes, oc_career
+def holds(save, key, chemistry=False):
+    """Tenez-vous cette responsabilité (donc peut-on la déléguer) ? Le vestiaire n'existe plus quand la cohésion est coupée (`chemistry=True` : sans regarder ce réglage)."""
+    from Game import modes, oc_career, versions
     r = RESPONSIBILITIES[key]
     if (save or {}).get("unemployed"):
+        return False
+    if key == "locker" and not chemistry and not versions.feature_on(save or {}, "team_chemistry"):
         return False
     if r["side"] == "staff":
         return modes.recruits_staff(save)
@@ -65,7 +67,10 @@ def delegated_live(save):
 
 
 def route_blocked(save, path):
+    from Game import versions
     key = ROUTE_KEY.get(path)
+    if key == "locker" and not versions.feature_on(save, "team_chemistry"):
+        return "Team chemistry is turned off in this game: turn it back on in My Profile, under Game version."
     if key and is_delegated(save, key):
         return f"You left this to {RESPONSIBILITIES[key]['to']}: take it back in My Profile, under Game version, to do it yourself."
     return None
@@ -83,6 +88,7 @@ def set_delegation(save, key, value):
         raise ValueError("Unknown responsibility")
     if not holds(save, key):
         raise ValueError("This responsibility is not yours: your team's AI already handles it.")
+    versions.freeze(save)
     save.setdefault("delegation", {})[key] = bool(value)
     versions._tidy(save)
     write_save(save)

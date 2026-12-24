@@ -28,10 +28,10 @@ const TOURS={
     {find:()=>tutQ(".grid2 .card"),title:"Out of position",text:"Offensive line slots are LT, LG, C, RG and RT, and defensive line slots LE, DT-L, DT-R and RE. A player placed out of position (shown in red) loses some attribute points."},
     {find:()=>tutH("Special teams"),title:"Special teams",text:"Eleven players per phase, and any position can play there. Knowledge of the phase matters a lot, and starters used on special teams get tired and risk injury (the ⚠ exposure column)."}]},
   playbook:{tab:"playbook",name:"Playbook",steps:[
-    {center:1,title:"Your playbook",text:"The playbook is the list of plays your team can run and defend. What matters is how well your players know them."},
-    {find:()=>tutQ(".pbcard")||tutH("Playbook"),title:"Mastery",text:"Each play shows a mastery from 0 to 100: the average knowledge of the players involved. Low mastery means mistakes and weaker results in games, so a play with a low number is risky to call."},
+    {center:1,title:"Your playbook",text:"The playbook is the list of plays your team can run and defend."},
+    {find:()=>tutQ(".pbcard")||tutH("Playbook"),need:"playbook_learning",title:"Mastery",text:"Each play shows a mastery from 0 to 100: the average knowledge of the players involved. Low mastery means mistakes and weaker results in games, so a play with a low number is risky to call."},
     {find:()=>tutH("Assignments"),title:"Assignments",text:"Assignments are shared tasks (blocking schemes, pass protections, line tasks). A player learns them once and every play that uses them benefits. A play is learned with the coordinator's teaching, an assignment with the coordinator and the position coach."},
-    {center:1,title:"How it grows",text:"Mastery builds up with practice during the week and in camp. The teaching rating of your coordinators and position coaches sets how fast, which is one more reason to look at the Staff screen."}]},
+    {center:1,need:"playbook_learning",title:"How it grows",text:"Mastery builds up with practice during the week and in camp. The teaching rating of your coordinators and position coaches sets how fast, which is one more reason to look at the Staff screen."}]},
   pbcalls:{tab:"playbook",name:"Motions, audibles and no huddle",steps:[
     {find:()=>tutQ(".pbtabs"),title:"Extra views",text:"Besides the plays themselves, the playbook has views for Motions, Audibles and No huddle. Switch between them with the tabs at the top."},
     {center:1,title:"Motions",text:"A motion is a player moving before the snap (a receiver crossing the formation, a back going out wide). It gives the defense something to read and helps against man coverage, but a poorly known motion (and an undisciplined staff) can draw an illegal motion or false start flag. Players learn a motion by running it in games and in practice."},
@@ -163,7 +163,7 @@ function tutStart(id){
   const tour=TOURS[id];if(!tour)return;
   Tut.cur=id;Tut.i=-1;Tut.steps=tour.steps;Tut.done[id]=1;tutSave();tutBannerClose();tutNext(1);
 }
-function tutValid(s){return s.center||(s.find&&s.find())}
+function tutValid(s){return (!s.need||!modOff(s.need))&&(s.center||(s.find&&s.find()))}
 function tutNext(dir){
   let i=Tut.i+dir;
   while(i>=0&&i<Tut.steps.length&&!tutValid(Tut.steps[i]))i+=dir;

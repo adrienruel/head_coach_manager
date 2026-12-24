@@ -531,8 +531,10 @@ def _can_plan(save) -> bool:
 
 def role_of(save) -> Optional[str]:
     """Qui règle les entraînements : « coach » (head coach : tous les créneaux), « oc » / « dc » (mode Carrière, coordinateur : le focus de son unité quand le head coach la fait travailler),
-    None (l'IA)."""
-    from Game import modes
+    None (l'IA). Sans apprentissage du playbook, les séances n'ont plus rien à arbitrer : le staff règle les journées."""
+    from Game import modes, versions
+    if not versions.feature_on(save, "playbook_learning"):
+        return None
     if modes.controls_coach(save):
         from Game import delegation
         return None if delegation.is_delegated(save, "offense_plan") and delegation.is_delegated(save, "defense_plan") else "coach"      # les deux plans confiés : le staff règle les journées

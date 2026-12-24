@@ -121,10 +121,10 @@ function charCard(){
     <button class="btn" onclick="previewScheme()">🧠 Preview this system</button>`:""}</div>
     ${coach?`<p class="muted mt6 mb0"><b>${esc(CHAR.scheme)}</b>: ${esc(((cache.schemeList&&cache.schemeList[CHAR.side]||[]).find(n=>n.name===CHAR.scheme)||{}).tagline||"")}</p>`:""}
     <p class="muted">${career?`You are starting as ${CHAR.side==="offense"?"offensive":"defensive"} coordinator from a team of your choice. `:""}Distribute ${charPool()} points${gm&&coach?" between your two sheets (the more you put on one, the less on the other)":""}: <b>${charLeft()} remaining</b>. Lower an attribute down to ${CHAR_MIN} to regain points. Your salary then earns points to improve both sheets.</p>
-    ${coach?`<h3 style="margin:8px 0 2px">Coach</h3>${charTable(CHAR_ATTRS,CHAR.boosts,"coach")}${skillPick("hc")}`:""}
+    ${coach?`<h3 style="margin:8px 0 2px">Coach</h3>${charTable(Object.fromEntries(Object.entries(CHAR_ATTRS).filter(([k])=>k!=="teaching"||!verOff("playbook_learning")).map(([k,n])=>[k,k==="team_chemistry"&&verOff("team_chemistry")?"Leadership":n])),CHAR.boosts,"coach")}${skillPick("hc")}`:""}
     ${gm?`<h3 style="margin:8px 0 2px">GM</h3>${charTable(CHAR_GM_ATTRS,CHAR.gm_boosts,"gm")}${skillPick("gm")}`:""}</div>`;
 }
-const charPayload=()=>({name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:charHasCoach()?CHAR.boosts:{},gm_boosts:charHasGm()?CHAR.gm_boosts:{},skills:{hc:charHasCoach()?CHAR.skills.hc:null,gm:charHasGm()?CHAR.skills.gm:null}});
+const charPayload=()=>({name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:charHasCoach()?CHAR.boosts:{},gm_boosts:charHasGm()?CHAR.gm_boosts:{},skills:{hc:charHasCoach()&&!verOff(SKILL_NEEDS[CHAR.skills.hc])?CHAR.skills.hc:null,gm:charHasGm()?CHAR.skills.gm:null}});
 async function newGame(team){
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
   if(!await uiConfirm(`Start with the ${team}?`))return;

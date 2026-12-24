@@ -378,7 +378,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     """Charge (et met en cache) toutes les équipes depuis les CSV du jeu ; `clear_cache()` après un changement d'effectif."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
     key = (roster_path, mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
-           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(SIT_READY_PATH), mtime(SIT_FOCUS_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH), mtime("Rosters/st_depth.csv"))
+           mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(SIT_READY_PATH), mtime(SIT_FOCUS_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH), mtime("Rosters/st_depth.csv"), knowledge.modules_off())
     if _LEAGUE["key"] != key:
         from Players import spread
         frame = spread.engine_frame(roles.add_roles(pd.read_csv(roster_path)))                  # même échelle de notes que l'ancien moteur
@@ -408,6 +408,8 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
                 chem, lead = chem_all[t]
                 sheet.chem_pts = max(-1.0, min(1.0, (chem - knowledge.CHEM_NEUTRAL) * knowledge.CHEM_SLOPE))
                 sheet.lead = lead
+            elif not knowledge.module_on(knowledge.CHEMISTRY):
+                sheet.lead = knowledge.LEAD_AVERAGE
             return sheet
 
         _LEAGUE["teams"] = _LazyTeams(groups, make)             # une équipe n'est construite que quand on la demande (un match n'en utilise que deux sur 32)

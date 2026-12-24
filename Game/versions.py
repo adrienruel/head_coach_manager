@@ -5,14 +5,14 @@ Versions du jeu : ce que vous gérez vous-même, et ce que votre staff fait à v
   light      une semaine se joue en un clic ; vous gardez les choix qui font une équipe (signatures, draft, échanges, appels d'attaque)
   custom     votre propre partage, tâche par tâche
 
-Une version n'est qu'un partage des tâches (save["delegation"], Game/delegation.py) : elle ne change ni les règles, ni la difficulté, ni ce que font les 31 autres équipes. On en change
-quand on veut ; toucher une seule tâche fait passer en custom. Une tâche confiée est tenue par la même IA que celle des autres équipes.
+Une version est un partage des tâches (save["delegation"], Game/delegation.py) et, pour Light, deux modules en moins (MODULES) : l'apprentissage du playbook et la cohésion d'équipe. Un module coupé
+l'est pour les 32 équipes, tout le monde joue au niveau moyen de la ligue : ni avantage, ni changement de difficulté. On change de version quand on veut ; toucher une seule tâche fait passer en custom. Une tâche confiée est tenue par la même IA que celle des autres équipes.
 `run` enchaîne les étapes de l'intersaison qui ne sont pas à vous.
 """
 from Game import delegation
 
 LABELS = {"hardcore": ("Hardcore", "Everything is yours: practices, game plan, depth chart, press, scouting, contracts, draft. Nothing happens without you."),
-          "light": ("Light", "One click per week. Your staff runs the building; you keep the choices that shape a team, and the games."),
+          "light": ("Light", "One click per week. Your staff runs the building; you keep the choices that shape a team, and the games. No team chemistry, no playbook to learn."),
           "custom": ("Custom", "You decide, task by task, what you run yourself.")}
 DEFAULT = "hardcore"
 # ce que Light vous laisse, selon le mode de jeu ; le reste passe au staff
@@ -24,7 +24,9 @@ LIGHT_KEEPS = {
 }
 WEEKLY = ("offense_plan", "defense_plan", "special_teams", "media", "locker")          # tout ce qui arrête une semaine de saison
 # éléments du jeu qu'on peut couper (save[clé], actif par défaut) ; les autres réglages restent dans Season > Settings
+MODULES = ("playbook_learning", "team_chemistry")            # coupés dans Light ; lus aussi par le moteur (FootballEngine/knowledge.py)
 FEATURES = {
+    "playbook_learning": ("Learning the playbook", "Players must practice a play to run it well"), "team_chemistry": ("Team chemistry", "Morale, captains, playing time requests"),
     "season_goals": ("Owner's goals", "Three goals a season"), "owner_whim": ("The owner's obsession", "He wants more than wins"), "bidding_calls": ("Bidding wars", "Agents call you back in free agency"),
     "special_skills": ("Skill trees", "For you and for the coaches and GMs of the league"), "personas": ("Reputations", "Tags, nicknames, players who turn the page"), "rivalries": ("Coach rivalries", "They remember"),
     "memories": ("Memories", "The league remembers its rare moments"), "legends": ("Star prospects", "From the next draft class"), "prime_time": ("Prime time", "From the next season"),
@@ -38,14 +40,37 @@ def light(mode):
     return {k: k not in keep for k in delegation.RESPONSIBILITIES}
 
 
-def current(save):
-    """Version de cette partie, déduite de ce qui est vraiment confié (seules comptent les tâches que vous pourriez tenir)."""
+def _light_tasks(save):
+    """Les tâches sont-elles partagées comme dans Light ? (seules comptent celles que vous pourriez tenir)"""
     from Game import modes
-    mine = {k: delegation.is_delegated(save, k) for k in delegation.RESPONSIBILITIES if delegation.holds(save, k)}
-    if not any(mine.values()):
-        return "hardcore"
+    mine = {k: delegation.is_delegated(save, k) for k in delegation.RESPONSIBILITIES if k != "locker" and delegation.holds(save, k)}      # le vestiaire dépend lui-même des modules
     ref = light(modes.mode_of(save))
-    return "light" if all(ref[k] == v for k, v in mine.items()) else "custom"
+    return any(mine.values()) and all(ref[k] == v for k, v in mine.items())
+
+
+def feature_on(save, key):
+    """Cet élément du jeu est-il actif ? Une partie Light d'avant les modules n'a rien d'écrit : ils y sont coupés aussi."""
+    if key in save:
+        return bool(save[key])
+    return key not in MODULES or not _light_tasks(save)
+
+
+def modules_off(save):
+    return frozenset(k for k in MODULES if not feature_on(save, k))
+
+
+def freeze(save):
+    """Écrit l'état des modules avant de toucher aux tâches (feature_on les déduit du partage quand rien n'est écrit)."""
+    for k in MODULES:
+        save[k] = feature_on(save, k)
+
+
+def current(save):
+    """Version de cette partie, déduite de ce qui est vraiment confié et des modules actifs."""
+    off = modules_off(save)
+    if not any(delegation.is_delegated(save, k) for k in delegation.RESPONSIBILITIES if delegation.holds(save, k)):
+        return "custom" if off else "hardcore"
+    return "light" if len(off) == len(MODULES) and _light_tasks(save) else "custom"
 
 
 def apply(save, version, tasks=None, features=None):
@@ -53,6 +78,11 @@ def apply(save, version, tasks=None, features=None):
     from Game import modes
     if version not in LABELS:
         raise ValueError("Unknown version.")
+    freeze(save)
+    before = modules_off(save)
+    if version != "custom":
+        for k in MODULES:
+            save[k] = version != "light"
     if version == "custom":
         chosen = {k: bool(v) for k, v in (tasks or {}).items() if k in delegation.RESPONSIBILITIES}
         save["delegation"] = {**(save.get("delegation") or {}), **chosen}
@@ -61,14 +91,31 @@ def apply(save, version, tasks=None, features=None):
     for k, v in (features or {}).items():
         if k in FEATURES:
             save[k] = bool(v)
+    _switched(save, before)
     _tidy(save)
+
+
+def _switched(save, before):
+    """Un module vient d'être coupé ou rallumé en cours de partie."""
+    from Game import chemistry, playbook_learning
+    from Game.core import _sync_modules
+    off = modules_off(save)
+    if off == before:
+        return
+    _sync_modules(save)
+    if save.get("phase") in (None, "setup"):
+        return
+    if "team_chemistry" in off ^ before:
+        chemistry.start_over()                                # moral et cohésion repartent du neutre, pour toute la ligue
+    if "playbook_learning" in before - off:
+        playbook_learning.start_over()                        # personne n'a rien appris pendant la coupure : tout le monde repart du niveau moyen
 
 
 def _tidy(save):
     """Ce qui attendait votre réponse et n'est plus à vous."""
     if delegation.is_delegated(save, "media"):
         save["moments"] = [m for m in save.get("moments") or [] if m.get("kind") not in ("press", "ritual")]
-    if delegation.is_delegated(save, "locker"):
+    if delegation.is_delegated(save, "locker") or not feature_on(save, "team_chemistry"):
         save["requests"] = []
 
 
@@ -85,7 +132,11 @@ def set_feature(save, key, on):
     from Game.core import write_save
     if key not in FEATURES:
         raise ValueError("Unknown setting.")
+    freeze(save)
+    before = modules_off(save)
     save[key] = bool(on)
+    _switched(save, before)
+    _tidy(save)
     write_save(save)
     return view(save)
 
@@ -111,7 +162,7 @@ def _labels():
 def view(save):
     held = {k for k in delegation.RESPONSIBILITIES if delegation.holds(save, k)}
     return {"version": current(save), "versions": _labels(), "groups": _tasks(held, {k: delegation.is_delegated(save, k) for k in held}),
-            "features": [{"key": k, "label": a, "text": b, "on": bool(save.get(k, True))} for k, (a, b) in FEATURES.items()]}
+            "features": [{"key": k, "label": a, "text": b, "on": feature_on(save, k)} for k, (a, b) in FEATURES.items()]}
 
 
 # ---------------------------------------------------------------- l'interface s'allège avec ce que vous confiez
@@ -128,11 +179,11 @@ def hidden_tabs(save):
     """Écrans qui ne servent plus à rien une fois leur tâche confiée."""
     d = lambda *ks: all(delegation.is_delegated(save, k) for k in ks)      # noqa: E731
     out = []
-    if d("offense_plan", "defense_plan", "special_teams"):
+    if d("offense_plan", "defense_plan", "special_teams") or not feature_on(save, "playbook_learning"):
         out.append("daycal")
     if quick_week(save):
         out.append("scouting")
-    if d("locker"):
+    if d("locker") or not feature_on(save, "team_chemistry"):
         out.append("locker")
     if current(save) == "light":
         out += ["customize", "pbimport"]
@@ -140,7 +191,7 @@ def hidden_tabs(save):
 
 
 def overview(save):
-    return {"version": current(save), "delegated": [k for k in delegation.RESPONSIBILITIES if delegation.is_delegated(save, k)], "quick_week": quick_week(save), "hidden_tabs": hidden_tabs(save)}
+    return {"version": current(save), "delegated": [k for k in delegation.RESPONSIBILITIES if delegation.is_delegated(save, k)], "quick_week": quick_week(save), "hidden_tabs": hidden_tabs(save), "off": sorted(modules_off(save))}
 
 
 # ---------------------------------------------------------------- l'intersaison sans vous

@@ -15,7 +15,7 @@ async function versionCard(){
   if(!n)return"";
   return `<div class="card" id="verCard"><h2>Game version</h2>
     ${verCards(d.versions,d.version,"verPick")}
-    <p class="muted">You run ${mine} of ${n} tasks. You can change your mind at any time. The rules and the other 31 teams stay the same.</p>
+    <p class="muted">You run ${mine} of ${n} tasks. You can change your mind at any time. The other 31 teams always play by the same rules as you.</p>
     <details ${VER.open||d.version==="custom"?"open":""} ontoggle="VER.open=this.open"><summary><b>Who does what</b></summary>${verPanel(d.groups,d.features,"verTask","verFeat")}</details></div>`;
 }
 async function verDo(path,body){try{await api(path,body);cache={};const y=scrollY;S=await api("/api/state");renderNav();await vProfile();scrollTo(0,y);updateNextSub()}catch(e){toast(e.message,true)}}
@@ -23,12 +23,14 @@ function verPick(v){if(v==="custom"){VER.open=true;const d=document.querySelecto
 const verTask=(key,on)=>verDo("/api/delegation_set",{key,delegated:on});
 const verFeat=(key,on)=>verDo("/api/feature_set",{key,on});
 
-/* à la création d'une partie */
+/* à la création d'une partie : ce module sera-t-il coupé ? */
+const VER_LIGHT_OFF=["playbook_learning","team_chemistry"];
+const verOff=k=>!!k&&(VER.version==="light"?VER_LIGHT_OFF.includes(k):VER.version==="custom"&&VER.features[k]===false);
 async function verSetup(){
   if(!VER.tpl||VER.mode!==MODE){VER.tpl=await api("/api/version_template?mode="+MODE);VER.mode=MODE;VER.tasks={...VER.tpl.light}}
-  const t=VER.tpl,groups=t.groups.map(g=>({...g,tasks:g.tasks.map(x=>({...x,delegated:!!VER.tasks[x.key]}))})),features=t.features.map(f=>({...f,on:VER.features[f.key]!==false}));
+  const t=VER.tpl,groups=t.groups.map(g=>({...g,tasks:g.tasks.filter(x=>x.key!=="locker"||!verOff("team_chemistry")).map(x=>({...x,delegated:!!VER.tasks[x.key]}))})),features=t.features.map(f=>({...f,on:VER.features[f.key]!==false}));
   return `<div class="card"><h2>Game version</h2>${verCards(t.versions,VER.version,"verNew")}
-    ${VER.version==="light"?`<p class="muted">You keep: ${t.groups.flatMap(g=>g.tasks).filter(x=>!t.light[x.key]).map(x=>esc(x.label.charAt(0).toLowerCase()+x.label.slice(1))).join(", ")}.</p>`:""}
+    ${VER.version==="light"?`<p class="muted">You keep: ${t.groups.flatMap(g=>g.tasks).filter(x=>!t.light[x.key]).map(x=>esc(x.label.charAt(0).toLowerCase()+x.label.slice(1))).join(", ")}.<br>Out of the game, for all 32 teams: team chemistry (morale, captains) and learning the playbook.</p>`:""}
     ${VER.version==="custom"?verPanel(groups,features,"verNewTask","verNewFeat"):""}<p class="muted mb0">You can change this at any time in My Profile.</p></div>`;
 }
 const verNew=v=>{VER.version=v;vSetup()},verNewTask=(k,on)=>{VER.tasks[k]=on;vSetup()},verNewFeat=(k,on)=>{VER.features[k]=on;vSetup()};
