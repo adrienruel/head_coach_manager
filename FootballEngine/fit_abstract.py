@@ -6,7 +6,7 @@ Chaque concept et chaque course ont des réglages propres au moteur abstrait (`T
 rendements en abstrait, avec les mêmes unités, les mêmes appels et les mêmes tirages d'un essai à l'autre. Résultat : FootballEngine/abstract_fit.json, lu par resolve.py.
 Le moteur 2D n'est jamais modifié. À relancer après un changement du 2D ou des concepts ; contrôle : python -m FootballEngine.agreement
 
-Usage : python -m FootballEngine.fit_abstract [n par jeu en 2D] [mesures.json]     (le fichier de mesures est réutilisé s'il existe, sinon écrit)
+Usage : python -m FootballEngine.fit_abstract [n par jeu en 2D] [mesures.json | -] [run | pass]     (le fichier de mesures est réutilisé s'il existe, sinon écrit ; run / pass : ne recaler que ce côté)
 """
 import json
 import os
@@ -102,6 +102,7 @@ def _gap(kind: str, play: str, scen: str, ref: dict) -> list:
             out.append((1.0 if scen == "base" else 0.4) * (part[0] - part[1]) / scale)
     elif scen == "base":
         out.append(0.5 * (m["run_play.10p"] / m["run_play.n"] - ref.get("run_play.10p", 0) / ref["run_play.n"]) / 0.03)
+        out.append(0.5 * (m["run_play.20p"] / m["run_play.n"] - ref.get("run_play.20p", 0) / ref["run_play.n"]) / 0.012)       # les longues courses font les touchdowns : leur part compte aussi
     return out
 
 
@@ -134,8 +135,11 @@ def fit(args):
     return play, [round(float(v), 3) for v in x], start, float(r @ r)
 
 
-def main(n=600, cache=None):
+def main(n=600, cache=None, only=None):
+    """only = "run" ou "pass" : on ne recale que ce côté, les réglages de l'autre restent ceux du fichier."""
     todo, refs = plays(), {}
+    if only:
+        todo = [p for p in todo if (p in RUN_PLAYS) == (only == "run")]
     if cache and os.path.exists(cache):
         with open(cache, encoding="utf-8") as f:
             refs = json.load(f)
@@ -147,7 +151,14 @@ def main(n=600, cache=None):
             with open(cache, "w", encoding="utf-8") as f:
                 json.dump(refs, f)
         out = {"pass": {}, "run": {}}
-        R.Tuning.PASS_FIT, R.Tuning.RUN_FIT = {}, {}
+        if only and os.path.exists(OUT):
+            with open(OUT, encoding="utf-8") as f:
+                old = json.load(f)
+            out = {k: dict(old.get(k, {})) for k in out}
+        if only != "pass":
+            R.Tuning.RUN_FIT = {}
+        if only != "run":
+            R.Tuning.PASS_FIT = {}
         for play, x, before, after in ex.map(fit, [(p, {s: refs[f"{p}|{s}"] for s in agreement.SCENARIOS}) for p in todo]):
             out["run" if play in RUN_PLAYS else "pass"][play] = x
             print(f"{play:24} {before:8.1f} -> {after:6.1f}   {x}", flush=True)
@@ -158,4 +169,4 @@ def main(n=600, cache=None):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     a = sys.argv[1:]
-    main(int(a[0]) if a else 600, a[1] if len(a) > 1 else None)
+    main(int(a[0]) if a else 600, a[1] if len(a) > 1 and a[1] != "-" else None, a[2] if len(a) > 2 else None)

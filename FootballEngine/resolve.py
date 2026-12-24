@@ -23,7 +23,7 @@ class Tuning:
     RUNNER_WEIGHT = 0.47       # poids du porteur contre le tackling dans l'écart d'une course (aligné sur le 2D : +10 au RB = +0,5 yard par course)
     RUN_MEAN, RUN_SLOPE, RUN_SD = 4.70, 0.106, 2.85
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
-    EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.076, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent)
+    EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.069, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %)
     FUMBLE_RATE = 0.008
     # --- protection / pression : chaque rusher affronte un bloqueur ; la pression arrive dès qu'un duel est perdu à temps
     PRESS_CENTER = 0.0
@@ -72,7 +72,7 @@ class Tuning:
     REC_SCALE, COV_SCALE = 0.92, 1.05           # poids du receveur et du défenseur sur l'ouverture
     COMP_OPEN_HIGH = 0.37                      # au-dessus de 0 d'ouverture, chaque point compte moins pour la complétion (le ballon est déjà attrapé)...
     YAC_OPEN, YAC_OPEN_MAX = 0.0765, 12.0        # ... mais de plus en plus pour les yards après réception : une couverture battue, c'est un long gain
-    RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.093, 0.0394, 5.4      # longues courses : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
+    RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.093, 0.0394, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
