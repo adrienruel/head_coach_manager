@@ -137,7 +137,8 @@ def view(save, position=None, query=None, watch_only=False):
     assessed = _assess(save, board)
     from Draft import legends
     stories = legends.public_class(assessed)
-    from Game import personas
+    from Game import hype, memories, personas
+    followed = memories.safe(hype.public_tag, assessed) or {}                # suivis par la presse
     nicks = personas.nicknames_of(assessed) if personas.enabled(save) else {}
     rows = []
     for pid, k in assessed.items():
@@ -147,7 +148,7 @@ def view(save, position=None, query=None, watch_only=False):
         rec = _college(pid, p, info["draft_year"], _class_week())
         rows.append({"player_id": pid, "name": p["name"], "position": p["position"], "college": p.get("college"), "age": int(p["age"]),
                      "production": None if pd.isna(p.get("production")) else round(float(p["production"]), 0), "type": p.get("type"),
-                     "watch": pid in watch, "story": stories.get(str(pid)), "nick": nicks.get(str(pid)), "tier": k["tier"], "known": k["known"], "letter": k["letter"], "pot_letter": k["pot_letter"],
+                     "watch": pid in watch, "story": stories.get(str(pid)), "press": followed.get(str(pid)), "nick": nicks.get(str(pid)), "tier": k["tier"], "known": k["known"], "letter": k["letter"], "pot_letter": k["pot_letter"],
                      "reps": k["reps"], "pos_reps": k["pos_reps"], "precision": k["precision"], "sort": k["sort"],
                      "grade": k["shown"]["grade"] if k["shown"] else None, "potential": k["shown"]["potential"] if k["shown"] else None,
                      "final": k["shown"]["final"] if k["shown"] else None,

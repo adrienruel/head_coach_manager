@@ -48,9 +48,12 @@ def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     from Game import gm
     gm.offseason(year, user_team)                      # GM renvoyés / embauchés, philosophies des équipes mises à jour
     progress("Offseason: retirements and archiving...")
+    from Game import farewell, memories
+    seen = memories.safe(farewell.before)
     progression.retire_players()
     progress("Offseason: coaching staffs...")
     create_coaches.coaches_offseason(year, user_team=user_team, defer_hiring=defer_hiring)       # des joueurs retraités deviennent coachs
+    memories.safe(farewell.after, year, user_team, seen)            # qui part : écrans d'adieu
     _snapshot_previous_evaluations()
     progress("Offseason: player progression...")
     focus, saved = {}, None
@@ -347,7 +350,7 @@ def new_game(team, progress, preset=None, mode=None, start=None, character=None,
     _prepare_pick_order(year)        # no-op si déjà fait ; répare les anciens presets sans ordre de draft
     save = {**tmpl, "phase": "resign", "team": team, "team_index": team_index(team), "year": year,
             "cap": salary_cap(year), "template": preset,
-            "patience": 70.0, "career": [], "fired": False, "mode": mode if mode in modes.MODES else modes.DEFAULT}
+            "patience": 70.0, "career": [], "fired": False, "screens_seen": {"farewells": year, "hall_of_fame": year}, "mode": mode if mode in modes.MODES else modes.DEFAULT}
     from Game import gm as gm_mod, profile
     save["user_gm"] = gm_mod.new_user_gm()
     built = profile.build(save["mode"], character)                # fiches du personnage (un seul pool de points), validées avant toute écriture

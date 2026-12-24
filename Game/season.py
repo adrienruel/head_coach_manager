@@ -142,10 +142,11 @@ def _prepare_season(save, progress):
     progress("Schedule...")
     generate_schedule.main(year)
     from Game import prime_time
+    from Game import franchise_hof, memories
+    memories.safe(franchise_hof.close, save)                   # scrutin du Hall of Fame de la franchise resté ouvert : les fans décident
     prime_time.build(save)                                     # jour et créneau de chaque match, affiches de prime time
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
     pd.DataFrame(columns=["Home", "Away", "Home_Score", "Away_Score"]).to_csv(f"Games/{year}/season_results.csv", index=False)
-    from Game import memories
     from Game import personas
     memories.safe(personas.on_contracts, save)                # fidèles et mercenaires
     memories.safe(memories.scan_contracts, save)              # nouveaux contrats du haut du marché : jugés dans leurs premières saisons
@@ -221,7 +222,8 @@ def _set_owner_objective(save):
     strength = (starters.assign(w=starters["grade"] * imp).groupby("team")["w"].sum() / imp.groupby(starters["team"]).sum()).rank(pct=True)
     pct = float(strength.get(save.get("team_index"), 0.5)) if save.get("team_index") is not None else 0.5
     from Game import scenarios
-    save["owner_expected"] = scenarios.owner_expected(save, career.expected_wins(pct))
+    from Game import hype, memories
+    save["owner_expected"] = scenarios.owner_expected(save, career.expected_wins(pct) + (memories.safe(hype.expected_bonus, save) or 0.0))      # un rookie très attendu : on en veut un peu plus
     if save.get("career_mode"):                                   # mode Carrière : objectifs personnels du coordinateur
         from Game import oc_career
         oc_career.start_season(save, save["owner_expected"])
@@ -401,6 +403,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     if not playoffs:
         from Game import memories, prime_time
         memories.safe(prime_time.on_week, save, week)       # affiches de prime time déplacées, soirées de la dernière semaine
+        from Game import franchise_hof
+        memories.safe(franchise_hof.on_week, save, week)                              # cérémonie de votre franchise à la mi-temps
         news.on_week(save, week)                            # actualités : mise à jour du big board toutes les 4 semaines (fil séparé, sans bloquer)
     write_status(status)
     flags = load_flags()                                   # les joueurs guéris quittent la liste des blessés
@@ -1022,6 +1026,10 @@ def compute_awards(save):
     won = pd.read_csv(champs) if os.path.exists(champs) else pd.DataFrame(columns=["year", "champion"])
     memories.safe(special_skills.on_season_end, save, int(wins.get(save.get("team"), 0)), bool(((won["year"] == year) & (won["champion"] == save.get("team"))).any()))     # promesses, expérience
     memories.safe(memories.on_season_end, save)                      # avec le recul : contrats, steals et flops, bilan des échanges, records
+    from Game import farewell, franchise_hof
+    lost = dict(zip(standings["Team"], standings["Losses"]))
+    memories.safe(farewell.record_coaches, save, {t: (w, lost[t]) for t, w in wins.items()}, next(iter(won[won["year"] == year]["champion"]), None))
+    memories.safe(franchise_hof.on_season_end, save)                 # Hall of Fame de chaque franchise : les équipes de l'IA votent, votre scrutin s'ouvre
     try:
         from Game import news
         news.on_season_end(save, result, inducted)                  # actualités : bilan de saison, cérémonie des trophées, promotion du Hall of Fame

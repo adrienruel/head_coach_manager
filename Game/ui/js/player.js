@@ -38,7 +38,7 @@ async function showPlayer(id){
   try{
     const d=await api("/api/player?id="+id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)}${nickBlock(d,id)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    ${heroCard(d)}${repBlock(d)}${storyBlock(d)}${scenesBlock(d,id)}
+    ${heroCard(d)}${repBlock(d)}${storyBlock(d)}${pressBlock(d)}${scenesBlock(d,id)}
     <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted fs12">Values estimated by your scouts (they may differ from reality, especially for mental).</p>`:""}
     ${scoutingBlock(d)}${predraftBlock(d)}
@@ -62,6 +62,8 @@ function repBlock(d){const p=d.persona;if(!p||!(p.tags.length||p.hint))return"";
   return`<div class="reps">${p.tags.map(t=>`<div>${repChip(t)} <span class="muted fs12">${esc(t.why)}${t.year?` (${t.year})`:""}</span></div>`).join("")}${p.hint?`<div><span class="rep ${p.hint.tone}">${esc(p.hint.label)}?</span> <span class="muted fs12">${esc(p.hint.text)} Scouts can be wrong.</span></div>`:""}</div>`}
 /* personnage emblématique (Draft/legends.py) : ce que tout le monde raconte sur lui, rien pour un joueur ordinaire */
 const storyChip=s=>s?` <span class="chip story" title="${esc(s.hook)}">${s.nickname?"“"+esc(s.nickname)+"”":"Story"}</span>`:"";
+const VERDICT={star:"He is what they said.",solid:"He plays, he helps.",waiting:"Not yet.",miss:"It has not happened."};
+function pressBlock(d){const p=d.press;if(!p)return"";return`<div class="card my10 story"><p>The press followed him before the ${p.year} draft and promised <b>${esc(p.claim)}</b>.${p.verdict?` ${VERDICT[p.verdict]||""}`:""}</p></div>`}
 function storyBlock(d){
   const s=d.story; if(!s)return "";
   const l=s.link, who=l&&(l.player_id?`<a class="pl" onclick="showPlayer('${l.player_id}')">${esc(l.name)}</a>`:`<b>${esc(l.name)}</b>`);

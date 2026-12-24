@@ -91,7 +91,7 @@ def record_from_save(save, awards):
 def reset():
     """Efface la mémoire de la ligue (Hall of Fame, bulletin, honneurs, champions, notes par saison) : nouvelle ligue, nouveau health check. Retourne le nombre de fichiers supprimés."""
     n = 0
-    for path in (MEMBERS, BALLOT, HONORS, CHAMPIONS, GRADES, "Players/memories.csv", "Players/memory_watch.csv"):
+    for path in (MEMBERS, BALLOT, HONORS, CHAMPIONS, GRADES, "Players/memories.csv", "Players/memory_watch.csv", "Players/farewells.csv", "Coaches/hc_history.csv", "Teams/franchise_hof.csv"):
         if os.path.exists(path):
             os.remove(path)
             n += 1
@@ -236,6 +236,8 @@ def view(year=None, limit=15):
     by_pos = mem.groupby("position").size().to_dict()
     nxt = []
     try:
+        if not limit:                                              # promotions seules : pas de calcul des candidats
+            raise ValueError
         yr = int(year) if year else (int(mem["year"].max()) + 1 if len(mem) else None)
         cand = candidates(yr) if yr else pd.DataFrame()
         if len(cand):

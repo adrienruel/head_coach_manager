@@ -199,7 +199,13 @@ def build(save, live):
     from Game import prime_time
     slot = {} if pre or live.playoff else prime_time.of_game(save, gid)
     mood = "dusk" if pre or not slot and not live.playoff else "night" if live.playoff or slot["prime"] and slot["time"] not in ("12:30 PM", "4:30 PM") else "day" if slot["time"] in ("1:00 PM", "12:30 PM", "TBD") else "dusk"
-    return {"title": title or "", "prime": slot.get("label", ""), "when": f"{slot['day']}, {slot['date']}, {slot['time']}" if slot else "", "mood": mood, "year": year, "stat_year": stat_year, "stakes": "" if pre else _stakes(save, gid, home, away, week, kind, rec, info, live.playoff),
+    from Game import farewell, franchise_hof
+    fame = farewell.enabled(save) and not pre
+    honor = memories.safe(franchise_hof.honored_at, save, home, live.week) if fame and not live.playoff else None         # intronisé fêté à la mi-temps
+    wall = (memories.safe(franchise_hof.names_of, home) or [])[:4] if fame else []
+    if wall and not honor and week and week < franchise_hof.CEREMONY_WEEK:                                              # son nom est dévoilé le jour de la cérémonie
+        wall = memories.safe(franchise_hof.names_of, home, year - 1) or []
+    return {"honor": honor, "wall": wall[:4], "title": title or "", "prime": slot.get("label", ""), "when": f"{slot['day']}, {slot['date']}, {slot['time']}" if slot else "", "mood": mood, "year": year, "stat_year": stat_year, "stakes": "" if pre else _stakes(save, gid, home, away, week, kind, rec, info, live.playoff),
             "last": "" if pre else _last_meeting(year, home, away), "shared": memories.view(both[0]) if both else None, "teams": teams, "players": players}
 
 

@@ -71,10 +71,10 @@ function world(scene){
     if(d.msg){g.fillStyle=d.msg[1].fill;g.fillRect(0,300,W,180);g.fillStyle=d.msg[1].text;fit(d.msg[0],W/2,394,130,W-60)}else{g.fillStyle="#141c38";g.fillRect(0,300,W,180);g.fillStyle="#fff";fit(d.face?d.face.name.toUpperCase():`${d.away.name} at ${d.home.name}`.toUpperCase(),W/2,394,84,W-60)}
     bt.needsUpdate=true};
   /* habillage aux couleurs de l'équipe à domicile */
-  o.dress=(home,kit,away,akit)=>{for(const m of[o.crest.material,crowd,led,wall])if(m.map)m.map.dispose();
+  o.dress=(home,kit,away,akit,fame=[])=>{for(const m of[o.crest.material,crowd,led,wall])if(m.map)m.map.dispose();
     o.crest.material.map=canvasTex(1024,1024,(g,w,h)=>crest(g,w,h,home,kit));o.crest.material.needsUpdate=true;crowd.map=crowdTex(kit);crowd.needsUpdate=true;
     const band=(names)=>canvasTex(2048,96,(g,w,h)=>{const n=names.length;names.forEach(([s,k],i)=>{g.fillStyle=k.fill;g.fillRect(i*w/n,0,w/n+1,h);g.fillStyle=lum(k.trim)-lum(k.fill)>.2||lum(k.fill)-lum(k.trim)>.2?k.trim:k.text;g.fillRect(i*w/n,0,w/n+1,7);g.fillRect(i*w/n,h-7,w/n+1,7);g.fillStyle=k.text;g.font=`800 60px ${FONT}`;g.textAlign="center";g.textBaseline="middle";g.fillText(s,(i+.5)*w/n,h/2+4,w/n*.9)})},true);
-    const H=(home||"").toUpperCase(),A=(away||"").toUpperCase();led.map=band([[`GO ${H}`,kit],["MAKE SOME NOISE",kit],[`${H} vs ${A}`,kit],["DEFENSE!",kit]]);led.needsUpdate=true;wall.map=band([[H,kit],["★ ★ ★",kit],[H,kit],["FOOTBALL",kit],[A,akit]]);wall.needsUpdate=true};
+    const H=(home||"").toUpperCase(),A=(away||"").toUpperCase();led.map=band([[`GO ${H}`,kit],["MAKE SOME NOISE",kit],[`${H} vs ${A}`,kit],["DEFENSE!",kit]]);led.needsUpdate=true;wall.map=band(fame.length?[[H,kit],["★ HALL OF FAME ★",kit],...fame.slice(0,4).map(n=>[n.toUpperCase(),kit])]:[[H,kit],["★ ★ ★",kit],[H,kit],["FOOTBALL",kit],[A,akit]]);wall.needsUpdate=true};
   let mood="dusk";o.mood=k=>{k=SKY[k]?k:"dusk";if(k===mood)return;mood=k;const m=SKY[k];sky.material.map.dispose();sky.material.map=skyTex(k);sky.material.needsUpdate=true;scene.fog.color.setHex(m.fog);hemi.color.setHex(m.hemi[0]);hemi.intensity=m.hemi[1];sun.color.setHex(m.sun[0]);sun.intensity=m.sun[1];rim.intensity=m.rim;crowd.color.setHex(m.crowd);haloM.opacity=Math.min(1,m.halo);haloM.visible=m.halo>0};
   o.tick=(now,cheer)=>{if(led.map)led.map.offset.x=(now*.012)%1;if(crowd.map)crowd.map.offset.y=cheer?Math.abs(Math.sin(now*7.5))*.012*cheer:0};
   return o}

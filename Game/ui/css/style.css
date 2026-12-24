@@ -577,3 +577,18 @@ body.gdon{overflow:hidden}
 /* prime time */
 .chip.prime{background:#1b1440;color:#ffd21f;border-color:#6a4bd8;font-weight:700}.slate{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.slate>div{border:1px solid var(--line);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.slate>div.me{border-color:#6a4bd8}
 .bc.prime{background:linear-gradient(100deg,#120a33,#3a1c86 60%,#120a33);border:2px solid #ffd21f}.bc .bn{padding:16px 22px;text-align:center}.bc .bn b{display:block;font-size:46px;line-height:1.05;text-transform:uppercase;color:#ffd21f}.bc .bn span{display:block;font-size:18px;color:#d9d2ff}.bc .bn i{display:block;margin-top:6px;font-style:normal;font-size:24px;font-weight:700}@media (max-width:640px){.bc .bn b{font-size:26px}.bc .bn i{font-size:17px}}
+
+/* départs à la retraite et cérémonies (js/honors.js) */
+#honors{position:fixed;inset:0;z-index:16;overflow:auto;background:#070b13}
+.hon{min-height:100%;max-width:980px;margin:0 auto;padding:4vh 24px 28px;display:flex;flex-direction:column;gap:22px;box-sizing:border-box}
+#honors:has(.gold){background:radial-gradient(120% 70% at 50% 0,#3d2f0c,#120e05 62%,#0a0803)}#honors:has(.bye){background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--team,#1b2430) 70%,#070b13),#070b13 66%)}
+.hon-top{text-align:center}.hon-top img{display:block;height:min(30vh,270px);margin:0 auto 10px}.hon-top img[hidden]{display:none}.hon-k{margin:0 0 6px;font-size:16px;color:var(--muted)}.gold .hon-k{color:#f0cd6a}.hon h1{margin:0;font-size:clamp(34px,6vw,68px);line-height:1.04;letter-spacing:0;text-transform:none;background:none;color:#fff;-webkit-text-fill-color:currentColor}.hon h1 em{font-style:normal;color:#f0cd6a}
+.hon-s{margin:12px 0 2px;font-size:19px}.hon-t{margin:0;color:var(--muted)}.hon-t span{opacity:.75}
+.hon blockquote{margin:0 auto;max-width:720px;text-align:center;font-size:clamp(19px,2.6vw,27px);line-height:1.4}
+.hon-b{max-width:720px;width:100%;margin:0 auto;font-size:16px;line-height:1.55}.hon-b.two{max-width:none;display:grid;grid-template-columns:1fr 1.25fr;gap:34px}.hon-b p>b:first-child{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.hon ul,.ballot ul{list-style:none;margin:10px 0;padding:0}.hon li,.ballot li{padding:8px 12px;margin:6px 0;background:#ffd21f;color:#14182a;border-radius:4px}.hon li.bad,.ballot li.bad{background:rgba(255,255,255,.1);color:inherit}
+.hon-sp{font-size:18px;line-height:1.55}.hon-sp p{margin:0 0 12px}
+.hon-cards,.ballot{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.hon-cards .card{margin:0}.hon-cards h3,.ballot h3{margin:0;font-size:18px}.ballot>div{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:6px;padding:12px}.ballot>div .btn{margin-top:auto;align-self:flex-start}.ballot p{margin:6px 0}
+.hon-n{margin-top:auto;display:flex;gap:10px;align-items:center;justify-content:center}.hon-n span{margin-right:auto;color:var(--muted)}.hon-n .btn{min-width:110px}
+.gdhalf .hh{padding:14px 18px;text-align:center;border-top:3px solid #ffd21f}.gdhalf .hh i{display:block;font-style:normal;font-size:15px}.gdhalf .hh b{display:block;font-size:34px;line-height:1.1}.gdhalf .hh span{display:block;font-size:15px}
+@media(max-width:700px){.hon-b.two{grid-template-columns:1fr}}

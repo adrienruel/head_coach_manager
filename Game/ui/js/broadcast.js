@@ -11,7 +11,7 @@ const BCAST=(()=>{
   const named=(p,name)=>{const n=p.name||name||"",i=n.indexOf(" ");return p.nick&&i>0?`${n.slice(0,i)} “${p.nick}”${n.slice(i)}`:n};
   const last=n=>String(n||"").split(" ").slice(-1)[0];
   async function open(view){el=document.createElement("div");el.className="bc";el.setAttribute("role","status");view.append(el);show=null;left=0;quiet=0;cand=[];seen=new Set();told=new Set();drive=null;batch={n:0,box:null};face=null;sticky=false;
-    if(!on)return;try{show=await api("/api/live_show");if(!show||!show.teams)show=null;if(typeof R3D!=="undefined")R3D.mood=show?show.mood:"dusk"}catch(e){show=null}}
+    if(!on)return;try{show=await api("/api/live_show");if(!show||!show.teams)show=null;if(typeof R3D!=="undefined"){R3D.mood=show?show.mood:"dusk";R3D.wall=show&&show.wall||[]}}catch(e){show=null}}
   function put(html,cls,secs,stay){if(!el)return;seq++;el.className="bc on "+(cls||"");el.innerHTML=html;left=secs;sticky=!!stay}
   const hide=only=>{if(only&&!sticky)return;if(el&&el.classList.contains("on")){el.classList.remove("on");left=0;sticky=false;face=null}};
   /* le visage du joueur, dessiné par le moteur 3D : ajouté quand il est prêt */
@@ -64,7 +64,10 @@ const BCAST=(()=>{
   function mvp(){const l=LIVE,b=l.box;if(!on||!show||!b)return;const w=l.score[l.home]===l.score[l.away]?null:l.score[l.home]>l.score[l.away]?l.home:l.away;if(!w)return;const S={},add=(x,v)=>{if(x.id){(S[x.id]=S[x.id]||{x,v:0}).v+=v}},r=b.players[w]||{};
     for(const x of r.passing||[])add(x,.045*x.yds+5*x.td-5*x.int-x.sacked);for(const x of r.rushing||[])add(x,.11*x.yds+6*x.td);for(const x of r.receiving||[])add(x,.11*x.yds+6*x.td);for(const x of r.defense||[])add(x,.7*x.tkl+4.5*x.sck+7*x.int);for(const x of r.kicking||[])add(x,3.2*x.fgm);
     const m=Object.values(S).sort((a,b)=>b.v-a.v)[0];if(!m)return;const k=player(m.x.id,w,nice(m.x.name),m.x.pos,"Player of the game",b);if(k){put(k.html,"mvp",99,true);faces();face={...k}}}
-  return{nick:id=>on&&(P(id)||{}).nick||"",open,beats,beat,take,note,tick,quarter,mvp,hide,skipped(){drive=null;cand=[];hide()},get face(){return face},get title(){return show?show.title:""},get on(){return on},
+  /* mi-temps : l'intronisé de l'année dans le Hall of Fame de la franchise */
+  const honor=()=>{const h=on&&show&&show.honor;if(!h||!LIVE)return"";const t=LIVE.home;if(!seen.has("honor")){seen.add("honor");COMM.say(`Please welcome the newest member of the ${t} Hall of Fame, ${h.name}!`,6);RSND.play("cheer")}
+    return`<div class="hh" style="${ink(t)}"><i>${esc(t)} Hall of Fame</i><b>${esc(h.name)}</b><span>${h.kind==="coach"?"Head coach":esc(h.position)} · ${esc(h.summary)}</span></div>`};
+  return{honor,nick:id=>on&&(P(id)||{}).nick||"",open,beats,beat,take,note,tick,quarter,mvp,hide,skipped(){drive=null;cand=[];hide()},get face(){return face},get title(){return show?show.title:""},get on(){return on},
     set(v){on=v;try{localStorage.setItem("gd_bcast",v?"1":"0")}catch(e){}if(!v)hide();else if(LIVE&&!show&&el)api("/api/live_show").then(s=>{show=s&&s.teams?s:null}).catch(()=>{})},
     init(){try{on=localStorage.getItem("gd_bcast")!=="0"}catch(e){}}}})();
 BCAST.init();

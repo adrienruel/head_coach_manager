@@ -284,5 +284,5 @@ def finish_draft(save, progress):
     from Game import trade_api, news
     trade_api.ai_trade_round(save, max_trades=3)           # échanges entre équipes IA après la draft
     if not save["draft"].get("initial"):
-        news.on_draft_finished(save)                       # actualités : bilan de la draft
+        news.on_draft_finished(save, ds.picks)                       # actualités : bilan de la draft
     write_save(save)

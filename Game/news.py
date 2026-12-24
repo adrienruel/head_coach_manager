@@ -220,6 +220,7 @@ def enqueue(save, kind, key, ctx=None, week=None):
 # ---------------------------------------------------------------- déclencheurs (appelés par le jeu, sans effet si les actualités sont désactivées)
 def on_season_start(save):
     enqueue(save, "prospects", "w0", week=0)
+    _followed("board", save)
 
 
 def generate_prospects_now(save):
@@ -229,7 +230,35 @@ def generate_prospects_now(save):
     return {"started": True}
 
 
+def _followed(step, save, **ctx):
+    """Prospects suivis par la presse (Game/hype.py) : la liste, puis les articles. Une erreur ici ne bloque jamais la partie."""
+    from Game import hype, memories
+    if not hype.enabled(save):
+        return
+    if step == "board":
+        if memories.safe(hype.board, save):
+            memories.safe(enqueue, save, "class_year", "start", week=0)
+    elif step == "stage":
+        memories.safe(enqueue, save, "stage_buzz", ctx["event"], ctx={"event": ctx["event"]})
+    elif step == "draft":
+        memories.safe(enqueue, save, "draft_night", "final", ctx={"board": memories.safe(hype.on_draft, save, ctx["picks"]) or []})
+    elif step == "end":
+        for seasons, rows in memories.safe(hype.verdicts, save) or []:
+            memories.safe(enqueue, save, "verdict", f"s{seasons}", ctx={"seasons": seasons, "rows": rows})
+    elif step == "week":
+        week = ctx["week"]
+        if week in PHENOMENON_WEEKS:
+            memories.safe(enqueue, save, "phenomenon", f"w{week}", week=week)
+        if week == DUEL_WEEK:
+            memories.safe(enqueue, save, "duel", f"w{week}", week=week)
+
+
+PHENOMENON_WEEKS, DUEL_WEEK = (2, 6, 10, 14), 12                 # entre les points d'étape sur les prospects (toutes les 4 semaines)
+
+
 def on_week(save, week):
+    if week:
+        _followed("week", save, week=week)
     if week and week % 4 == 0:
         enqueue(save, "prospects", f"w{week}", week=week)
     if week and save.get("team") and save.get("phase") == "season":
@@ -248,6 +277,7 @@ def on_season_end(save, awards, inducted=None):
     enqueue(save, "awards_night", "final", ctx={"awards": awards})
     if inducted:
         enqueue(save, "hof_class", "final", ctx={"inducted": inducted})
+    _followed("end", save)
 
 
 def on_press(save, entry):
@@ -261,6 +291,8 @@ def on_free_agency_start(save):
 
 def on_predraft_stage(save, event_id):
     enqueue(save, "predraft_stage", event_id, ctx={"event": event_id})
+    if event_id in ("combine", "pro_days"):
+        _followed("stage", save, event=event_id)
 
 
 def on_fa_week(save, last, weeks, over):
@@ -284,8 +316,9 @@ def on_pick(save, pick):
     enqueue(save, "draft_live", f"p{pick['pick']}", ctx={"pick": pick})
 
 
-def on_draft_finished(save):
+def on_draft_finished(save, picks=()):
     enqueue(save, "draft_debrief", "final")
+    _followed("draft", save, picks=picks)
 
 
 # ---------------------------------------------------------------- lecture

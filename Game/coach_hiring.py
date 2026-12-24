@@ -486,6 +486,10 @@ def advance_round(save):
     if not market_open(save):
         raise ValueError("The coach market is closed.")
     _require_market_step(save)
+    if save.get("coach_wishes"):
+        from Game import farewell
+        farewell.place_wishes(save)                               # poste promis à un joueur qui vient de prendre sa retraite
+        m = _market(save)
     year, team = int(save["year"]), save["team"]
     roles = _round_roles(save)
     user_offers = [{"team": team, "role": r, "coach_id": cid, "salary": b["salary"], "years": b["years"]}

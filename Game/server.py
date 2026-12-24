@@ -17,7 +17,7 @@ import numpy as np
 
 from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
-from Game import special_skills, reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
+from Game import farewell, franchise_hof, special_skills, reviews, assistant_gm, delegation, career_points, job_market, deadline_day, engine, offseason_calendar, sim_to
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 PORT = int(os.environ.get("GAME_PORT", 8765))        # python -m Game.server --port 9000 (ou variable GAME_PORT)
@@ -69,7 +69,7 @@ GET = {
     "/api/state": lambda s, q: full_state(),
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
-    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True))},
+    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True)), "ceremonies": farewell.enabled(s)},
     "/api/skills": lambda s, q: special_skills.view(s),
     "/api/meeting": lambda s, q: gameweek.meeting(s),
     "/api/news": lambda s, q: __import__("Game.news", fromlist=["view"]).view(s),
@@ -130,7 +130,11 @@ GET = {
     "/api/player_career": lambda s, q: engine.player_career_sheet(s, q["id"][0]),
     "/api/records": lambda s, q: engine.league_records(s),
     "/api/all_pro": lambda s, q: __import__("Game.hall_of_fame", fromlist=["x"]).season_teams((q.get("year") or [None])[0]),
-    "/api/hall_of_fame": lambda s, q: __import__("Game.hall_of_fame", fromlist=["x"]).view((q.get("year") or [None])[0]),
+    "/api/honors": lambda s, q: honors(s),
+    "/api/farewells": lambda s, q: farewell.view(s, (q.get("year") or [None])[0]),
+    "/api/hof_ceremony": lambda s, q: farewell.ceremony((q.get("year") or [s["year"]])[0]),
+    "/api/franchise_hof": lambda s, q: franchise_hof.view(s, (q.get("team") or [None])[0]),
+    "/api/hall_of_fame": lambda s, q: __import__("Game.hall_of_fame", fromlist=["x"]).view((q.get("year") or [None])[0], limit=0 if q.get("brief") else 15),
     "/api/team_preview": lambda s, q: team_preview.view((q.get("preset") or [None])[0], q["team"][0]),
     "/api/presets": lambda s, q: {"presets": engine.presets.list_presets(), "default": engine.default_template(), "scenarios": engine.scenarios.listing(engine.presets), "modes": engine.modes.listing()},
     "/api/preseason": lambda s, q: __import__("Game.preseason", fromlist=["view"]).view(s),
@@ -202,6 +206,19 @@ def set_special_skills(on):
     save["special_skills"] = bool(on)
     engine.write_save(save)
     return {"special_skills": save["special_skills"]}
+
+
+def set_ceremonies(on):
+    """Écrans de départ, cérémonie du Hall of Fame et Hall of Fame de la franchise (Game/farewell.py, Game/franchise_hof.py). Coupés, plus rien ne s'ouvre et aucun scrutin ne vous est proposé."""
+    save = engine.load_save()
+    save["ceremonies"] = bool(on)
+    engine.write_save(save)
+    return {"ceremonies": save["ceremonies"]}
+
+
+def honors(save):
+    """Ce qui attend le joueur : écrans à montrer une fois, scrutin de la franchise."""
+    return {"pending": farewell.pending(save), "ballot": bool(farewell.enabled(save) and franchise_hof.open_ballot(save)), "hof_years": farewell.classes()}
 
 
 def rename_player(save, player_id, text):
@@ -439,6 +456,10 @@ POST = {
     "/api/match_engine": lambda s, b: set_match_engine(b.get("engine")),
     "/api/live_engine": lambda s, b: set_live_engine(b.get("engine")),
     "/api/personas": lambda s, b: set_personas(b.get("on")),
+    "/api/ceremonies": lambda s, b: set_ceremonies(b.get("on")),
+    "/api/honors_seen": lambda s, b: farewell.mark_seen(s, b.get("what")),
+    "/api/farewell_job": lambda s, b: farewell.offer_job(s, b.get("coach_id")),
+    "/api/franchise_vote": lambda s, b: franchise_hof.vote(s, b.get("id")),
     "/api/special_skills": lambda s, b: set_special_skills(b.get("on")),
     "/api/skill_learn": lambda s, b: special_skills.choose(s, b.get("role"), b.get("skill")),
     "/api/skill_use": lambda s, b: special_skills.use(s, b.get("skill"), b.get("player_id"), b.get("choice")),

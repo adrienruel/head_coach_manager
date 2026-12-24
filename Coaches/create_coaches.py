@@ -35,7 +35,7 @@ def take_retirees(max_n, rng):
     df = pandas.read_csv(RETIRED_PATH)
     if "became_coach" not in df.columns:
         df["became_coach"] = False
-    free = df[~df["became_coach"].astype(bool)]
+    free = df[~df["became_coach"].fillna(False).astype(bool)]
     if free.empty:
         return []
     n = min(max_n, len(free))
