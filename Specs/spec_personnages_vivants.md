@@ -1,6 +1,6 @@
 # Spec : personnages vivants (souvenirs, prospects emblématiques, presse)
 
-Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026, lots 5 (presse, prime time, retraites et Hall of Fame) et 6 (coachs emblématiques, rivalités, conférences de presse, rituels) le 24/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
+Statut : lots 1 (souvenirs), 2 (prospects emblématiques), 3 (réputations et surnoms), 4 (compétences spéciales et scènes) et présentation du match en 3D codés le 23/12/2026, lots 5 (presse, prime time, retraites et Hall of Fame) et 6 (coachs emblématiques, rivalités, conférences de presse, rituels) le 24/12/2026, lot 7 (Weekly Report) le 24/12/2026 ; le reste est une proposition. Base lue au départ : branche `develop`, commit `fa9fc477`.
 
 ## 1. Objectif
 
@@ -474,6 +474,21 @@ Une émission disponible chaque mardi de la saison, présentée par une personne
 - **Point technique** : seuls les matchs joués en 2D ou en 3D ont une trace. Pour montrer l'action d'un match simulé, on rejoue cette action dans le moteur 2D jusqu'à retrouver le même résultat, comme pour les conversions à deux points.
 - **Lien avec les souvenirs** : l'émission puise dans le journal (section 4) sans créer de souvenir elle-même.
 - **Semaine de playoffs** : même émission, centrée sur la ronde jouée. Après le Super Bowl, une édition spéciale.
+
+### 18.1 Choix faits au lot 7 (`Game/weekly_report.py`, `Game/ui/js/report.js`)
+
+- **June Calloway** présente toute la carrière. Ancienne kickeuse universitaire, phrases courtes, humour sec, et un faible pour les kickers.
+- **Rien ne ralentit la simulation** : l'émission est préparée quand on l'ouvre (une à deux secondes), depuis les fichiers des matchs. Une partie en cours l'a donc tout de suite.
+- **Accès** : une carte sur la page Saison, dès la fin des matchs de la semaine, pour ne pas la perdre quand on simule semaine par semaine. Elle ne s'ouvre jamais seule.
+- **Surprise** : le vainqueur avait un bilan plus faible d'au moins 30 points de pourcentage, après quatre matchs joués.
+- **Match de la semaine** : écart final, action décisive à la fin, prolongation, changements de leader, remontée, points, bilans des deux équipes. L'écran montre la courbe du score et cinq moments.
+- **Joueurs de la semaine** : comparés aux autres matchs de la saison à leur poste, pour qu'un QB ne gagne pas à chaque fois.
+- **Action de la semaine** : distance, difficulté (couverture serrée, pression, plaquage cassé, trick play, 4e tentative), moment. Un exploit dans un match déjà joué compte moins.
+- **Blessés** : titulaires absents trois semaines ou plus, six au maximum.
+- **Édition spéciale** : le Super Bowl, ses joueurs, son action, les trophées, et cinq souvenirs de la saison.
+- **Revoir une action** (`FootballEngine/rerun.py`) : un match joué en 2D ou en 3D montre sa vraie trace. Sinon, l'action est rejouée dans le moteur 2D avec les mêmes joueurs et les mêmes appels jusqu'à retrouver le même résultat (au plus trois yards d'écart, jamais sur un touchdown). Les touchdowns sortent en moins d'une seconde. Une action très rare peut rester introuvable : le texte reste seul.
+- **Réglage** : Season > Settings, « The Weekly Report ».
+- [ ] Les textes viennent de gabarits ; le LLM ne les raconte pas encore.
 
 ## 19. Record Watch
 
