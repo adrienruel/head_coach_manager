@@ -59,7 +59,7 @@ CONCEPTS: Dict[str, Concept] = {c.id: c for c in (
        "inside_left", "inside_center", "inside_right", "dive", "iso_left", "iso_right", "qb_sneak", *_LR("zone_slice")),
     _c("outside_zone", "Outside run / Stretch", "The RB runs toward the sideline, the OL stretch the defense.", "outside_left", "outside_right", "stretch_left", "stretch_right", *_LR("lead_stretch")),
     _c("power", "Power / Gap", "A guard pulls and opens a lane: power run against four-man fronts.", *_LR("power"), *_LR("trap"), *_LR("buck"), *_LR("duo"), *_LR("pin_pull"), *_LR("wham"), *_LR("power_1b")),
-    _c("counter", "Counter", "Fake start one way, handoff the other with a pulling block: beats the blitz.", *_LR("counter"), *_LR("gt_counter"), *_LR("counter_lead")),
+    _c("counter", "Counter", "Fake start one way, handoff the other with a pulling block: works after several runs to the other side, once the defense has flowed with them.", *_LR("counter"), *_LR("gt_counter"), *_LR("counter_lead")),
     _c("draw", "Draw", "Fake pass then handoff: beats light defenses and blitzes.", "draw"),
     _c("sweep", "Toss / Jet / Reverse", "The ball goes to the edge at high speed: beats light fronts.", *_LR("toss"), *_LR("crack_toss"), *_LR("jet_sweep"), "reverse"),
     _c("option", "Option", "The QB reads a defender and keeps or gives the ball.",

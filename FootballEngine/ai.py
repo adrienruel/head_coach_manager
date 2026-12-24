@@ -48,6 +48,7 @@ class OffCall:
     motion: Optional[str] = None         # identifiant d'une motion (FootballEngine/motions.py) : un joueur bouge avant le snap ; None = aucune
     no_huddle: Optional[bool] = None     # choix de l'attaque : True = sans huddle, False = au huddle, None = le moteur décide (IA). Jamais sans huddle en 5-minute offense
     custom: Optional[object] = None      # custom_play.CustomPlay : jeu personnalisé (formation et tracés joués par le moteur 2D seulement)
+    strength: Optional[str] = None       # « left » / « right » : côté fort de la formation (les joueurs éligibles changent de côté, pas la ligne) ; None = l'alignement habituel (moteur 2D seulement)
 
 
 @dataclass
@@ -73,6 +74,8 @@ def validate_off_call(call: OffCall):
         raise ValueError(f"Unknown play: {call.kind} / {call.play}")
     if call.tag and (call.kind != "pass" or call.tag not in OFFENSE_TAGS):
         raise ValueError(f"Invalid offensive tag: {call.tag}")
+    if call.strength not in (None, "left", "right"):
+        raise ValueError(f"Invalid formation strength: {call.strength}")
     if call.custom is not None:                            # la légalité de la formation du joueur remplace formation_allowed
         from FootballEngine import custom_play
         cp = call.custom

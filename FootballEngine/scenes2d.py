@@ -273,7 +273,7 @@ def _called_scene(los: float, ball_y: float, ctx, kind: str):
     if call.custom:
         from FootballEngine import custom_play
         spots = custom_play.build(call.custom).spots
-    o = G.offense_alignment(off, formation or "shotgun", los, ball_y, spots, flip=G.formation_flip(los, ball_y))
+    o = G.offense_alignment(off, formation or "shotgun", los, ball_y, spots, flip=G.formation_flip(los, ball_y), strength=call.strength)
     d, _ = G.defense_alignment(dfn, dcall.coverage, P._rushers(dfn, blitz_of(dcall.blitz)), o, los, ball_y, dcall.press)
     return _Scene(los, ball_y, o, d, kind)
 

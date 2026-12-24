@@ -59,7 +59,7 @@ class LiveController:
             cp = play_designer.saved_play(self.live.user, ans["custom"])
             return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, ans.get("no_huddle"), cp)
         return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None, ans.get("motion") or None,
-                                      ans["no_huddle"] if isinstance(ans.get("no_huddle"), bool) else None)
+                                      ans["no_huddle"] if isinstance(ans.get("no_huddle"), bool) else None, strength=ans.get("strength") or None)
 
     def defense_call(self, s, off_personnel, game):
         them = game.offense
@@ -114,7 +114,7 @@ class LiveController:
             game.show_choice = ans["adjust"]
         if ans is None or ans.get("keep"):
             return None
-        return OffCall(call.personnel, ans["kind"], ans["play"], ans.get("tag") or None, call.formation)
+        return OffCall(call.personnel, ans["kind"], ans["play"], ans.get("tag") or None, call.formation, strength=call.strength)
 
     def hold(self, what, look, game):
         """Les appels sont faits, le ballon n'est pas parti (horloge réelle) : l'écran met les équipes en place et le bouton Timeout reste ouvert."""
@@ -500,9 +500,9 @@ class LiveMatch:
                 validate_off_call(OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, custom=cp))
                 return {"custom": c["custom"], "no_huddle": c["no_huddle"] if isinstance(c.get("no_huddle"), bool) else None}
             call = {"personnel": c.get("personnel"), "kind": c.get("kind"), "play": c.get("play"), "tag": c.get("tag") or None,
-                    "formation": c.get("formation") or None, "motion": c.get("motion") or None,
+                    "formation": c.get("formation") or None, "motion": c.get("motion") or None, "strength": c.get("strength") or None,
                     "no_huddle": c["no_huddle"] if isinstance(c.get("no_huddle"), bool) else None}
-            validate_off_call(OffCall(call["personnel"], call["kind"], call["play"], call["tag"], call["formation"], call.get("motion") or None))
+            validate_off_call(OffCall(call["personnel"], call["kind"], call["play"], call["tag"], call["formation"], call.get("motion") or None, strength=call["strength"]))
             return call
         if kind == "defense":
             c = payload.get("call") or {}

@@ -140,17 +140,36 @@ def alignment_problems(slots: Sequence[Slot], los: float, ball_y: float = MID) -
     return bad
 
 
-_MIRROR_LABELS = {"LT": "RT", "RT": "LT", "LG": "RG", "RG": "LG", "X": "Z", "Z": "X", "SL": "SR", "SR": "SL"}
+_MIRROR_LABELS = {"X": "Z", "Z": "X", "SL": "SR", "SR": "SL"}            # les receveurs changent de côté ; la ligne reste en place (un tackle gauche ne joue pas à droite)
+STRENGTHS = ("left", "right")
 
 
-def offense_alignment(off, formation: str, los: float, ball_y: float, spots=None, flip: bool = False) -> List[Slot]:
+def strength_side(slots: Sequence[Slot], ball_y: float) -> int:
+    """Côté fort d'un alignement (+1 gauche, -1 droite, 0 équilibré) : celui qui a le plus de tight ends (3), de receveurs (1) puis de backs (0,5)."""
+    score = {1: 0.0, -1: 0.0}
+    for s in slots:
+        if s.group in ("TE", "WR", "RB") and abs(s.y - ball_y) >= 0.9:
+            score[1 if s.y > ball_y else -1] += {"TE": 3.0, "WR": 1.0, "RB": 0.5}[s.group]
+    return 0 if score[1] == score[-1] else 1 if score[1] > score[-1] else -1
+
+
+def offense_alignment(off, formation: str, los: float, ball_y: float, spots=None, flip: bool = False, strength: Optional[str] = None) -> List[Slot]:
     """Onze joueurs de l'attaque (resolve.OffUnit) placés selon la formation ; OL d'après leurs emplacements LT LG C RG RT.
     spots : formation du joueur (étiquette -> (dx, dy)), déjà validée par custom_formation : prise telle quelle, sans _legalize.
-    flip : formation en miroir (force du côté gauche) : le côté fort d'une formation change d'un jeu à l'autre, un jeu « à gauche » n'est pas toujours côté faible."""
+    flip : formation en miroir (force du côté gauche) : le côté fort d'une formation change d'un jeu à l'autre, un jeu « à gauche » n'est pas toujours côté faible.
+    strength : « left » / « right » : le choix de l'attaque, il remplace `flip` ; la formation est retournée seulement si son côté fort n'est pas déjà celui-là (rien ne bouge si elle est équilibrée).
+    Seuls les joueurs éligibles changent de côté : la ligne offensive reste en place, sauf dans une formation à ligne déséquilibrée (off balanced) dont le tackle fait partie du dessin."""
     out = _offense_alignment(off, formation, los, ball_y, spots)
+    if strength in STRENGTHS:
+        base = strength_side(out, ball_y)
+        flip = base != 0 and base != (1 if strength == "left" else -1)
     if flip:
+        line_moves = spots is None and OL_Y_FORMATION.get(formation, OL_Y) != OL_Y
         for s in out:
-            s.y, s.side, s.label = 2.0 * ball_y - s.y, -s.side, _MIRROR_LABELS.get(s.label, s.label)
+            if s.group == "OL" and not line_moves:
+                continue
+            s.y, s.side = 2.0 * ball_y - s.y, -s.side
+            s.label = {"LT": "RT", "RT": "LT", "LG": "RG", "RG": "LG"}.get(s.label, s.label) if s.group == "OL" else _MIRROR_LABELS.get(s.label, s.label)
     return out
 
 
