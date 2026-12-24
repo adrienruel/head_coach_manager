@@ -79,7 +79,7 @@ def record(save, found, limit=None):
     _store(old + new)
     for m in new:
         if save.get("team") and save["team"] in (m["team"], m["opponent"]):
-            save.setdefault("notices", []).append({"year": m["year"], "week": m["week"], "text": f"One for the history books. {m['headline']}: {m['detail']}"})
+            save.setdefault("notices", []).append({"year": m["year"], "week": m["week"], "text": f"One for the history books. {m['headline']}. {m['detail']}"})
     from Game import personas, pressroom
     for m in new:
         if m["kind"] == "trade" and save.get("team") in (m["team"], m["opponent"]):
@@ -267,7 +267,7 @@ def monster_games(save, week, gid, home, away, score, stats, high):
         me, them = r["team"], away if r["team"] == home else home
         res = "a win" if score[me] > score[them] else "a loss" if score[me] < score[them] else "a tie"
         out.append(_memory(save, week, "game", f"{gid}-{r['player_id']}", best[0], me, them, f"{nice(r['name'])}: {best[1]} in one game",
-                           f"{best[1]} against {them}, in {res} ({score[me]}-{score[them]}).",
+                           f"Against the {them}, in {res} ({score[me]}-{score[them]}).",
                            [_player({"id": r["player_id"], "name": r["name"], "position": r["position"]}, me, "good", f"{best[1]} in one game".capitalize())], gid))
     return out
 

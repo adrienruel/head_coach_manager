@@ -113,16 +113,10 @@ class Resolution(unittest.TestCase):
 class FullGame(unittest.TestCase):
     def test_game_is_consistent_and_serialisable(self):
         res = simulate_game(team("Patriots"), team("Chiefs"), seed=11)
-        self.assertEqual(res.score["Patriots"], sum(e.points for e in res.events if e.situation.offense == "Patriots" and e.type not in ("kickoff", "punt") and "safety" not in e.flags)
-                         + sum(2 for e in res.events if e.type == "safety") * 0 + self._safeties(res, "Patriots", "Chiefs"))
+        self.assertEqual(sum(res.score.values()), sum(e.points for e in res.events))      # tout compris : retours de coup de pied, de fumble et safeties
         json.dumps([e.to_dict() for e in res.events])
         self.assertTrue(all(e.next_situation is not None for e in res.events))
         self.assertGreater(len(res.events), 100)
-
-    @staticmethod
-    def _safeties(res, a, b):
-        """Une safety est inscrite à la défense (l'événement est enregistré avec l'attaque en face)."""
-        return sum(e.points for e in res.events if e.type == "sack" and "safety" in e.flags and e.situation.defense == a)
 
     def test_same_seed_same_game(self):
         a = simulate_game(team("Patriots"), team("Chiefs"), seed=5)
