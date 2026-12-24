@@ -202,6 +202,8 @@ def player_detail(save, player_id):
         detail["figure"] = view2d.figure(contract["team"], player_id, p["position"])      # portrait : la figurine du match en 3D
     from Draft import legends
     from Game import hype, memories
+    from Game import pressroom
+    detail["said"] = memories.safe(pressroom.said_of, save, player_id) if save else None        # ce que vous avez dit de lui devant la presse
     detail["press"] = memories.safe(hype.past, player_id)                       # ce que la presse avait promis avant sa draft
     detail["story"] = legends.public(player_id)                                  # personnage emblématique : surnom, accroche, lien (faits publics)
     if is_prospect:

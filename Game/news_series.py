@@ -1081,6 +1081,22 @@ SERIES.update({
 })
 PERSONAS.update({"portrait": JOURNALISTS, "week_recap": JOURNALISTS, "playoff_race": [MARKET_WRITER] + JOURNALISTS[:1], "press": [COMMENTATOR]})
 
+
+# ---------------------------------------------------------------- partagé par les séries des autres fichiers
+WIRE = {"name": "Dana Whitlock", "role": "columnist", "outlet": "Sunday Ledger", "style": "dry and warm at once, remembers everything that was written, admits it when the press was wrong"}
+
+
+def _prompt(brief):
+    def make(facts, previous):
+        from Game import news
+        return "File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\n" + brief + " First line: a title (no hash, no quotes). Invent no quote, no statistic, no fact that is not in the file."
+    return make
+
+
+def _pick(options, k):
+    return options[k % len(options)]
+
+
 from Game import news_prospects  # noqa: E402,F401  (prospects suivis par la presse, Hall of Fame de la franchise)
 from Game import news_characters  # noqa: E402,F401  (head coachs : rivalités, coachs emblématiques)
 from Game import news_events  # noqa: E402,F401  (séries de moments forts : mi-saison, vestiaire, bilan, trophées, Hall of Fame)

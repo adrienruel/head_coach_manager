@@ -488,7 +488,8 @@ def _charm(save, player_id, promise):
 
 def ask_factor(save, player_id):
     """Multiplicateur du prix demandé par ce joueur dans vos négociations."""
-    return CHARM_FACTOR if player_id is not None and has(save, "smooth_talker") and str(player_id) in (save.get("charmed") or {}) else 1.0
+    from Game import pressroom
+    return pressroom.price_factor(save, player_id) * (CHARM_FACTOR if player_id is not None and has(save, "smooth_talker") and str(player_id) in (save.get("charmed") or {}) else 1.0)
 
 
 def bid_credit(save, player_id):

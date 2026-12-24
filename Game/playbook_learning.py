@@ -849,7 +849,8 @@ def apply_day_activities(save, book, activities):
     team = save.get("team")
     if not team or not activities:
         return 0
-    coord, coord_def, cx = _teaching(team), _teaching_def(team), scheme_complexity(team)
+    talk = float(save.get("learn_factor") or 1.0)                              # discours du samedi : séance vidéo, avertissement, jour de repos (Game/saturday.py)
+    coord, coord_def, cx = _teaching(team) * talk, _teaching_def(team) * talk, scheme_complexity(team)
     mine = [pid for pid, t in book._team.items() if t == team and pid in book.players.index]
     base_def = load_base_defense().get(team, [])
     base_dil = min(1.0, 6.0 / len(base_def)) ** 0.7 if base_def else 0.0

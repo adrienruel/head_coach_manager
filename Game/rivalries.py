@@ -32,7 +32,7 @@ PLAYOFF = {"WC": (24, "wild card round"), "DR": (28, "divisional round"), "CC": 
 AGAIN, ROUT, ROUT_MARGIN = 22, 9, 31                    # éliminé une nouvelle fois par le même homme ; humiliation
 DIVISION = {3: 9, 8: 6}                                 # match de division : écart maximal -> chaleur
 TITLE_WEEK, TITLE = 15, 9                               # fin de saison entre deux équipes de tête d'une même division
-PUPIL, PUPIL_WINS, STOLEN, LINK = 29, 10, 11, 32        # ancien adjoint, l'élève bat le maître, assistant débauché, vieux rivaux emblématiques
+PUPIL, PUPIL_WINS, STOLEN, LINK, BURNED = 29, 10, 11, 32, 16        # ancien adjoint, l'élève bat le maître, assistant débauché, vieux rivaux emblématiques
 JAB, RESPECT, AI_JAB = 13, -11, 8                       # devant la presse
 JAB_FROM, JAB_ODDS = 62.0, 0.40                         # un coach de ce tempérament chambre parfois son rival avant le match
 MORALE = {0: 1.0, 1: 1.12, 2: 1.28, 3: 1.45}            # poids du résultat sur le moral des joueurs
@@ -197,7 +197,10 @@ def on_season_start(save):
                 if boss in team_of:
                     b = people[team_of[boss]]
                     text = f"{memories.nice(p['name'])} was {memories.nice(b['name'])}'s {ROLE.get(role, f'{role} coach')}. Now he runs the {team}."
-                    up.append((heat_up(save, rows, p, b, PUPIL if role in JUNIOR else PUPIL * 0.6, text, "pupil"), p["id"], boss))
+                    burned = str(p["id"]) in ((save.get("press") or {}).get("burned") or {}) and team_of[boss] == save.get("team")      # renvoyé, et humilié devant la presse
+                    if burned:
+                        text += " He kept the newspaper from the day he was fired."
+                    up.append((heat_up(save, rows, p, b, (PUPIL if role in JUNIOR else PUPIL * 0.6) + (BURNED if burned else 0), text, "pupil"), p["id"], boss))
         link = coach_legends.public(p["id"])
         other = str((link or {}).get("link") and link["link"]["coach_id"] or "")
         if other in team_of and link["link"]["kind"] == "Old rival" and find(rows, p["id"], other) is None:

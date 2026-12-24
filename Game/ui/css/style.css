@@ -600,3 +600,14 @@ body.gdon{overflow:hidden}
 .chip.riv1{border-color:var(--warn);color:var(--warn)}.chip.riv2{background:#a8431f;border-color:#a8431f;color:#fff}.chip.riv3{background:#8c1027;border-color:#8c1027;color:#fff}
 .riv .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin:10px 0}.riv .vs>div{display:flex;flex-direction:column}.riv .vs>div:first-child{text-align:right}.riv .vs b{font-size:19px}.riv .vs span{color:var(--muted)}.riv .vs strong{font-size:34px;font-variant-numeric:tabular-nums}
 .riv ul{list-style:none;margin:6px 0;padding:0}.riv li{padding:6px 0;border-bottom:1px solid var(--line)}.riv li>span{display:inline-block;min-width:112px;color:var(--muted)}.riv li.cold{opacity:.75}
+
+/* conférences de presse et rituels (js/moments.js) */
+.pwho{display:flex;gap:10px;align-items:center;margin:2px 0 6px}.pface{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font-weight:700;flex:none}
+#moment{position:fixed;inset:0;z-index:16;overflow:auto;background:linear-gradient(#0e1626ee,#070b13f7)}#moment.ritual{background:linear-gradient(color-mix(in srgb,var(--team,#1b2430) 55%,#070b13),#070b13)}
+.mom{max-width:760px;margin:0 auto;min-height:100%;padding:9vh 24px 32px;box-sizing:border-box}
+.mom h1{margin:0 0 22px;font-size:clamp(28px,4.6vw,46px);line-height:1.08;letter-spacing:0;text-transform:none;background:none;-webkit-text-fill-color:currentColor}.mom .where{margin:0 0 4px;color:var(--muted)}
+.mom .ask{font-size:clamp(19px,2.4vw,25px);line-height:1.42;margin:10px 0 24px}.mom .opts{display:grid;gap:10px}.mom .opts .btn{text-align:left;white-space:normal;font-size:16px;line-height:1.4;padding:13px 16px}
+.mom .foot{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}.mom .said{font-size:19px;line-height:1.45;color:var(--muted)}.mom .line{font-size:clamp(20px,2.6vw,27px);line-height:1.42}.mom .chip{font-size:14px;padding:5px 10px}
+.whim{margin:8px 0 12px;padding:8px 12px;border:1px solid var(--line2);border-radius:6px}
+
+.hints{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;margin-top:3px}.hints .big{font-weight:700}

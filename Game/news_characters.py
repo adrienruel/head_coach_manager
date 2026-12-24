@@ -4,8 +4,7 @@ Articles sur les head coachs : une rivalité qui naît ou s'envenime (Game/rival
 """
 from Coaches import coach_legends
 from Game import memories
-from Game.news_prospects import WIRE, _pick, _prompt
-from Game.news_series import PERSONAS, SERIES
+from Game.news_series import PERSONAS, SERIES, WIRE, _pick, _prompt
 
 
 # ---------------------------------------------------------------- une rivalité

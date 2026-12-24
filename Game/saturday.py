@@ -15,7 +15,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from Game import gameweek, modes
+from Game import gameweek, memories, modes, pressroom, tradeoffs
 from Game.core import load_status, write_save
 
 QUESTIONS_PER_PRESSER = 3
@@ -27,38 +27,41 @@ POP_MIN, POP_MAX = 0.0, 100.0
 _PROMISE_WIN_POP, _PROMISE_LOSS_POP, _PROMISE_LOSS_MORALE = 1.2, -1.6, -1.0
 TOPICS = {
     "last_win": {"q": "{opp} is behind you ({score}). Are you satisfied with the performance?",
-                 "a": [("confident", "We are playing our best football, and it is only the start.", {"morale": 1.0, "pop": 0.5}),
-                       ("measured", "A good result, but we have things to fix before Sunday.", {"morale": 0.3, "pop": 0.2}),
-                       ("deflect", "Credit to the players. I only called the plays they executed.", {"morale": 1.2, "pop": 0.3})]},
+                 "a": [("confident", "We are playing our best football, and it is only the start.", {"morale": 1.0, "pop": 0.6, "opp": 1.5}),
+                       ("measured", "A good result, but we have things to fix before Sunday.", {"morale": -0.4, "pop": 0.1, "owner": 0.6}),
+                       ("praise", "Credit to the players. I only called the plays they executed.", {"morale": 1.0, "pop": -0.3, "owner": -0.3})]},
     "last_loss": {"q": "Defeat against {opp} ({score}). What went wrong?",
-                  "a": [("own", "That is on me. I will fix it this week.", {"morale": 0.8, "pop": 0.4}),
-                        ("measured", "We had chances, we did not take them. We will review the film.", {"morale": 0.2, "pop": 0.0}),
-                        ("blame", "Some players did not do their job. It has to change.", {"morale": -1.8, "pop": -0.3})]},
+                  "a": [("own", "That is on me. I will fix it this week.", {"morale": 0.9, "owner": -0.8}),
+                        ("measured", "We had chances, we did not take them. We will review the film.", {"morale": 0.1, "pop": -0.2, "owner": 0.3}),
+                        ("blame", "Some players did not do their job. It has to change.", {"morale": -1.6, "pop": 1.0, "owner": 0.8})]},
     "streak_win": {"q": "{n} wins in a row. Is this team a contender?",
-                   "a": [("confident", "Yes. Nobody wants to face us right now.", {"morale": 1.0, "pop": 0.6, "promise": "win"}),
-                         ("measured", "One game at a time. The streak means nothing on Sunday.", {"morale": 0.3, "pop": 0.2}),
-                         ("deflect", "Ask me in January.", {"morale": 0.0, "pop": 0.1})]},
+                   "a": [("confident", "Yes. Nobody wants to face us right now.", {"morale": 1.0, "pop": 1.2, "opp": 1.5, "promise": "win"}),
+                         ("measured", "One game at a time. The streak means nothing on Sunday.", {"pop": -0.2, "owner": 0.6}),
+                         ("deflect", "Ask me in January.", {"morale": 0.4, "pop": 0.2})]},
     "streak_loss": {"q": "{n} losses in a row. Is your job in danger?",
-                    "a": [("confident", "We will turn it around, starting with {next}. I guarantee it.", {"morale": 0.8, "pop": 0.4, "promise": "win"}),
-                          ("measured", "The owner and I talk every day. I only worry about the next game.", {"morale": 0.2, "pop": 0.1}),
-                          ("deflect", "I will not answer questions about my future.", {"morale": -0.4, "pop": -0.4})]},
+                    "a": [("confident", "We will turn it around, starting with {next}. I guarantee it.", {"morale": 1.2, "pop": 0.7, "opp": 1.0, "promise": "win"}),
+                          ("measured", "The owner and I talk every day. I only worry about the next game.", {"morale": 0.1, "pop": -0.2, "owner": 0.6}),
+                          ("deflect", "I will not answer questions about my future.", {"morale": 0.8, "pop": -0.3})]},
     "injury": {"q": "You lost {name} ({pos}) for {weeks} week(s). How do you replace him?",
-               "a": [("confident", "Next man up. The group is deeper than people think.", {"morale": 0.8, "pop": 0.3}),
-                     ("measured", "We will adapt the game plan and protect the rest of the roster.", {"morale": 0.3, "pop": 0.2}),
-                     ("deflect", "It hurts. He was one of our leaders, and we will miss him.", {"morale": -0.3, "pop": 0.0})]},
+               "a": [("confident", "Next man up. The group is deeper than people think.", {"morale": 0.9, "pop": 0.1, "player": -4.0}),
+                     ("measured", "We will adapt the game plan and protect the rest of the roster.", {"morale": 0.1, "pop": -0.1, "owner": 0.3}),
+                     ("praise", "It hurts. He was one of our leaders, and we will miss him.", {"morale": -0.5, "pop": 0.3, "player": 6.0, "opp": 0.5})]},
     "opponent_strong": {"q": "{next} comes with a {record} record. Are you the underdog on Sunday?",
-                        "a": [("confident", "Nobody is a favorite against us. We will beat {next}.", {"morale": 1.0, "pop": 0.5, "promise": "win"}),
-                              ("measured", "They are good, we respect them. We have a plan.", {"morale": 0.3, "pop": 0.2}),
-                              ("deflect", "I do not care about records. I care about preparation.", {"morale": 0.1, "pop": 0.0})]},
+                        "a": [("confident", "Nobody is a favorite against us. We will beat {next}.", {"morale": 1.3, "pop": 1.1, "opp": 1.8, "promise": "win"}),
+                              ("measured", "They are good, we respect them. We have a plan.", {"morale": -0.2, "pop": -0.1, "opp": -0.8}),
+                              ("deflect", "I do not care about records. I care about preparation.", {"morale": 0.6, "pop": -0.1})]},
     "opponent_weak": {"q": "{next} ({record}) should be an easy one, right?",
-                      "a": [("confident", "We will take care of business, no problem.", {"morale": 0.6, "pop": 0.4, "promise": "win"}),
-                            ("measured", "There is no such thing as an easy game in this league.", {"morale": 0.4, "pop": 0.2}),
-                            ("deflect", "I have seen what happens to teams who say that.", {"morale": 0.0, "pop": 0.1})]},
+                      "a": [("confident", "We will take care of business, no problem.", {"morale": 0.5, "pop": 1.1, "opp": 1.2, "promise": "win"}),
+                            ("measured", "There is no such thing as an easy game in this league.", {"morale": -0.3, "pop": -0.1, "opp": -0.8, "owner": 0.2}),
+                            ("deflect", "I have seen what happens to teams who say that.", {"morale": 0.4, "pop": 0.2})]},
     "expectations": {"q": "What are your expectations for this season?",
-                     "a": [("confident", "We are here to win the championship.", {"morale": 0.8, "pop": 0.5}),
-                           ("measured", "Make the playoffs, and then anything can happen.", {"morale": 0.3, "pop": 0.2}),
-                           ("deflect", "I do not make predictions.", {"morale": 0.0, "pop": 0.0})]},
+                     "a": [("confident", "We are here to win the championship.", {"morale": 0.6, "pop": 1.0, "owner": -0.8, "opp": 0.5}),
+                           ("measured", "Make the playoffs, and then anything can happen.", {"morale": 0.3, "pop": -0.2, "owner": 0.3}),
+                           ("deflect", "I do not make predictions.", {"morale": 0.3, "pop": -0.3, "owner": 0.7})]},
 }
+
+
+TOPICS.update(pressroom.SATURDAY)                       # rival, promesses, joueur en difficulté, souvenir commun (Game/pressroom.py)
 
 
 def _rng(save, game):
@@ -150,7 +153,7 @@ def _topics(save, game, ctx):
         pool.append(("last_win" if rv["result"] == "W" else "last_loss", 2.5 if rv["result"] == "L" else 2.0, {"opp": rv["opponent"], "score": f"{rv['for']}-{rv['against']}"}))
     if ctx["injured"]:
         i = ctx["injured"][0]
-        pool.append(("injury", 2.2 + (0.5 if i["weeks"] >= 4 else 0.0), {"name": i["name"], "pos": i["position"], "weeks": i["weeks"]}))
+        pool.append(("injury", 2.2 + (0.5 if i["weeks"] >= 4 else 0.0), {"name": memories.nice(i["name"]), "pos": i["position"], "weeks": i["weeks"], "player_id": str(i["player_id"])}))
     played = sum(ctx["opp_record"])
     if played >= 2:
         pct = _pct(ctx["opp_record"])
@@ -159,6 +162,7 @@ def _topics(save, game, ctx):
         elif pct <= 0.35:
             pool.append(("opponent_weak", 1.8, {"next": game["opponent"], "record": _fmt(ctx["opp_record"])}))
     pool.append(("expectations", 1.0 if rv else 3.0, {}))
+    pool += memories.safe(pressroom.saturday_topics, save, game, ctx) or []
     pool = [(k, w + rng.random() * 0.6, f) for k, w, f in pool]
     pool.sort(key=lambda x: -x[1])
     seen, out = set(), []
@@ -175,54 +179,45 @@ def _questions(save, game, st, ctx):
         sat["questions"] = []
         for topic, facts in _topics(save, game, ctx):
             facts = {**facts, "next": game["opponent"]}
-            spec = TOPICS[topic]
-            sat["questions"].append({"topic": topic, "text": spec["q"].format(**facts), "facts": facts})
+            ask = TOPICS[topic]["q"]
+            if not isinstance(ask, str):
+                ask = ask[int(_rng(save, game).integers(len(ask)))]
+            by = pressroom.ask_by(topic, [q["by"] for q in sat["questions"]], save["year"], game["week"]) if pressroom.enabled(save) else ""
+            sat["questions"].append({"topic": topic, "text": ask.format(**facts), "facts": facts, "by": by})
     return sat["questions"]
 
 
-def _answer_view(topic, facts):
-    return [{"id": i, "tone": tone, "text": text.format(**facts), "promise": bool(fx.get("promise")), "hint": _hint(fx)}
+def _answer_view(topic, facts, log=()):
+    who = str(facts.get("name") or "him").split()[-1]
+    return [{"id": i, "tone": tone, "text": text.format(**facts), "promise": bool(fx.get("promise")), "hints": tradeoffs.hints(tone, fx, who, f"the {facts.get('next', 'opponent')}", tradeoffs.fresh(log, tone))}
             for i, (tone, text, fx) in enumerate(TOPICS[topic]["a"])]
 
 
-def _hint(fx):
-    bits = []
-    if fx.get("morale", 0) > 0.5:
-        bits.append("locker room ↑")
-    elif fx.get("morale", 0) < -0.2:
-        bits.append("locker room ↓")
-    if fx.get("pop", 0) > 0.35:
-        bits.append("fans ↑")
-    elif fx.get("pop", 0) < -0.1:
-        bits.append("fans ↓")
-    if fx.get("promise"):
-        bits.append("PROMISE: win on Sunday")
-    return " · ".join(bits)
-
-
 # ----------------------------------------------------------------------------- team meeting
-# speech: label, detail, base effects {morale, chem}, multiplier after a win / after a loss, optional {result: effects} override
+# Chaque discours gagne quelque chose et en perd une autre ; le résultat du dernier match change la donne (Game/tradeoffs.py).
+# speech: label, detail, {contexte: effets} ; contexte "" = saison pas commencée ou match nul. learn : part d'apprentissage du playbook en plus ou en moins jusqu'au samedi suivant
 SPEECHES = {
-    "motivate": ("Motivational speech", "Fire the team up: morale and cohesion up.", {"morale": 2.0, "chem": 2.0}, (0.8, 1.3)),
-    "calm": ("Stay calm", "Keep the group steady. Good after a loss or a long streak.", {"morale": 1.0, "chem": 3.0}, (0.9, 1.2)),
-    "warn": ("Warning", "Demand more. Helps after a loss, backfires after a win.", {"morale": -1.5, "chem": 1.5}, (1.0, 1.6), {"W": {"morale": -2.0, "chem": -1.0}}),
-    "praise": ("Praise the leaders", "Lean on your captains: cohesion up, small morale gain.", {"morale": 1.5, "chem": 2.5}, (1.1, 0.8)),
-    "film": ("Film session", "A serious week of preparation: a little cohesion, no morale effect.", {"morale": 0.2, "chem": 1.5}, (1.0, 1.0)),
-    "day_off": ("Day off", "Let them rest: morale up, fewer practice injuries. Risky if the team is struggling.", {"morale": 2.5, "chem": 1.0}, (1.1, 0.5)),
+    "motivate": ("Motivational speech", "Fire them up. Loud meetings leave less in the notebooks.",
+                 {"": {"morale": 2.0, "chem": 0.8, "learn": -0.12}, "W": {"morale": 1.8, "chem": -0.2, "learn": -0.10}, "L": {"morale": 2.6, "chem": 0.8, "learn": -0.18}}),
+    "calm": ("Stay calm", "Keep everybody together, and take some of the edge off.",
+             {"": {"morale": -0.6, "chem": 3.0}, "W": {"morale": -0.9, "chem": 2.2, "learn": 0.05}, "L": {"morale": -0.3, "chem": 3.0, "learn": -0.05}}),
+    "warn": ("Warning", "Demand more. They will work harder, and like you less. After a win, they do not see why.",
+             {"": {"morale": -1.4, "chem": 0.8, "learn": 0.35}, "W": {"morale": -2.0, "chem": -0.6, "learn": 0.50}, "L": {"morale": -1.2, "chem": 1.2, "learn": 0.35}}),
+    "praise": ("Praise the leaders", "Lean on your captains. The others notice who was not named.",
+               {"": {"morale": -0.5, "chem": 2.4, "captains": 4.0}, "W": {"morale": -0.6, "chem": 2.0, "captains": 5.0}, "L": {"morale": -1.2, "chem": 2.8, "captains": 4.0}}),
+    "film": ("Film session", "Lights off, play after play. They learn a lot, and enjoy none of it.",
+             {"": {"morale": -1.0, "chem": 0.2, "learn": 0.40}, "W": {"morale": -0.8, "chem": 0.2, "learn": 0.30}, "L": {"morale": -1.4, "chem": 0.2, "learn": 0.50}}),
+    "day_off": ("Day off", "Rest: fresher bodies, fewer practice injuries, and a playbook that stays closed.",
+                {"": {"morale": 2.6, "chem": 0.6, "learn": -0.30}, "W": {"morale": 2.8, "chem": 0.8, "learn": -0.30}, "L": {"morale": 2.9, "chem": 0.2, "learn": -0.25}}),
 }
 REST_RISK_FACTOR = 0.85        # multiplier of the practice injury risk after a day off
+SPEECH_WORN = 0.5              # the same speech two weeks in a row: half of the gains, all of the costs
 
 
-def _speech_effect(key, review):
-    label, _, base, (win_m, loss_m), *override = SPEECHES[key]
-    if override and review and review["result"] in override[0]:
-        return dict(override[0][review["result"]])                       # e.g. a warning after a win is received badly
-    mult = 1.0
-    if review and review["result"] == "W":
-        mult = win_m
-    elif review and review["result"] == "L":
-        mult = loss_m
-    return {"morale": round(base["morale"] * mult, 2), "chem": round(base["chem"] * mult, 2)}
+def _speech_effect(key, review, last=None):
+    """Effects of a speech after this result; `last` : last week's speech."""
+    fx = dict(SPEECHES[key][2].get((review or {}).get("result") if (review or {}).get("result") in ("W", "L") else ""))
+    return {k: round(v, 2) for k, v in (tradeoffs.worn(fx, SPEECH_WORN) if key == last else fx).items()}
 
 
 # ----------------------------------------------------------------------------- views / actions
@@ -265,10 +260,11 @@ def view(save):
              "streak": ctx["streak"], "next": {"opponent": game["opponent"], "at_home": game["at_home"], "record": _fmt(ctx["opp_record"]) if sum(ctx["opp_record"]) else None},
              "injured": ctx["injured"], "locker": chem, "popularity": round(float(fin.get("popularity", 50))),
              "owner": {"patience": round(float(save.get("patience", 60))), "expected_wins": save.get("owner_expected")}, "clippings": (save.get("press_log") or [])[-3:][::-1]}
-    press = {"questions": [{"index": i, **q, "answers": _answer_view(q["topic"], q["facts"]), "chosen": answered.get(str(i))} for i, q in enumerate(questions)],
+    press = {"questions": [{"index": i, **q, "speaker": pressroom.journalist(q.get("by"))["name"], "outlet": pressroom.journalist(q.get("by"))["outlet"], "mood": pressroom.mood(save, q["by"]) if q.get("by") else "", "answers": _answer_view(q["topic"], q["facts"], save.get("press_log")), "chosen": answered.get(str(i))} for i, q in enumerate(questions)],
              "done": len(answered) >= len(questions)}
     speech = sat.get("speech")
-    meeting = {"options": [{"id": k, "label": v[0], "detail": v[1], "effect": _speech_effect(k, rv)} for k, v in SPEECHES.items()], "chosen": speech}
+    said = sat.get("before") if speech else save.get("last_speech")
+    meeting = {"options": [{"id": k, "label": v[0], "detail": v[1], "again": k == said, "effect": _speech_effect(k, rv, said), "hints": tradeoffs.hints("", _speech_effect(k, rv, said))} for k, v in SPEECHES.items()], "chosen": speech}
     return {"available": True, "bye": False, "game": game, "recap": recap, "press": press, "meeting": meeting, "can_act": modes.runs_week(save)}
 
 
@@ -292,10 +288,13 @@ def answer(save, index, choice):
     if str(int(index)) in ans:
         raise ValueError("Already answered.")
     ans[str(int(index))] = int(choice)
-    tone, text, _ = options[int(choice)]
+    tone, text, fx = options[int(choice)]
     quote = text.format(**q["facts"])
+    share = tradeoffs.fresh(save.get("press_log"), tone)
+    sat.setdefault("shares", {})[str(int(index))] = share               # le même ton, encore : il rapporte moins
+    memories.safe(pressroom.saturday_said, save, q, tone, tradeoffs.worn(fx, share), quote, game["week"], game["opponent"])
     log = save.setdefault("press_log", [])
-    log.append({"year": save["year"], "week": game["week"], "question": q["text"], "quote": quote, "tone": tone, "index": int(index)})
+    log.append({"year": save["year"], "week": game["week"], "question": q["text"], "quote": quote, "tone": tone, "index": int(index), "by": pressroom.journalist(q.get("by"))["name"]})
     del log[:-20]
     from Game import news
     news.on_press(save, log[-1])                         # the quote reaches the news feed (template, no LLM)
@@ -313,7 +312,8 @@ def give_speech(save, speech):
     st = week_days._state(save, game)
     if st.setdefault("sat", {}).get("speech"):
         raise ValueError("The team meeting is over.")
-    st["sat"]["speech"] = speech
+    st["sat"]["speech"], st["sat"]["before"] = speech, save.get("last_speech")
+    save["last_speech"] = speech
     rv = _context(save, game)["review"]
     st["sat"]["context_result"] = rv["result"] if rv else None          # the speech reacts to last week's result
     write_save(save)
@@ -330,6 +330,7 @@ def settle(save, rows):
     After the week's games (called by season.sim_week before the week state is erased): applies the press conference and the team meeting.
     Returns the boost {morale, chem} to pass to chemistry.week_update (None if nothing was done). Popularity moves here.
     """
+    save.pop("learn_factor", None)
     sat = (save.get("week_days") or {}).get("sat")
     if not sat or not save.get("team"):
         return None
@@ -348,8 +349,9 @@ def settle(save, rows):
             continue
         q = questions[int(i)]
         tone, text, fx = TOPICS[q["topic"]]["a"][int(c)]
+        fx = tradeoffs.worn(fx, float((sat.get("shares") or {}).get(str(i), 1.0)))
         morale += fx.get("morale", 0.0)
-        pop += fx.get("pop", 0.0)
+        pop += tradeoffs.POP_SCALE * (pressroom.echo(save, q["by"], fx.get("pop", 0.0)) if q.get("by") else fx.get("pop", 0.0))
         if fx.get("promise") == "win" and review:
             if review["result"] == "W":
                 pop += _PROMISE_WIN_POP
@@ -360,9 +362,14 @@ def settle(save, rows):
                 notes.append("Promise broken: the press quotes you after the loss, and the locker room felt it.")
     speech = sat.get("speech")
     if speech in SPEECHES:
-        eff = _speech_effect(speech, {"result": last} if last else None)
-        morale += eff["morale"]
-        chem += eff["chem"]
+        eff = _speech_effect(speech, {"result": last} if last else None, sat.get("before"))
+        morale += eff.get("morale", 0.0)
+        chem += eff.get("chem", 0.0)
+        if eff.get("learn"):
+            save["learn_factor"] = 1.0 + eff["learn"]                       # jusqu'au samedi suivant (Game/playbook_learning.py)
+        if eff.get("captains"):
+            from Game import chemistry, moments
+            memories.safe(moments.apply, save, {"players": {p: eff["captains"] for p in chemistry.current_captains(save)}})
     if pop:
         fin = save.setdefault("finance", {})
         fin["popularity"] = float(np.clip(float(fin.get("popularity", 50)) + pop, POP_MIN, POP_MAX))

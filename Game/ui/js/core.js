@@ -163,7 +163,7 @@ function render(){
   renderNav();
   go(tab,true);
   checkOffers();
-  honorsCheck();
+  honorsCheck().then(momentsCheck);
 }
 function go(t,keep){tab=t;if(!keep)render2();else render2()}
 function render2(){

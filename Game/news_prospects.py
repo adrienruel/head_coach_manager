@@ -2,10 +2,7 @@
 Articles sur les prospects que la presse suit (Game/hype.py) et sur le Hall of Fame de la franchise (Game/franchise_hof.py). Même contrat que Game/news_series.py : facts, prompt, template.
 """
 from Game import hype, memories
-from Game.news_series import JOURNALISTS, PERSONAS, SERIES, _ordinal, _story, json_dump
-
-WIRE = {"name": "Dana Whitlock", "role": "columnist", "outlet": "Sunday Ledger", "style": "dry and warm at once, remembers everything that was written, admits it when the press was wrong"}
-
+from Game.news_series import JOURNALISTS, PERSONAS, SERIES, WIRE, _ordinal, _pick, _prompt, _story
 
 def _who(r):
     out = {"player": memories.nice(r["name"]), "position": r["position"], "college": r["college"], "consensus_rank": int(r["rank"])}
@@ -31,17 +28,6 @@ JOBS = {"QB": "quarterback", "RB": "running back", "WR": "receiver", "TE": "tigh
 
 def _job(e):
     return JOBS.get(e["position"], e["position"])
-
-
-def _prompt(brief):
-    def make(facts, previous):
-        from Game import news
-        return "File:\n" + json_dump(news.facts_for_prompt(facts)) + "\n\n" + brief + " First line: a title (no hash, no quotes). Invent no quote, no statistic, no fact that is not in the file."
-    return make
-
-
-def _pick(options, k):
-    return options[k % len(options)]
 
 
 # ---------------------------------------------------------------- la cuvée

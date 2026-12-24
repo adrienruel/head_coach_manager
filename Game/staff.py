@@ -197,7 +197,11 @@ def fire_coach(save, role):
     owed = 0.5 * float(row["salary"]) * max(0, int(row["contract"]) - 1) if "salary" in tc.columns else 0.0       # moitié des années restantes
     save["staff_severance"] = float(save.get("staff_severance", 0.0)) + owed
     tc[~mask].to_csv(TEAM_COACHES, index=False)
-    if owed:
+    from Game import memories, pressroom
+    co = pd.read_csv("Coaches/coaches.csv", usecols=["coach_id", "name"])
+    who = co[co["coach_id"] == row["Coach"]]["name"]
+    asked = memories.safe(pressroom.on_firing, save, role, row["Coach"], who.iloc[0] if len(who) else role, int(row["contract"]))      # la presse demande pourquoi
+    if owed or asked:
         from Game.core import write_save
         write_save(save)
     if role == "SCOUT":

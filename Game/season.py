@@ -252,6 +252,10 @@ def start_season(save, progress):
     prospect_scouting.prepare(save, progress)                     # la classe de la prochaine draft joue sa saison universitaire en même temps
     from Game import news
     news.on_season_start(save)                                    # actualités : article de début d'année sur les prospects (fil séparé)
+    from Game import memories, moments, owner, rituals
+    memories.safe(moments.expire, save, True)                     # les questions de l'intersaison n'attendent plus
+    memories.safe(owner.introduce, save)                          # ce que veut votre propriétaire
+    memories.safe(rituals.on_season_start, save)                  # l'équipe vote pour ses capitaines
     write_save(save)
 
 
@@ -436,6 +440,12 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     from Game import memories
     memories.safe(memories.on_games, save, week, rows, game_ids, playoffs)            # les rares moments dont on se souviendra
     memories.safe(rivalries.on_games, save, week, rows, game_ids, playoffs)           # bilan entre head coachs, épisodes de rivalité
+    from Game import moments, owner, pressroom, rituals
+    memories.safe(moments.expire, save)                                               # trop tard pour les questions de la semaine passée
+    memories.safe(pressroom.on_week, save, week, rows, game_ids, events, playoffs)    # match marquant, incident : la presse attend dans le couloir
+    memories.safe(owner.introduce, save)                                              # partie en cours : le propriétaire se présente
+    if not playoffs:
+        memories.safe(rituals.on_week, save, week)                                    # dernier match à domicile d'un vétéran
     from Game import personas
     from Game import special_skills
     memories.safe(special_skills.on_week, save, week, players)                       # main de fer, meneurs d'hommes
@@ -956,10 +966,12 @@ def evaluate_owner(save):
     sc_after = (save.get("scenario") or {}).get("done")
     result = sc_after if sc_before is None and sc_after in ("won", "lost") else None           # l'objectif vient d'être atteint ou manqué
     after, detail = career.season_patience(before, wins, expected, stage, modes.mode_of(save), money["profit"], cap, fin["popularity"], result)
-    from Game import memories, rivalries
+    from Game import memories, owner, rivalries
+    fancy = memories.safe(owner.delta, save) or 0.0             # sa lubie : stars, jeunesse, économies ou spectacle
+    detail["whim"] = round(fancy, 1)
     grudge = memories.safe(rivalries.owner_delta, save) or 0.0  # vos matchs contre un rival : le propriétaire aussi les regarde
     detail["rivals"] = round(grudge, 1)
-    after = float(np.clip(after + grudge, 0.0, 100.0))
+    after = float(np.clip(after + grudge + fancy, 0.0, 100.0))
     after = scenarios.protected_patience(save, after)           # « Rebuild » : propriétaire à la patience maximale pendant 3 saisons
     entry = {"year": year, "team": team, "wins": wins, "losses": losses, "expected": round(expected, 1), "stage": stage,
              "patience_before": round(before), "patience": round(after), "verdict": career.verdict(after),
@@ -1104,12 +1116,13 @@ def season_summary(save):
     sb = pd.read_csv(f"{base}/super_bowl_result.csv").iloc[0]
     champion = sb["Home"] if sb["Home_Score"] > sb["Away_Score"] else sb["Away"]
     seeding = rounds("playoffs_seeding")
+    from Game import memories, owner
     return {"played": True, "standings": _fmt(standings), "my_games": _fmt(mine), "champion": champion,
             "super_bowl": {k: (v.item() if hasattr(v, "item") else v) for k, v in sb.to_dict().items()},
             "wildcard": rounds("wildcard_round_results"), "divisional": rounds("divisional_round_results"),
             "conference": rounds("conference_round_results"), "leaders": season_leaders(year),
             "awards": json.load(open(f"{base}/awards.json", encoding="utf-8")) if os.path.exists(f"{base}/awards.json") else {},
-            "owner": {"expected": save.get("owner_expected"), "patience": round(save.get("patience", career.START_PATIENCE)),
+            "owner": {"whim": memories.safe(owner.view, save), "expected": save.get("owner_expected"), "patience": round(save.get("patience", career.START_PATIENCE)),
                       "verdict": career.verdict(save.get("patience", career.START_PATIENCE)), "fired": bool(save.get("fired")),
                       "job_offers": save.get("job_offers", []), "history": save.get("career", []),
                       "summary": career.career_summary(save.get("career", [])), "finance": save.get("finance"),

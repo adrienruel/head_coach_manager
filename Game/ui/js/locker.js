@@ -14,8 +14,9 @@ async function vLocker(){
     <td>${nameLink(p)}</td><td>${posTag(p.position)}</td><td class="num">${p.age}</td><td class="num">${p.exp}</td>
     <td title="Leadership ~${p.leadership_value}">${p.leadership}</td><td>${p.sensitivity}</td>
     <td class="num"><b style="color:${chemColor(p.morale)}">${p.morale}</b></td><td>${p.trouble?charTag(p.trouble):""}</td></tr>`).join("");
-  const reqs=d.requests&&d.requests.length?`<div class="card"><h2 class="mt0">Player requests</h2>${d.requests.map(r=>`<div class="row" style="gap:8px;margin:4px 0"><b>${esc(r.name)}</b> ${posTag(r.position)} <span class="muted">demands more playing time${r.share!=null?` (${r.share} % of plays)`:""}</span>
+  const reqs=d.requests&&d.requests.length?`<div class="card"><h2 class="mt0">Player requests</h2>${d.requests.map(r=>`<div class="row" style="gap:8px;margin:4px 0"><b>${esc(r.name)}</b> ${posTag(r.position)} <span class="muted">wants to play more${r.share!=null?` (${r.share} % of plays)`:""}</span>${r.says?`<p class="my4" style="flex-basis:100%">${esc(r.says)}</p>`:""}
       <button class="btn primary" onclick="answerRequest('${r.player_id}','promise')" title="Morale +10; he must be a starter within 3 weeks, or he will be furious">Promise playing time</button>
+      <button class="btn" onclick="answerRequest('${r.player_id}','earn')" title="Depends on the man: a hard worker likes to hear it, a sensitive one does not">Go and earn it</button>
       <button class="btn" onclick="answerRequest('${r.player_id}','refuse')" title="Morale -5; he won't ask for anything for 4 weeks">Decline</button></div>`).join("")}</div>`:"";
   $("#main").innerHTML=comp+await speechCard()+reqs+`<div class="card"><div class="row"><h2 class="m0">Captains</h2><span class="muted">${d.captains.length}/${d.max_captains} · ${d.custom?"chosen by you":"automatically selected (best starting leaders)"}</span>
     ${d.custom?`<button class="btn" onclick="resetCaptains()">Revert to auto</button>`:""}</div>
@@ -27,4 +28,5 @@ async function toggleCaptain(id,on){
   try{await api("/api/captains_set",{ids:[...cur]});vLocker()}catch(e){toast(e.message,true);vLocker()}
 }
 async function resetCaptains(){try{await api("/api/captains_set",{ids:[]});vLocker()}catch(e){toast(e.message,true)}}
-async function answerRequest(id,answer){try{await api("/api/locker_request",{player_id:id,answer});vLocker()}catch(e){toast(e.message,true)}}
+async function answerRequest(id,answer){try{const r=await api("/api/locker_request",{player_id:id,answer});vLocker();
+  if(r.line){$("#modalBox").innerHTML=`<div class="told"><p class="line">${esc(r.line)}</p><button class="btn primary" onclick="closeModal()">Continue</button></div>`;$("#modal").style.display="flex";$("#modalBox .btn").focus()}}catch(e){toast(e.message,true)}}

@@ -74,6 +74,12 @@ def captains(save, team, frame):
     return list(pool.sort_values("leadership", ascending=False).head(MAX_CAPTAINS)["player_id"])
 
 
+def current_captains(save):
+    """Identifiants des capitaines de votre équipe, tels qu'ils comptent aujourd'hui."""
+    from Game.season import _roster_players
+    return [str(p) for p in captains(save, save["team"], _frame(_roster_players(save), pd.read_csv("Players/all_players_ratings.csv")))]
+
+
 def _lead_score(frame, team, caps):
     """Leadership de l'équipe (0-100) : capitaines pour 70 %, reste des titulaires pour 30 %."""
     mine = frame[frame["team_name"] == team]
@@ -385,18 +391,24 @@ def _level(pid):
 
 
 def answer_request(save, player_id, answer):
-    """Réponse à une demande de temps de jeu : promettre (moral en hausse, à tenir sous 3 semaines) ou refuser (moral en baisse)."""
+    """Réponse à une demande de temps de jeu : promettre (moral en hausse, à tenir sous 3 semaines), refuser (moral en baisse) ou « gagne ta place » (selon l'homme, Game/player_scenes.py)."""
     reqs = save.get("requests") or []
     if not any(r["player_id"] == player_id for r in reqs):
         raise ValueError("No request from this player.")
-    if answer not in ("promise", "refuse"):
+    if answer not in ("promise", "refuse", "earn"):
         raise ValueError("Unknown response.")
     status = load_status()
     i = status.index[status["player_id"] == player_id]
     if "morale" not in status.columns:
         status["morale"] = np.nan
     cur = float(status.loc[i, "morale"].fillna(MORALE_START).iloc[0]) if len(i) else MORALE_START
-    if answer == "promise":
+    from Game import memories, player_scenes
+    case = ""
+    if answer == "earn":
+        case, move = player_scenes.earn(player_id)
+        new = min(98.0, max(5.0, cur + move))
+        save.setdefault("request_cooldown", {})[player_id] = int(save.get("week", 0)) + REQUEST_COOLDOWN
+    elif answer == "promise":
         new = min(98.0, cur + PROMISE_BONUS)
         save.setdefault("promises", {})[player_id] = int(save.get("week", 0)) + PROMISE_WEEKS
     else:
@@ -407,13 +419,13 @@ def answer_request(save, player_id, answer):
         write_status(status)
     save["requests"] = [r for r in reqs if r["player_id"] != player_id]
     write_save(save)
-    return {"requests": save["requests"], "promises": save.get("promises", {})}
+    return {"requests": save["requests"], "promises": save.get("promises", {}), "line": memories.safe(player_scenes.reply, player_id, answer, case) or ""}
 
 
 def view(save):
     """Écran Vestiaire : cohésion de votre équipe et ses composantes, capitaines, joueurs au moral bas / haut, tous les joueurs avec leadership."""
     from Game.season import _roster_players
-    from Game import conduct
+    from Game import conduct, memories, player_scenes
     players = _roster_players(save)
     ratings = pd.read_csv("Players/all_players_ratings.csv")
     frame = _frame(players, ratings)
@@ -438,7 +450,7 @@ def view(save):
                        "sensitivity": label(r.sens), "morale": float(r.morale), "captain": r.player_id in caps,
                        "trouble": conduct.character_level(r.player_id) if conduct.known_character(r.player_id) else None})
     return {"available": True, "chemistry": comp, "league": league, "captains": caps, "max_captains": MAX_CAPTAINS, "players": people,
-            "requests": save.get("requests") or [], "promises": save.get("promises") or {}, "custom": bool(save.get("captains")), "team_building": bool((save.get("week_days") or {}).get("team_building"))}
+            "requests": [{**r, "says": memories.safe(player_scenes.opening, save, r) or ""} for r in save.get("requests") or []], "promises": save.get("promises") or {}, "custom": bool(save.get("captains")), "team_building": bool((save.get("week_days") or {}).get("team_building"))}
 
 
 def set_captains(save, ids):

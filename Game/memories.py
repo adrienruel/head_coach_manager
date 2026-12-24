@@ -79,7 +79,10 @@ def record(save, found, limit=None):
     for m in new:
         if save.get("team") and save["team"] in (m["team"], m["opponent"]):
             save.setdefault("notices", []).append({"year": m["year"], "week": m["week"], "text": f"One for the history books. {m['headline']}: {m['detail']}"})
-    from Game import personas
+    from Game import personas, pressroom
+    for m in new:
+        if m["kind"] == "trade" and save.get("team") in (m["team"], m["opponent"]):
+            safe(pressroom.on_trade, save, m)                                  # la presse vous attend
     safe(personas.on_memories, save, new)                                  # le héros du jour y gagne parfois un surnom
     return new
 

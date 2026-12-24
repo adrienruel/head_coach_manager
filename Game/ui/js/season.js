@@ -81,13 +81,16 @@ function scenarioCard(s){
   const st=c.done==="won"?`<b class="good">Goal achieved!</b>`:c.done==="lost"?`<b class="bad">Missed Goal.</b>`:`<span class="muted">${c.seasons_left} season(s) remaining · titles ${c.titles} · Playoffs ${c.playoffs}</span>`;
   return `<div class="card"><h2>Scenario: ${esc(c.label)}</h2><p>${esc(c.detail)}</p><p>${st}</p>${c.event?`<p class="bad">${esc(c.event)}</p>`:""}</div>`;
 }
+/* ce que veut le propriétaire en plus des victoires (Game/owner.py) */
+const whimLine=w=>w?`<div class="whim"><p class="my4"><b>${esc(w.owner)}</b> <span class="muted">${esc(w.name)}</span></p><p class="my4">“${esc(w.said)}”</p><p class="my4 muted">${esc(w.goal)}${w.rank?`: you rank <b>${w.rank}</b> of ${w.of}. <span class="${w.tone}">${esc(w.mood)}</span>`:"."} Worth up to ${w.max} confidence points either way at the end of the season.</p></div>`:"";
 function ownerCard(s){
   const o=s.owner; if(!o)return "";
   const h=o.history||[]; const last=h[h.length-1];
   return `<div class="card" style="border-color:${o.fired?"var(--bad)":"var(--line)"}"><h2>Owner</h2>
     ${last?`<p>Objective: <b>${num(last.expected,1)} wins</b> · result: <b>${last.wins}-${last.losses}</b> · ${esc(last.stage)}</p>`:""}
     ${o.objective?`<p class="muted">What your owner judges (mode ${esc(MODE_LABEL[o.mode]||o.mode)}): ${esc(o.objective)}</p>`:""}
-    ${last&&last.detail?`<p class="muted">Last season: wins ${last.detail.wins>=0?"+":""}${last.detail.wins} · benefit ${last.detail.finance>=0?"+":""}${last.detail.finance} · popularity ${last.detail.popularity>=0?"+":""}${last.detail.popularity}${last.detail.rivals?` · games against a rival ${last.detail.rivals>0?"+":""}${last.detail.rivals}`:""}${last.detail.scenario?` · scenario ${last.detail.scenario>0?"+":""}${last.detail.scenario}`:""} confidence points</p>`:""}
+    ${last&&last.detail?`<p class="muted">Last season: wins ${last.detail.wins>=0?"+":""}${last.detail.wins} · benefit ${last.detail.finance>=0?"+":""}${last.detail.finance} · popularity ${last.detail.popularity>=0?"+":""}${last.detail.popularity}${last.detail.whim?` · his obsession ${last.detail.whim>0?"+":""}${last.detail.whim}`:""}${last.detail.rivals?` · games against a rival ${last.detail.rivals>0?"+":""}${last.detail.rivals}`:""}${last.detail.scenario?` · scenario ${last.detail.scenario>0?"+":""}${last.detail.scenario}`:""} confidence points</p>`:""}
+    ${whimLine(o.whim)}
     <div class="row"><span>Owner confidence: <b>${o.patience}/100</b> — ${esc(o.verdict)}</span></div>
     ${o.finance&&o.finance.profit!=null?`<p class="muted">Popularity: <b>${Math.round(o.finance.popularity)}/100</b> · Season: Revenue ${money(o.finance.revenue)} · expenses ${money(o.finance.expenses)} · <span class="${o.finance.profit>=0?"good":"bad"}">profit ${money(o.finance.profit)}</span> (the owner also judges benefit and popularity; staff budget follows revenue)</p>`:""}
     <div class="capbar" style="margin:6px 0 10px"><i style="width:${o.patience}%;background:${o.patience<35?"var(--bad)":o.patience<50?"var(--warn)":"var(--good)"}"></i></div>
@@ -134,6 +137,10 @@ async function engineCard(){
     <button class="btn ${m.prime_time?"primary":""}" aria-pressed="${m.prime_time}" onclick="setPrime(true)">On</button>
     <button class="btn ${m.prime_time?"":"primary"}" aria-pressed="${!m.prime_time}" onclick="setPrime(false)">Off</button>
     <span class="muted">Big games move to Thursday, Sunday and Monday night, and some weeks are shorter. Applies to the next season.</span></div>
+    ${[["pressroom","Press room","The same four journalists follow you for your whole career. They remember your promises, and sometimes they wait for you after a game."],["rituals","Team rituals","Rookie day, the captains\' vote, and a last walk for a veteran."],["owner_whim","The owner\'s obsession","Stars, young players, savings or a show: he wants more than wins."]].map(([k,n,t])=>`<div class="row" style="margin-top:6px"><b>${n}</b>
+    <button class="btn ${m[k]?"primary":""}" aria-pressed="${m[k]}" onclick="setLife('${k}',true)">On</button>
+    <button class="btn ${m[k]?"":"primary"}" aria-pressed="${!m[k]}" onclick="setLife('${k}',false)">Off</button>
+    <span class="muted">${t}</span></div>`).join("")}
     <div class="row" style="margin-top:6px"><b>Coach rivalries</b>
     <button class="btn ${m.rivalries?"primary":""}" aria-pressed="${m.rivalries}" onclick="setRivals(true)">On</button>
     <button class="btn ${m.rivalries?"":"primary"}" aria-pressed="${!m.rivalries}" onclick="setRivals(false)">Off</button>
@@ -149,6 +156,7 @@ async function engineCard(){
 }
 async function setPersonas(on){try{await api("/api/personas",{on});toast(on?"Reputations are back":"Reputations are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setSkills(on){try{await api("/api/special_skills",{on});toast(on?"Special skills are back":"Special skills are off");vSeason()}catch(err){toast(err.message,true)}}
+async function setLife(k,on){try{await api(`/api/${k}_set`,{on});toast(on?"On":"Off");vSeason()}catch(err){toast(err.message,true)}}
 async function setRivals(on){try{await api("/api/rivalries_set",{on});toast(on?"Rivalries are back":"Rivalries are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setPrime(on){try{await api("/api/prime_time",{on});toast(on?"Next season will have its prime-time games":"Next season will be scheduled at random");vSeason()}catch(err){toast(err.message,true)}}
 async function setCeremonies(on){try{await api("/api/ceremonies",{on});toast(on?"Farewells and honors are back":"Farewells and honors are off");vSeason()}catch(err){toast(err.message,true)}}
@@ -164,7 +172,7 @@ async function vSeason(){
 async function vSeasonBody(){
   if(S.phase==="preseason"){
     const c=await api("/api/roster_check");
-    $("#main").innerHTML=`<div class="card"><h2>Preseason ${S.year}</h2>
+    $("#main").innerHTML=momentsCard()+`<div class="card"><h2>Preseason ${S.year}</h2>
       ${c.issues.length?`<p class="bad">${c.issues.map(esc).join("<br>")}</p><button class="btn" onclick="autoFix().then(vSeason)">Auto-correct</button> <button class="btn" onclick="go('roster')">Manage Roster</button>`:`<p class="good">Your roster is valid (${c.size} players).</p>`}
       <p class="row"><button class="btn primary" ${c.issues.length?"disabled":""} onclick="startSeason()">Start the season (week by week)</button>
       <button class="btn" ${c.issues.length?"disabled":""} onclick="simSeason()">Simulate all (season + playoffs)</button></p>
@@ -190,7 +198,7 @@ async function vSeasonBody(){
         <button class="btn" onclick="simSeason()">Simulate all</button></p>
       ${(s.until||[]).length?`<p class="row g8"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted fs12">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
-      <div class="sub" data-sub="week">${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
+      <div class="sub" data-sub="week"><div id="momentsSlot">${momentsCard()}</div>${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
       <div class="sub" data-sub="league">${primeCard(s,me)}<div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
       ${await scoreboardCard()}${leadersCard(s)}</div>
       <div class="sub" data-sub="settings">${planCard(s)}<div id="engSlot"></div></div>`;
