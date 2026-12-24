@@ -65,6 +65,8 @@ class GameResult:
 
 ENGINES = ("abstract", "2d")
 RUN_PRIOR = 0.42                     # part de courses d'une attaque normale (la défense y croit tant qu'elle n'a rien vu d'autre)
+RUN_YPC_PRIOR, RUN_YPC_K, RUN_HIST_CAP, RUN_SUCCESS_POW = 4.4, 12.0, 60.0, 1.5      # menace de la course : yards par course de la ligue, poids de ce prior (en courses), plafond du film de la saison, pente
+COUNTER_FLOW_POINTS, COUNTER_WINDOW = 8.0, 6      # counter : points d'attaque quand les dernières courses sont toutes parties de l'autre côté (~2 yards), nombre de courses regardées
 PRESEASON_STARTER_QUARTERS = {1: 1, 2: 2, 3: 1}      # quarts joués par les titulaires aux matchs de présaison 1, 2 et 3 (le reste : seconde puis troisième garde)
 PRESEASON_STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
 
@@ -1040,7 +1042,7 @@ class Game(gameclock.RealClock):
     # --- course
     def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t, bonus: float = 0.0):
         pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap, self.fit.get(off_t.name), self.fit.get(def_t.name))
-        pa += bonus + self.scheme_pts[off_t.name]["off"]
+        pa += bonus + self.scheme_pts[off_t.name]["off"] + self._counter_flow(off_t.name, play)
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + front_of(dcall.front).run
         pd_ += self._look_points
@@ -1204,13 +1206,42 @@ class Game(gameclock.RealClock):
         return (SIT.points(off_t, "offense", sit, off.everyone(), off_t.oc.play_calling),
                 SIT.points(def_t, "defense", sit, dfn.everyone(), def_t.dc.gameplanning))
 
+    def _own_runs(self, off_name):
+        """Les courses de cette attaque dans le match jusqu'ici (la plus ancienne d'abord)."""
+        return [e for e in self.events if e.type == "run" and e.situation.offense == off_name and e.offense_call.get("play") in RUN_PLAYS]
+
     def _run_threat(self, off_name, def_name):
-        """Part de crédit que la défense donne à la course (1 = équipe normale : ~42 % de courses) d'après ce qu'elle a vu de cette attaque (match + scouting) : sans course, la fausse remise ne mord plus."""
+        """
+        Part de crédit que la défense donne à la course (1 = équipe normale : ~42 % de courses et ~4,4 yards par course) d'après ce qu'elle a vu de cette attaque
+        (match + scouting) : sans course, la fausse remise ne mord plus, et une course qui ne gagne rien ne fait pas peur non plus (la réussite compte autant que le nombre).
+        """
         seen = self.tend[def_name].off[off_name]
         runs = sum(n for (_, kind), n in seen.items() if kind == "run")
         total = runs + sum(n for (_, kind), n in seen.items() if kind == "pass")
         share = (RUN_PRIOR * 8 + runs) / (8 + total)
-        return max(0.1, min(1.25, share / RUN_PRIOR))
+        mine = self._own_runs(off_name)
+        n, yds = len(mine), sum(e.yards for e in mine)
+        misc = ((self._history or {}).get(off_name) or {}).get("misc") or {}
+        if misc.get("runs"):                                              # le film de la saison pèse, plafonné
+            w = min(float(misc["runs"]), RUN_HIST_CAP)
+            n, yds = n + w, yds + misc.get("run_yds", 0) * w / misc["runs"]
+        ypc = (yds + RUN_YPC_K * RUN_YPC_PRIOR) / (n + RUN_YPC_K)
+        success = R.clip((max(ypc, 0.1) / RUN_YPC_PRIOR) ** RUN_SUCCESS_POW, 0.7, 1.3)
+        return max(0.1, min(1.35, share / RUN_PRIOR * success))
+
+    def _counter_flow(self, off_name, play):
+        """
+        Points d'attaque d'un counter : il faut que la défense ait coulé d'un côté. Plus les dernières courses de l'attaque sont parties du côté opposé au counter (le leurre),
+        plus il passe ; après une série de courses du même côté que le counter, il n'y a plus de leurre. Rien tant qu'on n'a pas vu de courses.
+        """
+        if play.style != "counter" and "counter" not in play.id:
+            return 0.0
+        recent = [e for e in self._own_runs(off_name)[-COUNTER_WINDOW:] if RUN_PLAYS[e.offense_call["play"]].side in ("left", "right")]
+        if not recent:
+            return 0.0
+        opposite = sum(RUN_PLAYS[e.offense_call["play"]].side != play.side for e in recent)
+        flow = (2.0 * opposite - len(recent)) / len(recent)                 # -1 : toutes du même côté, +1 : toutes de l'autre
+        return COUNTER_FLOW_POINTS * flow * min(1.0, len(recent) / 4.0) * (1.0 if flow > 0 else 0.5)
 
     def _spatial(self, ev, res):
         """Moteur 2D : trace de l'action et position du ballon en largeur pour l'action suivante."""
