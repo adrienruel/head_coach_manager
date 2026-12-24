@@ -167,6 +167,7 @@ def _coach_of(pid, table):
 
 def tribute(person_id, year=None):
     """Tout ce que montre l'écran d'une personne : carrière, honneurs, surnom, souvenirs, ce qui suit."""
+    from Coaches import coach_legends
     from Game import personas, show
     pid = str(person_id)
     f = _load(PATH, COLS)
@@ -174,7 +175,7 @@ def tribute(person_id, year=None):
     row = f.iloc[-1].to_dict() if len(f) else {}
     table, career = _tables()
     out = {"id": pid, "kind": row.get("kind", "player"), "name": memories.nice(row.get("name") or ""), "position": row.get("position", ""), "age": int(row["age"]) if row.get("age") == row.get("age") and row.get("age") else None,
-           "team": row.get("team") if isinstance(row.get("team"), str) else "", "year": int(row["year"]) if row else year, "nickname": personas.nickname(pid), "memories": memories.of_person(pid),
+           "team": row.get("team") if isinstance(row.get("team"), str) else "", "year": int(row["year"]) if row else year, "nickname": personas.nickname(pid) or coach_legends.nickname(pid), "memories": memories.of_person(pid),
            "stints": [], "honors": "", "line": "", "since": None, "seasons": 0, "next": "", "coach": None, "mates": [], "job": None}
     if out["kind"] == "coach":
         rec = _coach_record(pid)

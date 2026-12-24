@@ -592,3 +592,6 @@ body.gdon{overflow:hidden}
 .hon-n{margin-top:auto;display:flex;gap:10px;align-items:center;justify-content:center}.hon-n span{margin-right:auto;color:var(--muted)}.hon-n .btn{min-width:110px}
 .gdhalf .hh{padding:14px 18px;text-align:center;border-top:3px solid #ffd21f}.gdhalf .hh i{display:block;font-style:normal;font-size:15px}.gdhalf .hh b{display:block;font-size:34px;line-height:1.1}.gdhalf .hh span{display:block;font-size:15px}
 @media(max-width:700px){.hon-b.two{grid-template-columns:1fr}}
+
+/* coachs emblématiques */
+.nick{font-style:normal;color:var(--warn)}.tale{max-width:420px;margin:3px 0;padding-left:8px;border-left:3px solid var(--warn)}

@@ -40,6 +40,17 @@ def _reset_roster_flags(user_team=None):
         write_flags(kept)
 
 
+def _coach_legends(user_team):
+    """Un coach emblématique peut arriver : dans une partie, si le réglage est actif. Jamais dans une ligue de départ (sauf LEGENDS=on, pour les mesurer)."""
+    from Draft import legends
+    if not user_team:
+        return os.environ.get("LEGENDS", "").lower() == "on"
+    try:
+        return legends.enabled(load_save())
+    except (OSError, ValueError):
+        return False
+
+
 def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     """Début d'intersaison : coachs, retraites, progression, nouvelles évaluations des équipes."""
     import Coaches.create_coaches as create_coaches
@@ -52,7 +63,7 @@ def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
     seen = memories.safe(farewell.before)
     progression.retire_players()
     progress("Offseason: coaching staffs...")
-    create_coaches.coaches_offseason(year, user_team=user_team, defer_hiring=defer_hiring)       # des joueurs retraités deviennent coachs
+    create_coaches.coaches_offseason(year, user_team=user_team, defer_hiring=defer_hiring, legends=_coach_legends(user_team))       # des joueurs retraités deviennent coachs
     memories.safe(farewell.after, year, user_team, seen)            # qui part : écrans d'adieu
     _snapshot_previous_evaluations()
     progress("Offseason: player progression...")

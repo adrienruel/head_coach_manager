@@ -53,7 +53,8 @@ def _roles_of(mine, coach_id):
 def _row(c, role, mine, contract=None, salary=None):
     held = [r for r in _roles_of(mine, c["coach_id"]) if r != role]
     primary, secondary = c["position"], (c["secondary position"] if isinstance(c["secondary position"], str) else "")
-    out = {"coach_id": c["coach_id"], "name": c["name"], "age": int(c["age"]), "position": primary, "secondary": secondary,
+    from Coaches import coach_legends
+    out = {"coach_id": c["coach_id"], "name": c["name"], "legend": coach_legends.public(c["coach_id"]), "age": int(c["age"]), "position": primary, "secondary": secondary,
            "scheme": c["scheme"], "rating": round(M.fit_rating(c, role, primary, secondary, held), 1), "other_roles": held,
            "former_player": bool(c.get("played_pro")), "motivation": M.MOTIVATION_LABELS.get(c.get("motivation"), "")}
     if role == "SCOUT":

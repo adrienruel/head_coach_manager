@@ -149,6 +149,7 @@ def _stakes(save, gid, home, away, week, kind, rec, info, playoff):
 
 def build(save, live):
     """Tout ce que l'habillage montrera pendant ce match (`live` : LiveMatch)."""
+    from Coaches import coach_legends
     from Game.core import teams_info
     from Game.saturday import _fmt, _record_table
     year, gid, home, away = int(save["year"]), str(live.game_id), live.game.home.name, live.game.away.name
@@ -192,7 +193,7 @@ def build(save, live):
         teams[name] = {"record": _fmt(rec[name]) if name in rec else "", "standing": _standing(name, rec, info) if name in rec else "",
                        "streak": f"{'Won' if n > 0 else 'Lost'} {abs(n)} straight" if abs(n) >= 2 and not live.playoff else "",
                        "scored": round(sum(g[0] for g in games) / len(games), 1) if games else None, "allowed": round(sum(g[1] for g in games) / len(games), 1) if games else None,
-                       "coach": {"name": personas.quoted(memories.nice(hc["name"]), (known.get(str(hc["id"])) or {}).get("nick")) if hc else "", "memory": mem[0] if mem else None},
+                       "coach": {"name": personas.quoted(memories.nice(hc["name"]), (known.get(str(hc["id"])) or {}).get("nick") or coach_legends.nickname(hc["id"])) if hc else "", "memory": mem[0] if mem else None},
                        "watch": [p.id for p in (qb + stars if qb and rank.get(qb[0].id, 99) <= QB_WATCH else stars)[:2] if p.id in players]}
     both = sorted((m for m in log if {m["team"], m["opponent"]} == {home, away}), key=lambda m: -m["intensity"])
     title = "Preseason" if pre else next((v for k, v in ROUNDS.items() if gid.startswith(k)), None) if live.playoff else f"Week {week}" if week else ""

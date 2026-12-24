@@ -420,6 +420,9 @@ def candidates(save, role, search=None, limit=40):
                         "philosophy": {p: int(c[p]) for p in M.PHILOSOPHY}})
         rows.append(row)
     rows.sort(key=lambda r: (not r["former_staff"], -r["rating"]))        # d'abord vos anciens coachs
+    from Coaches import coach_legends
+    for r in rows[:limit]:
+        r["legend"] = coach_legends.public(r["coach_id"])                  # coach emblématique : son histoire
     return {"role": role, "appeal": round(ap, 2), "players": rows[:limit]}
 
 

@@ -1,3 +1,6 @@
+/* coach emblématique (Coaches/coach_legends.py) : son surnom, son histoire, son rival ou son mentor */
+const legendChip=c=>c.legend&&c.legend.nickname?` <em class="nick">“${esc(c.legend.nickname)}”</em>`:"";
+const legendLine=c=>c.legend?`<div class="fs12 tale">${esc(c.legend.hook)}${c.legend.link?` <span class="muted">${esc(c.legend.link.kind)}: ${esc(c.legend.link.name)}.</span>`:""}</div>`:"";
 /* ---------- Staff d'entraîneurs ---------- */
 const ST={role:null,q:""};
 const ATTR_SHORT={team_chemistry:"CHE",play_calling:"PLC",gameplanning:"GPL",discipline:"DIS",teaching:"TEA",player_developpement:"DEV"};
@@ -52,8 +55,8 @@ async function vStaff(){
   const d=await api("/api/staff");
   const mk=d.market?await marketPanel():"";
   const rows=d.roles.map(r=>{const c=r.coach;return c?
-    `<tr><td><b>${esc(r.label)}</b></td><td><a>${esc(c.name)}</a>${c.former_player?` <span class="chip" title="Former league player">ex-player</span>`:""}${c.other_roles.length?` <span class="chip warn" title="Accumulates multiple positions: penalty on the lower position">+ ${c.other_roles.join(", ")}</span>`:""}
-      <div class="muted fs12">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div></td>
+    `<tr><td><b>${esc(r.label)}</b></td><td><a>${esc(c.name)}</a>${legendChip(c)}${c.former_player?` <span class="chip" title="Former league player">ex-player</span>`:""}${c.other_roles.length?` <span class="chip warn" title="Accumulates multiple positions: penalty on the lower position">+ ${c.other_roles.join(", ")}</span>`:""}
+      <div class="muted fs12">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div>${legendLine(c)}</td>
       <td class="num">${cl(c.rating)}</td><td class="fs12">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td class="num">${c.contract} yr${c.contract>1?"s":""}<div class="muted fs12">${money(c.salary)}</div></td>
       <td>${d.open?`<button class="btn danger" onclick="fireStaff('${r.role}','${esc(c.name).replace(/'/g,"")}')">Fire</button>`:""}</td></tr>`:
     `<tr><td><b>${esc(r.label)}</b></td><td colspan="4" class="warn">Open position</td><td>${d.open?`<button class="btn primary" onclick="ST.role='${r.role}';SUBS.staff='hire';vStaff()">${d.market?"Search":"Hire"}</button>`:""}</td></tr>`}).join("");
@@ -101,8 +104,8 @@ async function loadCandidates(){
       (c.willing?`<input id="yrs_${c.coach_id}" class="small" type="number" min="1" max="5" value="3"> yrs <button class="btn primary" onclick="hireStaff('${c.coach_id}')" title="Salary ${money(c.price)}">Hire (${money(c.price)})</button>`:`<span class="bad" title="${esc(c.reason)}">Refuse : ${esc(c.reason)}</span>`);
     const hint=market?`<div class="muted fs12">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation)}</b> · ${c.margin>=0?`<span class="good">standard acceptable offer</span>`:`<span class="warn">standard offer insufficient</span>`}</div>`:
       `<div class="muted fs12">Demand ${money(c.ask)} · motivation <b>${esc(c.motivation||"")}</b></div>`;
-    return `<tr><td><b>${esc(c.name)}</b>${c.former_player?` <span class="chip" title="Played in pro">ex-player</span>`:""}${c.in_staff?` <span class="chip warn">in your staff</span>`:""}${c.former_staff?` <span class="chip good" title="His contract with your team just expired: offer him an extension">your former coach</span>`:""}${c.university?` <span class="chip" title="Coach at a university: you can poach him (+10 % on his asking salary)">${esc(c.university)}</span>`:""}
-      <div class="muted fs12">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div>${hint}</td>
+    return `<tr><td><b>${esc(c.name)}</b>${legendChip(c)}${c.former_player?` <span class="chip" title="Played in pro">ex-player</span>`:""}${c.in_staff?` <span class="chip warn">in your staff</span>`:""}${c.former_staff?` <span class="chip good" title="His contract with your team just expired: offer him an extension">your former coach</span>`:""}${c.university?` <span class="chip" title="Coach at a university: you can poach him (+10 % on his asking salary)">${esc(c.university)}</span>`:""}
+      <div class="muted fs12">${c.age} yrs · ${esc(c.scheme)} · ${esc(c.position)}${c.secondary?" / "+esc(c.secondary):""}</div>${legendLine(c)}${hint}</td>
       <td class="num">${cl(c.rating)}</td><td class="fs12">${attrLine(c)}<div class="muted">${philLine(c)}</div></td><td>${action}</td></tr>`}).join("");
   $("#cands").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Candidates — ${esc(ROLE_NAMES[ST.role]||ST.role)}</h2>
     <input placeholder="Search name" value="${esc(ST.q)}" onkeydown="if(event.key==='Enter'){ST.q=this.value;loadCandidates()}">

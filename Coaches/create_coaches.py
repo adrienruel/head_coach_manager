@@ -16,7 +16,11 @@ def _random_name():
     if not _NAMES:
         _NAMES["last"] = pandas.read_csv("utils/surnames.csv", header=None)[0].tolist()
         _NAMES["first"] = pandas.read_csv("utils/firstnames.csv", header=None)[0].tolist()
-    return random.choice(_NAMES["last"]) + "  " + random.choice(_NAMES["first"])
+    from Coaches import coach_legends
+    while True:
+        name = random.choice(_NAMES["last"]) + "  " + random.choice(_NAMES["first"])
+        if name not in coach_legends.names():                             # noms réservés aux coachs emblématiques
+            return name
 
 
 def create_coach(side="OFF"):
@@ -46,8 +50,8 @@ def take_retirees(max_n, rng):
     return df.loc[chosen].to_dict("records")
 
 
-def generate_coaches(off_n, def_n, st_n, initial=False, retirees_max=0):
-    """Nouvelle classe de coachs : quelques joueurs retraités (retirees_max) puis des coachs inventés pour compléter."""
+def generate_coaches(off_n, def_n, st_n, initial=False, retirees_max=0, legend_year=None):
+    """Nouvelle classe de coachs : quelques joueurs retraités (retirees_max) puis des coachs inventés pour compléter ; `legend_year` : un coach emblématique peut en être."""
     rng = numpy.random.default_rng()
     rows = []
     wanted = {"OFF": off_n, "DEF": def_n, "ST": st_n}
@@ -58,8 +62,15 @@ def generate_coaches(off_n, def_n, st_n, initial=False, retirees_max=0):
             wanted[side] -= 1
             rows.append(coach)
     rows += [create_coach(side) for side, n in wanted.items() for _ in range(n)]
+    legend = None
+    if legend_year:
+        from Coaches import coach_legends
+        known = pandas.read_csv("Coaches/coaches.csv", usecols=["name"])["name"] if os.path.exists("Coaches/coaches.csv") else []
+        legend = coach_legends.arrive(rows, legend_year, rng, known)
     output = pandas.DataFrame(rows)
     output["coach_id"] = generate_unique_ids(len(output))
+    if legend:
+        coach_legends.register(legend[1], legend_year, output["coach_id"].iloc[legend[0]])
     if "former_player_id" not in output.columns:
         output["former_player_id"] = ""
     output["former_player_id"] = output["former_player_id"].fillna("")
@@ -387,7 +398,7 @@ def progress_coaches():
     coach_model.progress_frame(coaches, mentors, numpy.random.default_rng()).to_csv("Coaches/coaches.csv", index=False)
 
 
-def coaches_offseason(year, user_team=None, defer_hiring=False):
+def coaches_offseason(year, user_team=None, defer_hiring=False, legends=False):
     """
     Intersaison des staffs : progression, retraites, licenciements, contrats, nouvelle classe (avec d'anciens joueurs). Les postes
     vacants sont pourvus tout de suite, sauf si `defer_hiring` : c'est alors la phase « Coachs » (Game/coach_hiring.py) qui s'en charge.
@@ -401,7 +412,7 @@ def coaches_offseason(year, user_team=None, defer_hiring=False):
     coaches_firings(year, user_team)
     staff_firings(year, user_team)
     increment_year_coaches()
-    generate_coaches(60, 60, 15, retirees_max=RETIREE_COACHES_PER_YEAR)
+    generate_coaches(60, 60, 15, retirees_max=RETIREE_COACHES_PER_YEAR, legend_year=year if legends else None)
     if not defer_hiring:
         from Game import coach_hiring
         coach_hiring.run_ai_market(year)

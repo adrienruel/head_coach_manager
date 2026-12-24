@@ -96,6 +96,7 @@ def _ai_teams():
     key = _files_key()
     if _AI["key"] == key:
         return _AI["teams"]
+    from Coaches import coach_legends
     from Game import personas
     from Game.oc_career import USER_COACH_ID
     teams, clean = {}, {p for p, d in personas.load().items() if d.get("state") in ("reformed", "settled")}
@@ -105,7 +106,8 @@ def _ai_teams():
         for r in tc[tc["Position"] == "HC"].itertuples():
             if r.Coach in co.index and r.Coach != USER_COACH_ID:
                 c = co.loc[r.Coach].to_dict()
-                teams.setdefault(r.Team, set()).update(of_person(r.Coach, "hc", c, str(c.get("former_player_id")) in clean))
+                known = coach_legends.skill(r.Coach)                          # coach emblématique : la compétence de sa fiche
+                teams.setdefault(r.Team, set()).update(of_person(r.Coach, "hc", c, str(c.get("former_player_id")) in clean) if known is None else {known} - {""})
     if os.path.exists("Teams/gms.csv"):
         for g in pd.read_csv("Teams/gms.csv").to_dict("records"):
             if isinstance(g.get("Team"), str) and g["Team"]:

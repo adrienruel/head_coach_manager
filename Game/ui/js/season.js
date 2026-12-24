@@ -141,7 +141,7 @@ async function engineCard(){
     <div class="row" style="margin-top:6px"><b>Star prospects</b>
     <button class="btn ${m.legends?"primary":""}" aria-pressed="${m.legends}" onclick="setLegends(true)">On</button>
     <button class="btn ${m.legends?"":"primary"}" aria-pressed="${!m.legends}" onclick="setLegends(false)">Off</button>
-    <span class="muted">Two to five young men with a story join each draft class. Big promise, no guarantee. Applies to the next class.</span></div></div>`;
+    <span class="muted">Two to five young men with a story join each draft class, and now and then a coach with a story joins the market. Big promise, no guarantee. Applies to the next class.</span></div></div>`;
 }
 async function setPersonas(on){try{await api("/api/personas",{on});toast(on?"Reputations are back":"Reputations are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setSkills(on){try{await api("/api/special_skills",{on});toast(on?"Special skills are back":"Special skills are off");vSeason()}catch(err){toast(err.message,true)}}
