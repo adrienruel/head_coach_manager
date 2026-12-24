@@ -136,8 +136,9 @@ class T2:
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.955, 0.004, 0.14
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -2.2, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
+    READ_EDGE, READ_P_REF = 20.0, 0.62        # voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
     QB_CTX, SACK_MOB = 0.2, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
-    INT_SHARE = 0.43
+    INT_SHARE = 0.335
     INT_STRAY = 0.203                        # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur le moteur de ligue : ~0,73 par équipe et par match
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
@@ -1920,6 +1921,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                            matchups=matchups)
         res.tackler = tackler.p if tackler is not None else None
         return _finish(res, w, qb)
+    if T2.READ_EDGE:                                                  # bonne lecture : la fenêtre est plus ouverte que celle qu'il voyait ; mauvaise lecture : il lance dans une défense qu'il n'a pas vue
+        ctx = dict(ctx)
+        ctx[id(target_b.p)] = ctx.get(id(target_b.p), 0.0) + R.read_edge(read_ok, T2.READ_EDGE, T2.READ_P_REF)
     return _throw_and_catch(w, qb, target_b, qbp, depth, vb, acc_mix, pressured, ctx, flags, reads, matchups, los, boot, concept)
 
 
