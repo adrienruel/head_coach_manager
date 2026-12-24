@@ -18,8 +18,8 @@ SNUBBED = -9.0                                            # moral d'un élu dont
 
 
 def enabled(save):
-    from Game import special_skills
-    return bool(save.get("rituals", True)) and "hc" in special_skills.roles(save)
+    from Game import delegation, special_skills
+    return not delegation.is_delegated(save, "media") and bool(save.get("rituals", True)) and "hc" in special_skills.roles(save)
 
 
 def _mine(save):

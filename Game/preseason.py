@@ -179,7 +179,7 @@ def cutdown_view(save):
     info = S.roster_issues(save)
     ai = st.get("cuts") or {}
     return {"size": info["size"], "limit": S.ROSTER_LIMIT, "over": max(0, info["size"] - S.ROSTER_LIMIT), "issues": info["issues"], "ok": not info["issues"],
-            "advice": cut_advice.advice(save)["suggestions"][:12] if modes.controls_gm(save) else [], "gm_auto": not modes.controls_gm(save),
+            "advice": cut_advice.advice(save)["suggestions"][:12] if modes.controls_gm(save) else [], "gm_auto": not modes.handles(save, "roster"),
             "ai": ai}
 
 
@@ -265,7 +265,7 @@ def play_round(save, n, progress=None):
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
     pairs = _pairings(save, n)
     S._write_game_roster()                                      # les blessés ne jouent pas
-    if not modes.controls_coach(save):
+    if not modes.sets_lineup(save):
         S._reset_user_depth(save, keep=S._kept_lineup(save))    # le coach IA fait la composition de votre équipe
     ids = [f"PS{year}-{n}-{i + 1}" for i in range(len(pairs))]
     if progress:

@@ -22,6 +22,7 @@ Reste hors du calendrier (étape 4) : l'usure.
 Next ne franchit jamais un jour de match non joué : les matchs restent joués par le flux de la semaine.
 """
 import datetime as dt
+import os
 from typing import Dict, List, Optional
 
 from Game import day_plan as DP, season_calendar as CAL
@@ -259,7 +260,44 @@ def _distance(day: dt.date, games: Dict[dt.date, Dict], after: bool) -> Optional
     return min(days) if days else None
 
 
+_SESSION_ORDER = {"run_inside": 0, "pass_intermediate": 1, "run_outside": 2, "pass_short": 3, "pass_deep": 4, "protection": 5}
+_WEEK_PLAYS = {}
+
+
+def _week_plays(save):
+    """Jeux que le staff fait travailler cette semaine : la feuille de match et le focus, à défaut la base de l'attaque (playbook_learning.user_week_plays)."""
+    from FootballEngine import adapter
+    from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
+    from Game import playbook_learning as PL
+    stamp = lambda p: os.path.getmtime(p) if os.path.exists(p) else 0      # noqa: E731
+    key = (os.getcwd(), save.get("team"), save.get("year"), stamp(PL.BASE_PATH), str((save.get("gameplan") or {}).get("offense")), str(adapter.load_call_sheet(save["year"], save["team"]) if save.get("team") and save.get("year") else None))
+    if _WEEK_PLAYS.get("key") != key:
+        _WEEK_PLAYS.update(key=key, plays=[p for p in PL.user_week_plays(save) if p in RUN_PLAYS or p in PASS_CONCEPTS])
+    return _WEEK_PLAYS["plays"]
+
+
+def _real_session(save, act):
+    """
+    Une séance de jeux du staff porte sur l'attaque que l'équipe joue vraiment, cinq jeux à la fois, et la semaine en fait le tour. Sans ça, il répétait des familles entières de jeux
+    dont la plupart ne sont pas dans la base : l'équipe finissait dernière de la ligue en maîtrise de son playbook. Les équipes IA travaillent leur base chaque semaine (playbook_learning._train).
+    """
+    kind, _, family = (act or "").partition(":")
+    if kind != "package" or family not in _SESSION_ORDER:
+        return act
+    plays = _week_plays(save)
+    if len(plays) < 2:
+        return act
+    start = _SESSION_ORDER[family] * DP.MAX_PLAYS % len(plays)
+    return "plays:" + ",".join(dict.fromkeys((plays + plays)[start:start + min(DP.MAX_PLAYS, len(plays))]))
+
+
 def recommended(save, day: dt.date, games, byes=None, avg_wear: Optional[float] = None) -> Optional[Dict[str, str]]:
+    """Recommandation du staff pour ce jour (None si le jour est fixé par la NFL) ; les séances de jeux portent sur votre attaque."""
+    rec = _recommended(save, day, games, byes, avg_wear)
+    return None if rec is None else {k: _real_session(save, v) for k, v in rec.items()}
+
+
+def _recommended(save, day: dt.date, games, byes=None, avg_wear: Optional[float] = None) -> Optional[Dict[str, str]]:
     """Recommandation du staff pour ce jour (None si le jour est fixé par la NFL : match, mardi de congé, cutdown)."""
     kind = kind_of(save, day, games, byes)
     if kind in (DP.KIND_GAME, DP.KIND_OFF, DP.KIND_CUTDOWN):
@@ -496,7 +534,8 @@ def role_of(save) -> Optional[str]:
     None (l'IA)."""
     from Game import modes
     if modes.controls_coach(save):
-        return "coach"
+        from Game import delegation
+        return None if delegation.is_delegated(save, "offense_plan") and delegation.is_delegated(save, "defense_plan") else "coach"      # les deux plans confiés : le staff règle les journées
     if modes.mode_of(save) == "career" and not save.get("unemployed"):
         from Game import oc_career
         side = oc_career.side_of(save)

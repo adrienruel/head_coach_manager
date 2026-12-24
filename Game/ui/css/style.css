@@ -679,3 +679,8 @@ body.gdon{overflow:hidden}
 .treed{border:1px solid var(--line);border-radius:10px;padding:0 12px}.treed summary{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;list-style:none}.treed summary::-webkit-details-marker{display:none}.treed summary>span:nth-child(2){flex:1;min-width:0}.treed summary b{display:block}.treed[open]{padding-bottom:12px}
 @media(max-width:520px){.tmid{grid-template-columns:1fr}.treed summary{flex-wrap:wrap}}
 .tcell .feat{color:inherit;margin-top:-2px}
+/* versions du jeu (Game/ui/js/versions.js) */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:4px 30px}.vgrid h3{margin:14px 0 2px}
+.vrow{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.vrow>span:first-child{flex:1;min-width:0}.vrow b,.vrow>span:first-child .fs12{display:block}
+.vsw{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}.vsw button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;min-width:52px;cursor:pointer}.vsw button.on{background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}.vsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#verCard summary,.card summary{cursor:pointer}

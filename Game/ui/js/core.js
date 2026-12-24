@@ -91,7 +91,8 @@ async function refresh(){
 const modeOf=()=>(S.overview&&S.overview.mode)||"gm_coach";
 const MODE_LABEL={gm:"GM",coach:"Coach",gm_coach:"GM + Coach",career:"Career"};
 let CAREER=null;                       // mode Carrière : niveau, pouvoirs, réputation (/api/career)
-function tabsFor(ph){
+function tabsFor(ph){const hide=(S.overview&&S.overview.hidden_tabs)||[];return tabsAll(ph).filter(t=>!hide.includes(t))}
+function tabsAll(ph){
   if(ph==="setup")return["setup","schemes"];
   const all=["profile","roster","depth","locker","staff","resign","fa","prospects","draft","trade","playbook","customize","pbimport","season","scouting","news","honors","stats","teams"];
   if(ph==="preseason")all.unshift("preseason");
@@ -116,7 +117,10 @@ function careerReadonly(t){
   if(["locker"].includes(t)&&!has("coach_all"))return "The head coach manages the locker room (Career mode).";
   return "";
 }
-const roMessage=t=>modeOf()==="career"?careerReadonly(t):(((READONLY[modeOf()]||{})[t])||"");
+/* tâches confiées au staff (Game/versions.py) : l'écran reste consultable */
+const HANDED={depth:["depth","Your assistants set the depth chart."],resign:["contracts","Your AI GM handles the re-signings."],fa:["free_agency","Your AI GM handles free agency."],draft:["draft","Your AI GM drafts for you."]};
+function handedMessage(t){const h=HANDED[t];if(!h||!isOut(h[0])||t==="fa"&&S.phase!=="free_agency")return"";return h[1]+" Take it back in My Profile, under Game version."}
+const roMessage=t=>(modeOf()==="career"?careerReadonly(t):(((READONLY[modeOf()]||{})[t])||""))||handedMessage(t);
 function defaultTab(ph){const d=defaultTab0(ph);return tabsFor(ph).includes(d)?d:"roster"}
 function defaultTab0(ph){return {setup:"setup",coach_hiring:"staff",resign:"resign",free_agency:"fa",draft:"draft",preseason:"preseason",season:"season",season_done:"season"}[ph]||"roster"}
 /* menu latéral : les 10 écrans regroupés en 4 rubriques ; la rubrique de la phase en cours est signalée */
@@ -222,6 +226,7 @@ async function updateNextSub(){
   try{
     const wd=await api("/api/week_days"), el=$("#nextsub"); if(!el||S.phase!=="season")return;
     if(wd.bye||!wd.game){el.textContent="Bye week / playoffs";return}
+    if(S.overview.quick_week){el.textContent=`${wd.game.at_home?"vs":"at"} ${wd.game.opponent}`;return}
     const i=wd.days.findIndex(d=>d.state==="current"), nx=wd.days[i+1];
     el.textContent=nx?(nx.id==="sun"?(wd.can_coach?"Sunday: live game":"Sunday: game"):nx.label+": "+nx.role):(wd.can_coach?"Live game":"Simulate game");
   }catch(e){}
@@ -234,12 +239,14 @@ async function nextStep(){
     if(ph==="free_agency")return calNext();
     if(ph==="draft"){const d=await api("/api/draft");if(d.finished)return finishDraft();go("draft");return toast("The draft is underway: choose, or simulate the rest from the Draft screen.")}
     if(ph==="preseason"){const p=await api("/api/preseason");if(p.finished)return startSeason();
+      if(isOut("camps"))return startJob("/api/preseason_staff",{});                                            // camps confiés : tout se joue d'un coup
       if(p.live&&p.live.can&&!p.live.played){tab="preseason";renderNav();return startLive()}      // votre match de présaison se joue en direct
       return preseasonAdvance()}
     if(ph==="season"){const wd=await api("/api/week_days");
       if(!wd.bye&&wd.game){
+        if(S.overview.quick_week){tab="season";renderNav();return playOrSim()}                               // version légère : directement au match
         if(wd.day!=="sun"){await api("/api/week_advance",{});tab="season";renderNav();await vSeason();return updateNextSub()}
-        if(wd.can_coach){tab="season";renderNav();return startLive()}      // dimanche : le match se joue en direct (il n'est pas simulé)
+        if(wd.can_coach){tab="season";renderNav();return playOrSim()}      // dimanche : en direct, ou simulé par votre staff
         return simWeeks(1)}                                               // mode GM : le coach IA joue le match
       const s=await api("/api/season");return s.regular_done?simPlayoffs():simWeeks(1)}
     if(ph==="season_done")return nextYear();
@@ -261,7 +268,7 @@ let offersCheckedKey=null, offersSeenKey=null;
 const offersWindowKey=()=>{const w=S.overview&&S.overview.trade_window;return w&&w.open?`${S.year}|${S.phase}|${w.label}|${S.team}`:null};
 async function checkOffers(){
   const key=offersWindowKey();
-  if(!key||S.phase==="setup"||modeOf()==="coach"||(modeOf()==="career"&&!(CAREER&&CAREER.powers.some(p=>p.id==="gm_all")))||(S.job&&S.job.running)){if(!key){NAV_BADGE.trade=0;hideOfferAlert()}return}
+  if(!key||S.phase==="setup"||isOut("trades")||modeOf()==="coach"||(modeOf()==="career"&&!(CAREER&&CAREER.powers.some(p=>p.id==="gm_all")))||(S.job&&S.job.running)){if(!key){NAV_BADGE.trade=0;hideOfferAlert()}return}
   if(key===offersCheckedKey)return;
   offersCheckedKey=key;
   try{

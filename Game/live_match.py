@@ -811,6 +811,8 @@ def start(save, mode=None):
     os.makedirs(f"Games/{save['year']}/GameLogs", exist_ok=True)            # preseason: the folder does not exist yet
     from Game import season
     from Game import record_watch
+    if modes.controls_coach(save) and not modes.sets_lineup(save):
+        season._reset_user_depth(save)                                      # composition confiée au staff
     season._write_game_roster(record_watch.held_out(save, int(save.get("week") or 0) + 1) if save.get("phase") == "season" else ())                       # les blessés ne jouent pas
     roster.clear_cache()
     CURRENT = LiveMatch(save, game, real=mode == "3d")

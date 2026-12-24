@@ -1,23 +1,25 @@
 TODO
 ====
 
-LES 3 CHANTIERS RESTANTS (dans l'ordre, décidé le 24/12/2026)
--------------------------------------------------------------
+LES CHANTIERS RESTANTS (décidés le 24/12/2026 ; le n°2, les versions, est fait)
+------------------------------------------------------------------------------
 1. ÉQUILIBRAGE
    Le détail est plus bas (« EN COURS » et « Équilibrage restant »). À mesurer en plus, car ajouté depuis le dernier Health check :
    - surenchères de la free agency (prix payés, part des joueurs gagnés), objectifs du propriétaire (taux de réussite selon la force de l'effectif) ;
    - arbres de compétences : rythme des points, effet de chaque case sur les victoires ;
    - tête de série n°1 désormais jugée sur son vrai parcours (Game/season._team_playoff_stage) : effet sur le renvoi des head coachs IA ;
    - personnages : gems et busts, Hall of Famers par tour de draft, records par saison.
-2. VERSIONS DU JEU : HARDCORE, LIGHT, CUSTOM
-   - Hardcore : tout est à gérer, comme aujourd'hui. Light : les parties vont vite, le staff tient le reste. Custom : vous choisissez, partie par partie.
-   - Sur quoi s'appuyer : délégation (Game/delegation.py), modes de jeu (Game/modes.py), réglages On / Off (Season > Settings).
-   - À décider : ce que Light garde à la main ; si la version change aussi la difficulté (patience du propriétaire, IA des échanges) ; si on peut en changer en cours de partie.
+2. VERSIONS DU JEU : HARDCORE, LIGHT, CUSTOM. FAIT le 24/12 (Game/versions.py, tâches dans Game/delegation.py)
+   - Une version est un partage tout prêt des 17 tâches entre vous et le staff. Elle ne change ni les règles, ni la difficulté, ni les 31 autres équipes. Choix à la création, modifiable à tout moment dans My Profile.
+   - Light en GM + Coach garde : appel des jeux en attaque, prolongations, free agency, draft, échanges (LIGHT_KEEPS pour les autres modes).
+   - Correction liée : les séances de jeux réglées par le staff portent sur la vraie attaque de l'équipe (Game/day_calendar._real_session). Avant, l'attaque de l'utilisateur finissait 32e sur 32 en maîtrise.
+     À prendre en compte dans l'équilibrage : votre équipe joue mieux qu'avant quand vous laissez les journées au staff.
+   - À surveiller : difficulté ressentie en Light, tâches à ajouter ou à fusionner dans Custom.
 3. MIGRATION : UN JEU QUI TOURNE PARTOUT, ET PLUS VITE
    - But : un code qui tourne sur ordinateur, téléphone et navigateur, sans installer Python, et des saisons simulées plus vite.
    - Aujourd'hui : serveur Python, données en CSV relues sans cesse, interface JS et Three.js. Un match abstrait prend 0,11 s ; le plus long est l'intersaison (chiffres dans « EN COURS »).
    - À décider : le langage du moteur et la cible (navigateur, application, Unity). L'interface et la 3D sont déjà en JS et peuvent rester.
-   - À faire après l'équilibrage et les versions : on ne traduit pas des règles qui bougent encore. Prévoir des parties de référence, à résultats identiques à graine égale, pour vérifier la traduction.
+   - À faire après l'équilibrage : on ne traduit pas des règles qui bougent encore. Prévoir des parties de référence, à résultats identiques à graine égale, pour vérifier la traduction.
 
 EN COURS
 --------
@@ -75,7 +77,7 @@ DETTE / QUALITÉ
 
 PLUS TARD
 ---------
-- Deepen Match Engine (todo_matchengine.txt) ; samedi (revue, conférence de presse, réunion) ; éditeur de jeux / playbook ; ligue personnalisée. (La version « light » est dans le chantier 2.)
+- Deepen Match Engine (todo_matchengine.txt) ; samedi (revue, conférence de presse, réunion) ; éditeur de jeux / playbook ; ligue personnalisée.
 
 COMMANDES
 ---------

@@ -20,7 +20,7 @@ async function calNext(){
     if(cur.kind==="predraft"&&typeof PD!=="undefined"&&PD.data&&PD.ev===cur.id&&cur.ref!=="combine")await api("/api/predraft_pick",{event:cur.id,targets:PD.sel});
     const r=await api("/api/calendar_next",{});
     if(!r.played){cache={};toast("Agents are calling you back before the week ends");await refreshOverview();return go("fa")}
-    cache={};PD.ev=null;toast(r.played+" finished");await refreshOverview();
+    cache={};PD.ev=null;toast([r.played,...(r.more||[])].join(", ")+" finished");await refreshOverview();
   }catch(e){toast(e.message,true)}
 }
 

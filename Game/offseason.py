@@ -213,7 +213,7 @@ def finish_resign(save):
     salary_now = ct.drop_duplicates("Player").set_index("Player")["Offer"]
     morale = status_now.drop_duplicates("player_id").set_index("player_id")["morale"] if len(status_now) and "morale" in status_now.columns else pd.Series(dtype=float)
 
-    ai_for_user = not modes.controls_gm(save)                      # mode Coach : un GM IA re-signe vos joueurs
+    ai_for_user = not modes.handles(save, "contracts")             # mode Coach : un GM IA re-signe vos joueurs
     from Game import conduct
     char = conduct.CharacterView(save["year"], list(teams["Team"]))      # malus de caractère selon la philosophie du GM
     for ti, team in enumerate(teams["Team"]):
@@ -661,7 +661,7 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     pos = ratings.set_index("player_id")["position"]
     payroll = ct.groupby("Team")["Offer"].sum().to_dict()
     rt_pos = rt.assign(position=rt["player"].map(pos))
-    ai_for_user = not modes.controls_gm(save)
+    ai_for_user = not modes.handles(save, "free_agency")
     if not ai_for_user:
         ev = ev[ev["Team"] != save["team"]]
     ev_idx = {t: g.drop_duplicates("player_id").set_index("player_id")["Final Grade"] for t, g in ev.groupby("Team")} \
@@ -724,7 +724,7 @@ def advance_fa_week(save, calls=False):
                         "asking": _asking_for(save, fa, pid), "true_grade": float(r["grade"]), "inj_risk": float(risks.get(pid, 0.0))})
     states = _fa_team_states(save, ratings, rt, ct, ev, [p["player_id"] for p in players])
     rng = np.random.default_rng(zlib.crc32(f"fa-{save['year']}-{week}".encode()))
-    ai_for_user = not modes.controls_gm(save)
+    ai_for_user = not modes.handles(save, "free_agency")
     if calls and not ai_for_user and fa["bids"] and not _war(fa) and BW.enabled(save):
         _open_war(save, fa, players, {t: dict(st) for t, st in states.items()})
         write_save(save)

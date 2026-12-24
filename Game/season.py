@@ -68,25 +68,35 @@ def enforce_cap(save, team_index, max_releases=25):
     return released
 
 
+def _active_table(save):
+    """Effectifs complets, sans vos joueurs sur la liste des blessés ou à l'entraînement : un poste où ils manquent doit être complété."""
+    import Rosters.rosters_functions as rf
+    rf.create_full_table()
+    out = {p for p, f in load_flags().items() if f in roster_flags.FLAGS}
+    full = pd.read_csv("Rosters/full_roster.csv")
+    hidden = (full["Team"] == save["team"]) & full["player"].isin(out)
+    if hidden.any():
+        full[~hidden].to_csv("Rosters/full_roster.csv", index=False)
+
+
 def auto_fix_roster(save):
     """
     Complète les postes manquants avec les meilleurs agents libres, coupe jusqu'à 53 joueurs et ramène la masse salariale sous le plafond.
     Les coupes pour le plafond peuvent vider un poste et les remplaçants coûtent un minimum : on recommence jusqu'à 6 fois.
     """
     import Rosters.rosters_functions as rf
-    rf.create_full_table()
+    _active_table(save)
     rf.fill_roster(save["team"])
-    _rt = pd.read_csv("Rosters/roster_table.csv")
-    mine_ids = set(_rt[_rt["team"] == save["team_index"]]["player"])
-    flagged = sum(1 for p, f in load_flags().items() if f in roster_flags.FLAGS and p in mine_ids)         # seulement vos joueurs IR / PS
-    if roster_issues(save)["size"] > ROSTER_LIMIT:
-        rf.roster_cuts(ROSTER_LIMIT + flagged, save["team"])     # les joueurs sur l'IR / à l'entraînement ne comptent pas dans les 53
     for _ in range(6):
+        if roster_issues(save)["size"] > ROSTER_LIMIT:
+            rf.create_full_table()
+            rf.roster_cuts(ROSTER_LIMIT, save["team"], {p for p, f in load_flags().items() if f in roster_flags.FLAGS})      # les joueurs sur l'IR / à l'entraînement ne comptent pas dans les 53
         enforce_cap(save, save["team_index"])
-        rf.create_full_table()
+        _active_table(save)
         rf.fill_roster(save["team"])                           # les coupes pour le plafond peuvent avoir vidé un poste
         if not roster_issues(save)["issues"]:
             break
+    rf.create_full_table()
 
 
 def ai_cutdown(save, progress=None):
@@ -240,7 +250,7 @@ def _set_owner_objective(save):
 
 
 def start_season(save, progress):
-    if not modes.controls_gm(save):
+    if not modes.handles(save, "roster"):
         auto_fix_roster(save)                         # mode Coach : le GM IA met l'effectif en règle
     issues = roster_issues(save)["issues"]
     if issues:
@@ -424,7 +434,7 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     flags = load_flags()                                   # les joueurs guéris quittent la liste des blessés
     hurt = status.set_index("player_id")["injured_weeks"].to_dict()
     ai_hurt = [{"player_id": p["player_id"], "team": p["team_name"], "injured_weeks": hurt.get(p["player_id"], 0), "grade": p["grade"]}
-               for _, p in players[players["team_name"] != save["team"]].iterrows() if hurt.get(p["player_id"], 0) >= roster_flags.IR_MIN_WEEKS]
+               for _, p in (players if modes.controls_gm(save) and not modes.handles(save, "roster") else players[players["team_name"] != save["team"]]).iterrows() if hurt.get(p["player_id"], 0) >= roster_flags.IR_MIN_WEEKS]
     new_ir = roster_flags.ai_ir_candidates(ai_hurt, flags)
     if new_ir:
         flags.update({p: "IR" for p in new_ir})              # les équipes IA utilisent aussi la liste des blessés
@@ -438,6 +448,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     if cut:
         players = players[~players["player_id"].isin(cut)]            # un joueur coupé ne peut plus prolonger ni être débauché
     _ai_replace_cuts(save, events, rng)
+    if not playoffs and save.get("team") and modes.controls_gm(save) and not modes.handles(save, "roster") and roster_issues(save)["issues"]:
+        auto_fix_roster(save)                                      # effectif confié au GM IA : un poste vidé par les blessures est complété
     from Game import chemistry, memories, rivalries
     stakes = memories.safe(rivalries.stakes, save, rows)                 # contre un rival, le résultat pèse plus lourd sur le moral
     for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids, boost, rested, stakes):      # moral, cohésion d'équipe, capitaines
@@ -543,7 +555,7 @@ def _ai_poach(save, players, rng):
 
 def _ai_extensions(save, players, status, rng):
     """Chaque semaine, des joueurs d'équipes IA en dernière année (qui ne refusent pas) prolongent à leur prix du moment."""
-    ai = players if not modes.controls_gm(save) else players[players["team_name"] != save["team"]]     # mode Coach : un GM IA prolonge aussi les vôtres
+    ai = players if not modes.handles(save, "contracts") else players[players["team_name"] != save["team"]]     # mode Coach : un GM IA prolonge aussi les vôtres
     chosen = PS.ai_extension_candidates(ai, status, rng)
     if chosen:
         from Game import conduct
@@ -606,7 +618,7 @@ def _rest_plan(save, year, week, last_week, sched, results):
     starters = players[players["starter"]]
     status = load_status()
     wear = dict(zip(status["player_id"], status["wear"].fillna(0.0))) if "wear" in status.columns else {}
-    mine = [save["team"]] if save.get("team") and modes.controls_coach(save) else []      # le joueur compose lui-même son équipe
+    mine = [save["team"]] if save.get("team") and modes.sets_lineup(save) else []      # le joueur compose lui-même son équipe
     aggressiveness = {}
     try:
         from Game import coach_hiring, coaching
@@ -629,7 +641,7 @@ def _dead_season_plan(save, year, week, sched, results):
     from FootballEngine import roster as R
     info = teams_info()
     dead = dead_season.dead_teams(results, sched, dict(zip(info["Team"], info["Conference"])), week)
-    mine = [save["team"]] if save.get("team") and modes.controls_coach(save) else []      # le joueur compose lui-même son équipe
+    mine = [save["team"]] if save.get("team") and modes.sets_lineup(save) else []      # le joueur compose lui-même son équipe
     dead = {t: k for t, k in dead.items() if t not in mine}
     known = set(save.get("dead_teams") or [])
     if set(dead) - known:                                       # nouvelles équipes mortes : leur préférence de composition passe aux jeunes
@@ -656,7 +668,7 @@ def sim_weeks(save, weeks, progress):
     from Game import deadline_day
     deadline_day.finish(save)                         # on quitte la fenêtre : les derniers échanges de la deadline tombent maintenant
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
-    if not modes.controls_coach(save):
+    if not modes.sets_lineup(save):
         _reset_user_depth(save, keep=_kept_lineup(save))      # mode GM : le coach IA fait la composition
     sched = _schedule(year)
     last_week = int(sched["Week"].max())

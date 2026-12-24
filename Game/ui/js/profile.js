@@ -31,6 +31,7 @@ async function vProfile(){
       <p class="muted mb0">You improve with experience: your salary pays points at the end of the regular season and after the playoffs, and your goals add more. A better contract means faster progress. The higher the skill, the more a point costs.</p></div>
     ${has?`<div class="grid2">${sheet("coach","🧢 Coach",a=>ATTR_LONG[a]||a,a=>ATTR_DOES[a]||"")}${sheet("gm","💼 GM",a=>GM_LONG[a].split(":")[0],a=>{const t=GM_LONG[a].split(": ")[1];return t[0].toUpperCase()+t.slice(1)})}</div>`:`<div class="card muted">You did not create a character in this game, so there is nothing to improve here.</div>`}
     ${await treeCard()}
+    ${await versionCard()}
     ${log?`<div class="card"><h2>Your points</h2><table class="scores">${log}</table></div>`:""}`;
 }
 async function spendPoint(sheet,attribute){

@@ -139,7 +139,9 @@ for _k, _d in SCENES.items():
 
 
 def enabled(save):
-    from Game import modes
+    from Game import delegation, modes
+    if delegation.is_delegated(save, "media"):                                   # vos adjoints parlent à la presse (Game/versions.py)
+        return False
     return bool(save.get("pressroom", True)) and bool(save.get("team")) and not save.get("unemployed") and (modes.runs_week(save) or modes.controls_gm(save))
 
 
