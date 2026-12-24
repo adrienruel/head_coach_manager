@@ -255,9 +255,9 @@ def _receivers(off_slots: Sequence[Slot]) -> List[Slot]:
 
 
 def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence[Slot], los: float, ball_y: float,
-                      press: bool = False) -> Tuple[List[Slot], Dict[int, Job]]:
+                      press: bool = False, matchups: Optional[Dict[str, str]] = None) -> Tuple[List[Slot], Dict[int, Job]]:
     """Alignement et missions de la couverture ; un front du joueur qui place ses corners et ses safeties impose leurs cases (la mission, elle, reste celle de la couverture)."""
-    out, jobs = _defense_alignment(dfn, coverage, rushers, off_slots, los, ball_y, press)
+    out, jobs = _defense_alignment(dfn, coverage, rushers, off_slots, los, ball_y, press, matchups)
     custom = CUSTOM_FRONT_SPOTS.get(getattr(dfn, "front", None))
     for group in ("CB", "S"):
         theirs = sorted(((dx, dy) for g, dx, dy in custom or () if g == group), key=lambda p: -p[1])
@@ -268,14 +268,29 @@ def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence
     return out, jobs
 
 
+def pinned_receivers(matchups: Optional[Dict[str, str]], dfn, recv: Sequence[Slot]) -> Dict[int, Slot]:
+    """Qui couvre qui, choisi par le joueur (identifiant du corner -> identifiant du receveur) : {id(corner): case du receveur} pour ceux qui sont sur le terrain, un receveur par corner."""
+    if not matchups:
+        return {}
+    by_id = {str(r.player.id): r for r in recv}
+    out, taken = {}, set()
+    for p in dfn.cb:
+        rid = matchups.get(str(p.id))
+        if rid is not None and rid in by_id and rid not in taken:
+            out[id(p)] = by_id[rid]
+            taken.add(rid)
+    return out
+
+
 def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence[Slot], los: float, ball_y: float,
-                       press: bool = False) -> Tuple[List[Slot], Dict[int, Job]]:
+                       press: bool = False, matchups: Optional[Dict[str, str]] = None) -> Tuple[List[Slot], Dict[int, Job]]:
     """
     Alignement de la défense (resolve.DefUnit) et mission de chaque joueur (dict id(player) -> Job) : rush pour la ligne et les blitzeurs,
     homme suivi pour les couvertures individuelles, landmark pour les zones. Les blitzeurs gardent leur alignement (pas de déguisement).
     """
     rush_ids = {id(p) for p in rushers}
     out: List[Slot] = []
+    flip = -1.0 if strength_side(off_slots, ball_y) > 0 else 1.0       # les alignements sont dessinés avec le côté fort de l'attaque à droite : il est à gauche, linebackers et défenseurs passent de ce côté (la ligne ne bouge pas)
     n = len(dfn.dl)
     for i, p in enumerate(dfn.dl):
         ys = front_ys(getattr(dfn, "front", None), "dl_y", n, DL_Y.get(n, DL_Y[4]))
@@ -286,7 +301,7 @@ def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequenc
         ys = front_ys(getattr(dfn, "front", None), "lb_y", nl, LB_Y.get(nl, LB_Y[3]))
         edge = nl == 4 and i in (0, 3)
         dx = FRONT_GEOM.get(getattr(dfn, "front", None), {}).get("lb_dx", 0.0)
-        out.append(Slot(p, LB_LABELS.get(nl, LB_LABELS[3])[i], "LB", max(los + 1.5, los + (2.0 if edge else 4.5) + dx), ball_y + ys[min(i, len(ys) - 1)], 0))
+        out.append(Slot(p, LB_LABELS.get(nl, LB_LABELS[3])[i], "LB", max(los + 1.5, los + (2.0 if edge else 4.5) + dx), ball_y + flip * ys[min(i, len(ys) - 1)], 0))
     custom = CUSTOM_FRONT_SPOTS.get(getattr(dfn, "front", None))
     if custom:                                                  # front du joueur : ses positions, telles quelles
         for group in ("DL", "LB"):
@@ -299,21 +314,26 @@ def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequenc
     wrs = [s for s in recv if s.group == "WR"]
     mine = CUSTOM_COVERAGE_DEFS.get(coverage)
     two_high = coverage in TWO_HIGH or bool(mine) and sum(1 for r in mine["players"] if r["who"][0] == "s" and (r["job"].startswith("read_in") or CC.ZONES.get(r["job"], ("", 0))[1] >= 14)) >= 2
-    # corners : sur les receveurs extérieurs puis les slots
+    # corners : sur les receveurs extérieurs puis les slots ; un corner dont le joueur a désigné le receveur le suit où qu'il soit (slot, extérieur, tight end, back)
+    pinned = pinned_receivers(matchups, dfn, recv) if coverage in ("cover_1", "man", "two_man") else {}
+    free_wrs = [w for w in wrs if all(w is not t for t in pinned.values())]
+    nxt = 0
     for i, p in enumerate(dfn.cb):
-        if i < len(wrs):
-            w = wrs[i]
+        w = pinned.get(id(p))
+        if w is None and nxt < len(free_wrs):
+            w, nxt = free_wrs[nxt], nxt + 1
+        if w is not None:
             depth = 1.0 if press else (6.5 if coverage == "cover_3" else 5.0 if coverage == "cover_2" else 6.0)
             out.append(Slot(p, f"CB{i + 1}", "CB", los + depth, w.y + (0.0 if press else -0.8 * w.side), 0))
         else:
-            out.append(Slot(p, f"CB{i + 1}", "CB", los + 5.0, ball_y + (6.0 if i % 2 else -6.0), 0))
+            out.append(Slot(p, f"CB{i + 1}", "CB", los + 5.0, ball_y + flip * (6.0 if i % 2 else -6.0), 0))
     for i, p in enumerate(dfn.s):
         if two_high:
-            out.append(Slot(p, ("FS", "SS")[i % 2] if i < 2 else f"S{i + 1}", "S", los + 12.0, ball_y + (9.0 if i == 0 else -9.0), 0))
+            out.append(Slot(p, ("FS", "SS")[i % 2] if i < 2 else f"S{i + 1}", "S", los + 12.0, ball_y + flip * (9.0 if i == 0 else -9.0), 0))
         elif coverage == "man":
-            out.append(Slot(p, "FS" if i == 0 else "SS", "S", los + 7.5, ball_y + (5.0 if i == 0 else -5.0), 0))
+            out.append(Slot(p, "FS" if i == 0 else "SS", "S", los + 7.5, ball_y + flip * (5.0 if i == 0 else -5.0), 0))
         else:                                                    # un seul safety profond, le second dans la boîte côté TE
-            out.append(Slot(p, "FS" if i == 0 else "SS", "S", los + (13.0 if i == 0 else 7.0), ball_y + (0.0 if i == 0 else -4.0), 0))
+            out.append(Slot(p, "FS" if i == 0 else "SS", "S", los + (13.0 if i == 0 else 7.0), ball_y + flip * (0.0 if i == 0 else -4.0), 0))
     jobs: Dict[int, Job] = {id(s.player): Job("rush") for s in out if id(s.player) in rush_ids}
     cover = [s for s in out if id(s.player) not in rush_ids]
     if mine:
@@ -321,7 +341,7 @@ def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequenc
         return out, jobs
     family = "man" if coverage in ("cover_1", "man", "two_man") else "zone"
     if family == "man":
-        _man_jobs(coverage, cover, recv, jobs, los, ball_y)
+        _man_jobs(coverage, cover, recv, jobs, los, ball_y, pinned)
         if press:                                                # en press, le défenseur se colle à son receveur
             for s in cover:
                 j = jobs.get(id(s.player))
@@ -342,9 +362,14 @@ def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequenc
     return out, jobs
 
 
-def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y):
+def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y, pinned: Optional[Dict[int, Slot]] = None):
     pool = list(cover)
     deep = []
+    for s in [s for s in pool if pinned and id(s.player) in pinned]:      # qui couvre qui : choisi par le joueur, avant toute affectation automatique
+        target = pinned[id(s.player)]
+        pool.remove(s)
+        recv = [r for r in recv if r is not target]
+        jobs[id(s.player)] = Job("man", target.player)
     if coverage in ("cover_1", "two_man"):
         safeties = [s for s in pool if s.group == "S"] or [s for s in pool if s.group == "CB"][-1:]
         n_deep = 1 if coverage == "cover_1" else 2

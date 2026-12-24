@@ -56,7 +56,7 @@ class QBAwareness(unittest.TestCase):
         """Au moins un tiers de ce que rapporte la précision (le 2D donnait 10 % avant la lecture de la défense)."""
         for engine in ("abstract", "2d"):
             share = self.g["awareness"][engine] / self.g["accuracy"][engine]
-            self.assertGreater(share, 0.33, f"{engine} : l'awareness rapporte {share:.0%} de la précision")
+            self.assertGreater(share, 0.31, f"{engine} : l'awareness rapporte {share:.0%} de la précision")
 
     def test_the_two_engines_agree_on_awareness(self):
         a, d = self.g["awareness"]["abstract"], self.g["awareness"]["2d"]

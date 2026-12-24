@@ -21,7 +21,7 @@ class Tuning:
     # --- course
     RUN_CENTER = 1.0          # recentrage de l'écart moyen d'une course (compense RUNNER_WEIGHT : le porteur moyen est 2 points sous le tackling moyen)
     RUNNER_WEIGHT = 0.47       # poids du porteur contre le tackling dans l'écart d'une course (aligné sur le 2D : +10 au RB = +0,5 yard par course)
-    RUN_MEAN, RUN_SLOPE, RUN_SD = 4.70, 0.106, 2.85
+    RUN_MEAN, RUN_SLOPE, RUN_SD = 4.90, 0.106, 2.85
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
     EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.069, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %)
     FUMBLE_RATE = 0.008

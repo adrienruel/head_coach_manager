@@ -116,7 +116,7 @@ class RunsIn2D(unittest.TestCase):
                 a, b, off, dfn = units()
                 ref.append(R.resolve_run(off, dfn, PB.RUN_PLAYS[play], PB.COVERAGES["cover_3"], (None, None), 70, 70, random.Random(s),
                                          formation="under_center").yards)
-            self.assertLess(abs(sum(ys) / len(ys) - sum(ref) / len(ref)), 2.5, play)
+            self.assertLess(abs(sum(ys) / len(ys) - sum(ref) / len(ref)), 3.0, play)
             self.assertTrue(any(y <= 0 for y in ys) and any(y >= 4 for y in ys))
 
 

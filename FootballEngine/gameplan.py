@@ -29,10 +29,11 @@ class Plan:
     double_rushers: Tuple[str, ...] = ()                         # attaque : rushers adverses (id) que l'on aide à bloquer (double team), MAX_DOUBLE au plus
     double_receivers: Tuple[str, ...] = ()                       # défense : receveurs adverses (id) que l'on double (bracket), MAX_DOUBLE au plus
     auto: bool = False                                           # plan choisi par le staff IA : il peut le revoir à la mi-temps
+    matchups: Tuple[Tuple[str, str], ...] = ()                   # défense en man : (corner, receveur adverse) ; ce corner le suit où qu'il se place, MAX_MATCHUPS au plus
 
     def to_dict(self):
         return {"offense": list(self.offense), "defense": list(self.defense), "weights": dict(self.weights),
-                "double_rushers": list(self.double_rushers), "double_receivers": list(self.double_receivers)}
+                "double_rushers": list(self.double_rushers), "double_receivers": list(self.double_receivers), "matchups": [list(m) for m in self.matchups]}
 
     def w(self, focus: str) -> float:
         return self.weights.get(focus, 1.0)
@@ -58,6 +59,7 @@ def validate(offense, defense):
     return off, dfn
 
 
+MAX_MATCHUPS = 3              # corners dont le joueur désigne le receveur en man to man
 MAX_DOUBLE = 2                # joueurs adverses que l'on peut désigner par côté (double team contre un rusher, bracket sur un receveur)
 
 
@@ -461,7 +463,7 @@ def ai_plan(team, opponent_report: Optional[dict] = None, opponent=None, history
     off, dfn, weights = week_focus(chosen["offense"], chosen["defense"], _training(chosen, quals["offense"], quals["defense"]))
     dr, dv = _ai_doubles(team, opponent, quals["offense"], quals["defense"], unit_profile(team), opp_prof or {})
     plan = make_plan(off, dfn, team.oc.play_calling, team.dc.gameplanning, weights, dr, dv)
-    return Plan(plan.offense, plan.defense, plan.quality_off, plan.quality_def, plan.weights, plan.double_rushers, plan.double_receivers, True)
+    return Plan(plan.offense, plan.defense, plan.quality_off, plan.quality_def, plan.weights, plan.double_rushers, plan.double_receivers, True, plan.matchups)
 
 
 def _score_bias(diff: int) -> Dict[str, Dict[str, float]]:
@@ -484,4 +486,4 @@ def ai_replan(team, opponent, old: Plan, live: Dict[str, float], diff: int, hist
     off, dfn = tuple(chosen["offense"]), tuple(chosen["defense"])
     weights = {f: old.weights.get(f, BASE_WEIGHT) for f in off + dfn}
     plan = make_plan(off, dfn, team.oc.play_calling, team.dc.gameplanning, weights, old.double_rushers, old.double_receivers)
-    return Plan(plan.offense, plan.defense, plan.quality_off, plan.quality_def, plan.weights, plan.double_rushers, plan.double_receivers, True)
+    return Plan(plan.offense, plan.defense, plan.quality_off, plan.quality_def, plan.weights, plan.double_rushers, plan.double_receivers, True, old.matchups)

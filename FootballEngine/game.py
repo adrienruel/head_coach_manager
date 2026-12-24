@@ -479,6 +479,10 @@ class Game(gameclock.RealClock):
             call, dcall, audible = self._auto_audibles(off_t, def_t, off, call, dcall, audible, human=self._has_presnap(off_t.name) and not self._qb_decides(off_t.name))
         if self.real and self._human(def_t.name) and not self._hold(def_t.name, "defense", lambda: self._look_of(off_t, def_t, call, formation, off, dfn, dcall)):
             return None
+        if call.strength is None and not call.custom and self.engine == "2d" and call.kind in ("run", "pass"):
+            picked = self._strength_for(call, off, dfn)                  # le staff décide du côté fort quand l'appel n'en impose pas
+            if picked:
+                call = dataclasses.replace(call, strength=picked)
         built = None
         if call.custom:
             from FootballEngine import custom_play
@@ -751,7 +755,8 @@ class Game(gameclock.RealClock):
             return call, None
         from FootballEngine import plays2d
         look = plays2d.presnap_look(off, dfn, formation, dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y,
-                                    call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength)
+                                    call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength,
+                                    matchups=self._matchups_of(self.other(team)))
         new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, strength=call.strength), look, self)
         if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
             return call, None
@@ -977,7 +982,8 @@ class Game(gameclock.RealClock):
         """Plan de la 2e mi-temps choisi par le joueur : les focus conservés gardent le poids de l'entraînement, les nouveaux repartent à 1,0."""
         off, dfn = GP.validate(choice.get("offense"), choice.get("defense"))
         weights = {f: (old.weights.get(f, GP.BASE_WEIGHT) if old else GP.BASE_WEIGHT) for f in off + dfn}
-        return GP.make_plan(off, dfn, sheet.oc.play_calling, sheet.dc.gameplanning, weights, choice.get("double_rushers") or (), choice.get("double_receivers") or ())
+        plan = GP.make_plan(off, dfn, sheet.oc.play_calling, sheet.dc.gameplanning, weights, choice.get("double_rushers") or (), choice.get("double_receivers") or ())
+        return dataclasses.replace(plan, matchups=old.matchups) if old else plan                        # qui couvre qui reste choisi à la mi-temps
 
     def double_targets(self, name):
         """Adversaires que `name` peut choisir de doubler : (rushers pour son attaque, receveurs pour sa défense), les plus dangereux d'abord."""
@@ -992,6 +998,31 @@ class Game(gameclock.RealClock):
         plan = self.plans.get(name) or GP.make_plan((), (), sheet.oc.play_calling, sheet.dc.gameplanning)
         new = {k: tuple(v)[:GP.MAX_DOUBLE] for k, v in (("double_rushers", rushers), ("double_receivers", receivers)) if v is not None}
         self._set_plan(name, dataclasses.replace(plan, **new))
+
+    def matchup_choices(self, name):
+        """(corners de `name`, receveurs adverses) que le joueur peut apparier en man to man : les corners du plus fort au plus faible, les receveurs les plus dangereux d'abord."""
+        corners = sorted(self.teams[name].players.get("CB", [])[:4], key=lambda p: -sum(p.a.get(a, 0.0) for a in ("man_coverage", "speed", "agility")))
+        return corners, self.double_targets(name)[1]
+
+    def set_matchups(self, name, pairs):
+        """Qui couvre qui en man to man : [(corner, receveur adverse)] choisis parmi `matchup_choices`, un receveur par corner ; la liste remplace la précédente et reste jusqu'à nouvel ordre."""
+        corners, receivers = self.matchup_choices(name)
+        ok_c, ok_r = {str(p.id) for p in corners}, {str(p.id) for p in receivers}
+        clean, seen_c, seen_r = [], set(), set()
+        for d, r in pairs:
+            d, r = str(d), str(r)
+            if d in ok_c and r in ok_r and d not in seen_c and r not in seen_r and len(clean) < GP.MAX_MATCHUPS:
+                clean.append((d, r))
+                seen_c.add(d)
+                seen_r.add(r)
+        sheet = self.teams[name]
+        plan = self.plans.get(name) or GP.make_plan((), (), sheet.oc.play_calling, sheet.dc.gameplanning)
+        self._set_plan(name, dataclasses.replace(plan, matchups=tuple(clean)))
+
+    def _matchups_of(self, def_name):
+        """Qui couvre qui pour la défense `def_name` : {corner: receveur} (vide : le moteur apparie)."""
+        plan = self.plans.get(def_name)
+        return dict(plan.matchups) if plan and plan.matchups else None
 
     def _halftime_report(self, name, plan, suggested, live):
         """Tout ce que l'écran des ajustements de la mi-temps affiche : score, 1re mi-temps de chaque équipe, habitudes de l'adversaire, plan actuel et conseil du staff."""
@@ -1056,7 +1087,7 @@ class Game(gameclock.RealClock):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), blitz_of(dcall.blitz), los=self.yard, ball_y=self.ball_y,
                              record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"],
-                             spots=self._layout.get("spots"), strength=ev.offense_call.get("strength"))
+                             spots=self._layout.get("spots"), strength=ev.offense_call.get("strength"), matchups=self._matchups_of(def_t.name))
         else:
             if ev.offense_call.get("motion"):
                 pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
@@ -1116,7 +1147,7 @@ class Game(gameclock.RealClock):
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
                               down=self.down, to_go=self.dist,
                               workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]},
-                              motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"], hot=self._show["adjust"], strength=ev.offense_call.get("strength"),
+                              motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"], hot=self._show["adjust"], strength=ev.offense_call.get("strength"), matchups=self._matchups_of(def_t.name),
                               rpo=call.kind == "pass" and ev.offense_call.get("play") in RUN_PLAYS, **self._layout, **doubles)
         else:
             if ev.offense_call.get("motion"):
@@ -1207,6 +1238,40 @@ class Game(gameclock.RealClock):
             return 0.0, 0.0
         return (SIT.points(off_t, "offense", sit, off.everyone(), off_t.oc.play_calling),
                 SIT.points(def_t, "defense", sit, dfn.everyone(), def_t.dc.gameplanning))
+
+    def _strength_for(self, call, off, dfn) -> Optional[str]:
+        """
+        Côté fort que choisit le staff : « left » / « right », ou None (milieu du terrain, rien ne le désigne).
+        Passe : le côté ouvert (le plus large du terrain) : plus de place pour les routes, les receveurs en surnombre y sont.
+        Course : le côté du jeu (plus de blockers là où il va), sauf un counter, un reverse ou un jeu truqué qui part à l'opposé ; un jeu au centre va du côté où la ligne a le meilleur duel.
+        Les duels : chaque côté, tackle et guard contre la moitié de ligne défensive en face (la ligne ne change pas de côté : c'est l'attaque qui s'adapte).
+        """
+        wide = "right" if self.ball_y > GEO.MID + 1.0 else "left" if self.ball_y < GEO.MID - 1.0 else None
+        play = RUN_PLAYS.get(call.play) if call.kind == "run" else None
+        if play is None:
+            return wide
+        if play.side in ("left", "right"):
+            away = play.style == "counter" or "counter" in play.id or play.trick or play.id.startswith("reverse")
+            return ("left" if play.side == "right" else "right") if away else play.side
+        edge = self._side_duels(off, dfn, play)
+        if abs(edge["left"] - edge["right"]) >= 1.0:
+            return max(edge, key=edge.get)
+        return wide
+
+    @staticmethod
+    def _side_duels(off, dfn, play) -> Dict[str, float]:
+        """Avantage moyen des bloqueurs de chaque côté (gauche : y croissants) sur les défenseurs de la ligne qui leur font face, comme les paires de la course."""
+        inside = play.gap == "inside"
+        block = (lambda p: p.mix(run_block_strength=.55, run_block_footwork=.45)) if inside else (lambda p: p.mix(run_block_footwork=.6, run_block_strength=.4))      # noqa: E731
+        shed = (lambda p: p.mix(block_shedding=.5, strength=.3, tackle=.2)) if inside else (lambda p: p.mix(block_shedding=.4, tackle=.25, speed=.35))             # noqa: E731
+        n = len(dfn.dl)
+        half = max(1, n // 2)
+        sides = {"left": (off.ol[0:2], dfn.dl[n - half:]), "right": (off.ol[3:5], dfn.dl[:half])}
+        out = {}
+        for side, (blockers, front) in sides.items():
+            pairs = [(b, front[i % len(front)]) for i, b in enumerate(blockers)] if front else []
+            out[side] = sum(block(b) - shed(d) for b, d in pairs) / len(pairs) if pairs else 0.0
+        return out
 
     def _own_runs(self, off_name):
         """Les courses de cette attaque dans le match jusqu'ici (la plus ancienne d'abord)."""
@@ -1365,7 +1430,7 @@ class Game(gameclock.RealClock):
     def _look_of(self, off_t, def_t, call, formation, off, dfn, dcall) -> dict:
         from FootballEngine import plays2d
         return plays2d.presnap_look(off, dfn, formation, dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y, call.motion, self._motion_key(),
-                                    def_t.dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength)
+                                    def_t.dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength, matchups=self._matchups_of(def_t.name))
 
     def _recalled(self, team: str) -> bool:
         """Le contrôleur vient-il de prendre un temps mort alors que les appels étaient faits ? (lu une seule fois)"""
