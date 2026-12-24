@@ -1,5 +1,6 @@
 import MatchEngine.match_engine as match_engine
 import ast
+import contextlib
 import os
 import time
 
@@ -227,6 +228,9 @@ def compute_playoffs_seeding(year):
 # PLAYOFFS
 # ========================================
 
+MATCH_POOL = {"pool": None, "workers": None}          # réglé par Game/season.sim_playoffs : processus de match déjà ouverts, ou nombre à ouvrir
+
+
 def play_wildcard_round(year, parallel=True, max_workers=None):
     """
     Simule le Wild Card round
@@ -254,7 +258,7 @@ def play_wildcard_round(year, parallel=True, max_workers=None):
         # Version parallélisée
         print(f"\n🏈 Wild Card Round - {len(wildcard_matches)} games")
         
-        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+        with contextlib.nullcontext(MATCH_POOL["pool"]) if MATCH_POOL["pool"] is not None else ProcessPoolExecutor(max_workers=max_workers or MATCH_POOL["workers"]) as executor:
             futures = {
                 executor.submit(
                     _simulate_single_game,

@@ -93,9 +93,10 @@ def play_season(year, progress=print):
         season._init_season_status(save)
         save.update(phase="season", week=0)
         core.write_save(save)
-        while not save.get("regular_done"):                  # un appel s'arrête avant la deadline des échanges, le suivant finit
-            season.sim_weeks(save, "regular", progress)
-        season.sim_playoffs(save, progress)
+        with season.shared_match_pool():
+            while not save.get("regular_done"):              # un appel s'arrête avant la deadline des échanges, le suivant finit
+                season.sim_weeks(save, "regular", progress)
+            season.sim_playoffs(save, progress)
         core.write_save(save)
     return save
 

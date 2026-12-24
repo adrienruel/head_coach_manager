@@ -6,6 +6,7 @@ Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce 
 import json
 import os
 import zlib
+from contextlib import contextmanager
 import numpy as np
 import pandas as pd
 from Game import career, economy
@@ -287,6 +288,34 @@ def match_workers():
 
 
 MAX_WORKERS = match_workers()
+_SHARED = {"pool": None}
+
+
+@contextmanager
+def shared_match_pool():
+    """Garde les mêmes processus de match pendant tout le bloc (saison simulée d'un trait) : sous Windows, en démarrer une dizaine prend plusieurs secondes."""
+    from concurrent.futures import ProcessPoolExecutor
+    if _SHARED["pool"] is not None:
+        yield _SHARED["pool"]
+        return
+    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        _SHARED["pool"] = pool
+        try:
+            yield pool
+        finally:
+            _SHARED["pool"] = None
+
+
+@contextmanager
+def match_pool():
+    """Les processus partagés s'il y en a, sinon un groupe fermé à la sortie."""
+    from concurrent.futures import ProcessPoolExecutor
+    if _SHARED["pool"] is not None:
+        yield _SHARED["pool"]
+        return
+    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        yield pool
+
 
 def _schedule(year):
     return pd.read_csv(f"Games/{year}/schedule.csv").sort_values(["Week", "GameId"]).reset_index(drop=True)
@@ -348,7 +377,12 @@ def _collect_week_stats(save, week, game_ids, persist=True):
     week_stats["week"] = week
     if persist:
         existing = season_stats(year)
-        (pd.concat([existing, week_stats], ignore_index=True) if existing is not None else week_stats).to_csv(_stats_path(year), index=False)
+        if existing is None:
+            week_stats.to_csv(_stats_path(year), index=False)
+        elif list(existing.columns) == list(week_stats.columns) and list(existing.dtypes) == list(week_stats.dtypes):          # mêmes colonnes, mêmes types : on ajoute les lignes sans réécrire toute la saison
+            week_stats.to_csv(_stats_path(year), mode="a", header=False, index=False)
+        else:
+            pd.concat([existing, week_stats], ignore_index=True).to_csv(_stats_path(year), index=False)
     return week_stats
 
 
@@ -668,7 +702,7 @@ def _dead_season_plan(save, year, week, sched, results):
 
 def sim_weeks(save, weeks, progress):
     """Simule `weeks` semaines (ou 'regular' = jusqu'à la fin de la saison régulière). Calcule classement et seeding à la fin."""
-    from concurrent.futures import ProcessPoolExecutor, as_completed
+    from concurrent.futures import as_completed
     import Games.play_season as ps
     from FootballEngine import knowledge
     if save.get("phase") != "season":
@@ -686,7 +720,7 @@ def sim_weeks(save, weeks, progress):
         raise ValueError("The regular season is over: simulate the playoffs.")
     target, stopped = trade_windows.sim_target(done_week, weeks, last_week)
     results = pd.read_csv(f"Games/{year}/season_results.csv")
-    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:           # un seul groupe de processus pour toutes les semaines : démarrer ~16 processus (import de pandas...) à chaque semaine coûtait cher
+    with match_pool() as pool:           # un seul groupe de processus pour toutes les semaines : démarrer ~16 processus (import de pandas...) à chaque semaine coûtait cher
         for week in range(done_week + 1, target + 1):
             progress(f"Week {week}/{last_week}...")
             games = sched[sched["Week"] == week]
@@ -808,6 +842,7 @@ def sim_playoffs(save, progress, one_round=False):
         if key == "wildcard" and save.get("team") and _team_playoff_seed(year, save["team"]):
             memories.safe(skill_tree.on_playoffs, save)                          # January Voice : le vestiaire se lève avec vous
         _write_game_roster(set())                        # les blessés et suspendus ne jouent pas (la liste ne bougeait plus depuis la fin de la saison régulière)
+        ps.MATCH_POOL.update(pool=_SHARED["pool"], workers=min(MAX_WORKERS, len(games)))
         rounds[key](year)
         rows = pd.read_csv(f"Games/{year}/{results[key]}.csv")
         _after_week(save, last_week + day_calendar.PLAYOFF_OFFSETS[key], rows, [gid for _, _, gid in games], (), playoffs=True)      # blessures, usure, moral : comme une semaine de saison

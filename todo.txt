@@ -27,7 +27,7 @@ LES CHANTIERS RESTANTS (décidés le 24/12/2026 ; le n°2, les versions, est fai
 EN COURS
 --------
 - Cycle de 25 saisons relancé le 21/12 avec les correctifs audibles / salaires initiaux / rôles IA / tags de situation (log Game/reports/cycle25c.log) ; à comparer à l'ancien rapport : payroll_ratio 2026 ~0,86 (pas 0,23), guards manquants, écart de yards des audibles >= -0,5, taux des situations, parité.
-  Accélération faite le 24/12 (résultats identiques, comparés fichier par fichier sur trois années) : saison 242 s -> 79 s (training camps compris), intersaison 46 s -> 24 s, match abstrait 205 ms -> 111 ms (mesures sur 2 coeurs). Tests : Tests/test_speed.py.
+  Accélération faite le 24/12 (résultats identiques, comparés fichier par fichier sur trois années) : saison 242 s -> ~70 s (training camps compris), intersaison 46 s -> ~20 s, match abstrait 205 ms -> 111 ms (mesures sur 2 coeurs). Le temps qui reste est réparti sur des dizaines de petites étapes : pour aller nettement plus vite, plusieurs ligues en parallèle ou la migration. Tests : Tests/test_speed.py.
   Plusieurs ligues en même temps : python -m Game.league_health 8 --from-preset --leagues=4 (rapport commun dans Game/reports/leagues/leagues.txt, compter environ 1 Go de mémoire par ligue).
   Les saisons simulées font maintenant leurs training camps (Game/headless.play_season), comme une vraie partie : les mesures ne sont plus comparables aux anciennes. Avec les camps, 58,9 % de passes réussies au lieu de 61,1 %.
   Points par équipe qui montent d'année en année (~25 en 2026, ~28 en 2028), avec ou sans camps : à surveiller pendant l'équilibrage.

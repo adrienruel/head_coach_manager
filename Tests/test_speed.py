@@ -18,6 +18,7 @@ from FootballEngine import assignments, gamelog, knowledge, roster  # noqa: E402
 from FootballEngine.events import PlayEvent, _plain  # noqa: E402
 from Game import fastcsv  # noqa: E402
 import Rosters.rosters_functions as rf  # noqa: E402
+from Players.players_progression import compute_grades  # noqa: E402
 from Teams import engine_fit, scouting  # noqa: E402
 
 
@@ -130,6 +131,59 @@ class SameResults(unittest.TestCase):
                 self.assertEqual(written, [])
         self.assertEqual(len(written), 1)
         self.assertFalse(rf._HELD["on"])
+
+    def test_csv_with_commas_and_unchanged_columns(self):
+        """Deuxième écriture d'une grande table : les colonnes inchangées ressortent telles quelles, celle qui a changé est à jour."""
+        df = pd.DataFrame({"name": ["Smith, Jr", "Doe"] * 150, "x": np.linspace(0, 1, 300), "n": range(300)})
+        with tempfile.TemporaryDirectory() as folder:
+            fast, slow = os.path.join(folder, "fast.csv"), os.path.join(folder, "slow.csv")
+            for change in (0, 7):
+                df["n"] += change
+                fastcsv._write_fast(df, fast)
+                fastcsv._original_to_csv(df, slow, index=False)
+                with open(fast, "rb") as a, open(slow, "rb") as b:
+                    self.assertEqual(a.read(), b.read())
+
+    def test_columns_chosen_by_a_function(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "t.csv")
+            pd.DataFrame({"a": [1, 2], "b": ["x", None], "c": [0.5, 1.5]}).to_csv(path, index=False)
+            os.utime(path, (1, 1))                                                                      # assez ancien pour passer par le cache
+            wanted = lambda c: c in ("c", "a")                                                           # noqa: E731
+            pd.testing.assert_frame_equal(fastcsv.read_csv(path, usecols=wanted), fastcsv._original_read_csv(path, usecols=wanted))
+
+    def test_match_processes_read_only_their_players(self):
+        rng = np.random.default_rng(2)
+        levels = {(f"P_{i}", f"play{j}"): float(rng.uniform(0, 100)) for i in range(120) for j in range(5)}
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "m.csv")
+            knowledge.write_mastery(levels, {}, path)
+            whole, key = knowledge.load_mastery(path), knowledge.written_mastery(path)
+            try:
+                knowledge._MASTERY["key"] = None
+                knowledge.trust_mastery(key)
+                found = knowledge.load_mastery(path)
+                self.assertIsInstance(found, knowledge._SortedFile)
+                for p in whole:
+                    self.assertEqual(found.get(p), whole[p])
+                self.assertEqual(found.get("P_", "none"), "none")
+                with open(path, "a", encoding="utf-8") as f:                                           # fichier changé depuis : plus de raccourci
+                    f.write("A_1,play0,50.0,\n")
+                self.assertNotIsInstance(knowledge.load_mastery(path), knowledge._SortedFile)
+                self.assertIsNone(knowledge.written_mastery(path))
+            finally:
+                knowledge.trust_mastery(None)
+
+    def test_grades_have_the_same_last_digit_as_pandas(self):
+        """Un seul chiffre d'écart à la fin peut inverser deux joueurs à égalité."""
+        rng = np.random.default_rng(4)
+        for n, hole in ((1, False), (40, False), (40, True)):
+            df = pd.DataFrame({f"c{i}": rng.uniform(1, 99, n) if i % 2 else rng.integers(1, 99, n) for i in range(13)}).assign(position="QB")
+            if hole:
+                df.loc[3, "c1"] = np.nan
+            w = pd.Series(rng.uniform(1, 9, 13), index=[f"c{i}" for i in range(13)])
+            expected = (df[list(w.index)] * w).sum(axis=1) / w.sum()
+            self.assertEqual(compute_grades(df, {"QB": w}).tolist(), expected.tolist())
 
 
 if __name__ == "__main__":
