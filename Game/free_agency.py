@@ -91,6 +91,32 @@ def team_valuation(market, team_grade, true_grade, threshold, count, minimum, st
     return float(value) if value >= MIN_SALARY else None
 
 
+def team_offers(p, teams, week, rng, user_team=None, signed=None):
+    """Offres des équipes IA pour un joueur cette semaine : [{team, real (salaire), max (valeur pour le joueur), credit, years, guarantee, tiebreak}]."""
+    limit = WEEKLY_SIGNING_LIMIT[min(week, len(WEEKLY_SIGNING_LIMIT)) - 1]
+    signed = signed or {}
+    pid, pos = p["player_id"], p["position"]
+    offers = []
+    for team, st in teams.items():
+        if team == user_team or signed.get(team, 0) >= limit or st["size"] >= AI_ROSTER_LIMIT:
+            continue
+        g = st["grades"].get(pid)
+        if g is None or rng.random() > min(1.0, (STAR_ATTENTION if p["market"] >= STAR_MARKET else ATTENTION) * (1.0 + 0.5 * st.get("spend", 0.0))):
+            continue
+        bid = team_valuation(p["market"], g, p["true_grade"], st["thresholds"].get(pos, -1e9),
+                             st["counts"].get(pos, 0), st["minimum"].get(pos, 0), st["starters"].get(pos, 1), rng, st.get("spend", 0.0))
+        if bid is not None:                                # risque de blessure, risque de comportement et rapport qualité / prix (Game/signing.py)
+            bid *= SG.bid_factor(p.get("inj_risk", 0.0), st.get("behavior", {}).get(pid, 0.0), p["market"], p["asking"])
+        if bid is None or bid < MIN_SALARY or bid > st["cap_room"] - st.get("reserve", 0):
+            continue
+        risk = p.get("inj_risk", 0.0)
+        g = GU.offer_pct(p["age"], p["market"], MIN_SALARY, risk, st.get("gm"))                 # garantie et durée selon le GM et le risque de blessure
+        years = GU.offer_years(contract_years(p["age"], rng), p["age"], p["market"], MIN_SALARY, st.get("gm"), risk)
+        credit = GU.credit(g, years, p["age"], risk)
+        offers.append({"team": team, "real": bid, "max": bid * credit, "credit": credit, "years": years, "guarantee": g, "tiebreak": rng.random()})
+    return offers
+
+
 def resolve_week(players, teams, user_bids, week, rng, user_team=None):
     """
     Résout une semaine d'enchères.
@@ -98,32 +124,19 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
     teams     : {équipe: {"cap_room", "size", "counts": {poste: n}, "thresholds": {poste: note}, "grades": {pid: note},
                            "minimum": {poste: n}, "starters": {poste: n}, "reserve": $ à garder pour compléter l'effectif}}
                 (modifié en place : cap_room, size, counts)
-    user_bids : {player_id: {"max": salaire max, "years": n}} (offres de l'utilisateur, déjà validées côté cap)
+    user_bids : {player_id: {"max": salaire max, "years": n}} (offres de l'utilisateur, déjà validées côté cap ; "firm" : surenchère, payée telle quelle)
+    Un joueur qui a "rivals" (et "standing") a déjà eu ses surenchères : ses offres IA sont celles-là.
     Retourne {"signings": [...], "asking": {pid: nouvelle prétention}, "user": {pid: {...résultat}}}.
     """
     limit = WEEKLY_SIGNING_LIMIT[min(week, len(WEEKLY_SIGNING_LIMIT)) - 1]
     signed_this_week = {t: 0 for t in teams}
     signings, new_asking, user_results = [], {}, {}
-    for p in sorted(players, key=lambda x: -x["market"]):
+    for p in sorted(players, key=lambda x: (x.get("rivals") is None, -x["market"])):
         pid, pos = p["player_id"], p["position"]
-        offers = []
-        for team, st in teams.items():
-            if team == user_team or signed_this_week[team] >= limit or st["size"] >= AI_ROSTER_LIMIT:
-                continue
-            g = st["grades"].get(pid)
-            if g is None or rng.random() > min(1.0, (STAR_ATTENTION if p["market"] >= STAR_MARKET else ATTENTION) * (1.0 + 0.5 * st.get("spend", 0.0))):
-                continue
-            bid = team_valuation(p["market"], g, p["true_grade"], st["thresholds"].get(pos, -1e9),
-                                 st["counts"].get(pos, 0), st["minimum"].get(pos, 0), st["starters"].get(pos, 1), rng, st.get("spend", 0.0))
-            if bid is not None:                                # risque de blessure, risque de comportement et rapport qualité / prix (Game/signing.py)
-                bid *= SG.bid_factor(p.get("inj_risk", 0.0), st.get("behavior", {}).get(pid, 0.0), p["market"], p["asking"])
-            if bid is None or bid < MIN_SALARY or bid > st["cap_room"] - st.get("reserve", 0):
-                continue
-            risk = p.get("inj_risk", 0.0)
-            g = GU.offer_pct(p["age"], p["market"], MIN_SALARY, risk, st.get("gm"))                 # garantie et durée selon le GM et le risque de blessure
-            years = GU.offer_years(contract_years(p["age"], rng), p["age"], p["market"], MIN_SALARY, st.get("gm"), risk)
-            credit = GU.credit(g, years, p["age"], risk)
-            offers.append({"team": team, "real": bid, "max": bid * credit, "credit": credit, "years": years, "guarantee": g, "tiebreak": rng.random()})
+        if p.get("rivals") is not None:                       # surenchères déjà jouées (Game/bidding_war.py) : les rivales sont connues, il leur faut encore la place
+            offers = [dict(o) for o in p["rivals"] if signed_this_week[o["team"]] < limit and o["real"] <= teams[o["team"]]["cap_room"] - teams[o["team"]].get("reserve", 0)]
+        else:
+            offers = team_offers(p, teams, week, rng, user_team, signed_this_week)
         mine = user_bids.get(pid)
         if mine is not None:
             risk = p.get("inj_risk", 0.0)
@@ -140,17 +153,23 @@ def resolve_week(players, teams, user_bids, week, rng, user_team=None):
         winner = valid[0]
         runner = valid[1]["max"] if len(valid) > 1 else 0.0
         price = max(p["asking"], runner * (1 + OUTBID_INCREMENT))
+        shown = p.get("standing")                                            # offre annoncée pendant les surenchères : elle tient
+        if shown and shown["team"] == winner["team"]:
+            price = max(price, shown["value"])
         price = float(min(winner["max"], round(price, -3)))                  # en valeur pour le joueur (garantie et durée comprises)
         price = float(max(MIN_SALARY, round(price / winner["credit"], -3)))   # salaire annuel réel
+        if winner["team"] == user_team and mine.get("firm"):
+            price = float(max(MIN_SALARY, round(mine["max"], -3)))            # une surenchère est ferme : vous payez ce que vous avez annoncé
         if winner["team"] != user_team:
             st = teams[winner["team"]]
-            price = float(max(p["asking"] * 0.95, round(price * st.get("neg_factor", 1.0), -3)))   # un bon négociateur signe sous le prix
+            if not shown:
+                price = float(max(p["asking"] * 0.95, round(price * st.get("neg_factor", 1.0), -3)))   # un bon négociateur signe sous le prix
             st["cap_room"] -= price
             st["size"] += 1
             st["counts"][pos] = st["counts"].get(pos, 0) + 1
             signed_this_week[winner["team"]] += 1
         signings.append({"player_id": pid, "team": winner["team"], "salary": price, "years": winner["years"], "guarantee": winner["guarantee"], "credit": winner["credit"],
-                         "bids": len(valid), "runner_up": runner})
+                         "bids": max(len(valid), p.get("war_bids", 0)), "runner_up": runner})
         if mine is not None:
             user_results[pid] = ({"won": True, "price": price, "bids": len(valid)} if winner["team"] == user_team else
                                  {"won": False, "reason": f"The {winner['team']} made a better offer."})

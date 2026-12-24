@@ -69,26 +69,26 @@ async function vFA(){
   const d=await api(`/api/fa?pos=${pos}&q=${encodeURIComponent(q)}`), rows=d.players;
   const last=d.last;
   await calLoad();
-  const calCur=!fill?calCurrent():null;
-  $("#main").innerHTML=(!fill?calStrip():"")+(S.phase==="preseason"?udfaCard():"")+`<div class="card"><div class="row"><h2 class="m0">${inSeason?"Free agents (in season, roster limited to 53)":fill?"Roster fill — remaining free agents":`Free agency — ${d.over?"period ended":`week ${d.week}/${d.weeks}`}`}</h2>
+  const calCur=!fill?calCurrent():null, calls=d.calls;
+  $("#main").innerHTML=(!fill?(calls?faCallsCard(calls):"")+calStrip():"")+(S.phase==="preseason"?udfaCard():"")+`<div class="card"><div class="row"><h2 class="m0">${inSeason?"Free agents (in season, roster limited to 53)":fill?"Roster fill — remaining free agents":`Free agency — ${d.over?"period ended":`week ${d.week}/${d.weeks}`}`}</h2>
     <select onchange="cache.fapos=this.value;vFA()"><option value="">All positions</option>${POS.map(p=>`<option ${p===pos?"selected":""}>${p}</option>`).join("")}</select>
     <input placeholder="Search name" value="${esc(q)}" onkeydown="if(event.key==='Enter'){cache.faq=this.value;vFA()}">
     <span class="row ml-auto">
       ${d.over||fill?"":`<button class="btn primary" onclick="calNext()">${calCur?"Complete: "+esc(calCur.label)+" ▶":"Next week →"}</button><button class="btn" onclick="faToEnd()" title="Play through the remaining schedule until the draft">Simulate through the draft</button>`}
       ${fill&&!inSeason?`<button class="btn" onclick="fillRound()" title="Each AI team signs at most one player">AI team round</button><button class="btn" onclick="go('roster')">Roster</button><button class="btn primary" onclick="go('season')">Advance to Season →</button>`:`<button class="btn ${d.over?"primary":""}" onclick="finishFA()">Finish → draft</button>`}</span></div>
     ${fill?`<p class="muted"><b>Roster fill.</b> The draft is over: build your roster however you want. Remaining free agents sign directly at their price (no bidding): with each of your signings, each AI team can also sign one. You need a maximum of 53 players at kickoff, at least the minimum at each position, and a payroll under the salary cap; the AI teams will complete theirs at the start of the season.</p>`:""}
-    <p class="muted">Every player demands a minimum price, often above their value. Place a <b>max offer</b> : at the end of the week, he signs with the highest offer that meets his minimum, and the winner pays the minimum or the 2nd offer + 2% (never more than his maximum). No signing is immediate: you will know at the end of the week if the player signed with you or elsewhere. If no one meets his price, he lowers his asking price for the following week. "Sign" concludes immediately at the asking price.</p>
+    ${fill?"":`<p class="muted">Every player demands a minimum price, often above his value. Place a <b>max offer</b>: at the end of the week he signs with the best offer that meets his price, and the winner pays that price or the 2nd offer + 2%, never more than his max. <b>If another team is ahead of you, his agent calls you before the week ends</b>: you see the offer to beat and you can raise up to 3 times. You can also try an offer under his price: if nobody meets it, he may take it or name a new price.</p>`}
     <p class="muted">Pending offers: <b>${d.pending}</b> · maximum amount reserved: <b>${money(d.reserved)}</b></p></div>
-    ${last?`<div class="card"><h2>Week ${last.week}: results</h2>
+    ${last&&!calls?`<div class="card"><h2>Week ${last.week}: results</h2>
       <p class="muted">${last.signings.length} signing(s) · ${last.lowered} Player(s) without offers have lowered their price · ${last.remaining} still up for grabs</p>
-      ${last.user.length?last.user.map(u=>`<p class="${u.won?"good":"bad"}">${u.won?"✓":"✗"} ${esc(u.name)} — ${u.won?"signed for "+money(u.price):esc(u.reason)}</p>`).join(""):""}
+      ${last.user.length?last.user.map(u=>`<p class="${u.won?"good":u.walked?"muted":"bad"}">${u.won?"✓":"✗"} ${esc(u.name)} — ${u.won?"signed for "+money(u.price):esc(u.reason)}</p>`).join(""):""}
       <table class="scores">${last.signings.slice(0,14).map(x=>`<tr ${x.mine?'style="font-weight:700"':""}><td>${esc(x.name)}</td><td>${posTag(x.position)}</td><td>${esc(x.team)}</td><td class="num">${money(x.salary)}</td><td class="num">${x.years} yr${x.years>1?"s":""}</td><td class="muted num">${x.bids} offer${x.bids>1?"s":""}</td></tr>`).join("")}</table></div>`:""}
     <div class="card">${table([
      {h:"Player",k:"name",f:nameLink},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},
      {h:"Grade",k:"my_grade",num:1,f:r=>grL(r,"my_grade")},{h:"Pot.",k:"my_potential",num:1,f:r=>grL(r,"my_potential")},
      {h:"Market",k:"market",num:1,f:r=>money(r.market)},
      {h:"Demand",k:"asking",num:1,f:r=>money(r.asking)+(r.initial>r.asking+1000?` <span class="good" title="He lowered his asking price (initial ${money(r.initial)})">↓${Math.round((1-r.asking/r.initial)*100)}%</span>`:"")},
-     {h:"Your offer",f:r=>faActions(r,d.over)}],rows,"fa")}</div>`;
+     {h:"Your offer",f:r=>calls?(r.bid?`<span class="muted">${money(r.bid)} · agents on the phone</span>`:""):faActions(r,d.over)}],rows,"fa")}</div>`;
 }
 function faActions(r,over){
   const sal=r.bid?r.bid/1e6:(r.asking/1e6);
@@ -103,7 +103,7 @@ const gInput=(id,v)=>`<input id="${id}" class="small" type="number" min="0" max=
 const guarInput=id=>{const el=$("#"+id);return el&&el.value!==""?{guarantee:parseFloat(el.value)/100}:{}};
 async function bidFA(id){
   try{const r=await api("/api/fa_bid",{player_id:id,...faInputs(id)});
-    if(r.accepted){toast("Offer recorded");await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
+    if(r.accepted){toast(r.low?"Offer recorded, under his price: his agent calls you if nobody meets it":"Offer recorded");await refreshOverview()}else toast(r.reason,true)}catch(e){toast(e.message,true)}
 }
 async function cancelBid(id){try{await api("/api/fa_cancel",{player_id:id});toast("Offer Withdrawn");vFA()}catch(e){toast(e.message,true)}}
 async function signFA(id){

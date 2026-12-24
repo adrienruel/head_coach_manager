@@ -77,7 +77,7 @@ const TOURS={
   fa:{tab:"fa",name:"Free agency",steps:[
     {find:()=>tutH("Free agen")||tutH("Roster fill"),title:"Free agency",text:"Free agency runs week by week. Every player demands a minimum price, often above his value, and nothing is signed instantly: you learn at the end of the week whether he chose you."},
     {find:()=>tutTH("Demand"),title:"Demand",text:"The minimum he accepts. A green arrow means he lowered it because nobody met it."},
-    {find:()=>tutTH("Your offer"),title:"Your offer",text:"Place a max offer with salary per year, years and guaranteed share. At the end of the week he signs with the highest offer that meets his minimum. The winner pays the minimum or the second offer plus 2%, never more than his max."},
+    {find:()=>tutTH("Your offer"),title:"Your offer",text:"Place a max offer with salary per year, years and guaranteed share. At the end of the week he signs with the highest offer that meets his minimum. The winner pays the minimum or the second offer plus 2%, never more than his max. If another team is ahead of you, his agent calls you before the week ends and you can raise."},
     {find:()=>tutP("Pending offers"),title:"Pending offers",text:"Your active offers and the maximum amount reserved for them. Keep an eye on it against your cap space."},
     {find:()=>tutB("calNext"),title:"Moving on",text:"Next week resolves all offers. Finish → draft ends free agency. In the preseason, remaining free agents sign directly at their price."}]},
   resign:{tab:"resign",name:"Re-signings",steps:[

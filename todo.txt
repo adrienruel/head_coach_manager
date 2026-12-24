@@ -78,6 +78,8 @@ FAIT (résumé)
 - Équilibrage : poids des postes dans les moteurs, salaires liés à l'importance et à la durabilité, RB plus fragiles, effet des coachs compressé ; rotation des coachs ; échanges IA validés ;
   rôles OL (C / OT / G à ~20 / 40 / 40 à tous les niveaux de note, plus de guards « restes ») ; 40 yards du Combine selon le poids.
 - Hall of Fame (Game/hall_of_fame.py) : éligibilité 5 ans, score par poste (OL / DL surtout All-Pro / Pro Bowl), élection annuelle, All-Pro et Pro Bowl par conférence aux effectifs réels ; remis à zéro à chaque health check.
+- Free agency : surenchères (Game/bidding_war.py, 24/12/2026) : avant la fin de la semaine, l'agent rappelle si une autre équipe est devant (3 surenchères fermes, limite des rivales cachée) ou si votre offre sous son prix est seule ;
+  mesuré sur 120 joueurs x 6 tirages : surenchère minimale gagnée 1 fois sur 3, +4 % 2 fois sur 3, +15 % presque toujours. Sans effet quand l'IA joue la semaine (simulation, Health check).
 - Contrats garantis : un % par contrat (Game/guarantees.py), négociation salaire / garantie / durée, philosophie du GM, risque de blessure, qualité du contrat dans les échanges ; jauge de patience des négociations de re-signature et de prolongation (Game/resign_negotiation.py).
 - Propriétaires IA : patience du head coach et du GM de chaque équipe (Game/ai_owner.py), malus d'attente de playoffs.
 - Carrière / rôles : création du personnage pour tous les modes, points de progression (Game/career_points.py), marché de l'emploi, GM adjoint, tableau de délégation (Game/delegation.py).

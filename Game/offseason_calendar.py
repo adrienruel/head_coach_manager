@@ -74,8 +74,11 @@ def assert_current(save, kind):
         raise ValueError(f"Current calendar step: {step[1]}. Use \"Next\" to play.")
 
 
-def play_current(save):
-    """Joue l'étape en cours (hors re-signatures et draft, qui sont des tâches longues gérées par le serveur). Retourne le libellé joué."""
+def play_current(save, calls=False):
+    """
+    Joue l'étape en cours (hors re-signatures et draft, qui sont des tâches longues gérées par le serveur). Retourne le libellé joué.
+    calls=True : vous jouez vous-même ; une semaine de free agency s'arrête si des agents vous rappellent (Game/bidding_war.py) et rend None.
+    """
     from Game import offseason
     cur = current_index(save)
     if cur is None:
@@ -84,7 +87,10 @@ def play_current(save):
     if kind == "predraft":
         predraft.next_stage(save)
     elif kind == "fa_week":
-        offseason.advance_fa_week(save)
+        if not calls:
+            offseason.advance_fa_week(save)
+        elif offseason.advance_fa_week(save, calls=True).get("calls"):
+            return None
     else:
         raise ValueError(f"\"{label}\" is played by its own button.")
     return label

@@ -656,3 +656,9 @@ body.gdon{overflow:hidden}
 .bc.gold.sm b{font-size:25px}.bc.gold.sm strong{font-size:18px}.bc.gold.sm img{width:84px;height:84px}.bc .bw em.ch{color:#14182a;background:#ffd21f;padding:2px 7px;border-radius:3px;font-weight:700;margin-top:4px}
 .gdrec{list-style:none;margin:6px 0 12px;padding:0}.gdrec li{padding:6px 10px;margin-bottom:4px;border-radius:4px;background:var(--chip)}.gdrec li.done{background:#ffd21f;color:#14182a}.gdrec li.done .muted{color:#4a3c08}
 @media(max-width:640px){.bc.wide.gold,.gd.ask .bc.wide.gold{bottom:66px}.bcn{right:6px;top:106px;font-size:12.5px;gap:7px;padding-right:8px}.bcn b{font-size:13px;padding:5px 8px}.bcn strong{font-size:20px}.bcn small{font-size:11px}.bc.gold b{font-size:21px}.bc.gold strong{font-size:16px}.bc.gold img{width:72px;height:72px}}
+/* surenchères de la free agency (Game/ui/js/fa_calls.js) */
+.fac{border-color:var(--accent)}
+.faccase{border-top:1px solid var(--line);padding:10px 0 6px}
+.faccase.out,.faccase.lost{opacity:.65}
+.facline{gap:6px;flex-wrap:wrap}
+.facline input{width:84px}.facline input.small{width:58px}
