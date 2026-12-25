@@ -101,8 +101,8 @@ def _gap(kind: str, play: str, scen: str, ref: dict) -> list:
             part = [t.get(f"pass_play.{num}", 0) / max(1, t.get(f"pass_play.{den}", 0)) for t in (m, ref)]
             out.append((1.0 if scen == "base" else 0.4) * (part[0] - part[1]) / scale)
     elif scen == "base":
-        out.append(0.5 * (m["run_play.10p"] / m["run_play.n"] - ref.get("run_play.10p", 0) / ref["run_play.n"]) / 0.03)
-        out.append(0.5 * (m["run_play.20p"] / m["run_play.n"] - ref.get("run_play.20p", 0) / ref["run_play.n"]) / 0.012)       # les longues courses font les touchdowns : leur part compte aussi
+        out.append(1.5 * (m["run_play.10p"] / m["run_play.n"] - ref.get("run_play.10p", 0) / ref["run_play.n"]) / 0.03)
+        out.append(1.0 * (m["run_play.20p"] / m["run_play.n"] - ref.get("run_play.20p", 0) / ref["run_play.n"]) / 0.012)       # les longues courses font les touchdowns : leur part compte aussi
     return out
 
 

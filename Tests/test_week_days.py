@@ -78,7 +78,8 @@ class CallSheet(unittest.TestCase):
     def test_engine_follows_the_sheet(self):
         sheet = callsheet.validate_sheet({"1st": [{"personnel": "11", "kind": "run", "play": "inside_center"}]})
         res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=5, controllers={"Patriots": callsheet.SheetController(sheet)})
-        firsts = [e for e in res.events if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots" and e.situation.down == 1]
+        firsts = [e for e in res.events if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots" and e.situation.down == 1
+                  and not (e.situation.quarter == 4 and e.situation.clock <= 150)]                 # mené en fin de match, le coordinateur passe outre la feuille
         self.assertGreater(len(firsts), 10)
         self.assertGreater(sum(e.offense_call.get("play") == "inside_center" for e in (x for x in firsts)) / len(firsts), 0.9)
 

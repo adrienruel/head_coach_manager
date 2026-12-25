@@ -32,7 +32,7 @@ class Tuning:
     PICKED_UP_VALUE = 100.0            # RB / TE restés bloquer (blitz_beater)
     DEPTH_TIME = {"short": 0.7, "intermediate": 1.38, "deep": 1.65}
     SACK_BASE, SACK_SLOPE = 0.22, 0.002    # chance qu'une pression devienne un sack : la pente sur l'avantage du rusher est faible, sinon les vedettes les concentrent
-    AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM, AWAY_MAX = 0.015, 0.008, 0.002, 8.0, 0.35       # jeter le ballon sous pression : de base, par point d'awareness au-dessus de 75, par point d'avantage du rusher au-dessus de AWAY_FROM, plafond
+    AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM, AWAY_MAX = 0.015, 0.005, 0.002, 8.0, 0.35       # jeter le ballon sous pression : de base, par point d'awareness au-dessus de 75, par point d'avantage du rusher au-dessus de AWAY_FROM, plafond
     BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
     SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
     # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
@@ -41,8 +41,8 @@ class Tuning:
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
     SCRAMBLE_BASE = 0.33       # le QB sort de la poche quand la pression arrive et que le sack ne se fait pas : ~5 % des dropbacks (le 2D : 4 à 7 %)
     QB_LEVERAGE = 2.25
-    SAFE_MIN, SAFE_AWAY = -3.5, 0.04
-    NO_TARGET_AWAY = 0.22       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,35 : ~7 % des lâchers de balle, NFL ~3-4 %)
+    SAFE_MIN, SAFE_AWAY = -6.0, 0.04
+    NO_TARGET_AWAY = 0.08       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,22 : 9,8 % des tentatives, contre 7 % dans le 2D et 3 à 4 % en NFL)
     # --- passe
     COMP_BASE = {"short": 0.85, "intermediate": 0.855, "deep": 0.505}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0051, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
@@ -74,6 +74,8 @@ class Tuning:
     YAC_OPEN, YAC_OPEN_MAX = 0.0765, 12.0        # ... mais de plus en plus pour les yards après réception : une couverture battue, c'est un long gain
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.093, 0.0394, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
+    # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
+    MATCH_YAC = {"short": 1.22, "screen": 0.85}
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
     COACH_POINTS = 0.42
@@ -626,7 +628,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                  oc_quality: float, dc_quality: float, rng, yards_to_goal: int,
                  plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0,
                  formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0, workload: Optional[dict] = None,
-                 double_rushers=(), double_receivers=(), run_threat: float = 1.0) -> PassResult:
+                 double_rushers=(), double_receivers=(), run_threat: float = 1.0, in_game: bool = False) -> PassResult:
     qb = off.qb
     q = QBView(qb)            # le QB tel qu'il pèse sur la passe (stats et résultat : le joueur lui-même)
     depth = concept.depth
@@ -809,7 +811,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         air = int(clip(rng.gauss(mu, sd * min(1.0, concept.air_scale + 0.4)), -3 if short_screen else lo, 6 if short_screen else hi))
         tackle = _avg(p.mix(tackle=.6, speed=.2, awareness=.2) for p in (dfn.lb + dfn.s + dfn.cb)[:5])
         shiftiness = chosen.mix(agility=.4, speed=.3, trucking=.3)
-        yac_mean = (Tuning.YAC[depth] + concept.yac) * fit_yac * clip(1 + 0.025 * (shiftiness - tackle), 0.4, 1.9) * clip(math.exp(Tuning.YAC_OPEN * fit_open * chosen_o), 0.2, Tuning.YAC_OPEN_MAX)
+        yac_mean = (Tuning.YAC[depth] + concept.yac) * fit_yac * (Tuning.MATCH_YAC.get("screen" if short_screen else depth, 1.0) if in_game else 1.0) * clip(1 + 0.025 * (shiftiness - tackle), 0.4, 1.9) * clip(math.exp(Tuning.YAC_OPEN * fit_open * chosen_o), 0.2, Tuning.YAC_OPEN_MAX)
         if chosen.position == "RB":
             yac_mean *= Tuning.RB_YAC
         yac = rng.gammavariate(Tuning.YAC_SHAPE, max(0.1, yac_mean) / Tuning.YAC_SHAPE)       # médiane bien sous la moyenne, longue queue (comme le 2D : médiane 2, p90 12 yards)

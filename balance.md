@@ -162,23 +162,27 @@ Le health check n'a pas de décomposition par type de score. Mesures faites à l
 - `plays2d.T2` : `TACKLE_BIAS` 1,65 -> 2,0, `YAC_CTX` -5 -> -10, `ERR_PRESSURE` 1,45 -> 2,0.
 - `abstract_fit.json` refait sur le 3D.
 
-**Mesures** (4 ligues mûres, 800 matchs en 3D et 1 200 en abstrait ; ces ligues marquent ~1,5 point de plus que le vrai preset)
+- Accord des moteurs en match : à appels égaux, l'abstrait restait 0,8 yard par passe sous le 3D alors que le banc d'essai était calé. En match (tags, motions, formations), le 3D gagne plus sur les passes courtes et moins sur les écrans : `resolve.Tuning.MATCH_YAC` (court x 1,22, écran x 0,85), appliqué en match seulement. L'abstrait jetait aussi trop de ballons (9,8 % des tentatives, maintenant 6,9 %).
+- `plays2d.T2.READ_EDGE` 23 -> 26 : +10 d'awareness rapporte +1,2 à +1,7 point par match en 3D (± 1,1), comme avant cette passe.
+
+**Mesures** (4 ligues mûres, 800 matchs en 3D et 1 000 en abstrait ; ces ligues marquent ~1,5 point de plus que le vrai preset)
 
 | | 3D avant | 3D maintenant | Abstrait avant | Abstrait maintenant | Cible |
 |---|---|---|---|---|---|
-| Points | 28,3 | 24,8 | 27,8 | 23,9 | 22-23 |
-| Passes tentées + sacks | 31,7 | 35,9 | 32 | 36,4 | 36-37 |
-| Courses | 29,5 | 25,8 | 30 | 27,5 | 26-27 |
-| Yards par jeu | 6,20 | 5,69 | - | 5,42 | 5,4-5,6 |
-| Yards par passe tentée | 8,66 | 7,30 | 7,98 | 6,52 | 6,5-7,5 |
-| Yards par passe complétée | 13,9 | 11,4 | - | 10,2 | 10,5-11 |
-| Complétion | 62 % | 64 % | - | 64 % | 64-65 % |
-| Passes de 10 yards ou plus | 36 % | 30 % | - | 28 % | ~26 % |
-| Passes de 20 yards ou plus | 12,1 % | 8,7 % | 11,0 % | 7,1 % | 8-10 % |
-| Passes de 40 yards ou plus | 2,8 % | 1,8 % | - | 0,7 % | ~1 % |
-| Interceptions | 0,64 | 0,64 | - | 0,65 | 0,65 |
-| Sacks | 2,9 | 2,9 | 2,2 | 2,3 | 2,4 |
-| Yards par course | 4,85 | 4,85 | 4,88 | 4,76 | 4,8 au plus |
-| 3e essai converti | 43,8 % | 42,8 % | - | 41,1 % | 39-40 % |
-| Possessions en TD | 31 % | 27 % | 31,6 % | 25,3 % | ~25 % |
+| Points | 28,3 | 25,1 | 27,8 | 24,8 | 22-23 (vrai preset) |
+| Passes tentées + sacks | 31,7 | 36,1 | - | 36,4 | 36-37 |
+| Courses | 29,5 | 25,8 | - | 27,3 | 26-27 |
+| Yards par jeu | 6,20 | 5,70 | - | 5,53 | 5,4-5,6 |
+| Yards par passe tentée | 8,66 | 7,33 | 7,98 | 6,83 | 6,5-7,5 |
+| Yards par passe complétée | 13,9 | 11,5 | - | 10,4 | 10,5-11 |
+| Complétion | 62 % | 64 % | - | 65 % | 64-65 % |
+| Passes de 10 yards ou plus | 36 % | 30 % | - | 30 % | ~26 % |
+| Passes de 20 yards ou plus | 12,1 % | 8,8 % | 11,0 % | 7,6 % | 8-10 % |
+| Passes de 40 yards ou plus | 2,8 % | 1,8 % | - | 0,9 % | ~1 % |
+| Interceptions | 0,64 | 0,63 | - | 0,64 | 0,65 |
+| Sacks | 2,9 | 2,9 | 2,2 | 2,4 | 2,4 |
+| Yards par course | 4,85 | 4,86 | 4,88 | 4,69 | 4,8 au plus |
+| 3e essai converti | 43,8 % | 42,6 % | - | 41,4 % | 39-40 % |
+| Possessions en TD | 31 % | 27,2 % | 31,6 % | 26,5 % | ~25 % |
 
+**Reste** : le health check de 25 saisons avec le vrai preset dira si la moyenne tombe à 22-23 (estimation : ~23). Passes de 10 yards ou plus encore un peu hautes (30 % contre ~26 %).

@@ -15,7 +15,7 @@ os.chdir(ROOT)
 from FootballEngine import compare2d  # noqa: E402
 
 PLAYS = ("short", "intermediate", "deep", "slant", "curl", "pa_post", "pa_boot", "sprint_out")
-N = 700
+N = 1400                                     # 700 : trop de bruit (0,14 à 0,51 yard selon les fichiers de maîtrise présents)
 
 
 def _cell(args):

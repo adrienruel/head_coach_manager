@@ -1168,7 +1168,7 @@ class Game(gameclock.RealClock):
             pd_, pp = pd_ + sd, pp + sp
             res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                                  100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus,
-                                 workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, **doubles)
+                                 workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, in_game=True, **doubles)
         self._spatial(ev, res)
         ev.reads, ev.matchups, ev.flags = res.reads, res.matchups, list(res.flags)
         ev.players = {"qb": self._who(res.qb), "target": self._who(res.target), "defender": self._who(res.defender)}
