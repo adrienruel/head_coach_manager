@@ -690,6 +690,8 @@ class Game(gameclock.RealClock):
             m = self._mastery(p, tuple(keys)) if def_keys else KN.NEUTRAL
             dtotal += m
             p.play_adj = (KN.exec_points(m) if def_keys else 0.0) + (KN.clutch_points(p.clutch) if clutch else 0.0)
+        if def_keys:
+            dfn.known = dtotal / max(1, len(defenders))
         if ev is not None and def_keys:
             ev.defense_call["mastery"] = round(dtotal / max(1, len(defenders)), 1)
         return round(total / max(1, len(players)), 1)

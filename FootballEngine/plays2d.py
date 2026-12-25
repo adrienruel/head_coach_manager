@@ -78,7 +78,7 @@ class T2:
     DOUBLE_TEAM = 6.0                        # points en plus pour un double-team
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    TACKLE_BIAS, TACKLE_SCALE = 1.5, 16.0
+    TACKLE_BIAS, TACKLE_SCALE = 1.65, 16.0   # 1,5 : trop de plaquages cassés (courses et réceptions), 28 à 29 points par équipe quand la ligue connaît son playbook
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
     TACKLE_CTX = 14.0                        # points de contexte pour 1 point de logit
@@ -136,7 +136,7 @@ class T2:
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.955, 0.004, 0.14
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -2.2, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
-    READ_EDGE, READ_P_REF = 20.0, 0.62        # voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
+    READ_EDGE, READ_P_REF = 23.0, 0.62        # (20 -> 23 avec les plaquages plus sûrs : +10 d awareness rapporte toujours ~0,28 yard par dropback, 39 % de la précision) voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
     QB_CTX, SACK_MOB = 0.2, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
     INT_SHARE = 0.335
     INT_STRAY = 0.203                        # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
@@ -190,7 +190,7 @@ class T2:
                                  # Option / RPO (décembre 2026)
                                  "inside_veer_left": -2.2, "inside_veer_right": -2.8, "midline_left": -2.2, "midline_right": 3.4, "load_option_left": 6.6, "load_option_right": 1.6, "rpo_glance_left": -2.8, "rpo_glance_right": 2.2, "rpo_pop_left": -2.8, "rpo_pop_right": 2.2, "jet_sweep_left": 7.8, "jet_sweep_right": 6.6, "reverse": -2.2}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
-    YAC_CTX = 0.0                            # après la réception, le receveur est souvent pris de face : plaquages plus sûrs
+    YAC_CTX = -5.0                           # points de contexte du receveur après la réception (négatif : pris de face, plaquages plus sûrs) ; à 0, 3 % des passes faisaient 40 yards et plus
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
     PA_EXTRA = 0.05
     BACKWARD, BACKWARD_PENALTY = 0.8, 200.0  # un receveur à moins de 0,8 yard devant le QB n'est pas une cible : il attend qu'il avance, ou lit le suivant
@@ -1438,7 +1438,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     depth = concept.depth
     qbp = off.qb
     q = R.QBView(qbp)            # le QB tel qu'il pèse sur la passe (stats et résultat : le joueur lui-même)
-    aware = R.read_skill(q, concept.id)
+    aware = R.read_skill(q, concept.id) - R.disguise(dfn)            # une défense qui maîtrise son appel le déguise mieux
     protect = off_tag == "blitz_beater" or concept.protection == "max"
     pa = concept.play_action
     boot = concept.id in BOOT_CONCEPTS or concept.rollout

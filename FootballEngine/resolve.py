@@ -137,6 +137,8 @@ def coverage_value(defender, skill):
 
 READ_MASTERY_WEIGHT = 0.35        # part de la « lecture de la défense » qui vient de la connaissance du jeu appelé (le reste : l'awareness du QB)
 READ_MASTERY_REF = 37.0           # maîtrise moyenne d'un jeu appelé en ligue (mesurée : ~37 à 41 pour les QB sur les jeux appelés) : à ce niveau la lecture ne dépend que de l'awareness
+READ_DISGUISE_WEIGHT = 0.28       # le pendant pour la défense : un appel que les onze connaissent se déguise (tout le monde attend au même endroit jusqu'au snap) ; sans lui, une ligue où les DEUX côtés apprennent leur playbook devenait plus facile à lire
+READ_DISGUISE_REF = 47.0          # maîtrise d'appel défensive qui annule en moyenne ce que la maîtrise du jeu apporte aux QB : la part de bonnes lectures reste proche de READ_P_REF quand la ligue apprend (mesuré : 57 % en début de ligue, 76 % après deux saisons sans ce déguisement)
 READ_OC_SLOPE = 0.02              # le coordinateur offensif prépare les lectures (comme le coordinateur défensif les brouille)
 
 
@@ -168,6 +170,12 @@ class QBView:
 
     def mix(self, **weights):
         return sum(self[k.replace("__", " ")] * w for k, w in weights.items()) / sum(weights.values())
+
+
+def disguise(dfn) -> float:
+    """Points de lecture que la défense enlève au QB (ou lui donne) selon sa maîtrise de l'appel joué. Sans maîtrise connue (bancs d'essai) : 0."""
+    known = getattr(dfn, "known", None)
+    return 0.0 if known is None else READ_DISGUISE_WEIGHT * (known - READ_DISGUISE_REF)
 
 
 def read_skill(qb: Player, play: str) -> float:
@@ -221,6 +229,7 @@ class DefUnit:
     cb: List[Player]
     s: List[Player]
     front: Optional[str] = None      # front défensif choisi (playbook.DEF_FRONTS) : décale l'alignement de la ligne et des linebackers
+    known: Optional[float] = None    # maîtrise moyenne de l'appel par les onze (posée par Game._play_adjust) : voir `disguise`
 
     def everyone(self):
         return self.dl + self.lb + self.cb + self.s
@@ -621,7 +630,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     qb = off.qb
     q = QBView(qb)            # le QB tel qu'il pèse sur la passe (stats et résultat : le joueur lui-même)
     depth = concept.depth
-    aware = read_skill(q, concept.id)
+    aware = read_skill(q, concept.id) - disguise(dfn)
     protect = off_tag == "blitz_beater"
     # 1. protection : chaque rusher contre son bloqueur (OL dans l'ordre ; les rushers en trop sont libres sauf RB / TE restés bloquer)
     rushers = list(dfn.dl)
