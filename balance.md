@@ -213,4 +213,27 @@ Le health check n'a pas de décomposition par type de score. Mesures faites à l
 
 **Alertes d'équilibre restantes** (5 dernières saisons) : complétion 69,0 % (maximum 68), interceptions 0,48 (minimum 0,55), 1,4 équipe à 15 victoires ou plus par saison (maximum 0,8), mêmes équipes en tête d'une année sur l'autre (0,57, maximum 0,42).
 
-**Cause probable de la complétion et des interceptions en fin de run** : la précision des 32 meilleurs QB est de 91 en 2050, contre 86 dans une autre ligue à sa 3e saison (awareness 85,5 contre 83,7). C'est l'évolution des notes, pas le moteur : pas touché (consigne en vigueur).
+**Pourquoi la complétion monte et les interceptions baissent avec les années** (25/12, notes seulement étudiées, rien de modifié)
+
+Deux ligues de 13 saisons à matchs raccourcis, avec et sans prospects emblématiques : même dérive dans les deux, donc ni le hasard ni les emblématiques.
+
+| | Début (2026-2028) | Fin (2036-2038) |
+|---|---|---|
+| Précision des 32 meilleurs QB | 85-86 | 91-93 |
+| Man coverage des 64 meilleurs CB | 82-83 | 86-89 |
+| Note des 96 meilleurs WR | 80 | 82 |
+
+- Les recrues sont stables (les 8 meilleurs QB d'une classe : 78-79 de précision, potentiel 93 à 95) et la progression par âge aussi. C'est le renouvellement : les joueurs de la ligue de départ sont moins bons que ce que le générateur et la progression actuels produisent, et ils sont remplacés en ~10 ans.
+- La précision monte le plus chez les QB : elle part haut à la génération, et `lift_potentials` ajoute les mêmes points de potentiel à tous les attributs. Le déclin tardif des QB joue peu avant 32 ans.
+- Effet mesuré sur ces deux ligues vieillies (abstrait, 800 à 1 000 matchs) :
+
+| | Complétion | Interceptions | Points |
+|---|---|---|---|
+| Ligues vieillies | 68,7 % | 0,51 | 23,2 |
+| Précision des QB -5,5 | 65,9 % | 0,57 | 22,5 |
+| Routes et mains des WR et TE -4 | 66,3 % | 0,63 | 21,6 |
+| Les deux | 64,1 % | 0,69 | 21,5 |
+
+Les QB ne sont donc que la moitié de l'explication : les receveurs comptent autant pour la complétion et davantage pour les interceptions. En face, la zone coverage des CB reste à 90.
+
+**Piste (à valider, touche aux notes)** : baisser le potentiel des nouvelles classes, précision des QB (-6 donne ~-4,5 points au sommet de carrière) et routes / mains des WR et TE, puis refaire un health check. Les points baisseraient d'environ 1,5 en fin de run.
