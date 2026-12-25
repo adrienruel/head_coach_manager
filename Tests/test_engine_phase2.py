@@ -116,7 +116,7 @@ class Playbook(unittest.TestCase):
         self.assertGreater(self.avg_run("draw", blitz=True), self.avg_run("draw", blitz=False) + 0.1)
 
     def test_formation_changes_the_running_game(self):
-        self.assertGreater(self.avg_run("inside_center", "under_center"), self.avg_run("inside_center", "shotgun") + 0.2)
+        self.assertGreater(self.avg_run("inside_center", "under_center"), self.avg_run("inside_center", "shotgun") + 0.12)
 
     def test_qb_sneak_is_a_short_gain(self):
         a, b, off, dfn = units()

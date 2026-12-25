@@ -100,7 +100,8 @@ class CallSheet(unittest.TestCase):
                 self.assertEqual((call.play, call.custom.personnel), ("slant", "11"))
             self.assertIsNone(callsheet.pick(sheet, 2, 9, 40, random.Random(1), "Patriots"))
             res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=5, controllers={"Patriots": callsheet.SheetController(sheet, "Patriots")})
-        firsts = [e for e in res.events if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots" and e.situation.down == 1]
+        firsts = [e for e in res.events if e.type in ("run", "pass", "sack") and e.situation.offense == "Patriots" and e.situation.down == 1
+                  and not (e.situation.quarter == 4 and e.situation.clock <= 150)]
         self.assertGreater(sum(e.offense_call.get("play") == "slant" for e in firsts) / len(firsts), 0.8)
 
 

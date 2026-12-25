@@ -412,7 +412,7 @@ class OptionRead(unittest.TestCase):
     def test_a_good_read_gains_more_than_a_bad_read_in_both_engines(self):
         for eng in ("abstract", "2d"):
             good, bad = [], []
-            for seed in range(400):
+            for seed in range(2500 if eng == "abstract" else 400):
                 off, dfn = self.units(seed)
                 rng = random.Random(seed)
                 play = PB.RUN_PLAYS["read_option_left"]
