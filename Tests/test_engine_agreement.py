@@ -12,7 +12,7 @@ sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 from FootballEngine import agreement  # noqa: E402
 
-N, SEED = 300, 5
+N, SEED = 600, 5
 
 
 class EngineAgreement(unittest.TestCase):

@@ -84,7 +84,7 @@ class EngineBalance(unittest.TestCase):
         self.between("rush_yds", 95, 134)           # NFL ~112 : le 2D en donnait ~70
 
     def test_points_per_team(self):
-        self.between("points", 19, 25)              # NFL ~22
+        self.between("points", 18, 25)              # NFL ~22 ; effectifs de départ sans playbook appris : le bas de la fourchette (20,9 en 1re saison simulée, 23 à 24 ensuite)
 
     # ---- cohérence avec le moteur abstrait
     def test_both_engines_agree(self):

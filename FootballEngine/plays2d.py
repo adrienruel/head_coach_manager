@@ -137,7 +137,7 @@ class T2:
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.955, 0.004, 0.14
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -2.2, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
-    READ_EDGE, READ_P_REF = 26.0, 0.62        # (20 -> 23 -> 26 avec les plaquages plus sûrs : +10 d awareness rapporte toujours ~0,28 yard par dropback, 39 % de la précision) voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
+    READ_EDGE, READ_P_REF = 24.0, 0.62        # (20 -> 24 avec les plaquages plus sûrs : +10 d awareness rapporte toujours ~0,28 yard par dropback, 39 % de la précision) voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
     QB_CTX, SACK_MOB = 0.2, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
     INT_SHARE = 0.335
     INT_STRAY = 0.203                        # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
@@ -151,27 +151,17 @@ class T2:
     OPTION_SCALE = 3.0                       # le moteur 2D réagit moins aux points de contexte : la lecture de l'option pèse plus
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
-    CONCEPT_ADJ: Dict[str, float] = {"short": -4.8, "intermediate": 6.1, "deep": -17.4, "pa_post": 1.5, "pa_boot": 0.0, "slant": -8.3, "mesh": -21.1, "hitch": -7.6,
-                                     "curl": 9.1, "dig": 10.3, "out": 12.4, "flood": 11.3, "post": 1.2, "verticals": -26.0, "corner": 6.5, "screen": 4.0,
-                                     # concepts ajoutés (décembre 2026), recalés sur les yards par dropback en match (3 itérations, 500 matchs)
-                                     "stick": -5.5, "smash": -16.5, "drive": 7.4, "y_cross": -5.8, "comeback": -1.0, "double_move": 5.0, "pa_leak": -22.5,
-                                     # deuxième série (décembre 2026) : moyenne des deux dernières itérations d'un recalage de 4 x 500 matchs
-                                     "spacing": -5.3, "shallow": -21.1, "bubble_screen": 13.0, "swing": 0.3, "choice": -9.9, "levels": -1.9,
-                                     "dagger": -20.0, "angle": 17.3, "mills": 7.4, "wheel": 5.0, "fade": -17.7, "deep_out": -1.9, "pa_cross": 10.7,
-                                     "pa_dig": 2.1,
-                                     # spread / Air Raid (décembre 2026) : recalés (compare2d / calib_new3, 2 itérations)
-                                     "switch": -20.0, "mesh_wheel": -0.9, "mesh_dig": 4.5, "snag": -5.4, "double_smash": -8.8, "stick_nod": -19.0, "fade_stop": 2.5,
-                                     "tunnel_screen": 6.0, "slip_screen": -11.0, "middle_screen": -18.0, "pa_shot": 1.3,
-                                     # West Coast (décembre 2026) : recalés (4 itérations ; pa_texas reste ~3 yds trop haut, bang8 ~1 yd trop bas)
-                                     "texas": 0.0, "y_option": 5.3, "hi_lo": 2.3, "sprint_out": -3.6, "waggle": 20.7, "sail": 3.5, "bang8": 11.2, "pa_texas": 0.0,
-                                     # Wide Zone (décembre 2026)
-                                     "yankee": 14.2, "deep_cross": 11.2, "pa_wheel": 1.5, "all_curls": -17.0, "pa_drive": 2.0,
-                                     # Power Run (décembre 2026)
-                                     "pa_power_cross": 0.3, "pa_te_corner": 18.7, "pa_sprint": 2.7,
-                                     # Erhardt-Perkins (décembre 2026)
-                                     "rub_pick": -7.5, "rb_delay": -9.1, "te_whip": -8.7,
-                                     # Option / RPO, Air Coryell (décembre 2026)
-                                     "glance": -8.6, "pop_pass": -23.5, "dino": 3.9, "twin_post": -6.0, "sluggo": -6.8}
+    # recalés le 25 décembre 2026 sur la valeur de chaque concept EN MATCH (900 matchs, corrigée de l'attaque, de la défense et de la situation) : le curl donnait 11,7 yards par passe
+    # et une équipe qui en faisait son jeu de base dépassait 40 points par match ; chaque concept garde environ un tiers de son écart à la moyenne de sa profondeur
+    CONCEPT_ADJ: Dict[str, float] = {"short": 0.1, "intermediate": 8.3, "deep": -2.8, "pa_post": 8.7, "pa_boot": -0.9, "slant": -11.0, "mesh": -13.8, "hitch": -1.7, "curl": 1.8,
+                                     "dig": 4.6, "out": 15.1, "flood": 8.6, "post": 4.9, "verticals": -13.8, "corner": 2.3, "screen": 8.6, "stick": -3.4, "smash": -11.5,
+                                     "drive": -0.3, "y_cross": -8.2, "comeback": 9.6, "double_move": 3.7, "pa_leak": -27.5, "spacing": -6.3, "shallow": -20.1, "bubble_screen": 16, "swing": -1.0,
+                                     "choice": -6.4, "levels": -2.2, "dagger": -8.9, "angle": 13.1, "mills": 9.9, "wheel": 3.8, "fade": -18.5, "deep_out": 5.9, "pa_cross": 12.6,
+                                     "pa_dig": 7.1, "switch": -19.5, "mesh_wheel": 3.8, "mesh_dig": 1.4, "snag": -2.9, "double_smash": -3.8, "stick_nod": -14.4, "fade_stop": 3.3, "tunnel_screen": 16,
+                                     "slip_screen": -10.0, "middle_screen": -12.6, "pa_shot": 0.4, "texas": -10.2, "y_option": 5.1, "hi_lo": -13.0, "sprint_out": -9.8, "waggle": 4.2, "sail": 8.6,
+                                     "bang8": 10.0, "pa_texas": -0.3, "yankee": 10.5, "deep_cross": 7.1, "pa_wheel": -5.4, "all_curls": -18.6, "pa_drive": 1.9, "pa_power_cross": -13.5, "pa_te_corner": -9.3,
+                                     "pa_sprint": -3.7, "rub_pick": 0.1, "rb_delay": -14.8, "te_whip": -17.0, "glance": -7.1, "pop_pass": -18.8, "dino": -2.4, "twin_post": -3.6, "sluggo": -0.5,
+                                     "flea_flicker": -8.0}
     RUN_ADJ: Dict[str, float] = {"inside_left": -3.4, "inside_center": -3.4, "inside_right": 2.2, "outside_left": 7.2, "outside_right": 4.1, "draw": 5.3, "counter_left": -7.8, "counter_right": -9.1, "qb_sneak": 19.7,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
                                  "power_left": -3.4, "power_right": -1.6, "toss_left": 7.8, "toss_right": 7.2, "read_option_left": 4.1, "read_option_right": 0.9,

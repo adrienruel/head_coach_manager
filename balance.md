@@ -165,24 +165,36 @@ Le health check n'a pas de décomposition par type de score. Mesures faites à l
 - Accord des moteurs en match : à appels égaux, l'abstrait restait 0,8 yard par passe sous le 3D alors que le banc d'essai était calé. En match (tags, motions, formations), le 3D gagne plus sur les passes courtes et moins sur les écrans : `resolve.Tuning.MATCH_YAC` (court x 1,22, écran x 0,85), appliqué en match seulement. L'abstrait jetait aussi trop de ballons (9,8 % des tentatives, maintenant 6,9 %).
 - `plays2d.T2.READ_EDGE` 23 -> 26 : +10 d'awareness rapporte +1,2 à +1,7 point par match en 3D (± 1,1), comme avant cette passe.
 
+**Les attaques à 40 points et les QB à 5 900 yards : les concepts.** Dans une ligue de 4 saisons, la moyenne était bonne mais une équipe (Jets, QB Valdez, note 86) gagnait 10,5 yards par passe et marquait 40 points par match. En échangeant ses joueurs avec ceux d'une équipe faible : QB -4 points, receveurs -7, ligne -5,5, tous les joueurs d'attaque -14 ; il restait ~6 points dus aux jeux appelés. Le curl rapportait 11,7 yards par passe tentée (80 % de réussite), le waggle et le drive plus de 10, contre 4 à 5 pour le sprint out ou le pa_leak : `plays2d.T2.CONCEPT_ADJ` leur donnait des bonus (+9, +21, +7), hérités d'un ancien calage sur l'abstrait.
+- Tous les concepts recalés sur leur valeur EN MATCH (900 matchs par mesure, yards par dropback, interception = -45, corrigés de l'attaque, de la défense et de la situation). Chacun garde environ un tiers de son écart à la moyenne de sa profondeur. Écart-type entre concepts courts 1,13 -> 0,56, intermédiaires 1,33 -> 0,67 (après la première des deux étapes).
+- `READ_EDGE` revient à 24 ; passes de `abstract_fit.json` refaites ; `MATCH_YAC` court 1,3.
+
 **Mesures** (4 ligues mûres, 800 matchs en 3D et 1 000 en abstrait ; ces ligues marquent ~1,5 point de plus que le vrai preset)
 
 | | 3D avant | 3D maintenant | Abstrait avant | Abstrait maintenant | Cible |
 |---|---|---|---|---|---|
-| Points | 28,3 | 25,1 | 27,8 | 24,8 | 22-23 (vrai preset) |
-| Passes tentées + sacks | 31,7 | 36,1 | - | 36,4 | 36-37 |
-| Courses | 29,5 | 25,8 | - | 27,3 | 26-27 |
-| Yards par jeu | 6,20 | 5,70 | - | 5,53 | 5,4-5,6 |
-| Yards par passe tentée | 8,66 | 7,33 | 7,98 | 6,83 | 6,5-7,5 |
-| Yards par passe complétée | 13,9 | 11,5 | - | 10,4 | 10,5-11 |
-| Complétion | 62 % | 64 % | - | 65 % | 64-65 % |
-| Passes de 10 yards ou plus | 36 % | 30 % | - | 30 % | ~26 % |
-| Passes de 20 yards ou plus | 12,1 % | 8,8 % | 11,0 % | 7,6 % | 8-10 % |
-| Passes de 40 yards ou plus | 2,8 % | 1,8 % | - | 0,9 % | ~1 % |
-| Interceptions | 0,64 | 0,63 | - | 0,64 | 0,65 |
-| Sacks | 2,9 | 2,9 | 2,2 | 2,4 | 2,4 |
-| Yards par course | 4,85 | 4,86 | 4,88 | 4,69 | 4,8 au plus |
-| 3e essai converti | 43,8 % | 42,6 % | - | 41,4 % | 39-40 % |
-| Possessions en TD | 31 % | 27,2 % | 31,6 % | 26,5 % | ~25 % |
+| Points | 28,3 | 23,4 | 27,8 | 23,2 | 22-23 (vrai preset) |
+| Passes tentées + sacks | 31,7 | 35,7 | - | 36,2 | 36-37 |
+| Courses | 29,5 | 26,2 | - | 27,5 | 26-27 |
+| Yards par jeu | 6,20 | 5,48 | - | 5,32 | 5,4-5,6 |
+| Yards par passe tentée | 8,66 | 7,00 | 7,98 | 6,43 | 6,5-7,5 |
+| Yards par passe complétée | 13,9 | 11,1 | - | 10,1 | 10,5-11 |
+| Complétion | 62 % | 63 % | - | 64 % | 64-65 % |
+| Passes de 10 yards ou plus | 36 % | 29 % | - | 28 % | ~26 % |
+| Passes de 20 yards ou plus | 12,1 % | 7,9 % | 11,0 % | 6,6 % | 8-10 % |
+| Passes de 40 yards ou plus | 2,8 % | 1,6 % | - | 0,7 % | ~1 % |
+| Interceptions | 0,64 | 0,65 | - | 0,72 | 0,65 |
+| Sacks | 2,9 | 3,0 | 2,2 | 2,45 | 2,4 |
+| Yards par course | 4,85 | 4,83 | 4,88 | 4,71 | 4,8 au plus |
+| 3e essai converti | 43,8 % | 41,3 % | - | 40,8 % | 39-40 % |
+| Possessions en TD | 31 % | 24,5 % | 31,6 % | 24,5 % | ~25 % |
 
-**Reste** : le health check de 25 saisons avec le vrai preset dira si la moyenne tombe à 22-23 (estimation : ~23). Passes de 10 yards ou plus encore un peu hautes (30 % contre ~26 %).
+**Ligue simulée** (draft initiale, playbook à zéro, moteur abstrait), avant et après le recalage des concepts
+
+| | 2026 | 2027 | 2028 | 2029 |
+|---|---|---|---|---|
+| Points par équipe | 21,3 -> 20,9 | 24,5 -> 22,6 | 25,4 -> 23,5 | 26,2 -> 24,1 |
+| Meilleur total à la passe | 5 949 -> 5 228 | 5 902 -> 4 684 | 5 898 -> 4 992 | 5 389 -> 5 216 |
+| Meilleur total à la réception | 1 928 -> 1 425 | 2 017 -> 1 537 | 1 877 -> 1 470 | 1 820 -> 1 492 |
+
+**Reste** : le health check de 25 saisons avec le vrai preset. Les points montent encore un peu avec les années (21 -> 24), comme avant.
