@@ -70,6 +70,30 @@ def lift_potentials(output_df, att_cat, weights_by_pos, floor=POTENTIAL_FLOOR, t
     return output_df
 
 
+# Potentiel des attributs qui font la réussite à la passe. `lift_potentials` ajoute les mêmes points partout : la précision, déjà haute à la génération, visait ~95 chez
+# presque tous les bons QB ; en dix ans la ligue passait de 86 à 92 de précision, la complétion de 64 à 69 % et les interceptions sous 0,5 (balance.md). On change la
+# distribution, pas le plafond : la plupart des prospects perdent des points de potentiel, les surdoués gardent tout le leur (un 99 reste possible, mais rare).
+SKILL_CUTS = {"QB": {"accuracy": 7.0}, "WR": {"route running": 4.0, "catching": 3.0}, "TE": {"route running": 4.0, "catching": 3.0}}      # retrait moyen
+SKILL_SPREAD = 0.5         # le retrait varie de 50 à 150 % de la moyenne selon le prospect
+GIFTED_SHARE = 0.12        # part des prospects surdoués (tirage par attribut), sans aucun retrait
+
+
+def temper_skills(output_df, ratings, rng=None, cuts=None):
+    """Retire du potentiel aux attributs de SKILL_CUTS, jamais sous le niveau actuel (`ratings`, mêmes lignes que output_df)."""
+    rng = rng or numpy.random.default_rng()
+    out = output_df.copy()
+    for position, skills in (SKILL_CUTS if cuts is None else cuts).items():
+        rows = (out["position"] == position).values
+        for att, cut in skills.items():
+            if att not in out.columns or not rows.any():
+                continue
+            values = out[att].values.astype(float)
+            loss = cut * rng.uniform(1.0 - SKILL_SPREAD, 1.0 + SKILL_SPREAD, len(out)) * (rng.random(len(out)) >= GIFTED_SHARE)
+            lowered = numpy.maximum((values - loss).round(), numpy.minimum(values, ratings[att].values.astype(float)))
+            out[att] = numpy.where(rows & (values > 10), lowered, values)
+    return out
+
+
 DEFLATE_PIVOT = 68.0     # les prospects au-dessus de cette note actuelle arrivent plus bas : le potentiel (inchangé) fait le reste
 DEFLATE_RATE = 0.35      # part de l'excédent au-dessus du pivot retirée (82 -> 78, 76 -> 73, 72 -> 70) ; l'ordre de la classe est conservé
 
@@ -159,6 +183,7 @@ def main():
         output_df[att] = numpy.array(values, dtype=output_df[att].dtype)
     weights_df = pandas.read_csv("Players/Players_weights.csv", sep=";")
     output_df = lift_potentials(output_df, att_cat, _weights_by_position(weights_df))
+    output_df = temper_skills(output_df, full_ratings)
     from Draft import legends
     output_df = apply_legend_floors(output_df, att_cat, _weights_by_position(weights_df), legends.potential_floors(output_df["player_id"]))
     output_df["potential_grade"] = compute_grades(output_df, _weights_by_position(weights_df))

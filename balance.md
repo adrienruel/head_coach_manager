@@ -236,4 +236,18 @@ Deux ligues de 13 saisons à matchs raccourcis, avec et sans prospects emblémat
 
 Les QB ne sont donc que la moitié de l'explication : les receveurs comptent autant pour la complétion et davantage pour les interceptions. En face, la zone coverage des CB reste à 90.
 
-**Piste (à valider, touche aux notes)** : baisser le potentiel des nouvelles classes, précision des QB (-6 donne ~-4,5 points au sommet de carrière) et routes / mains des WR et TE, puis refaire un health check. Les points baisseraient d'environ 1,5 en fin de run.
+**Correction faite le 25/12 (validée par l'utilisateur)** : `temper_skills` dans `Draft/generate_prospects_potential.py`, sur les nouvelles classes seulement (joueurs en place, progression et âge inchangés).
+- Potentiel retiré en moyenne : précision des QB -7, routes des WR et TE -4, mains -3 ; de 50 à 150 % de cette moyenne selon le prospect, jamais sous son niveau actuel.
+- On change la distribution, pas le plafond : 12 % des prospects sont des surdoués et gardent tout leur potentiel.
+- 6 classes générées avant / après : parmi les 8 meilleurs QB de chaque classe, 30 sur 48 avaient 99 de potentiel en précision, maintenant 1 sur 48 (moyenne 95 -> 88).
+- Ligue à l'équilibre reconstituée (24 classes, vraie progression, vraies retraites ; estimation, pas une ligue jouée), par ligue :
+
+| | Avant | Après |
+|---|---|---|
+| Précision des 32 meilleurs QB | 93,0 | 88,6 |
+| Parmi eux, QB à 95 ou plus | 15 | 5 |
+| Parmi eux, QB à 99 ou plus | 5,5 | 1,2 |
+| Routes des 96 meilleurs WR | 87,5 | 85,8 |
+| Mains des 96 meilleurs WR | 89,6 | 88,1 |
+
+**Reste** : health check de 25 saisons à refaire (complétion 64 à 66 %, interceptions vers 0,6 et points vers 22 attendus en fin de run). Si c'est trop ou pas assez : `SKILL_CUTS` et `GIFTED_SHARE`.
