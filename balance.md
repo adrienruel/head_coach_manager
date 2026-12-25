@@ -78,7 +78,7 @@ Lecture :
 - Health check de 25 saisons à refaire avec le vrai preset (absent du dépôt) : c'est lui qui dira si le meilleur QB repasse sous 5 700 yards.
 - Les points montent encore avec les années après une draft initiale (24 en 2026, 25 à 30 en 2030) : à maîtrise égale, ça vient des effectifs (OL titulaires +2 points, plaqueurs en baisse). Pas touché : c'est l'équilibre des notes.
 - Yards par course : 4,6 à 5,3 selon la saison dans ces ligues, au-dessus du maximum de 4,8.
-- Les défenses IA appellent la cover 4 sur 45 % des passes (cover 3 : 22 %) : peu varié, à regarder.
+- FAIT (couvertures) : les défenses IA appelaient la cover 4 sur 39 à 45 % des passes. L'adaptation aux profondeurs de passe comparait aux parts brutes ; elle ne réagit plus qu'à l'écart avec une attaque ordinaire (`ai.DEPTH_NORMAL`, `ai.depth_fit`). Sur deux ligues de trois saisons : cover 3 35 à 38 %, cover 4 16 à 23 %, cover 1 12 à 17 %, cover 2 et cover 6 autour de 10 %, two-man 5 à 11 %, man 2 à 3 %. Effet sur l'équilibre, mêmes ligues : 0 à +0,6 point par équipe. Points dans ces ligues : 24,8 en 2026, 27,3 en 2027, 28,5 en 2028 ; yards par course 4,5 à 5,1.
 - Outil de test « rotation aveugle » : 120 matchs, trop peu ; sur 700 matchs elle rapporte +3,3 points (± 0,7), +2,6 avant.
 
 ## Décomposition des points et des jeux (25/12, run en cours à la saison 15 sur 25, après le pull du moteur 3D)

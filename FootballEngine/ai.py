@@ -336,6 +336,17 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
 OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07}
 OFF_PERSONNEL_PASS = {"11": .58, "10": .17, "12": .12, "20": .03, "21": .06, "22": .01, "13": .01}
 SPAM_FROM, SPAM_MIN_PLAYS = 0.50, 8      # un détail de jeu (profondeur, côté) au-delà de 50 % des jeux vus, après 8 jeux : la défense mise dessus avec ses tags
+DEPTH_NORMAL = {"short": 0.30, "intermediate": 0.51, "deep": 0.19}      # répartition des passes d'une attaque ordinaire (mesurée sur trois ligues simulées)
+
+
+def depth_fit(coverage, shares: Dict[str, float]) -> float:
+    """
+    Points qu'une couverture gagne contre CETTE attaque par rapport à une attaque ordinaire : seul l'écart à DEPTH_NORMAL compte. Les poids de base des couvertures
+    tiennent déjà compte d'une attaque normale ; comparer aux parts brutes multipliait la cover 4 par sept contre tout le monde (45 % des appels de la ligue).
+    """
+    return sum((shares.get(d, 0.0) - normal) * coverage.depth_strength.get(d, 0.0) for d, normal in DEPTH_NORMAL.items())
+
+
 DEPTH_ADAPT = 1.2                     # force de l'adaptation des couvertures aux profondeurs de passe observées (exp(DEPTH_ADAPT x confiance x gain en points))
 # 3e / 4e essai (au moins THIRD_FOCUS_FROM yards à faire) : la défense pense passe d'abord (part de l'incertitude retirée vers la passe :
 # plus de nickel / dime) ; son plan de 3e essai (gameplan.third_down_points) défend la ligne du 1er essai
@@ -714,8 +725,7 @@ class DefenseAI:
         if n_seen:
             conf = n_seen / (n_seen + 12.0) * (0.4 + 0.6 * clip((self.dc.gameplanning - 40.0) / 60.0, 0.0, 1.0))
             for cid in table:
-                fit = sum(sh * COVERAGES[cid].depth_strength.get(d, 0.0) for d, sh in depth_shares.items())
-                table[cid] *= math.exp(DEPTH_ADAPT * conf * fit)
+                table[cid] *= math.exp(DEPTH_ADAPT * conf * depth_fit(COVERAGES[cid], depth_shares))
         cov = _weighted(rng, table)
         press = COVERAGES[cov].family == "man" and rng.random() < clip(0.12 + 0.35 * self.dc.man_zone / 100 + scheme.get("press", 0.0) * 0.6, 0.0, 0.9)
         # blitz

@@ -121,7 +121,7 @@ def defense_weights(game, me: str, s, off_personnel: str, calls: List, rng=None)
         if f.id == "goal_line" and (s.yard_line < 95 or s.distance > 3):
             w *= 0.05
         cov = CUSTOM_COVERAGES.get(c.coverage) or COVERAGES[c.coverage]
-        w *= dc._known(f"cov:{c.coverage}") * math.exp(A.DEPTH_ADAPT * conf * sum(v * cov.depth_strength.get(d, 0.0) for d, v in shares.items()))
+        w *= dc._known(f"cov:{c.coverage}") * math.exp(A.DEPTH_ADAPT * conf * (A.depth_fit(cov, shares) if shares else 0.0))
         if cov.family == "man":
             w *= 1.35 if s.distance <= 3 else 1.0
         if s.distance >= 9 or leading_late:
