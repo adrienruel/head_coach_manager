@@ -56,9 +56,10 @@ def run(argv, leagues, root, progress=print, poll=5.0):
         for i, line in enumerate(lines, 1):
             folder = os.path.join(base, f"league_{i}")
             os.makedirs(folder, exist_ok=True)
-            old = os.path.join(folder, "league_health.csv")
-            if os.path.exists(old):                                   # rapport d'un run précédent : ne pas le compter dans celui-ci s'il échoue
-                os.remove(old)
+            for file in ("league_health.csv", "ratings_history.csv"):
+                old = os.path.join(folder, file)
+                if os.path.exists(old):                               # rapport d'un run précédent : ne pas le compter dans celui-ci s'il échoue
+                    os.remove(old)
             logs.append(open(os.path.join(folder, "run.log"), "w", encoding="utf-8"))
             procs.append(subprocess.Popen(line, cwd=root, env=env, stdout=logs[-1], stderr=subprocess.STDOUT))
         progress(f"{leagues} leagues started, {env['MATCH_WORKERS']} match process(es) each. Reports in {base}")
@@ -80,9 +81,10 @@ def run(argv, leagues, root, progress=print, poll=5.0):
         if p.returncode:
             progress(f"WARNING: league {i} stopped with an error, see {os.path.join(base, f'league_{i}', 'run.log')}")
     history = gather(base, leagues)
+    ratings = gather(base, leagues, "ratings_history.csv")
     if not len(history):
         raise SystemExit("No season was completed.")
-    text = summary(history)
+    text = summary(history, ratings)
     from Game import league_health as L
     L._write_atomic(os.path.join(base, "leagues.csv"), history.to_csv(index=False))
     L._write_atomic(os.path.join(base, "leagues.txt"), text)
@@ -90,16 +92,16 @@ def run(argv, leagues, root, progress=print, poll=5.0):
     return history
 
 
-def gather(base, leagues):
+def gather(base, leagues, name="league_health.csv"):
     frames = []
     for i in range(1, leagues + 1):
-        path = os.path.join(base, f"league_{i}", "league_health.csv")
+        path = os.path.join(base, f"league_{i}", name)
         if os.path.exists(path):
             frames.append(pd.read_csv(path).copy().assign(league=i))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
-def summary(history):
+def summary(history, ratings=None):
     """Texte du rapport commun : chaque mesure qui a un seuil, moyenne de toutes les saisons, plus basse et plus haute ligue, puis les alertes et le nombre de ligues touchées."""
     from Game import league_health as L
     groups = dict(tuple(history.groupby("league")))
@@ -119,7 +121,8 @@ def summary(history):
         out.append(f"{k:<28}{mean:>9.2f}{means.min():>9.2f}{means.max():>9.2f}   {target}{flag}")
     found = {}
     for i, g in groups.items():
-        for text in L.alerts(g.drop(columns="league").reset_index(drop=True)):
+        levels = ratings[ratings["league"] == i].drop(columns="league").reset_index(drop=True) if ratings is not None and len(ratings) else None
+        for text in L.alerts(g.drop(columns="league").reset_index(drop=True), levels):
             found.setdefault(_label(text), []).append((i, text))
     out += ["", "ALERTS (present in every league: a setting to change; in one league only: probably chance)"]
     for label, hits in sorted(found.items(), key=lambda x: -len({i for i, _ in x[1]})):

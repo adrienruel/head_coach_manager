@@ -33,7 +33,7 @@ class Leagues(unittest.TestCase):
     def test_common_report(self):
         rows = pd.DataFrame([{"league": i, "year": 2026 + y, "wins_std": 3.0 + i, "points_per_team": 25.0, "hof_positions": 0} for i in (1, 2) for y in range(2)])
         from unittest import mock
-        with mock.patch("Game.league_health.alerts", lambda g: ["Points too low: 3 (minimum 5)"] + (["Winless regular seasons: 1"] if g["wins_std"].iloc[0] > 4.5 else [])):
+        with mock.patch("Game.league_health.alerts", lambda g, ratings=None: ["Points too low: 3 (minimum 5)"] + (["Winless regular seasons: 1"] if g["wins_std"].iloc[0] > 4.5 else [])):
             text = H.summary(rows)
         self.assertIn("2 leagues, 4 seasons", text)
         line = next(x for x in text.splitlines() if x.startswith("wins_std"))

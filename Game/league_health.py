@@ -15,6 +15,9 @@ Santé de la ligue sur plusieurs saisons : mesures par saison, alertes de dériv
 Par défaut, l'état de la ligue est exporté à la fin de chaque saison dans Game/reports/etat_exporte (dossier remplacé à chaque saison) :
 un run peut être coupé à tout moment puis rebasé (python -m Game.make_base Game/reports/etat_exporte --start-year=2026).
 
+Dérive avec les années (à partir de 8 saisons) : début du run contre fin du run, pour chaque attribut de chaque poste et pour les stats de match, dans
+Game/reports/drift.txt et ratings_history.csv, avec une alerte dans league_health.txt au-delà des limites (Game/health_drift.py).
+
 Les mesures et les seuils sont purs (testés dans Tests/test_league_health.py) ; la simulation passe par Game/headless.py.
 Mesures par saison :
   parité       écart-type des victoires, victoires de la meilleure équipe, champion, nombre de champions distincts récents
@@ -343,10 +346,11 @@ def win_autocorr(history, last=5):
     return float(np.mean(vals[-last:])) if vals else None
 
 
-def alerts(history):
+def alerts(history, ratings=None):
     """
     Liste d'alertes (texte) à partir de l'historique des mesures (DataFrame, une ligne par saison, ordre chronologique).
-    Ne regarde que la dernière saison, sauf pour les tendances (champions récents, dérive de la note des titulaires).
+    Ne regarde que la dernière saison, sauf pour les tendances (champions récents, dérive de la note des titulaires, dérives de Game/health_drift.py).
+    `ratings` : historique des notes par poste et par attribut (health_drift.collect), facultatif.
     """
     if len(history) == 0:
         return []
@@ -434,8 +438,14 @@ def alerts(history):
     if len(history) >= 4:
         drift = float(history["starter_grade"].iloc[-1] - history["starter_grade"].iloc[0])
         check("starter_grade_drift", drift, "Starter grade drift since the 1st season")
-    from Game import health_checks
-    return out + health_checks.extra_alerts(history)
+    from Game import health_checks, health_drift
+    return out + health_checks.extra_alerts(history) + health_drift.stat_alerts(history) + health_drift.rating_alerts(ratings, _drift_weights(ratings))
+
+
+def _drift_weights(ratings):
+    from Game import health_drift
+    path = "Players/Players_weights.csv"
+    return health_drift.position_weights(path) if ratings is not None and os.path.exists(path) else None
 
 
 def _write_atomic(path, text):
@@ -467,11 +477,13 @@ def archive_run(history, directory):
     _write_atomic(path, records.reset_index().to_csv(index=False))
 
 
-def write_report(history, directory=None):
+def write_report(history, directory=None, ratings=None):
     directory = directory or REPORT_DIR
     os.makedirs(directory, exist_ok=True)
     archive_run(history, directory)
-    problems = alerts(history)
+    problems = alerts(history, ratings)
+    from Game import health_drift
+    health_drift.write(directory, history, ratings, _drift_weights(ratings), _write_atomic, RUN_ID)
     hc_t, coord_t, max_t = tenure_summary(history)
     hc_m, coord_m = tenure_medians(history)
     turnover, _, persistence, link = coach_rotation(history)
@@ -908,8 +920,8 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
     export_dir : à la fin de CHAQUE saison (avant l'intersaison suivante), l'état des données est copié dans ce dossier, qui est remplacé : un run interrompu
     reste donc rebasable sur sa dernière saison terminée (voir Game/make_base.py). export_after = N : l'export s'arrête à la N-ième saison (c'est cet état qui reste).
     """
-    from Game import headless
-    rows = []
+    from Game import headless, health_drift
+    rows, levels = [], []
     for year in range(first_year, first_year + seasons):
         played = headless.play_season(year, progress)
         record_draft_rounds(year)
@@ -935,7 +947,11 @@ def run(first_year, seasons, progress=print, export_after=None, export_dir=None)
             rows[-1].update(hof_rounds(mem, career_stats.season_table().groupby("player_id")["year"].min().to_dict() if len(mem) else {}))
         except (OSError, KeyError, ValueError):
             pass
-        write_report(pd.DataFrame(rows))
+        try:
+            levels.append(health_drift.collect(year, STARTERS))
+        except (OSError, KeyError, ValueError) as exc:                 # une mesure qui échoue ne doit jamais tuer un run de 25 saisons
+            progress(f"WARNING: ratings history failed ({type(exc).__name__}: {str(exc)[:200]})")
+        write_report(pd.DataFrame(rows), ratings=pd.DataFrame(levels))
         if len(rows) % 5 == 0 or len(rows) == 1:                          # point d'étape : nombre de picks par équipe sur les 3 années à venir
             r = rows[-1]
             progress(f"YEAR PICKS {len(rows)} ({year}) : min {r['picks_min']} ({r['picks_min_team']}), max {r['picks_max']} ({r['picks_max_team']}) ; "
@@ -1042,7 +1058,8 @@ if __name__ == "__main__":
         print(f"Hall of Fame and league memory reset ({hall_of_fame.reset()} files).", flush=True)       # chaque run repart sans Hall of Fame ni honneurs hérités d'un run précédent
         export_dir = None if "--no-export" in sys.argv and not cycle else os.path.join(root, "Game", "reports", "etat_exporte")
         history = run(first, n, export_after=export_after, export_dir=export_dir)
-        for line in alerts(history):
+        from Game import health_drift
+        for line in alerts(history, health_drift.load(REPORT_DIR)):
             print("ALERT :", line)
         cycle_done = cycle and not export_after
     finally:
