@@ -31,10 +31,7 @@ def _odds(p: float) -> float:
 def _depth_shape(s) -> dict:
     """Profondeurs de passe que la situation favorise (mêmes règles que le coordinateur libre, sans ses goûts)."""
     w = {"short": 1.0, "intermediate": 1.0, "deep": 1.0}
-    if s.distance >= 10:
-        w.update(short=0.6, intermediate=1.4, deep=1.4)
-    elif s.distance <= 4:
-        w.update(short=1.6, deep=0.6)
+    w.update(A.distance_depths(s))
     if s.quarter in (2, 4) and s.clock < 40 and s.diff < 0:
         w["deep"] *= 1.8
     if s.yard_line >= 80:

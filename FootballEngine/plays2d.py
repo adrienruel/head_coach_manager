@@ -78,7 +78,7 @@ class T2:
     DOUBLE_TEAM = 6.0                        # points en plus pour un double-team
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    TACKLE_BIAS, TACKLE_SCALE = 1.65, 16.0   # 1,5 : trop de plaquages cassés (courses et réceptions), 28 à 29 points par équipe quand la ligue connaît son playbook
+    TACKLE_BIAS, TACKLE_SCALE = 2.0, 16.0   # 1,5 puis 1,65 : trop de plaquages cassés (courses et réceptions) quand la ligue connaît son playbook ; 2,0 : 4,8 yards par course
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
     TACKLE_CTX = 14.0                        # points de contexte pour 1 point de logit
@@ -133,6 +133,7 @@ class T2:
     BALL_REACT = 0.30                        # temps de réaction des défenseurs quand la balle part
     ERR_DIST, ERR_DIST_FROM = 0.30, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+30 % par 10 yards au-delà de 18)
     ERR_SHORT, ERR_MID, ERR_DEEP = 0.41, 0.46, 1.42          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
+    ERR_PRESSURE = 2.0                       # lancer sous pression : imprécision multipliée (1,45 : 53 % de réussite et presque autant de yards que dans une poche propre)
     CATCH_R, PLAY_R = 1.35, 1.05
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.955, 0.004, 0.14
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -2.2, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
@@ -190,7 +191,7 @@ class T2:
                                  # Option / RPO (décembre 2026)
                                  "inside_veer_left": -2.2, "inside_veer_right": -2.8, "midline_left": -2.2, "midline_right": 3.4, "load_option_left": 6.6, "load_option_right": 1.6, "rpo_glance_left": -2.8, "rpo_glance_right": 2.2, "rpo_pop_left": -2.8, "rpo_pop_right": 2.2, "jet_sweep_left": 7.8, "jet_sweep_right": 6.6, "reverse": -2.2}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
-    YAC_CTX = -5.0                           # points de contexte du receveur après la réception (négatif : pris de face, plaquages plus sûrs) ; à 0, 3 % des passes faisaient 40 yards et plus
+    YAC_CTX = -10.0                          # points de contexte du receveur après la réception (négatif : pris de face, plaquages plus sûrs) ; à 0, 3 % des passes faisaient 40 yards et plus
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
     PA_EXTRA = 0.05
     BACKWARD, BACKWARD_PENALTY = 0.8, 200.0  # un receveur à moins de 0,8 yard devant le QB n'est pas une cible : il attend qu'il avance, ou lit le suivant
@@ -2266,7 +2267,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     rng = w.rng
     cx = ctx.get(id(r.p), 0.0)
     px, py, T = _aim(w, qb, r, vb)
-    sd = {"short": T2.ERR_SHORT, "intermediate": T2.ERR_MID, "deep": T2.ERR_DEEP}[depth] * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (1.45 if pressured else 1.0) * (1.0 if boot else 1.0) * (1.0 + T2.ERR_DIST * max(0.0, px - qb.x - T2.ERR_DIST_FROM) / 10.0)
+    sd = {"short": T2.ERR_SHORT, "intermediate": T2.ERR_MID, "deep": T2.ERR_DEEP}[depth] * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * (1.0 + T2.ERR_DIST * max(0.0, px - qb.x - T2.ERR_DIST_FROM) / 10.0)
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T

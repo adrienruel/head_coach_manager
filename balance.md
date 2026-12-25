@@ -144,3 +144,41 @@ Le health check n'a pas de décomposition par type de score. Mesures faites à l
 1. Séparer les passes de 20 yards ou plus par profondeur de la passe et par yards après la prise ; croiser avec la qualité du QB, de la couverture et de la pression pour voir si le bras du QB ou les receveurs gonflent les gains.
 2. Corriger de façon organique (bras du QB, pression, couverture, yards après la prise), sans boost, puis refaire la mesure ci-dessus. Cibles : yards par passe tentée 6,5-7,5, passes de 20 yards ou plus à 8-10 %, possessions en TD à ~25 %.
 3. Regarder le volume de courses (31 contre 26-27) : choix d'appel de l'IA (`ai.py`) plutôt que rendement.
+
+## Fait le 25/12, deuxième passe (yards par passe, volume, profondeur)
+
+**Causes**
+- `ai.py` traitait chaque 1re et 10 comme une situation « 10 yards ou plus à faire » : passes courtes x 0,5, intermédiaires et profondes x 1,4. Résultat : 30 % de concepts courts, 8,5 yards en l'air par passe complétée (~6 en NFL). Les yards après la prise étaient normaux (5,4 par passe complétée).
+- La profondeur suivait aussi la maîtrise MOYENNE de tous les concepts d'une profondeur : le court (29 concepts, beaucoup jamais travaillés) perdait un quart de son poids.
+- En 3D, la pression changeait peu le lancer : 53 % de réussite et 6,7 yards par passe sous pression, contre 67 % et 7,4 dans une poche propre.
+
+**Les QB sont-ils trop forts ?** Pas en général : 1,0 yard par passe entre le quart des moins bons QB et le quart des meilleurs en 3D, 0,4 en abstrait. L'awareness garde son poids (35 % de l'effet de la précision).
+
+**8,2 ou 8,9 yards par passe tentée ?** Les passes jetées dehors : 9 % des tentatives, comptées par les stats joueurs (règle NFL). Les journaux les notent `throwaway` : les laisser de côté donne le chiffre le plus haut. Garder celui des stats joueurs.
+
+**Changements**
+- `ai.PASS_BASE` 0,50 -> 0,57 ; `ai.PASS_DEPTHS` (0,72 / 0,19 / 0,09) ; `ai.distance_depths` : seules la 2e et 10 et les 3e et longs vont chercher plus loin ; `ai.DEPTH_BEST` : profondeur jugée sur les 8 concepts les mieux connus. Même règle avec une call sheet (`sheet_caller`).
+- `ai.DEPTH_NORMAL` remesuré (0,525 / 0,355 / 0,12) : les défenses s'adaptent à l'écart avec cette attaque ordinaire.
+- `plays2d.T2` : `TACKLE_BIAS` 1,65 -> 2,0, `YAC_CTX` -5 -> -10, `ERR_PRESSURE` 1,45 -> 2,0.
+- `abstract_fit.json` refait sur le 3D.
+
+**Mesures** (4 ligues mûres, 800 matchs en 3D et 1 200 en abstrait ; ces ligues marquent ~1,5 point de plus que le vrai preset)
+
+| | 3D avant | 3D maintenant | Abstrait avant | Abstrait maintenant | Cible |
+|---|---|---|---|---|---|
+| Points | 28,3 | 24,8 | 27,8 | 23,9 | 22-23 |
+| Passes tentées + sacks | 31,7 | 35,9 | 32 | 36,4 | 36-37 |
+| Courses | 29,5 | 25,8 | 30 | 27,5 | 26-27 |
+| Yards par jeu | 6,20 | 5,69 | - | 5,42 | 5,4-5,6 |
+| Yards par passe tentée | 8,66 | 7,30 | 7,98 | 6,52 | 6,5-7,5 |
+| Yards par passe complétée | 13,9 | 11,4 | - | 10,2 | 10,5-11 |
+| Complétion | 62 % | 64 % | - | 64 % | 64-65 % |
+| Passes de 10 yards ou plus | 36 % | 30 % | - | 28 % | ~26 % |
+| Passes de 20 yards ou plus | 12,1 % | 8,7 % | 11,0 % | 7,1 % | 8-10 % |
+| Passes de 40 yards ou plus | 2,8 % | 1,8 % | - | 0,7 % | ~1 % |
+| Interceptions | 0,64 | 0,64 | - | 0,65 | 0,65 |
+| Sacks | 2,9 | 2,9 | 2,2 | 2,3 | 2,4 |
+| Yards par course | 4,85 | 4,85 | 4,88 | 4,76 | 4,8 au plus |
+| 3e essai converti | 43,8 % | 42,8 % | - | 41,1 % | 39-40 % |
+| Possessions en TD | 31 % | 27 % | 31,6 % | 25,3 % | ~25 % |
+

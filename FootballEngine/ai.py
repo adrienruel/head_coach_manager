@@ -283,7 +283,7 @@ class Tendencies:
 
 
 # part de passes : de base, et par point de philosophie « run_pass » du coordinateur (0,57 / 0,0016 : des équipes à 45 passes par match, meilleur QB à plus de 6 000 yards)
-PASS_BASE, RUN_PASS_SLOPE = 0.50, 0.0007
+PASS_BASE, RUN_PASS_SLOPE = 0.57, 0.0007
 HURRY_Q2, HURRY_Q4, MILK_Q4 = 120, 300, 300          # secondes restantes : 2-minute drill de la mi-temps, urgence du 4e quart (mené), « 5-minute offense » (devant)
 
 
@@ -336,7 +336,7 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
 OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07}
 OFF_PERSONNEL_PASS = {"11": .58, "10": .17, "12": .12, "20": .03, "21": .06, "22": .01, "13": .01}
 SPAM_FROM, SPAM_MIN_PLAYS = 0.50, 8      # un détail de jeu (profondeur, côté) au-delà de 50 % des jeux vus, après 8 jeux : la défense mise dessus avec ses tags
-DEPTH_NORMAL = {"short": 0.30, "intermediate": 0.51, "deep": 0.19}      # répartition des passes d'une attaque ordinaire (mesurée sur trois ligues simulées)
+DEPTH_NORMAL = {"short": 0.525, "intermediate": 0.355, "deep": 0.12}     # répartition des passes d'une attaque ordinaire (mesurée sur trois ligues simulées)
 
 
 def depth_fit(coverage, shares: Dict[str, float]) -> float:
@@ -366,6 +366,23 @@ GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1
 TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
 SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
+
+
+PASS_DEPTHS = {"short": 0.72, "intermediate": 0.19, "deep": 0.09}      # profondeur des passes d'un coordinateur neutre dans une situation normale (0,52 / 0,32 / 0,16 : 8,5 yards en l'air par passe réussie, contre 6 en NFL)
+
+
+def distance_depths(s: State) -> Dict[str, float]:
+    """
+    Ce que la distance à faire change aux profondeurs de passe. Une 1re et 10 est une situation NORMALE : la traiter comme « 10 yards ou plus à faire » donnait
+    30 % de passes courtes ; en 2e et 10 on cherche d'abord à revenir à une distance jouable ; en 3e et long il faut vraiment les yards.
+    """
+    if s.distance >= 10 and s.down >= 3 or s.distance > 12:
+        return {"short": 0.5, "intermediate": 1.4, "deep": 1.4}
+    if s.distance >= 10 and s.down == 2:
+        return {"short": 0.8, "intermediate": 1.15, "deep": 1.15}
+    if s.distance <= 4:
+        return {"short": 1.6, "intermediate": 1.0, "deep": 0.6}
+    return {}
 
 
 def situation_mult(kind: str, pid: str, s: State) -> float:
@@ -405,6 +422,7 @@ def situation_mult(kind: str, pid: str, s: State) -> float:
 
 
 MASTERY_LEAN = 0.7              # poids de ce que les joueurs savent dans les appels du coordinateur (0 = il ignore leur maîtrise)
+DEPTH_BEST = 8                  # concepts comptés pour juger ce qu'on sait jouer à une profondeur : la moyenne de TOUS pénalisait le court d'un quart, parce qu'il a plus de concepts jamais travaillés
 MASTERY_NEUTRAL = 66.0           # maîtrise « moyenne de la ligue » (FootballEngine.knowledge.NEUTRAL)
 
 
@@ -599,11 +617,9 @@ class OffenseAI:
             return OffCall(personnel, "run", play, None, form, self._motion("run", personnel, form, s, tend, opp_name, opp_dc))
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
         deep_bias = (self.oc.pass_depth - 50) / 100
-        weights = {"short": 0.52 - 0.25 * deep_bias, "intermediate": 0.32, "deep": 0.16 + 0.25 * deep_bias}
-        if s.distance >= 10:
-            weights.update({"short": weights["short"] * 0.5, "intermediate": weights["intermediate"] * 1.4, "deep": weights["deep"] * 1.4})
-        elif s.distance <= 4:
-            weights.update({"short": weights["short"] * 1.6, "deep": weights["deep"] * 0.6})
+        weights = {"short": PASS_DEPTHS["short"] - 0.25 * deep_bias, "intermediate": PASS_DEPTHS["intermediate"], "deep": max(0.02, PASS_DEPTHS["deep"] + 0.25 * deep_bias)}
+        for d, m in distance_depths(s).items():
+            weights[d] *= m
         if s.quarter in (2, 4) and s.clock < 40 and s.diff < 0:
             weights["deep"] *= 1.8
         if s.yard_line >= 80:                                         # peu de terrain derrière la défense
@@ -615,11 +631,11 @@ class OffenseAI:
             for d in weights:
                 if f"pass_{d}" in self.plan.offense:
                     weights[d] *= 1.0 + gain * self.plan.w(f"pass_{d}")
-        if self.know:                                                 # la profondeur suit aussi ce que l'attaque sait jouer (moyenne de ses concepts)
+        if self.know:                                                 # la profondeur suit aussi ce que l'attaque sait jouer (ses concepts les mieux connus)
             for d in weights:
                 memo = self._memo("depth", self.know, self.oc.play_calling, len(PASS_CONCEPTS))
                 if d not in memo:
-                    ms = [know_of(c.id) for c in PASS_CONCEPTS.values() if c.depth == d]
+                    ms = sorted((know_of(c.id) for c in PASS_CONCEPTS.values() if c.depth == d), reverse=True)[:DEPTH_BEST]
                     memo[d] = sum(ms) / len(ms) if ms else 1.0
                 weights[d] *= memo[d]
         depth = _weighted(rng, weights)
