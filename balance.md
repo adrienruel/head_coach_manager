@@ -54,3 +54,29 @@ Lecture :
 - Lancer les runs depuis un script Python qui attend ses sous-processus (`subprocess.Popen` + `wait`), sinon ils meurent avec la commande qui les a lancés.
 - Lire `Game/reports/league_health.csv` de chaque copie ; colonnes utiles : `points_per_team`, `yards_per_carry`, `int_per_team_game`, `completion_pct`, `sacks_per_team_game`, `starter_grade`.
 - Ne pas toucher au Python du dossier live pendant qu'un health check tourne.
+
+## Fait le 25/12 (moteur 3D d'abord, abstrait aligné ensuite)
+
+**Cause.** Pas la vitesse d'apprentissage : la défense apprend plus vite que l'attaque (maîtrise des appels 80 contre 67 en fin de 2e saison). Mais la maîtrise du jeu aidait le QB à lire la défense, sans rien donner à la défense en échange : 57 % de bonnes lectures en début de ligue, 76 % après deux saisons, alors que le réglage de l'awareness est centré sur 62 %.
+
+**Changements**
+- `resolve.disguise` (les deux moteurs) : une défense qui maîtrise son appel le déguise. `READ_DISGUISE_WEIGHT` 0,28, `READ_DISGUISE_REF` 47. Le poids de l'awareness ne change pas.
+- `plays2d.T2` : `TACKLE_BIAS` 1,5 -> 1,65, `YAC_CTX` 0 -> -5, `READ_EDGE` 20 -> 23 (l'awareness garde son poids malgré les plaquages plus sûrs).
+- `abstract_fit.json` refait sur le nouveau 2D (145 jeux).
+
+**Mesures** (ligues mûres, saison 2030, 1 000 matchs en abstrait et 400 en 3D, ancien -> nouveau)
+
+| | Ligue A abstrait | Ligue A 3D | Ligue B abstrait | Ligue B 3D |
+|---|---|---|---|---|
+| Points par équipe | 31,4 -> 29,0 | 31,4 -> 29,1 | 28,1 -> 25,6 | 26,9 -> 24,3 |
+| Interceptions | 0,47 -> 0,62 | 0,43 -> 0,59 | 0,58 -> 0,75 | 0,46 -> 0,61 |
+| Yards par course | 5,15 -> 5,00 | 5,32 -> 5,10 | 4,94 -> 4,77 | 4,73 -> 4,53 |
+
++10 d'awareness pour un seul QB : +1,5 point par match en 3D (± 0,9), +1,1 en abstrait (± 0,5). Côté fort seul : sans effet (28,7 sans, 28,1 avec, ± 0,4).
+
+**Reste**
+- Health check de 25 saisons à refaire avec le vrai preset (absent du dépôt) : c'est lui qui dira si le meilleur QB repasse sous 5 700 yards.
+- Les points montent encore avec les années après une draft initiale (24 en 2026, 25 à 30 en 2030) : à maîtrise égale, ça vient des effectifs (OL titulaires +2 points, plaqueurs en baisse). Pas touché : c'est l'équilibre des notes.
+- Yards par course : 4,6 à 5,3 selon la saison dans ces ligues, au-dessus du maximum de 4,8.
+- Les défenses IA appellent la cover 4 sur 45 % des passes (cover 3 : 22 %) : peu varié, à regarder.
+- Outil de test « rotation aveugle » : 120 matchs, trop peu ; sur 700 matchs elle rapporte +3,3 points (± 0,7), +2,6 avant.
