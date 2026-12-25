@@ -251,3 +251,35 @@ Les QB ne sont donc que la moitié de l'explication : les receveurs comptent aut
 | Mains des 96 meilleurs WR | 89,6 | 88,1 |
 
 **Reste** : health check de 25 saisons à refaire (complétion 64 à 66 %, interceptions vers 0,6 et points vers 22 attendus en fin de run). Si c'est trop ou pas assez : `SKILL_CUTS` et `GIFTED_SHARE`.
+
+## Dérive avec les années : revue de toutes les stats (25/12, avant la correction des nouvelles classes)
+
+Sources : 112 couples poste / attribut dans deux ligues de 13 saisons (matchs raccourcis), 180 stats du health check de 25 saisons. Rien de modifié.
+
+**Notes : elles montent, puis s'arrêtent.** Note moyenne des titulaires 76,8 (2026) -> 79,0 (2034), puis 78,6 à 79,1 jusqu'en 2050. C'est le remplacement de la ligue de départ, pas une inflation sans fin. Hausse moyenne en ~10 ans : technique +3,0, physique +1,9, mental +0,6.
+
+| Meilleurs titulaires, début -> après 10 ans | |
+|---|---|
+| Note par poste | P +3,9 ; OL +3,0 ; QB +2,8 ; DL +2,8 ; WR +2,2 ; LB +2,0 ; CB +1,9 ; TE +1,3 ; K +1,2 ; RB +0,8 ; S +0,8 |
+| Plus fortes hausses hors gabarit | RB routes +6,6 ; QB précision +6,2 ; RB mains +6,0 ; CB man coverage +5,3 ; P précision +5,2 |
+| Gabarit (`size`, trait fixe) | +3 à +7,5 à tous les postes de champ (OL +7,5) : vient de la génération et du choix des joueurs, pas de la progression |
+| Encore en hausse sur les 5 dernières saisons | QB précision +3,0 ; LB (technique de pass rush +3,7, plaquage +2,9) ; DL plaquage +2,6 |
+| En baisse | TE pass block -5,3 et run block -4,4 (force) ; endurance RB -2,6 et CB -2,5 |
+
+**Stats de match** (saisons 2027-2031 -> 2046-2050)
+
+| | Début | Fin | |
+|---|---|---|---|
+| Complétion | 65,3 % | 69,0 % | dérive, monte encore : correction des nouvelles classes à vérifier |
+| Interceptions par équipe et match | 0,69 | 0,48 | dérive, baisse encore : idem |
+| Receveurs à 1 000 yards | 23 | 37 | dérive : idem |
+| QB à 4 000 yards | 8 | 12 | dérive : idem |
+| Yards par course | 4,77 | 4,33 | baisse jusqu'en 2035, stable ensuite |
+| Coureurs à 1 000 yards | 19 | 11 | idem |
+| Victoires expliquées par l'effectif (`wins_explained_by_engine`) | 0,30 (2027-2033) | 0,13 (2042-2050) | à surveiller : indicateur bruité (32 équipes), poids `Players/engine_weights.csv` calés avant l'équilibrage |
+| Échanges joueur contre choix, hors draft | 9,3 (2027-2033) | 4,4 (2042-2050) | à surveiller |
+
+Sans tendance nette : points, sacks, fumbles, pénalités, FG, blessures, écart de victoires entre équipes, équipes à 15 victoires, âge des titulaires.
+
+**Cause de la baisse au sol** : le front défensif. Dans les ligues vieillies, 4,15 yards par course ; avec DL et LB à -3 : 4,83 ; avec le run block de l'OL à +3 : 4,38 ; le gabarit de la défense n'y change rien (4,14). La DL gagne autant que l'OL, mais les RB presque rien.
+
