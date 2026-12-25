@@ -2631,11 +2631,15 @@ def _show_return(w: World, d: Body, spot: float, back: int, down: Optional[Dict[
                 v = i / steps
                 o.place(tx0 + (x1 - 0.55 - tx0) * v, ty0 + (y1 + 0.45 * side - ty0) * v)
             else:
+                ox, oy = o.x, o.y
                 o.steer(d.x - 1.5, d.y, factor=0.55 if o.pair is not None and i < 8 else 0.82, arrive=False)
                 gap = o.dist(d)
                 if gap < 1.6:                                          # seul le plaqueur arrive au contact
                     ux, uy = _unit(o.x - d.x, o.y - d.y)
                     o.x, o.y = d.x + ux * 1.6, d.y + uy * 1.6
+                    far = math.hypot(o.x - ox, o.y - oy)
+                    if far > PILE_SPEED * DT:                          # celui qui se relève juste à côté du porteur s'écarte en courant, pas d'un bond
+                        o.x, o.y = ox + (o.x - ox) * PILE_SPEED * DT / far, oy + (o.y - oy) * PILE_SPEED * DT / far
         for e in w.dfn:
             if e is d:
                 continue
