@@ -198,3 +198,19 @@ Le health check n'a pas de décomposition par type de score. Mesures faites à l
 | Meilleur total à la réception | 1 928 -> 1 425 | 2 017 -> 1 537 | 1 877 -> 1 470 | 1 820 -> 1 492 |
 
 **Reste** : le health check de 25 saisons avec le vrai preset. Les points montent encore un peu avec les années (21 -> 24), comme avant.
+
+## Health check de 25 saisons après la deuxième passe (25/12, `--cycle`, ligue du dépôt et non le vrai preset)
+
+| | Run du 24-25/12 (vrai preset) | Ce run |
+|---|---|---|
+| Points par équipe | 29,4 | 22,7 (20,9 à 24,1) |
+| Yards par course | 4,65 | 4,41 |
+| Interceptions par équipe et match | ~0,5 | 0,63 (0,48 sur les 5 dernières saisons) |
+| Sacks par équipe et match | 2,0 | 2,16 |
+| Complétion | - | 67,1 % (69,0 % sur les 5 dernières saisons) |
+| Meilleur QB, fin de run | 6 711 yards | 5 317 (moyenne des 25 saisons 5 310, record 5 996) |
+| Meilleur receveur, fin de run | 2 343 yards | 1 615 (record 1 819) |
+
+**Alertes d'équilibre restantes** (5 dernières saisons) : complétion 69,0 % (maximum 68), interceptions 0,48 (minimum 0,55), 1,4 équipe à 15 victoires ou plus par saison (maximum 0,8), mêmes équipes en tête d'une année sur l'autre (0,57, maximum 0,42).
+
+**Cause probable de la complétion et des interceptions en fin de run** : la précision des 32 meilleurs QB est de 91 en 2050, contre 86 dans une autre ligue à sa 3e saison (awareness 85,5 contre 83,7). C'est l'évolution des notes, pas le moteur : pas touché (consigne en vigueur).
