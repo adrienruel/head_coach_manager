@@ -15,7 +15,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from Game import delegation, gameweek, memories, modes, pressroom, skill_tree, tradeoffs
+from Game import day_calendar, delegation, gameweek, memories, modes, pressroom, skill_tree, tradeoffs
 from Game.core import load_status, write_save
 
 QUESTIONS_PER_PRESSER = 3
@@ -67,7 +67,7 @@ TOPICS.update(pressroom.SATURDAY)                       # rival, promesses, joue
 
 
 def _rng(save, game):
-    return np.random.default_rng(int(save["year"]) * 1000 + int(game["week"]) * 10 + int(save.get("team_index", 0)))
+    return np.random.default_rng(int(save["year"]) * 1000 + day_calendar.week_number(save, game) * 10 + int(save.get("team_index", 0)))
 
 
 def _record_table(save):
@@ -295,11 +295,12 @@ def answer(save, index, choice):
     ans[str(int(index))] = int(choice)
     tone, text, fx = options[int(choice)]
     quote = text.format(**q["facts"])
+    week = day_calendar.week_number(save, game)
     share = tradeoffs.fresh(save.get("press_log"), tone)
     sat.setdefault("shares", {})[str(int(index))] = share               # le même ton, encore : il rapporte moins
-    memories.safe(pressroom.saturday_said, save, q, tone, skill_tree.press_fx(save, tradeoffs.worn(fx, share)), quote, game["week"], game["opponent"])
+    memories.safe(pressroom.saturday_said, save, q, tone, skill_tree.press_fx(save, tradeoffs.worn(fx, share)), quote, week, game["opponent"])
     log = save.setdefault("press_log", [])
-    log.append({"year": save["year"], "week": game["week"], "question": q["text"], "quote": quote, "tone": tone, "index": int(index), "by": pressroom.journalist(q.get("by"))["name"]})
+    log.append({"year": save["year"], "week": week, "when": day_calendar.week_text(save, week), "question": q["text"], "quote": quote, "tone": tone, "index": int(index), "by": pressroom.journalist(q.get("by"))["name"]})
     del log[:-20]
     from Game import news
     if tone != tradeoffs.NEUTRAL:

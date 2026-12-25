@@ -38,11 +38,11 @@ SATURDAY = {
                     "a": [("jab", "I read it. I also read the standings.", {"morale": 0.9, "pop": 0.8, "opp": 1.5, "rival": "jab"}),
                           ("respect", "He is trying to win a game. I would do the same with worse jokes.", {"morale": -0.4, "pop": 0.3, "opp": -0.8, "rival": "respect"}),
                           ("deflect", "I was watching film.", {"morale": 0.6})]},
-    "broken": {"q": ["In week {week} you told us: \"{quote}\" You lost to the {opp}. What should we do with your next promise?"],
+    "broken": {"q": ["In {when} you told us: \"{quote}\" You lost to the {opp}. What should we do with your next promise?"],
                "a": [("own", "Print it again. I earned that one.", {"morale": 0.4, "pop": 0.6, "owner": -0.8}),
                      ("confident", "Here is the next one: we beat the {next} on Sunday.", {"morale": 1.0, "pop": 0.8, "opp": 1.0, "promise": "win"}),
                      ("deflect", "You wrote it down, I moved on.", {"morale": 0.7, "pop": -0.2})]},
-    "kept": {"q": ["In week {week} you told us: \"{quote}\" You were right about the {opp}. How did you know?"],
+    "kept": {"q": ["In {when} you told us: \"{quote}\" You were right about the {opp}. How did you know?"],
              "a": [("praise", "I knew who was going to play the game. That is the easy part of my job.", {"morale": 0.8, "pop": -0.1, "owner": -0.3}),
                    ("confident", "I will know again on Sunday. We win.", {"morale": 0.9, "pop": 1.1, "opp": 1.4, "promise": "win"}),
                    ("measured", "I did not. I hoped, very loudly.", {"morale": -0.2, "pop": 0.6})]},
@@ -202,12 +202,12 @@ def saturday_topics(save, game, ctx):
     """Questions possibles cette semaine : [(sujet, poids, faits)]."""
     if not enabled(save):
         return []
-    from Game import rivalries
-    s, out, year, week = _state(save), [], int(save["year"]), int(game["week"]) if isinstance(game.get("week"), int) else 0
+    from Game import day_calendar, rivalries
+    s, out, year, week = _state(save), [], int(save["year"]), day_calendar.week_number(save, game)
     opp = game["opponent"]
     last = next((p for p in reversed(s["promises"]) if p["year"] == year and p.get("kept") is not None and not p.get("asked")), None)
     if last:
-        out.append(("kept" if last["kept"] else "broken", 2.0 if last["kept"] else 2.9, {"week": last["week"], "quote": last["quote"], "opp": last["opp"], "promise_id": last["id"]}))
+        out.append(("kept" if last["kept"] else "broken", 2.0 if last["kept"] else 2.9, {"when": day_calendar.week_text(save, last["week"]) if isinstance(last["week"], int) else "the playoffs", "quote": last["quote"], "opp": last["opp"], "promise_id": last["id"]}))
     if rivalries.enabled(save):
         b = rivalries.between(save["team"], opp)
         if b:

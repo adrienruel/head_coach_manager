@@ -7,6 +7,7 @@ import json
 import os
 import threading
 import time
+import traceback
 from contextlib import contextmanager
 
 import numpy as np
@@ -19,6 +20,7 @@ from Game import trade_windows
 
 fastcsv.install()               # les CSV de données sont relus très souvent : lectures mises en cache (voir Game/fastcsv.py)
 
+PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAVE_PATH = "Game/save.json"
 BACKUP_DIR = "Game/backups"
 
@@ -122,6 +124,19 @@ def last_played_season():
     return max(years) if years else 2024
 
 
+def refusal(e):
+    """Refus prévu par le jeu : une ValueError levée exprès (« raise ValueError("Pick a team first") »), et non une erreur de calcul."""
+    if type(e) is not ValueError or not e.args or not isinstance(e.args[0], str):
+        return False
+    frames = traceback.extract_tb(e.__traceback__)
+    return bool(frames) and (frames[-1].line or "").startswith("raise ") and os.path.abspath(frames[-1].filename).startswith(PROJECT + os.sep)
+
+
+def error_text(e):
+    """Texte montré au joueur : la phrase seule pour une règle du jeu, avec le nom de l'erreur pour une vraie panne."""
+    return str(e) if refusal(e) else f"{type(e).__name__}: {e}"
+
+
 def run_job(name, fn):
     """Lance fn(progress) en arrière-plan ; une seule tâche à la fois."""
     with _lock:
@@ -136,9 +151,9 @@ def run_job(name, fn):
         try:
             fn(progress)
         except Exception as e:  # noqa: BLE001 - on remonte l'erreur à l'interface
-            import traceback
-            traceback.print_exc()
-            JOB["error"] = f"{type(e).__name__}: {e}"
+            if not refusal(e):
+                traceback.print_exc()
+            JOB["error"] = error_text(e)
         finally:
             JOB["running"] = False
             JOB["message"] = JOB["message"] if JOB["error"] else "Finished"

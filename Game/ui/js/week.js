@@ -68,7 +68,7 @@ function campPlayersHtml(){
   return `<div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-start">`+order.map(pos=>{
     const g=c.players.filter(p=>p.position===pos); if(!g.length)return "";
     const all=g.every(p=>st.players.has(p.player_id));
-    return `<div style="min-width:230px;flex:1"><label style="font-weight:600"><input type="checkbox" ${all?"checked":""} onchange="campGroup('${pos}',this.checked)"> ${pos} <span class="muted" style="font-weight:400">(${g.filter(p=>st.players.has(p.player_id)).length}/${g.length})</span></label>
+    return `<div style="min-width:230px;flex:1 1 auto"><label style="font-weight:600"><input type="checkbox" ${all?"checked":""} onchange="campGroup('${pos}',this.checked)"> ${pos} <span class="muted" style="font-weight:400">(${g.filter(p=>st.players.has(p.player_id)).length}/${g.length})</span></label>
       <table class="scores" style="margin-top:2px">${g.map(p=>`<tr><td style="width:22px"><input type="checkbox" ${st.players.has(p.player_id)?"checked":""} onchange="campToggle('players','${esc(p.player_id)}')"></td><td>${nameLink(p)}</td><td class="num muted" title="Learning">${p.learning}</td><td class="num ${masteryClass(p.mastery)}" title="Mastery of the selected base">${num(p.mastery,0)}</td></tr>`).join("")}</table></div>`}).join("")+`</div>`;
 }
 function campCountText(){const c=CAMP, n=window._camp.plays.size, m=window._camp.players.size;return `${n}/${c.max} plays (min ${c.min}) · ${m} players`}
@@ -122,7 +122,7 @@ function dcampPlayersHtml(){
   return `<div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-start">`+["DL","LB","CB","S"].map(pos=>{
     const g=c.players.filter(p=>p.position===pos); if(!g.length)return "";
     const all=g.every(p=>st.players.has(p.player_id));
-    return `<div style="min-width:230px;flex:1"><label style="font-weight:600"><input type="checkbox" ${all?"checked":""} onchange="dcampGroup('${pos}',this.checked)"> ${pos} <span class="muted" style="font-weight:400">(${g.filter(p=>st.players.has(p.player_id)).length}/${g.length})</span></label>
+    return `<div style="min-width:230px;flex:1 1 auto"><label style="font-weight:600"><input type="checkbox" ${all?"checked":""} onchange="dcampGroup('${pos}',this.checked)"> ${pos} <span class="muted" style="font-weight:400">(${g.filter(p=>st.players.has(p.player_id)).length}/${g.length})</span></label>
       <table class="scores" style="margin-top:2px">${g.map(p=>`<tr><td style="width:22px"><input type="checkbox" ${st.players.has(p.player_id)?"checked":""} onchange="dcampToggle('players','${esc(p.player_id)}')"></td><td>${nameLink(p)}</td><td class="num muted" title="Learning">${p.learning}</td><td class="num ${masteryClass(p.mastery)}" title="Mastery of the selected elements">${num(p.mastery,0)}</td></tr>`).join("")}</table></div>`}).join("")+`</div>`;
 }
 function dcampCountText(){const c=DCAMP, n=window._dcamp.keys.size, m=window._dcamp.players.size;return `${n}/${c.max} elements (min ${c.min}) · ${m} players`}
@@ -228,7 +228,7 @@ function meetingCard(m,withActions=true,part){
   let review=`<p class="muted">No games played yet.</p>`;
   if(r){
     const d=r.detail, me=S.team, ts=d?d.teams[me]:null, os=d?d.teams[r.opponent]:null;
-    review=`<p><b class="${r.result==="W"?"good":r.result==="L"?"bad":""}">${r.result==="W"?"Win":r.result==="L"?"Loss":"Tie"} ${r.for}-${r.against}</b> ${r.at_home?"vs":"at"} ${esc(r.opponent)} (week ${r.week})
+    review=`<p><b class="${r.result==="W"?"good":r.result==="L"?"bad":""}">${r.result==="W"?"Win":r.result==="L"?"Loss":"Tie"} ${r.for}-${r.against}</b> ${r.at_home?"vs":"at"} ${esc(r.opponent)} (${weekTxt(r.week)})
       ${r.game_id!=null?` <button class="btn" onclick="showBoxScore('${esc(r.game_id)}')">Box score</button>`:""}${r.replay?` <button class="btn" onclick="R2D.onlyHl=false;openFullReplay('${esc(r.game_id)}')">▶ View in 2D</button> <button class="btn" onclick="R2D.onlyHl=true;openFullReplay('${esc(r.game_id)}')">Highlights</button>`:""}</p>
       ${d?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(r.opponent)}</th></tr>
         ${stat("Yards",ts.yards,os.yards)}${stat("Passing Yards",ts.pass_yards,os.pass_yards)}${stat("Rushing yards",ts.rush_yards,os.rush_yards)}
@@ -309,6 +309,8 @@ const accumHtml=wd=>{
 };
 function setMeetTab(k){cache.meetTab=k;document.querySelectorAll('.mpanel').forEach(e=>e.style.display=e.dataset.mt===k?'block':'none');document.querySelectorAll('.subnav button.mt').forEach(b=>b.classList.toggle('on',b.dataset.mt===k))}
 async function setTeamBuilding(on){try{await api("/api/team_building",{on});toast(on?"Team building planned this week":"Team building canceled");vSeason()}catch(e){toast(e.message,true)}}
+/* « week 5 », ou le nom de la ronde en playoffs */
+const weekTxt=w=>typeof w==="number"||/^\d+$/.test(w)?`week ${w}`:esc(w);
 async function weekAdvance(){try{await api("/api/week_advance",{});await vSeason();updateNextSub()}catch(e){toast(e.message,true)}}
 async function weekSkip(){try{await api("/api/week_skip",{});await vSeason();updateNextSub()}catch(e){toast(e.message,true)}}
 window._train={};
@@ -396,9 +398,9 @@ function setSatTab(k){cache.satTab=k;setMeetTab(k)}
 const satOrd=n=>n+((n%100>=11&&n%100<=13)?"th":{1:"st",2:"nd",3:"rd"}[n%10]||"th");
 function satRecap(r){
   const rv=r.review, st=r.streak;
-  const last=rv?`<p><span class="chip ${rv.result==="W"?"good":rv.result==="L"?"bad":""}">${rv.result}</span> <b>${rv.for}-${rv.against}</b> ${rv.at_home?"vs":"at"} ${esc(rv.opponent)} <span class="muted">(week ${esc(String(rv.week))})</span></p>`:`<p class="muted">No game played yet.</p>`;
+  const last=rv?`<p><span class="chip ${rv.result==="W"?"good":rv.result==="L"?"bad":""}">${rv.result}</span> <b>${rv.for}-${rv.against}</b> ${rv.at_home?"vs":"at"} ${esc(rv.opponent)} <span class="muted">(${weekTxt(rv.week)})</span></p>`:`<p class="muted">No game played yet.</p>`;
   const inj=r.injured.length?`<ul>${r.injured.map(i=>`<li>${nameLink(i)} ${posTag(i.position)} <span class="muted">out ${i.weeks} week(s)</span></li>`).join("")}</ul>`:`<p class="muted">No injured starter.</p>`;
-  const clip=(r.clippings||[]).length?`<h3>Press clippings</h3>${r.clippings.map(c=>`<p class="muted">Week ${c.week}${c.by?`, to ${esc(c.by)}`:""}: <i>“${esc(c.quote)}”</i></p>`).join("")}`:"";
+  const clip=(r.clippings||[]).length?`<h3>Press clippings</h3>${r.clippings.map(c=>`<p class="muted">${esc(c.when?c.when[0].toUpperCase()+c.when.slice(1):"Week "+c.week)}${c.by?`, to ${esc(c.by)}`:""}: <i>“${esc(c.quote)}”</i></p>`).join("")}`:"";
   return `<div class="card"><h2 class="mt0">Week recap</h2>${last}
     <p>Record <b>${esc(r.record)}</b>${r.rank?` · ${satOrd(r.rank)} of ${r.teams} in the league`:""}${st?` · <span class="${st>0?"good":"bad"}">${Math.abs(st)} ${st>0?"wins":"losses"} in a row</span>`:""}</p>
     <p>Next: <b>${r.next.at_home?"vs":"at"} ${esc(r.next.opponent)}</b>${r.next.record?` <span class="muted">(${esc(r.next.record)})</span>`:""}</p>

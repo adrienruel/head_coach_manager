@@ -84,6 +84,23 @@ def regular_weeks(save) -> int:
     return int(sched["Week"].max()) if sched is not None and len(sched) else 0
 
 
+def week_number(save, game) -> int:
+    """Numéro de semaine d'un match à venir. En playoffs, `game["week"]` est le nom de la ronde : on rend la même semaine que celle où ses résultats sont comptés."""
+    week = (game or {}).get("week")
+    if isinstance(week, str) and not week.isdigit():
+        import Games.play_season as ps
+        key = next((k for k, label, _ in ps.PLAYOFF_ROUNDS if label == week), None)
+        return regular_weeks(save) + PLAYOFF_OFFSETS[key] if key else 0
+    return int(week or 0)
+
+
+def week_text(save, week) -> str:
+    """« week 5 », ou « the divisional round » pour une semaine de playoffs."""
+    names = {"wildcard": "the wild card round", "divisional": "the divisional round", "conference": "the conference final", "super_bowl": "the Super Bowl"}
+    left = int(week) - regular_weeks(save)
+    return next((names[k] for k, n in PLAYOFF_OFFSETS.items() if n == left), f"week {int(week)}") if left > 0 else f"week {int(week)}"
+
+
 def build_games(save, team_games: Optional[List[Dict]] = None, league_games: Optional[Dict[int, list]] = None) -> Dict[dt.date, Dict]:
     """
     Jours de match de votre équipe : {date: {type, label, week, opponent, at_home, played}}. Pré-saison : un match par semaine de pré-saison (opposition inconnue

@@ -242,7 +242,14 @@ async function extend(id){
   try{const r=await api("/api/extend",{player_id:id,salary,years,...guarInput("xg_"+id)});
     if(r.accepted){toast("Extension signed!");cache={};await refreshOverview()}else{toast(r.reason,true);cache={};await refreshOverview()}}catch(e){toast(e.message,true)}
 }
-async function startSeason(){if(!await uiConfirm("Start season?"))return;startJob("/api/season_start",{})}
+async function startSeason(){
+  let c;try{c=modeOf()==="coach"?{issues:[]}:await api("/api/roster_check")}catch(e){return toast(e.message,true)}
+  if(c.issues.length&&!roMessage("roster")){                                                              // effectif incomplet : on le dit et on propose de le corriger
+    if(!await uiConfirm(`Your roster is not ready for the season. Let your staff fix it (free agents, then cuts)?\n\n${c.issues.join("\n\n")}`,{ok:"Fix it and start",cancel:"I will do it"}))return go("roster");
+    try{await act("/api/auto_fix_roster",{})}catch(e){return}
+    cache={};await refreshOverview();
+  }else if(!await uiConfirm("Start season?"))return;
+  startJob("/api/season_start",{})}
 async function simWeeks(w){startJob("/api/season_sim",{weeks:w})}
 function simUntil(){const el=document.getElementById("simUntil");if(el&&el.value)startJob("/api/season_sim_until",{until:el.value})}
 async function simRound(){startJob("/api/playoff_round",{})}

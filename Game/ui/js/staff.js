@@ -14,7 +14,7 @@ const ATTR_LEGEND=`<p class="legend">Coach attributes: <b>CHE</b> leadership and
 const attrLine=(c)=>c.kind==="scout"?scoutLine(c):c.kind==="physio"?physioLine(c):Object.keys(ATTR_SHORT).map(a=>`<span title="${attrLong(a)}: ${c.attrs[a]} (potential ${c.potentials[a]})">${ATTR_SHORT[a]} ${cl(c.attrs[a],c.attrs[a]+" / pot. "+c.potentials[a])}<span class="muted">/${coachLetter(c.potentials[a])}</span></span>`).join(" · ");
 const philLine=(c)=>c.kind==="scout"||c.kind==="physio"?"":Object.keys(PHIL_SHORT).map(p=>`${PHIL_SHORT[p]} ${c.philosophy[p]}`).join(" · ");
 const ROLE_NAMES={SCOUT:"Scout",PHYSIO:"Physio",HC:"Head coach",OC:"Offensive coordinator",DC:"Defensive coordinator",ST:"ST Coordinator",QB:"QB Coach",RB:"RB Coach",WR:"WR Coach",TE:"TE Coach",OL:"OL Coach",DL:"DL Coach",LB:"LB Coach",DB:"DB Coach"};
-async function endFiring(){try{await api("/api/coach_firing_done",{});toast("Firings complete: the coach market is open");vStaff()}catch(e){toast(e.message,true)}}
+async function endFiring(){try{await api("/api/coach_firing_done",{});toast("Firings complete: the coach market is open");await vStaff();updateNextSub()}catch(e){toast(e.message,true)}}
 async function answerPoach(cid,keep){try{const r=await api("/api/coach_poach_answer",{coach_id:cid,keep});if(r.accepted===false)toast(r.reason,true);else{toast(keep?"Retained coach":"Coach left");cache={};vStaff()}}catch(e){toast(e.message,true)}}
 function poachBlock(m){
   const rows=(m.poach||[]).map(o=>`<tr><td><b>${esc(o.name)}</b> <span class="muted">${esc(ROLE_NAMES[o.from_role]||o.from_role)} · ${cl(o.old_rating)}</span></td>
@@ -45,9 +45,9 @@ async function marketPanel(){
      <p class="muted">Round 1: Head coaches, Round 2: Coordinators, Round 3: Position coaches, Round 4: Any open position. Make up to 3 offers per position (salary and length): each coach keeps the offer they like best based on their motivation (money, winning team, philosophy close to your head coach, contract security). Your open staff positions are: ${m.vacant.length?m.vacant.map(r=>ROLE_NAMES[r]).join(", "):"none"}.</p>
      ${bids?`<p>Your current offers: ${bids}</p>`:""}${logs}</div>`;
 }
-async function coachRound(){try{await api("/api/coach_round",{});cache={};await refreshOverview();if(S.phase==="coach_hiring")vStaff()}catch(e){toast(e.message,true)}}
+async function coachRound(){try{const r=await api("/api/coach_round",{});cache={};if(r.offseason_started)return watchJob();await refreshOverview();if(S.phase==="coach_hiring")vStaff()}catch(e){toast(e.message,true)}}
 async function coachFinish(){if(!await uiConfirm("Finish the market? Remaining rounds are played and your vacant spots are filled automatically."))return;
-  try{await api("/api/coach_finish",{});toast(modeOf()==="coach"?"Market closed: your AI GM runs the rest of the offseason":"Market closed: moving to re-signings");cache={};await refreshOverview()}catch(e){toast(e.message,true)}}
+  try{const r=await api("/api/coach_finish",{});toast(modeOf()==="coach"?"Market closed: your AI GM runs the rest of the offseason":"Market closed: moving to re-signings");cache={};if(r.offseason_started)return watchJob();await refreshOverview()}catch(e){toast(e.message,true)}}
 async function cancelCoachBid(role,cid){try{await api("/api/coach_bid_cancel",{role,coach_id:cid});vStaff()}catch(e){toast(e.message,true)}}
 async function placeCoachBid(cid){
   try{const r=await api("/api/coach_bid",{role:ST.role,coach_id:cid,salary:Math.round(parseFloat($("#sal_"+cid).value)*1e6),years:parseInt($("#yrs_"+cid).value)});

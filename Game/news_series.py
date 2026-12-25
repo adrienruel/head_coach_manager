@@ -984,11 +984,11 @@ def press_facts(save, ctx=None, previous=None):
     q = (ctx or {}).get("entry")
     if not q or not _season_ok(save):
         return None
-    return {"question": q["question"], "quote": q["quote"], "tone": q["tone"], "week": int(q["week"]), "team": save["team"]}
+    return {"question": q["question"], "quote": q["quote"], "tone": q["tone"], "week": int(q["week"]), "when": q.get("when") or f"week {q['week']}", "team": save["team"]}
 
 
 def press_template(facts, persona):
-    return "", f"Press conference, week {facts['week']} — asked: “{facts['question']}” The {facts['team']} head coach: “{facts['quote']}”"
+    return "", f"Press conference, {facts.get('when') or 'week ' + str(facts['week'])} — asked: “{facts['question']}” The {facts['team']} head coach: “{facts['quote']}”"
 
 
 def press_tag(facts):

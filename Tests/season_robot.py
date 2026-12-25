@@ -1,0 +1,479 @@
+"""
+Robot qui joue au jeu dans un vrai navigateur, comme un joueur : il crée une partie, ouvre tous les écrans à chaque étape, essaie leurs
+boutons, avance avec le bouton « Next », répond aux fenêtres, joue un match en direct, et va du marché des coachs au Super Bowl puis à
+l'intersaison suivante. Il note tout ce qui ne va pas : erreur de script, appel du serveur en échec, texte cassé (undefined, NaN), écran vide,
+page trop large, étape qui n'avance plus.
+
+    pip install playwright            (Chrome ou Edge déjà installé suffit, rien d'autre à télécharger)
+    python -m Tests.season_robot                           une saison en GM + Coach
+    python -m Tests.season_robot --mode career --until season     s'arrête au début de la saison
+    python -m Tests.season_robot --mode gm --version light --quick
+    python -m Tests.season_robot --all                     les quatre modes, l'un après l'autre
+
+Il travaille sur une COPIE du projet : la partie en cours n'est jamais touchée.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MODES = {"gm": "GM", "coach": "Coach", "gm_coach": "GM + Coach", "career": "Career"}
+PHASES = ["coach_hiring", "resign", "free_agency", "draft", "preseason", "season", "season_done"]
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".idea", ".vscode"}
+BROKEN = re.compile(r"\bundefined\b|\bNaN\b|\[object |\bnull\b|\bInfinity\b")
+# boutons qui font avancer la partie ou changent une option générale : le robot ne les essaie pas au hasard, il avance avec « Next »
+LEAVE = re.compile(r"^(nextStep|calNext|coachRound|coachFinish|endFiring|finish\w*|faToEnd|fillRound|preseason(Advance|Observe)|start(Season|Live)|sim(?!To(Open)$)\w*"
+                   r"|nextYear|week(Advance|Skip)|dc(Next|Skip)|goHome|draft\w*|skipToMine|loadPreset|deletePreset|savePreset|job\w*|newJob|new\w*|regenReady"
+                   r"|udfaFinish|pdNext|playOrSim|live\w*|career(Accept|Decline)|dl\w*|set(Flag|Rivals|Prime|Personas|Memories|Legends|Ceremonies|Skills|Life|Engine|LiveEngine)"
+                   r"|useOption|tutStart|closeModal|go|resetDepth|if|run\w*Camp)$")
+
+CLICKABLES = """sel=>{const out=[];const seen=new Set();
+ for(const b of document.querySelectorAll(sel+' [onclick]')){if(!b.offsetParent||b.disabled||b.closest('.ro'))continue;
+  const code=b.getAttribute('onclick').trim(),f=(code.match(/^(?:event\\.stopPropagation\\(\\);)?\\s*([A-Za-z0-9_.]+)/)||[])[1]||code.slice(0,20);
+  const key=f+'|'+(/^(show|set|open|cache|go)/.test(f)?'':'');if(seen.has(key))continue;seen.add(key);out.push([f,code.slice(0,90)])}
+ return out}"""
+CLICK_ONE = """([sel,f])=>{for(const b of document.querySelectorAll(sel+' [onclick]')){if(!b.offsetParent||b.disabled)continue;
+  const code=b.getAttribute('onclick').trim(),g=(code.match(/^(?:event\\.stopPropagation\\(\\);)?\\s*([A-Za-z0-9_.]+)/)||[])[1]||code.slice(0,20);
+  if(g===f){b.click();return true}}return false}"""
+SUBTABS = "#main .subnav button,#main .pbtabs button,#main .cstabs button,#main .cstabs a"
+
+
+def find_browser():
+    from Tests.test_ui_smoke import find_browser as f
+    return f()
+
+
+def copy_project(dst, root=ROOT):
+    """Copie du projet sans l'historique git ni les gros dossiers techniques."""
+    shutil.copytree(root, dst, dirs_exist_ok=True, ignore=lambda d, names: [n for n in names if n in SKIP_DIRS])
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class Stuck(Exception):
+    """L'étape n'avance plus."""
+
+
+class Robot:
+    def __init__(self, root, mode="gm_coach", team="Colts", version="hardcore", quick=False, log=print, live="2d"):
+        from playwright.sync_api import sync_playwright
+        self.mode, self.team, self.version, self.quick, self.say, self.live = mode, team, version, quick, log, live
+        self.problems, self.refusals, self.slow, self.seen = [], [], [], set()
+        self.where, self.open, self.pages, self.clicks, self.played_live = "", {}, 0, 0, False
+        self.poked, self.skipped = set(), False
+        self.port = free_port()
+        self.log_path = os.path.join(root, "robot_server.log")
+        self.log_file = open(self.log_path, "w", encoding="utf-8")
+        env = dict(os.environ, NO_BROWSER="1", PYTHONIOENCODING="utf-8")
+        self.server = subprocess.Popen([sys.executable, "-u", "-m", "Game.server", "--port", str(self.port)], cwd=root, env=env,
+                                       stdout=self.log_file, stderr=subprocess.STDOUT)
+        self.pw = sync_playwright().start()
+        self.browser = self.pw.chromium.launch(executable_path=find_browser(), headless=True, args=[
+            "--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--mute-audio"])
+        self.p = self.browser.new_page(viewport={"width": 1366, "height": 860})
+        self.p.set_default_timeout(20000)
+        self.p.on("pageerror", lambda e: self.note("script", str(e)))
+        self.p.on("console", lambda m: self.note("console", m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        self.p.on("request", lambda r: self.open.__setitem__(r, time.time()))
+        self.p.on("requestfailed", lambda r: self.open.pop(r, None))
+        self.p.on("requestfinished", self._finished)
+        self.p.on("response", self._response)
+
+    def close(self):
+        for f in (self.browser.close, self.pw.stop, self.server.kill, self.server.wait, self.log_file.close):
+            try:
+                f()
+            except Exception:  # noqa: BLE001 - fermeture : on continue quoi qu'il arrive
+                pass
+
+    # ---------- ce qui ne va pas ----------
+    def note(self, kind, text):
+        text = " ".join(str(text).split())[:320]
+        key = (kind, re.sub(r"\d+", "#", text), self.where.split(" / ")[-1] if kind in ("width", "empty") else "")
+        if key in self.seen:
+            return
+        self.seen.add(key)
+        self.problems.append({"where": self.where, "kind": kind, "text": text})
+        self.say(f"  !! [{kind}] {self.where}: {text}")
+
+    def _finished(self, r):
+        self.open.pop(r, None)
+        try:
+            ms = r.timing["responseEnd"]
+            if ms > 1500:
+                self.slow.append((round(ms), self.where, r.url.split(str(self.port))[-1][:80]))
+        except Exception:  # noqa: BLE001 - mesure facultative
+            pass
+
+    def _response(self, r):
+        if r.status < 400:
+            return
+        route = r.url.split(str(self.port))[-1][:100]
+        try:
+            body = r.text()[:260]
+        except Exception:  # noqa: BLE001 - réponse déjà partie
+            body = ""
+        if r.status == 409 and r.request.method == "GET":       # lecture arrivée juste après le début d'une tâche longue : la page réessaie à la fin
+            return
+        if r.status == 400:                                     # refus normal du jeu (règle, saisie incomplète) : à relire, pas une panne
+            self.refusals.append(f"{self.where} | {route} | {body}")
+            if re.search(r"KeyError|Traceback|object has no|not subscriptable|NoneType|unexpected keyword|index out|^\{\"error\": \"'[^' ]+'\"\}$", body):
+                self.note("server", f"{route} -> {body}")
+        else:
+            self.note("server", f"{r.status} {r.request.method} {route} {(r.request.post_data or '')[:120]} -> {body}")
+
+    # ---------- gestes ----------
+    def js(self, code, arg=None):
+        return self.p.evaluate(code, arg)
+
+    def job(self):
+        return self.js("async()=>{try{const j=await (await fetch('/api/job')).json();return j.running?j.name+': '+j.message:''}catch(e){return ''}}")
+
+    def settle(self, timeout=900):
+        """Attend la fin des tâches longues puis des appels en cours."""
+        t0, calm = time.time(), 0
+        self.p.wait_for_timeout(120)
+        while time.time() - t0 < timeout:
+            waited = False
+            while time.time() - t0 < timeout and self.job():
+                waited = True
+                self.p.wait_for_timeout(700)
+            if waited:
+                self.p.wait_for_timeout(1300)                   # la page relit l'état toutes les 1,2 s
+            calm = 0
+            while time.time() - t0 < timeout and calm < 3:
+                self.p.wait_for_timeout(50)
+                calm = 0 if any(time.time() - t < 25 for t in list(self.open.values())) else calm + 1       # un appel abandonné par la page ne bloque pas
+            if not self.job():                                  # une tâche a pu démarrer à la suite d'un premier appel
+                break
+
+    def state(self):
+        return self.js("()=>{const o=S&&S.overview||{};return {phase:S&&S.phase,tab,year:S&&S.year,week:o.week}}")
+
+    def label(self):
+        s = self.state()
+        return f"{s['year']} {s['phase']}" + (f" week {s['week']}" if s["phase"] == "season" and s["week"] is not None else "")
+
+    def click_text(self, text, scope="#main"):
+        self.p.locator(scope).locator("button:visible").filter(has_text=re.compile(text, re.I)).first.click()
+        self.settle()
+
+    def answer_confirm(self, yes=True):
+        ok = self.js("yes=>{const b=document.getElementById('confirmBox');if(!b||getComputedStyle(b).display==='none')return false;b.querySelector(yes?'[data-a=\"1\"]':'[data-a=\"0\"]').click();return true}", yes)
+        if ok:
+            self.settle()
+        return ok
+
+    def check(self, scope="#main"):
+        self.pages += 1
+        text = self.p.inner_text(scope) if self.p.locator(scope).count() else ""
+        m = BROKEN.search(text)
+        if m:
+            self.note("text", text[max(0, m.start() - 70):m.end() + 70].replace("\n", " | "))
+        if len(text.strip()) < 8:
+            self.note("empty", f"{scope} shows nothing ({text.strip()!r})")
+        wide = self.js("()=>document.documentElement.scrollWidth-innerWidth")
+        if wide > 4:
+            out = self.js("()=>[...document.querySelectorAll('body *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+4).slice(-3).map(e=>e.tagName+'.'+e.className+' '+(e.innerText||'').slice(0,40)).join(' ; ')")
+            self.note("width", f"page {wide} px wider than the window: {out}")
+        if self.js("()=>!!document.getElementById('fatal')"):
+            self.note("fatal", self.p.inner_text("#fatal"))
+
+    def dialogs(self, limit=12):
+        """Ferme ce qui recouvre l'écran (scènes, cérémonies, émission, tutoriel, fenêtre), en y répondant quand une réponse est attendue."""
+        done = []
+        for _ in range(limit):
+            hit = self.js("""()=>{const vis=e=>e&&getComputedStyle(e).display!=='none'&&e.getClientRects().length;
+              for(const id of ['confirmBox','moment','honors','report','modal'])if(vis(document.getElementById(id)))return id;return ''}""")
+            if not hit:
+                break
+            before, self.where = self.where, f"{self.where} [{hit}]"
+            self.check("#" + hit)
+            ok = self.js("""id=>{const el=document.getElementById(id),vis=[...el.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled);if(!vis.length)return '';
+              const rx=id==='moment'?null:/^(close|continue|done|next|skip|finish|back to|leave|ok|×|✕)/i;
+              const b=id==='confirmBox'?el.querySelector('[data-a="1"]'):rx&&vis.find(x=>rx.test(x.innerText.trim())||/close/i.test(x.getAttribute('onclick')||''))||vis[0];b.click();return b.innerText.trim().slice(0,40)||b.className}""", hit)
+            done.append(f"{hit}:{ok}")
+            self.where = before
+            if not ok:
+                self.note("stuck", f"{hit} has no button")
+                self.p.keyboard.press("Escape")
+            self.settle()
+        else:
+            self.note("stuck", "dialogs keep coming: " + ", ".join(done[-4:]))
+            self.js("()=>{for(const id of ['moment','honors','report'])document.getElementById(id)?.remove();closeModal()}")
+        return done
+
+    # ---------- visite des écrans ----------
+    def crawl(self, poke=False):
+        """Ouvre tous les onglets et sous-onglets ; `poke` : essaie aussi chaque sorte de bouton."""
+        here = self.label()
+        for t in self.js("()=>[...document.querySelectorAll('#nav button[data-tab]')].map(b=>b.dataset.tab)"):
+            self.where = f"{here} / {t}"
+            self.js("t=>go(t)", t)
+            self.settle()
+            self.dialogs()
+            self.check()
+            names = list(dict.fromkeys(self.js("s=>[...document.querySelectorAll(s)].filter(b=>b.offsetParent&&!b.disabled).map(b=>b.innerText.trim().slice(0,40))", SUBTABS)))
+            for name in names[:16]:
+                self.where = f"{here} / {t} > {name}"
+                if self.js("([s,n])=>{const b=[...document.querySelectorAll(s)].find(b=>b.offsetParent&&!b.disabled&&b.innerText.trim().slice(0,40)===n);if(b)b.click();return !!b}", [SUBTABS, name]):
+                    self.settle()
+                    self.check()
+                    if poke:
+                        self.poke(t)
+            if poke and not names:
+                self.poke(t)
+        self.where = here
+        self.js("()=>go(defaultTab(S.phase))")
+        self.settle()
+
+    def poke(self, tab):
+        """Essaie une fois chaque sorte de bouton de l'écran (jamais ceux qui font avancer la partie) ; les confirmations sont refusées."""
+        base = self.where
+        for f, code in self.js(CLICKABLES, "#main"):
+            key = (self.state()["phase"], tab, f)
+            if LEAVE.match(f.split(".")[-1] if f.startswith(("GD.", "DL.")) else f) or key in self.poked:
+                continue
+            self.poked.add(key)
+            self.where = f"{base} : {code}"
+            if not self.js(CLICK_ONE, ["#main", f]):
+                continue
+            self.clicks += 1
+            self.settle()
+            if not self.answer_confirm(False):
+                self.dialogs()
+            self.check()
+            if self.state()["tab"] != tab:
+                self.js("t=>go(t)", tab)
+                self.settle()
+        self.where = base
+
+    # ---------- déroulé ----------
+    def new_game(self):
+        for _ in range(120):
+            try:
+                self.p.goto(f"http://localhost:{self.port}/")
+                break
+            except Exception:  # noqa: BLE001 - le serveur prépare la partie
+                if self.server.poll() is not None:
+                    raise Stuck("the server stopped: " + open(self.log_path, encoding="utf-8", errors="replace").read()[-600:])
+                time.sleep(1)
+        self.js("()=>{localStorage.setItem('tut_off','1')}")
+        self.p.reload()
+        self.open.clear()
+        self.settle()
+        self.where = "home"
+        self.check()
+        self.click_text("New game")
+        self.where = "new game"
+        self.js("m=>{const b=[...document.querySelectorAll('#main button')].find(b=>b.innerText.trim().split('\\n')[0].trim().toLowerCase()===m.toLowerCase());b.click()}", MODES[self.mode])
+        self.settle()
+        self.js("m=>{const b=[...document.querySelectorAll('#main button')].find(b=>b.innerText.trim().split('\\n')[0].trim().toLowerCase()===m.toLowerCase());b.click()}", self.version)
+        self.settle()
+        self.p.locator("input[placeholder*=LASTNAME]").fill("Robot TESTER")
+        self.check()
+        self.click_text("Continue")
+        self.p.locator(f"#main button[data-team='{self.team}']").click()
+        self.settle()
+        self.check()
+        self.click_text("Start with the")
+        self.answer_confirm()
+        self.settle()
+        if self.state()["phase"] == "setup":
+            raise Stuck("the new game did not start: " + self.js("()=>$('#toast').textContent"))
+
+    def snapshot(self):
+        """Ce qui doit changer quand on appuie sur « Next »."""
+        return self.js("""async()=>{const g=async u=>{try{return await (await fetch(u)).json()}catch(e){return null}};const s=await g('/api/state');
+          const o=s.overview||{};const w=s.phase==='season'?await g('/api/week_days'):0,c=['free_agency','resign'].includes(s.phase)?await g('/api/calendar'):0,p=s.phase==='preseason'?await g('/api/preseason'):0,
+          r=s.phase==='coach_hiring'?await g('/api/coach_market'):0,q=s.phase==='season'?await g('/api/season'):0;
+          return JSON.stringify([s.phase,s.year,o.week,w&&[w.day,w.week],c&&(c.current??c.steps),p&&[p.stage,p.finished,p.steps],r&&[r.round,r.firing],q&&[q.week,q.regular_done,q.champion,JSON.stringify(q.bracket||q.playoffs||0).length]])}""")
+
+    def next(self):
+        """Appuie sur « Next » dans l'en-tête et mène l'étape au bout."""
+        before, s = self.snapshot(), self.state()
+        self.where = f"{self.label()} > next"
+        if s["phase"] == "draft":
+            return self.draft()
+        if self.quick and s["phase"] == "season" and (s["week"] or 0) >= 3 and not self.skipped:       # trois semaines jour par jour, puis un saut jusqu'aux playoffs
+            self.skipped = True
+            return self.skip_to("end of (the )?regular season|before the playoffs")
+        self.p.locator("#hdr button[onclick='nextStep()']").first.click(timeout=8000)
+        self.settle()
+        for _ in range(4):
+            if not self.answer_confirm():
+                break
+        if self.p.locator(".gdchoose").count():
+            self.gameday()
+        self.settle()
+        self.dialogs()
+        if self.snapshot() == before:
+            self.repeat = getattr(self, "repeat", 0) + 1
+            if self.repeat >= 4:
+                raise Stuck(f"« Next » does nothing: {self.js('()=>$(`#toast`).textContent')}")
+        else:
+            self.repeat = 0
+
+    def skip_to(self, label):
+        """« Sim to… » : ouvre la fenêtre et choisit la première étape dont le nom correspond."""
+        self.where += " (sim to)"
+        self.click_text("Sim to", "#hdr")
+        value = self.js("rx=>{const o=[...document.querySelectorAll('#simToSel option')].find(o=>new RegExp(rx,'i').test(o.textContent));return o?o.value:''}", label)
+        if not value:
+            raise Stuck("no such stop in « Sim to… »: " + label)
+        self.p.locator("#simToSel").select_option(value)
+        self.click_text("^Simulate$", "#modal")
+        self.dialogs()
+
+    def draft(self):
+        """Choisit au premier tour, puis laisse le staff finir."""
+        self.js("()=>go('draft')")
+        self.settle()
+        self.check()
+        self.js("()=>{draftSim('mine')}")
+        self.settle()
+        self.check()
+        self.js("()=>{draftAuto()}")
+        self.settle()
+        self.check()
+        self.js("()=>{simRest()}")
+        self.settle()
+        self.answer_confirm()
+        self.settle()
+        self.check()
+        self.p.locator("#hdr button[onclick='nextStep()']").first.click()
+        self.settle()
+        self.dialogs()
+        if self.state()["phase"] == "draft":
+            raise Stuck("the draft does not end: " + self.js("()=>$('#toast').textContent"))
+
+    def gameday(self):
+        """Fenêtre du jour de match : le premier est joué en direct (les premières actions une à une, puis la suite d'un coup), les autres sont simulés."""
+        sim = self.p.locator(".gdchoose [data-m='sim']")
+        if self.live and (not self.played_live or not sim.count()):
+            self.played_live = True
+            self.where += f" (live {self.live})"
+            self.p.locator(f".gdchoose [data-m='{self.live}']").click()
+            self.settle()
+            self.play_live()
+        else:
+            sim.click()
+            self.settle()
+
+    def play_live(self, calls=14):
+        """Match en 2D : on appelle quelques jeux, puis le staff finit, et on ferme."""
+        for _ in range(calls):
+            if self.js("()=>!LIVE||!LIVE.pending"):
+                break
+            self.check()
+            if not self.js("""()=>{const b=[...document.querySelectorAll('#main button,#modal button')].filter(b=>b.offsetParent&&!b.disabled&&/^(liveCall|liveSend)/.test(b.getAttribute('onclick')||''));if(!b.length)return false;b[Math.floor(Math.random()*b.length)].click();return true}"""):
+                self.js("()=>liveSend({auto:true})")
+            self.settle()
+        self.js("()=>{liveAutoRest()}")
+        self.settle()
+        self.answer_confirm()
+        self.settle()
+        self.check()
+        self.say(f"  live game ({self.live}): " + self.js("()=>LIVE?Object.entries(LIVE.score||{}).map(x=>x.join(' ')).join(' - ')+(LIVE.pending?' NOT FINISHED':''):'no game'"))
+        self.js("()=>{liveFinish()}")
+        self.settle()
+        self.answer_confirm()
+
+    def season(self, until=None, max_steps=400):
+        """D'étape en étape jusqu'à l'intersaison suivante (ou au début de la phase `until`)."""
+        start, last, steps, t0 = self.state()["year"], None, 0, time.time()
+        while steps < max_steps:
+            s = self.state()
+            if s["phase"] != last:
+                self.say(f"[{time.time() - t0:5.0f}s] {self.label()}  ({self.pages} screens, {self.clicks} buttons, {len(self.problems)} problems)")
+                if last is not None and (s["phase"] == until or s["year"] != start):
+                    self.crawl()
+                    return
+                self.dialogs()
+                self.crawl(poke=not self.quick)
+                last = s["phase"]
+            elif not self.quick and s["phase"] == "season" and steps % 9 == 0:
+                self.crawl()
+            self.next()
+            self.where = self.label()
+            if self.p.locator("#main").count():
+                self.check()
+            steps += 1
+        raise Stuck(f"{max_steps} steps without reaching the next offseason")
+
+    def play(self, until=None):
+        try:
+            self.new_game()
+            self.season(until)
+            self.finished = True
+        except Stuck as e:
+            self.finished = False
+            self.note("stuck", e)
+        except Exception as e:  # noqa: BLE001 - tout échec du robot est rapporté avec son endroit
+            self.finished = False
+            self.note("robot", f"{type(e).__name__}: {e}")
+        trace = [x for x in open(self.log_path, encoding="utf-8", errors="replace").read().split("Traceback (most recent call last):")[1:]]
+        for t in trace:
+            self.note("traceback", " / ".join([x.strip() for x in t.splitlines() if x.strip()][:14])[-320:])
+        return self
+
+
+def run(mode="gm_coach", team="Colts", version="hardcore", until=None, quick=False, root=ROOT, log=print, shot=None, keep=None, live="2d"):
+    """Joue une partie dans une copie du projet et retourne le robot (problems, refusals, slow, finished)."""
+    work = keep or tempfile.mkdtemp(prefix="season_robot_")
+    copy_project(work, root)
+    r = Robot(work, mode, team, version, quick, log, live)
+    try:
+        r.play(until)
+        if shot:
+            r.p.screenshot(path=shot)
+    finally:
+        r.close()
+        if not keep:
+            shutil.rmtree(work, ignore_errors=True)
+    return r
+
+
+def report(r):
+    out = [f"{MODES[r.mode]} ({r.version}): {'finished' if r.finished else 'STOPPED'}, {r.pages} screens checked, {r.clicks} buttons tried, {len(r.problems)} problem(s)"]
+    out += [f"  - [{p['kind']}] {p['where']}: {p['text']}" for p in r.problems]
+    return "\n".join(out)
+
+
+def main():
+    a = argparse.ArgumentParser(description="Plays a season in a real browser and lists what breaks.")
+    a.add_argument("--mode", choices=list(MODES), default="gm_coach")
+    a.add_argument("--all", action="store_true", help="the four modes, one after the other")
+    a.add_argument("--team", default="Colts")
+    a.add_argument("--version", choices=["hardcore", "light"], default="hardcore")
+    a.add_argument("--until", choices=PHASES, help="stop when this phase starts")
+    a.add_argument("--quick", action="store_true", help="open the screens without trying their buttons")
+    a.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
+    a.add_argument("--keep", help="keep the copy of the project in this folder")
+    a.add_argument("--json", help="write the details in this file")
+    o = a.parse_args()
+    done = []
+    for m in (list(MODES) if o.all else [o.mode]):
+        print(f"--- {MODES[m]}")
+        r = run(m, o.team, o.version, o.until, o.quick, o.root, keep=o.keep, shot=(o.json + ".png") if o.json else None)
+        done.append({"mode": m, "finished": r.finished, "problems": r.problems, "refusals": r.refusals, "slow": sorted(r.slow, reverse=True)[:40]})
+        print(report(r))
+    if o.json:
+        with open(o.json, "w", encoding="utf-8") as f:
+            json.dump(done, f, ensure_ascii=False, indent=1)
+    return 1 if any(d["problems"] or not d["finished"] for d in done) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

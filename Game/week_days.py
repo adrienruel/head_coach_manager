@@ -10,7 +10,7 @@ Les focus choisis s'accumulent (voir FootballEngine/gameplan.week_focus) ; chaqu
 de blessure à l'entraînement de votre équipe. L'état (save["week_days"]) est lié au match à venir : il repart de lundi à chaque semaine.
 """
 from FootballEngine import adapter, callsheet, gameplan
-from Game import gameweek, modes
+from Game import day_calendar, gameweek, modes
 from Game.core import write_save
 
 DAYS = ("mon", "wed", "thu", "fri", "sat", "sun")
@@ -247,7 +247,7 @@ def fill_sheet(save, only=None, side="offense"):
     if not game:
         raise ValueError("No game to prepare this week.")
     sheet = dict(adapter.load_call_sheet(save["year"], save["team"], side))
-    staff = suggest.sheet(Game(roster.load_team(game["home"]), roster.load_team(game["away"]), seed=int(game["week"])), save["team"], side=side)
+    staff = suggest.sheet(Game(roster.load_team(game["home"]), roster.load_team(game["away"]), seed=day_calendar.week_number(save, game)), save["team"], side=side)
     for key, entries in staff.items():
         if only not in (None, key):
             continue

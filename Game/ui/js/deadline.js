@@ -29,6 +29,7 @@ function dlRender(){
 }
 async function dlPoll(){
   if(!S||S.phase!=="season"){dlRender();return}
+  if($("#overlay").style.display==="flex")return;                              // une tâche longue tourne : le serveur ne répondrait pas
   try{
     const d=await api("/api/deadline_state");
     const known=DL.data?(DL.data.feed||[]).length:0;

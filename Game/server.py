@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
+from Game.core import error_text, refusal
 from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
 from Game import farewell, franchise_hof, moments, rivalries, special_skills, skill_tree, weekly_report, record_watch, reviews, assistant_gm, delegation, career_points, goals, versions, job_market, deadline_day, engine, offseason_calendar, sim_to
@@ -182,11 +183,21 @@ def _job(name, fn):
 def post_coach_finish(s, b):
     """Clôt le marché des coachs ; en mode Coach (GM IA) l'intersaison se déroule ensuite d'elle-même."""
     engine.coach_hiring._require_market_step(s)
-    result = engine.coach_hiring.finish_market(s)
-    if not engine.modes.controls_gm(s):
+    return _after_coach_market(engine.coach_hiring.finish_market(s))
+
+
+def post_coach_round(s, b):
+    """Un tour du marché ; le dernier le clôt : la suite est alors la même que « Finish the market »."""
+    result = engine.coach_hiring.advance_round(s)
+    return _after_coach_market(result) if engine.load_save().get("phase") != "coach_hiring" else result
+
+
+def _after_coach_market(result):
+    save = engine.load_save()
+    if not engine.modes.controls_gm(save):
         _job("Offseason", lambda p: engine.lifecycle.auto_offseason(engine.load_save(), p))
         result["offseason_started"] = True
-    elif versions._next_step(engine.load_save()):
+    elif versions._next_step(save):
         _job("Offseason", versions.run)
         result["offseason_started"] = True
     return result
@@ -392,7 +403,7 @@ POST = {
     "/api/career_offer_decline": lambda s, b: __import__("Game.oc_career", fromlist=["decline_offer"]).decline_offer(s, b["id"]),
     "/api/career_offer": lambda s, b: __import__("Game.oc_career", fromlist=["apply_offer"]).apply_offer(s, b["id"], years=b.get("years")),
     "/api/coach_firing_done": lambda s, b: engine.coach_hiring.end_firing(s),
-    "/api/coach_round": lambda s, b: engine.coach_hiring.advance_round(s),
+    "/api/coach_round": post_coach_round,
     "/api/coach_finish": lambda s, b: post_coach_finish(s, b),
     "/api/staff_fire": lambda s, b: engine.staff.fire_coach(s, b["role"]),
     "/api/job_quit": lambda s, b: job_market.quit_job(s),
@@ -575,8 +586,9 @@ class Handler(BaseHTTPRequestHandler):
                 result = route(save, body if table is POST else parse_qs(url.query))
             self._send(200, result)
         except Exception as e:  # noqa: BLE001
-            traceback.print_exc()
-            self._send(400, {"error": f"{type(e).__name__}: {e}"})
+            if not refusal(e):
+                traceback.print_exc()
+            self._send(400, {"error": error_text(e)})
 
     def do_GET(self):
         if not self._local_request():
@@ -626,6 +638,7 @@ class GameServer(ThreadingHTTPServer):
     (ancien code, ancienne partie), sans aucun message d'erreur.
     """
     allow_reuse_address = False
+    request_queue_size = 64                 # la page demande une cinquantaine de fichiers d'un coup : avec 5 places (défaut), une machine chargée en refusait un et le jeu ne s'ouvrait pas
 
     def server_bind(self):
         if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):

@@ -222,8 +222,13 @@ function nextSubLabel(ph){
   return {coach_hiring:"Re-signings",resign:"Free agency",free_agency:"Draft",draft:"Rookie minicamp",preseason:"Next preseason stage",
           season:"…",season_done:"Offseason "+(S.year+1)}[ph]||"";
 }
-/* en saison, la prochaine étape dépend du jour de la semaine */
+/* la prochaine étape dépend du tour du marché des coachs, du calendrier de l'intersaison, ou du jour de la semaine en saison */
 async function updateNextSub(){
+  if(S.phase==="coach_hiring"||S.phase==="free_agency"){
+    try{const ph=S.phase,sub=t=>{const el=$("#nextsub");if(el&&t&&S.phase===ph)el.textContent=t};
+      if(ph==="free_agency"){const c=((await api("/api/calendar")).steps||[]).find(x=>x.status==="current");return sub(c&&c.label)}
+      const m=await api("/api/coach_market");sub(m.firing?"Open the coach market":m.open?`Coach market: round ${m.round} of ${m.rounds}`:"")}catch(e){}
+    return}
   if(S.phase!=="season")return;
   try{
     const wd=await api("/api/week_days"), el=$("#nextsub"); if(!el||S.phase!=="season")return;
@@ -236,7 +241,10 @@ async function updateNextSub(){
 async function nextStep(){
   const ph=S.phase;
   try{
-    if(ph==="coach_hiring")return coachRound();
+    if(ph==="coach_hiring"){const m=await api("/api/coach_market");
+      if(m.firing){tab="staff";renderNav();return endFiring()}                                               // renvois d'abord : « Next » ouvre le marché
+      return coachRound()}
+    if(modeOf()==="coach"&&["resign","free_agency","draft"].includes(ph))return startJob("/api/sim_to",{target:"preseason"});     // mode Coach : cette partie de l'intersaison est au GM IA
     if(ph==="resign")return finishResign();
     if(ph==="free_agency")return calNext();
     if(ph==="draft"){const d=await api("/api/draft");if(d.finished)return finishDraft();go("draft");return toast("The draft is underway: choose, or simulate the rest from the Draft screen.")}
