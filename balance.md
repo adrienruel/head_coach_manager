@@ -80,3 +80,67 @@ Lecture :
 - Yards par course : 4,6 à 5,3 selon la saison dans ces ligues, au-dessus du maximum de 4,8.
 - Les défenses IA appellent la cover 4 sur 45 % des passes (cover 3 : 22 %) : peu varié, à regarder.
 - Outil de test « rotation aveugle » : 120 matchs, trop peu ; sur 700 matchs elle rapporte +3,3 points (± 0,7), +2,6 avant.
+
+## Décomposition des points et des jeux (25/12, run en cours à la saison 15 sur 25, après le pull du moteur 3D)
+
+Le health check n'a pas de décomposition par type de score. Mesures faites à la main sur les stats joueurs de 2039-2042 (`Game/reports/etat_exporte/Games/<année>/player_stats.csv`) et sur les journaux de jeu de 2043 (`Games/<année>/GameLogs/*_events.json`, dans le dossier temporaire `league_health_*` du run : une saison à la fois dans l'export, les journaux n'y sont pas). Repères NFL de mémoire (saisons récentes, ordre de grandeur) : à confirmer.
+
+**Niveau du run** : 26,0 points par équipe en moyenne sur 15 saisons (24,2 à 27,8), contre 29,4 avant le pull. La NFL est à 22-23 : c'est encore trop haut d'environ 3 points.
+
+**Par équipe et par match**
+
+| | Moteur | NFL (environ) |
+|---|---|---|
+| Points | 25,7 | 22-23 |
+| Jeux offensifs | 62,9 | 62-65 |
+| Passes tentées + sacks | 31,8 | 36-37 |
+| Courses | 31 | 26-27 |
+| Yards par jeu | 6,15 | 5,4-5,6 |
+| Yards par passe tentée | 8,2 (8,9 sur les journaux de 2043) | 6,5-7 |
+| Yards par passe complétée | 12,6 | 10,5-11 |
+| Pourcentage de passes complétées | 65 % | 64-65 % |
+| Yards à la passe / à la course | 245 / 130 | 220-230 / 115 |
+| TD à la passe / à la course | 1,8 / 1,2 | 1,4 / 0,9-1,0 |
+| Field goals réussis | 1,55 sur 1,73 (90 %) | ~1,7 (85 %) |
+| Interceptions lancées | 0,65 | 0,65 |
+| Sacks subis | 2,1 | 2,4 |
+
+**3e essai et possessions** (journaux de 2043, 272 matchs)
+
+| | Moteur | NFL (environ) |
+|---|---|---|
+| 3e essai converti | 43,5 % | 39-40 % |
+| 4e essai converti | 59 % (1,1 tenté par match) | 50-55 % |
+| 1er essai converti en 1re / 2e descente | 26 % / 41 % | 25-28 % / ~40 % |
+| Yards par jeu en 1re / 2e / 3e descente | 6,25 / 6,3 / 5,8 | 5,3-5,5 en 1re et 2e |
+| Possessions par équipe et match | 10,4 | 11-12 |
+| Jeux par possession | 6,2 | 5,8 |
+| Secondes par jeu | 29 | 27-28 |
+| Pénalités par équipe et match | 6,1 | 5-6 |
+| Début moyen de possession | ligne des 30 | ligne des 29-30 |
+| Possessions finissant en TD | 31 % | 22-24 % |
+| en field goal réussi | 14,6 % | 13-15 % |
+| en punt | 31 % | 36-38 % |
+| en perte de balle | 13,6 % | 11-12 % |
+
+**Jeux explosifs** (journaux de 2043)
+
+| | Moteur | NFL (environ) |
+|---|---|---|
+| Passes de 10 yards ou plus | 40,8 % | ~26 % |
+| Passes de 20 yards ou plus | 13,4 % (4,1 par équipe et match) | 8-9 % (2,5-3) |
+| Passes de 40 yards ou plus | 1,3 % | ~1 % |
+| Courses de 20 yards ou plus | 1,0 % (0,3 par équipe et match) | correct |
+
+**Lecture**
+- Le 3e essai (+3 points de conversion) et le nombre de possessions (un peu bas) n'expliquent pas l'écart de scoring.
+- Le surplus vient du rendement par jeu, surtout à la passe : trop de passes de 10 yards ou plus et de 20 yards ou plus. Ça donne ~8 points de possessions en plus en TD, prises sur les punts, et ~0,4 TD à la passe en trop par match.
+- La précision est correcte (65 %, interceptions normales) : le défaut est la distribution des gains (profondeur de la passe et yards après la prise), pas la complétion. Hypothèse de l'utilisateur à vérifier : les QB sont encore un peu trop forts.
+- Équilibre course/passe inversé par rapport à la NFL : 31 courses contre 26-27 et 32 passes contre 36-37 (50-52 % de passes contre 57-60 %). Le rendement de la course est correct, c'est le volume qui est trop haut (+15 yards et +0,25 TD par match).
+- Sacks un peu bas (2,0-2,3 contre 2,4), ce qui aide le QB. Field goals à 90 % : trop haut mais poids faible.
+- Les yards par passe tentée diffèrent entre les stats joueurs (8,2) et les journaux (8,9) : à vérifier (ce que chaque source compte).
+
+**À faire**
+1. Séparer les passes de 20 yards ou plus par profondeur de la passe et par yards après la prise ; croiser avec la qualité du QB, de la couverture et de la pression pour voir si le bras du QB ou les receveurs gonflent les gains.
+2. Corriger de façon organique (bras du QB, pression, couverture, yards après la prise), sans boost, puis refaire la mesure ci-dessus. Cibles : yards par passe tentée 6,5-7,5, passes de 20 yards ou plus à 8-10 %, possessions en TD à ~25 %.
+3. Regarder le volume de courses (31 contre 26-27) : choix d'appel de l'IA (`ai.py`) plutôt que rendement.
