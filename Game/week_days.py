@@ -122,7 +122,7 @@ def view(save):
         return {"available": False, "reason": "The game week occurs during the season."}
     game = gameweek.upcoming_game(save)
     if not game:
-        return {"available": True, "game": None, "bye": True, "days": []}
+        return {"available": True, "game": None, "bye": True, "days": [], "playoffs": bool(save.get("regular_done")), "playoff_bye": gameweek.playoff_bye(save)}
     st = _state(save, game)
     cur = DAYS.index(st["day"])
     names = {**LABELS, **SHORT_LABELS.get(st.get("game_day"), {})}
@@ -131,7 +131,7 @@ def view(save):
     opts = {"offense": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
             "defense": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()]}
     off, dfn, weights = gameplan.week_focus(st.get("monday", {}).get("offense", []), st.get("monday", {}).get("defense", []), _training_list(st), _film(save, game))
-    return {"available": True, "game": game, "bye": False, "day": st["day"], "days": days, "options": opts, "can_coach": modes.runs_week(save), "can_plan": {"offense": modes.can_plan(save, "offense"), "defense": modes.can_plan(save, "defense")},
+    return {"available": True, "game": game, "bye": False, "playoffs": bool(save.get("regular_done")), "playoff_bye": False, "day": st["day"], "days": days, "options": opts, "can_coach": modes.runs_week(save), "can_plan": {"offense": modes.can_plan(save, "offense"), "defense": modes.can_plan(save, "defense")},
             "accumulated": {"offense": [{"id": f, "label": gameplan.OFFENSE_FOCUS[f], "weight": weights[f]} for f in off],
                             "defense": [{"id": f, "label": gameplan.DEFENSE_FOCUS[f], "weight": weights[f]} for f in dfn]},
             "short": len(st.get("off") or []), "rest": st.get("rest", 7), "team_building": bool(st.get("team_building")), "max_weight": gameplan.MAX_WEIGHT, "injury_risk": round(training_intensity(save), 2),

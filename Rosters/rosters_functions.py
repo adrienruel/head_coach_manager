@@ -71,6 +71,13 @@ def create_full_table():
     _write_csv(merged_df, "Rosters/full_roster.csv")
 
 
+def refresh_full_table():
+    """Hors saison : refait full_roster.csv s'il est plus vieux que les effectifs ou les notes (retraites, signatures, coupes). Un joueur parti y restait sinon affiché."""
+    path = "Rosters/full_roster.csv"
+    if not os.path.exists(path) or any(os.path.getmtime(p) > os.path.getmtime(path) for p in ("Rosters/roster_table.csv", "Players/all_players_ratings.csv")):
+        create_full_table()
+
+
 def update_contracts():
     full_roster = pandas.read_csv("Rosters/roster_table.csv")
     contracts = pandas.read_csv("Rosters/contracts.csv")

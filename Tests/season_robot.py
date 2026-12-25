@@ -68,10 +68,11 @@ class Stuck(Exception):
 class Robot:
     def __init__(self, root, mode="gm_coach", team="Colts", version="hardcore", quick=False, log=print, live="2d"):
         from playwright.sync_api import sync_playwright
+        self.root = root
         self.mode, self.team, self.version, self.quick, self.say, self.live = mode, team, version, quick, log, live
         self.problems, self.refusals, self.slow, self.seen = [], [], [], set()
         self.where, self.open, self.pages, self.clicks, self.played_live = "", {}, 0, 0, False
-        self.poked, self.skipped = set(), False
+        self.poked, self.skipped, self.playoff = set(), False, ""
         self.port = free_port()
         self.log_path = os.path.join(root, "robot_server.log")
         self.log_file = open(self.log_path, "w", encoding="utf-8")
@@ -128,7 +129,7 @@ class Robot:
             return
         if r.status == 400:                                     # refus normal du jeu (règle, saisie incomplète) : à relire, pas une panne
             self.refusals.append(f"{self.where} | {route} | {body}")
-            if re.search(r"KeyError|Traceback|object has no|not subscriptable|NoneType|unexpected keyword|index out|^\{\"error\": \"'[^' ]+'\"\}$", body):
+            if re.search(r"\"error\": \"\w*(Error|Exception)\b", body):       # une vraie panne garde son nom (Game/core.py error_text)
                 self.note("server", f"{route} -> {body}")
         else:
             self.note("server", f"{r.status} {r.request.method} {route} {(r.request.post_data or '')[:120]} -> {body}")
@@ -284,7 +285,8 @@ class Robot:
         self.p.locator("input[placeholder*=LASTNAME]").fill("Robot TESTER")
         self.check()
         self.click_text("Continue")
-        self.p.locator(f"#main button[data-team='{self.team}']").click()
+        self.p.locator(f"#main button[data-team='{self.team}']").wait_for()
+        self.js("t=>document.querySelector(`#main button[data-team='${t}']`).click()", self.team)
         self.settle()
         self.check()
         self.click_text("Start with the")
@@ -309,6 +311,11 @@ class Robot:
         if self.quick and s["phase"] == "season" and (s["week"] or 0) >= 3 and not self.skipped:       # trois semaines jour par jour, puis un saut jusqu'aux playoffs
             self.skipped = True
             return self.skip_to("end of (the )?regular season|before the playoffs")
+        for _ in range(40):                                      # des agents au téléphone : on laisse filer chaque joueur, sans quoi la semaine reste ouverte
+            if s["phase"] != "free_agency" or not self.js("()=>{const b=[...document.querySelectorAll('#main [onclick^=facAnswer]')].find(b=>/'walk'/.test(b.getAttribute('onclick')));if(b)b.click();return !!b}"):
+                break
+            self.settle()
+            self.answer_confirm()
         self.p.locator("#hdr button[onclick='nextStep()']").first.click(timeout=8000)
         self.settle()
         for _ in range(4):
@@ -334,7 +341,27 @@ class Robot:
             raise Stuck("no such stop in « Sim to… »: " + label)
         self.p.locator("#simToSel").select_option(value)
         self.click_text("^Simulate$", "#modal")
+        self.win_them_all()
         self.dialogs()
+
+    def win_them_all(self):
+        """Pour que le robot voie toujours les playoffs : dans sa copie, son équipe a gagné tous ses matchs de saison régulière."""
+        import pandas as pd
+        year = self.state()["year"]
+        folder = os.path.join(self.root, "Games", str(year))
+        path = os.path.join(folder, "season_results.csv")
+        res = pd.read_csv(path)
+        for i in res.index:
+            a, b = res.at[i, "Home_Score"], res.at[i, "Away_Score"]
+            if self.team == res.at[i, "Home"] and a <= b:
+                res.loc[i, ["Home_Score", "Away_Score"]] = [b + 1, a]
+            elif self.team == res.at[i, "Away"] and b <= a:
+                res.loc[i, ["Home_Score", "Away_Score"]] = [b, a + 1]
+        res.to_csv(path, index=False)
+        subprocess.run([sys.executable, "-c", f"import Games.play_season as p; p.compute_standings({year}); p.compute_playoffs_seeding({year})"], cwd=self.root, check=True, stdout=subprocess.DEVNULL)
+        self.p.reload()
+        self.open.clear()
+        self.settle()
 
     def draft(self):
         """Choisit au premier tour, puis laisse le staff finir."""
@@ -405,6 +432,13 @@ class Robot:
                 last = s["phase"]
             elif not self.quick and s["phase"] == "season" and steps % 9 == 0:
                 self.crawl()
+            if s["phase"] == "season":
+                g = self.js("async()=>{const w=await (await fetch('/api/week_days')).json();return w.game&&typeof w.game.week==='string'?w.game.week+': '+(w.game.at_home?'vs ':'at ')+w.game.opponent:''}")
+                if g and g != self.playoff:
+                    self.playoff = g
+                    self.say(f"  playoffs, {g}")
+                    self.where = f"{self.label()} playoffs"
+                    self.crawl()
             self.next()
             self.where = self.label()
             if self.p.locator("#main").count():
@@ -425,7 +459,9 @@ class Robot:
             self.note("robot", f"{type(e).__name__}: {e}")
         trace = [x for x in open(self.log_path, encoding="utf-8", errors="replace").read().split("Traceback (most recent call last):")[1:]]
         for t in trace:
-            self.note("traceback", " / ".join([x.strip() for x in t.splitlines() if x.strip()][:14])[-320:])
+            lines = [x.strip() for x in t.splitlines()]
+            ours = [f"{os.path.basename(lines[i].split(chr(34))[1])} {lines[i].split(', ', 1)[1]}: {lines[i + 1]}" for i in range(len(lines) - 1) if lines[i].startswith('File "' + self.root)]
+            self.note("traceback", " < ".join(ours[::-1][:4]))
         return self
 
 

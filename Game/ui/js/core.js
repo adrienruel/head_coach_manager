@@ -232,7 +232,7 @@ async function updateNextSub(){
   if(S.phase!=="season")return;
   try{
     const wd=await api("/api/week_days"), el=$("#nextsub"); if(!el||S.phase!=="season")return;
-    if(wd.bye||!wd.game){el.textContent="Bye week / playoffs";return}
+    if(wd.bye||!wd.game){el.textContent=wd.playoff_bye?"Wild card round (your bye)":wd.playoffs?"Playoffs":"Bye week";return}
     if(S.overview.quick_week){el.textContent=`${wd.game.at_home?"vs":"at"} ${wd.game.opponent}`;return}
     const i=wd.days.findIndex(d=>d.state==="current"), nx=wd.days[i+1];
     el.textContent=nx?(nx.id==="sun"?(wd.can_coach?"Sunday: live game":"Sunday: game"):nx.label+": "+nx.role):(wd.can_coach?"Live game":"Simulate game");
@@ -257,8 +257,9 @@ async function nextStep(){
         if(S.overview.quick_week){tab="season";renderNav();return playOrSim()}                               // version légère : directement au match
         if(wd.day!=="sun"){await api("/api/week_advance",{});tab="season";renderNav();await vSeason();return updateNextSub()}
         if(wd.can_coach){tab="season";renderNav();return playOrSim()}      // dimanche : en direct, ou simulé par votre staff
-        return simWeeks(1)}                                               // mode GM : le coach IA joue le match
-      const s=await api("/api/season");return s.regular_done?simPlayoffs():simWeeks(1)}
+        return wd.playoffs?simRound():simWeeks(1)}                        // mode GM : le coach IA joue le match
+      if(wd.playoff_bye)return simRound();                                // tête de série exemptée du premier tour : seulement ce tour, votre match vient après
+      return wd.playoffs?simPlayoffs():simWeeks(1)}
     if(ph==="season_done")return nextYear();
   }catch(e){toast(e.message,true)}
 }

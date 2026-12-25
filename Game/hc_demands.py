@@ -230,11 +230,19 @@ def identity(team):
             "offense": _side_identity("offense", team.oc, OFFENSE_MENTALITY), "defense": _side_identity("defense", team.dc, DEFENSE_MENTALITY)}
 
 
+def _fresh(save):
+    """Les effectifs bougent tout au long de l'intersaison ; pendant la saison, full_roster.csv (sans les blessés) est tenu à jour chaque semaine."""
+    if save.get("phase") not in ("season", "season_done"):
+        import Rosters.rosters_functions as rf
+        rf.refresh_full_table()
+
+
 def for_save(save):
     team = save.get("team")
     if not team:
         return {"available": False}
     try:
+        _fresh(save)
         sheet = roster.load_team(team)
     except Exception:
         return {"available": False}
@@ -323,6 +331,7 @@ def fit_tags(save, ids):
     if not team_name or not ids:
         return {}
     try:
+        _fresh(save)
         sheet = roster.load_team(team_name)
         pos_of = {}
         ratings = pd.read_csv("Players/all_players_ratings.csv", usecols=["player_id", "position"])

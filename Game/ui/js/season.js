@@ -247,7 +247,7 @@ async function startSeason(){
   if(c.issues.length&&!roMessage("roster")){                                                              // effectif incomplet : on le dit et on propose de le corriger
     if(!await uiConfirm(`Your roster is not ready for the season. Let your staff fix it (free agents, then cuts)?\n\n${c.issues.join("\n\n")}`,{ok:"Fix it and start",cancel:"I will do it"}))return go("roster");
     try{await act("/api/auto_fix_roster",{})}catch(e){return}
-    cache={};await refreshOverview();
+    cache={};
   }else if(!await uiConfirm("Start season?"))return;
   startJob("/api/season_start",{})}
 async function simWeeks(w){startJob("/api/season_sim",{weeks:w})}
@@ -281,4 +281,6 @@ async function jobQuit(){
   try{await api("/api/job_quit",{});toast("You resigned");cache={};await refresh()}catch(e){toast(e.message,true)}
 }
 
-refresh().catch(function(e){window.showFatal("Could not load the game: "+(e&&e.message?e.message:e)+". The server might be down or in error: check the terminal where it's running.")});
+/* on attend que TOUS les fichiers soient lus : ceux chargés après celui-ci (calendrier, tutoriel…) manquaient parfois quand le serveur répondait vite, et le jeu ne s'ouvrait pas */
+const startUi=()=>refresh().catch(function(e){window.showFatal("Could not load the game: "+(e&&e.message?e.message:e)+". The server might be down or in error: check the terminal where it's running.")});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startUi);else startUi();

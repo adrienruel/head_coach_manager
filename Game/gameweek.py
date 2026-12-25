@@ -48,6 +48,15 @@ def next_playoff_game(save):
     return {"round": label, "none": True}
 
 
+def playoff_bye(save):
+    """Votre équipe est qualifiée et exemptée du premier tour (tête de série n° 1) : les autres jouent le wild card, elle entre au tour suivant."""
+    import Games.play_season as ps
+    g = next_playoff_game(save)
+    if not g or not g.get("none") or g["round"] != ps.PLAYOFF_ROUNDS[0][1]:
+        return False
+    return any(save["team"] in set(conf["Team"]) for conf in ps._seeds(save["year"]))
+
+
 def upcoming_game(save):
     """Prochain match à jouer : saison régulière, puis playoffs. None si votre équipe ne joue pas cette semaine / cette ronde."""
     if save.get("phase") == "preseason":                       # camp et pré-saison : la semaine a la même réunion des coachs que la saison (un match à préparer à partir de la semaine 1)
