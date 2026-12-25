@@ -109,7 +109,7 @@ def highlight(ev) -> str:
     if ev.type == "kickoff" and "onside" in ev.flags:
         return "onside"
     if ev.type in ("kickoff", "punt") and ev.trace:
-        return "td" if ev.touchdown else "big" if any(f.startswith("return_") and int(f.split("_")[1]) >= 25 for f in ev.flags) else ""
+        return "td" if ev.touchdown else "turnover" if "return_fumble" in ev.flags else "big" if any(f.startswith("return_") and f[7:].isdigit() and int(f[7:]) >= 25 for f in ev.flags) else ""
     if ev.type not in ("run", "pass", "sack", "scramble"):
         return ""
     if ev.touchdown:
@@ -128,6 +128,8 @@ def play_view(ev) -> dict:
             "offense": s.offense, "defense": s.defense, "down": s.down, "dist": s.distance, "yard": s.yard_line,
             "score": ev.score_after, "before": s.score, "clock": s.clock, "type": ev.type, "result": ev.result, "yards": ev.yards, "first": ev.first_down, "q": s.quarter, "tm": ev.timing, "trace": None, "hl": highlight(ev), "tk": ((ev.players or {}).get("tackler") or {}).get("id")}
     foul = next((f[5:] for f in ev.flags or () if f.startswith("foul_")), "delay_of_game" if "delay_of_game" in (ev.flags or ()) else next((f for f in ev.flags or () if f in ("illegal_motion", "false_start")), None))
+    if ev.touchdown and (ev.turnover or ev.result == "blocked" or "return_fumble" in (ev.flags or ())):      # marqué par l'équipe qui n'avait pas le ballon
+        item["six"] = 1
     if ev.type == "penalty" and foul:
         from FootballEngine import fouls2d
         item["foul"] = {"id": foul, "name": fouls2d.NAMES.get(foul, "Delay of game")}

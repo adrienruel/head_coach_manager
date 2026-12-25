@@ -284,3 +284,16 @@ Sans tendance nette : points, sacks, fumbles, pénalités, FG, blessures, écart
 **Cause de la baisse au sol** : le front défensif. Dans les ligues vieillies, 4,15 yards par course ; avec DL et LB à -3 : 4,83 ; avec le run block de l'OL à +3 : 4,38 ; le gabarit de la défense n'y change rien (4,14). La DL gagne autant que l'OL, mais les RB presque rien.
 
 **Suivi automatique** (`Game/health_drift.py`) : à partir de 8 saisons, le Health check compare le début du run (saisons 2 à 6) et la fin (5 dernières), pour chaque attribut de chaque poste et 24 stats. Tableau complet dans `Game/reports/drift.txt`, notes saison par saison dans `Game/reports/ratings_history.csv`, alertes « Drift of ... » dans `league_health.txt`, avec `settled` (stabilisé) ou `still rising / still falling` (bouge encore). Limites : 3 points de note, 4 points par attribut (s'il pèse au moins 5 % de la note du poste), et `STAT_LIMITS` pour les stats. La référence est le début du run : après un `--cycle`, le preset de départ contient déjà les joueurs du run précédent.
+
+## Détails de match ajoutés le 25/12 (4 ligues mûres ; par équipe et par match)
+
+| | Abstrait avant | Abstrait maintenant | 3D avant | 3D maintenant |
+|---|---|---|---|---|
+| Points | 23,8 | 24,5 | 23,3 | 24,2 |
+| Field goals tentés | 1,69 | 1,91 | 1,76 | 1,96 |
+| dont avant la 4e tentative | 0 | 0,20 | 0 | 0,16 |
+| Pénalités | 6,3 | 6,4 | 6,1 | 6,4 |
+| Ballons perdus (fumbles) | 0,45 | 0,56 | 0,34 | 0,52 |
+
+Le demi-point de plus environ vient surtout des mi-temps qui se terminaient à portée de field goal sans qu'il soit tenté (0,1 par équipe, maintenant presque jamais). NFL : ~1,9 field goal tenté, ~0,5 fumble perdu.
+Mesures : 600 (avant) et 1 000 matchs en abstrait, 300 en 3D. Réglages : `ai.FG_LAST_PLAY`, `resolve.Tuning.CATCH_FUMBLE_RATE` et `RETURN_FUMBLE_RATE`, `game.BLOCK_TD`, `game.LIVE_FOUL_RATE`.

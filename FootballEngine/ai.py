@@ -841,6 +841,22 @@ def fourth_down_choice(s: State, hc: Coach, fg_probability: float, fg_distance: 
     return "go" if (to_goal <= 3 and fg_probability < 0.5) else "punt"
 
 
+FG_LAST_PLAY = 8                 # secondes : en dessous, un jeu de plus peut faire sonner la fin sans avoir botté
+FG_NO_TIMEOUT = 24               # ... sans temps mort : un jeu arrêté dans le terrain laisse filer l'horloge
+
+
+def kick_before_fourth(s: State, timeouts: int, fg_probability: float, fg_distance: int) -> bool:
+    """
+    Field goal dès la 1re, 2e ou 3e tentative quand il ne reste plus le temps de rejouer : fin de la 1re mi-temps, ou fin de match quand trois points égalisent ou font gagner.
+    Au-delà d'une chance sur cinq (dernière action) ou deux (encore quelques secondes), on préfère jouer.
+    """
+    if s.down >= 4 or s.quarter not in (2, 4, 5, 6, 7, 8) or s.clock > (FG_LAST_PLAY if timeouts > 0 else FG_NO_TIMEOUT):
+        return False
+    if s.quarter >= 4 and not -3 <= s.diff <= 0:
+        return False
+    return fg_distance <= 66 and fg_probability >= (0.2 if s.clock <= FG_LAST_PLAY else 0.5)
+
+
 def two_point_choice(diff_after_td: int, quarter: int, clock: int, hc: Coach) -> bool:
     """Tableau simplifié : on tente deux points quand cela change le nombre de possessions nécessaires, tard dans le match."""
     late = quarter == 4 or (quarter == 3 and hc.aggressiveness > 70)

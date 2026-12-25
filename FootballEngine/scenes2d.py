@@ -188,8 +188,11 @@ def place_kick(off_t, def_t, los: float, ball_y: float, good: bool, blocked: boo
     return s.export()
 
 
-def blocked_punt(off_t, def_t, los: float, ball_y: float, seed) -> dict:
-    """Dégagement bloqué : le ballon est contré devant le punter et la défense le recouvre."""
+def blocked_punt(off_t, def_t, los: float, ball_y: float, seed, picked=None) -> dict:
+    """
+    Dégagement bloqué : le ballon est contré devant le punter. `picked` (Game._block_recovery) : où il est ramassé, par qui, et jusqu'où il est ramené
+    (rien : la défense le recouvre sur place).
+    """
     s = _kick_units(off_t, def_t, "PUNT", los, ball_y, los - 14.0)
     p = s.by("P")
     paw = min(s.w.dfn, key=lambda d: abs(d.y - ball_y - 5.0), default=None)
@@ -204,7 +207,8 @@ def blocked_punt(off_t, def_t, los: float, ball_y: float, seed) -> dict:
                 paw.place(paw.x + (los - 11.2 - paw.x) * min(1.0, DT / max(DT, t_block - t + DT)), paw.y + (ball_y - paw.y) * min(1.0, DT / max(DT, t_block - t + DT)))
         else:
             for b in s.w.bodies:
-                b.steer(s.ball[0], s.ball[1] + (b.y0 - ball_y) * 0.1, factor=0.85)
+                b.steer(s.ball[0], s.ball[1] + (b.y0 - ball_y) * 0.35, factor=0.85)
+            P._apart(s.w, set())
         if p is not None and t < t_block:
             p.steer(los - 12.8, ball_y, factor=0.4)
         if t <= t_catch:
@@ -220,8 +224,42 @@ def blocked_punt(off_t, def_t, los: float, ball_y: float, seed) -> dict:
         if abs(t - t_block) < DT / 2:
             s.w.mark("block", player=_pid(paw))
         s.frame()
+    if picked and picked.get("by") is not None and (picked["td"] or picked["back"] >= 1):
+        _block_run(s, picked)
     s.w.mark("end", how="blocked")
     return s.export()
+
+
+def _block_run(s: _Scene, picked: dict):
+    """Le ballon bloqué est ramassé et ramené vers l'en-but tout proche (x = 0) : tout le monde le poursuit."""
+    w, (bx, by, _) = s.w, s.ball
+    who = str(picked["by"].id)
+    c = next((d for d in w.dfn if _pid(d) == who), None) or min(w.dfn, key=lambda d: d.dist_to(bx, by))
+    while c.dist_to(bx, by) > 0.5 and w.t < 6.0:
+        s.step()
+        for b in w.bodies:
+            b.steer(bx, by if b is c else by + (b.y0 - by) * 0.25, factor=1.0 if b is c else 0.6, arrive=b is c)
+        P._apart(w, {id(c)})
+        s.frame()
+    w.mark("recovery", player=_pid(c), team="D")
+    c.p = c.p or picked["by"]
+    goal = -2.0 if picked["td"] else max(1.0, c.x - picked["back"])
+    chase = [o for o in w.off if o.p is not None]
+    for i in range(140):
+        s.step()
+        left = c.x - goal
+        c.steer(goal - 3.0, by + (6.0 if by < G.MID else -6.0) * min(1.0, i / 25), arrive=False, factor=min(1.0, 0.5 + 0.05 * i))
+        for o in chase:
+            o.steer(c.x - (0.0 if left < 4.0 and not picked["td"] else -2.0), c.y + (o.y0 - G.MID) * (0.0 if left < 4.0 else 0.15), factor=0.8 if picked["td"] else 1.0, arrive=False)
+        for d in w.dfn:
+            if d is not c:
+                d.steer(c.x + 1.5, c.y + (d.y0 - G.MID) * 0.3, factor=0.75, arrive=False)
+        P._apart(w, {id(c)})
+        s.ball = (c.x, c.y, 1.0)
+        s.frame()
+        if picked["td"] and c.x <= -1.0 or not picked["td"] and left < 0.6:
+            break
+    w.mark("touchdown" if picked["td"] else "tackle", player=_pid(c if picked["td"] else min(chase, key=lambda o: o.dist(c), default=None)))
 
 
 def kickoff_touchback(ret_team, cov_team, kicker, seed) -> dict:

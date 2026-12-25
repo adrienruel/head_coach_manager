@@ -14,6 +14,7 @@ import zlib
 
 import pandas as pd
 
+from FootballEngine.events import fumble_roles
 from Game import memories
 from Game.memories import LATE, _clock, _lead, finish, nice
 
@@ -198,6 +199,10 @@ def tell(year, gid, e):
     """L'action en une phrase, sans le contexte."""
     t, y = e["type"], e["yards"]
     trick = TRICKS.get((e.get("offense_call") or {}).get("play"))
+    if t == "punt" and e["result"] == "blocked":
+        return f"{_p(e, 'recoverer') or 'The rush'} picks up the blocked punt" + (" and takes it in for a touchdown" if e["touchdown"] else "")
+    if "return_fumble" in e["flags"]:
+        return f"{_p(e, 'recoverer')} grabs the fumble on the {t} return" + (" and scores" if e["touchdown"] else "")
     if t in ("kickoff", "punt"):
         return f"{_returner(year, gid, e)[0]} takes the {'kickoff' if t == 'kickoff' else 'punt'} all the way back for a touchdown"
     if t == "field_goal":
@@ -205,8 +210,9 @@ def tell(year, gid, e):
     if e["result"] == "interception":
         return f"{_p(e, 'defender')} picks off {_p(e, 'qb')}" + (f" and runs {y} yards the other way for a touchdown" if e["touchdown"] else "")
     if e["result"] == "fumble":
-        loser = _p(e, "carrier") or _p(e, "qb")
-        hit, by = _p(e, "defender") or _p(e, "tackler"), _p(e, "recoverer")
+        role, forced = fumble_roles(e)
+        loser = _p(e, role) or _p(e, "qb")
+        hit, by = _p(e, forced), _p(e, "recoverer")
         return (f"{hit} knocks the ball loose from {loser}, " + ("and picks it up himself" if hit == by else f"{by} picks it up") if hit else f"{loser} loses the ball, {by} picks it up") + (" and takes it to the end zone" if e["touchdown"] else "")
     if t == "sack":
         return f"{_p(e, 'defender')} sacks {_p(e, 'qb')}" + (" in the end zone for a safety" if "safety" in e["flags"] else "")
@@ -257,6 +263,9 @@ def moments_of(year, g, events, n=MOMENTS):
 
 def _hero_team(e):
     s = e["situation"]
+    lost_by = ((e.get("matchups") or {}).get("fumble") or {}).get("lost_by")
+    if lost_by:                                              # ballon perdu sur un retour : l'équipe qui a botté l'a récupéré
+        return s["offense"] if s["offense"] != lost_by else s["defense"]
     flip = e["turnover"] or e["type"] in ("kickoff", "punt", "sack") or e["type"] == "field_goal" and e["result"] != "good"
     return s["defense"] if flip else s["offense"]
 

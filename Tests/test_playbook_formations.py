@@ -480,7 +480,7 @@ class RpoRead(unittest.TestCase):
                 res = simulate_game(home, away, seed=seed, engine=engine)
                 for e in res.events:
                     r = e.offense_call.get("rpo")
-                    if not r:
+                    if not r or e.type == "penalty":                    # une faute a effacé l'action
                         continue
                     seen[r] += 1
                     self.assertEqual(e.type in ("pass", "sack"), r == "throw" and e.type != "run", (engine, e.type, r))

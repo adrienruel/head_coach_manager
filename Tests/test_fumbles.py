@@ -52,11 +52,11 @@ class Fumbles(unittest.TestCase):
 
     def test_the_stats_follow(self):
         for g in self.games:
-            lost = [e for e in g.events if e.result == "fumble"]
+            lost = [e for e in g.events if e.result == "fumble" or "return_fumble" in e.flags]
             total = lambda k: sum(s.get(k, 0) for s in g.stats.values())      # noqa: E731
             self.assertEqual(total("fumbles_lost"), len(lost))
             self.assertEqual(total("fum_rec"), len(lost))
-            self.assertEqual(total("def_td"), sum(e.touchdown for e in g.events if e.turnover and e.result in ("fumble", "interception")))
+            self.assertEqual(total("def_td"), sum(e.touchdown for e in g.events if e.turnover and e.result in ("fumble", "interception") or e.result == "blocked" or "return_fumble" in e.flags))
             self.assertEqual(total("rush_td"), sum(e.touchdown for e in g.events if e.type == "run" and not e.turnover))
 
     def test_the_text_names_who_has_the_ball(self):

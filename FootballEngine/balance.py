@@ -13,6 +13,7 @@ from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
 from FootballEngine import gameplan, roster
+from FootballEngine.events import caught
 from FootballEngine.game import simulate_game
 
 TARGETS = {   # moyenne NFL récente, par équipe et par match
@@ -46,12 +47,12 @@ def summarize(r, rating_home, rating_away):
                     m["sacks"] += 1
                     c["sacks"] += 1
                 else:                                     # une passe jetée dans le vide compte comme une tentative incomplète (définition NFL)
-                    gained = e.yards if e.result == "complete" else 0   # les yards d'un retour d'interception ou d'une DPI ne sont pas des yards à la passe
+                    gained = e.yards if caught(e) else 0   # les yards d'un retour d'interception ou d'une DPI ne sont pas des yards à la passe
                     m["att"] += 1
                     m["pass_yds"] += gained
                     c["att"] += 1
                     c["yds"] += gained
-                    if e.result in ("complete",):
+                    if caught(e):
                         m["cmp"] += 1
                         c["cmp"] += 1
                     if e.result == "interception":
@@ -97,7 +98,7 @@ def summarize(r, rating_home, rating_away):
             m["fgm"] += e.result == "good"
         elif t == "penalty":
             m["penalties"] += 1
-        if e.turnover and "turnover_on_downs" not in e.flags:
+        if e.turnover and "turnover_on_downs" not in e.flags or "return_fumble" in e.flags:
             m["turnovers"] += 1
         if e.touchdown:
             m["touchdowns"] += 1
@@ -247,7 +248,7 @@ def sensitivity(n=600, delta=10.0, seed=0):
                     elif e.result != "throwaway":
                         att += 1
                         pyds += e.yards
-                        cmp_ += e.result == "complete"
+                        cmp_ += caught(e)
                         ints += e.result == "interception"
         return {"margin": margin / n, "ypc": rush / max(1, rush_n), "ypa": pyds / max(1, att), "comp": cmp_ / max(1, att),
                 "int": ints / max(1, att), "sack": sacks / max(1, drops)}

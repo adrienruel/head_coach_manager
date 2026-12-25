@@ -64,7 +64,7 @@ function prep(p){
     q.plant=q.kt==="punt"?[b[0],b[1]]:[b[0]-R*q.leg*.13,b[1]-F*.24];q.strike=q.kt==="ko"?[b[0],.27,b[1]]:q.kt==="punt"?[b[0]+R*.11,.50,b[1]+F*.52]:null}
   /* punt que personne n'attrape : il rebondit (hops), un couvreur l'arrête parfois devant l'en-but */
   const bn=mk("bounce"),dw=mk("downed");q.bnc=bn?{t:bn.t,hops:bn.hops.map(h=>[h[0],-(h[2]-FW/2),-h[1],h[3]]),by:who(dw),at:dw?dw.t:1e9}:null;
-  if(q.place||q.scene==="punt"){q.end=q.good?q.good.t:q.blk?q.blk.t:q.T}
+  if(q.place||q.scene==="punt"){q.end=q.good?q.good.t:q.blk&&!mk("recovery")?q.blk.t:q.T;if(q.blk&&!q.place&&mk("recovery"))q.how=mk("touchdown")?"touchdown":"tackled"}
   /* porteur du ballon à chaque image : celui qui est sur le ballon, sauf pendant une passe ou un coup de pied */
   const t0=q.th?q.th.t:q.ret?-1:q.place?-1:q.scene==="punt"?q.kick.t:1e9,t1=q.got&&!q.place?q.got.t:1e9;
   q.h=q.b.map((b,k)=>{const t=k*dt;if(t>=t0-1e-6&&t<t1-1e-6||q.loose(t))return -1;let w=-1,d=.45;for(let i=0;i<N;i++){const c=q.pos[i][k],x=Math.hypot(c[0]-b[0],c[1]-b[1]);if(x<d){d=x;w=i}}return b[2]<.6?-1:w});
@@ -86,7 +86,7 @@ function prep(p){
   q.reach=[];const land=q.got||q.dead;
   if(land){const k=clamp(Math.round(land.t/dt),0,n-1),w=q.got?who(q.got):-1;if(w>=0)q.reach.push(w);else if(q.dead)for(const t of["O","D"]){let b=-1,d=2.3;for(let i=0;i<N;i++)if(q.pl[i].t===t){const x=Math.hypot(q.pos[i][k][0]-q.b[k][0],q.pos[i][k][1]-q.b[k][1]);if(x<d){d=x;b=i}}if(b>=0)q.reach.push(b)}}
   q.landT=land?land.t:q.bnc?q.bnc.t:q.good?q.T:0;
-  q.six=p.hl==="td"&&(p.result==="interception"||p.result==="fumble");q.cheer=q.six?"D":p.hl==="td"||p.hl==="big"?"O":p.hl==="sack"||p.hl==="turnover"?"D":"";
+  q.six=p.hl==="td"&&(!!p.six||p.result==="interception"||p.result==="fumble");q.cheer=q.six?"D":p.hl==="td"||p.hl==="big"?"O":p.hl==="sack"||p.hl==="turnover"?"D":"";
   acting(q,tr,who,mk,land);
   if(q.pre)q.pre.forEach((a,i)=>{const e=a[a.length-1],b=q.pos[i][0];if(Math.hypot(e[0]-b[0],e[1]-b[1])<2.5)a[a.length-1]=[b[0],b[1]]});                     // la motion finit exactement là où l'action commence
   spread(q,(i,j,k)=>{const t=k*dt;return F0&&t>F0.t-.3&&t<F0.rec+1.3&&[i,j].some(a=>a===F0.rb||a===F0.who||a===F0.by||F0.div.includes(a))||t<.35&&(i===q.qb||j===q.qb)||i===q.hold||j===q.hold||q.mesh&&Math.abs(t-q.mesh.t)<.6&&(i===q.mesh.qb||j===q.mesh.qb)||t>q.end-.4&&(i===q.final||j===q.final||i===q.last||j===q.last)});

@@ -1,7 +1,8 @@
 """
-Pénalités à l'écran (moteur 2D, trace seulement). Le match décide avant l'action qu'il y a une pénalité, contre qui et de combien de yards ; ici on lui donne
-un nom qui va avec ces yards et on la montre là où elle arrive : un holding, une obstruction, un coup sur le QB se voient PENDANT une vraie action du moteur, qui va
-au bout avec le mouchoir au sol. Cette action ne compte pas. Chaque scène a son propre hasard : le match est le même avec ou sans elle.
+Pénalités. Deux familles :
+- avant le snap (faux départ, hors-jeu : 5 yards) : le match les tire, `pick` leur donne un nom et la scène montre les deux équipes immobiles ;
+- pendant l'action : `live` lit l'action qui vient d'être jouée. Un holding arrive surtout quand un bloqueur est battu, un coup sur le QB quand le rush arrive, un masque au
+  plaquage. La faute est montrée sur cette action même (moteur 2D), mouchoir au sol ; Game._live_foul décide ensuite si elle revient, si elle compte, ou si la faute est refusée.
 """
 from __future__ import annotations
 
@@ -9,16 +10,14 @@ import math
 import random
 from typing import Optional
 
-from FootballEngine import plays2d as P
-from FootballEngine import resolve as R
-from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
-
 NAMES = {"holding": "Holding", "opi": "Offensive pass interference", "false_start": "False start", "illegal_motion": "Illegal motion", "offside": "Offside", "encroachment": "Encroachment",
          "tripping": "Tripping", "roughing": "Roughing the passer", "facemask": "Facemask"}
 LIVE = ("holding", "opi", "tripping", "roughing", "facemask")        # fautes commises pendant l'action ; les autres arrêtent le jeu avant le snap
-TRIES = 30
-RUNS = ("inside_left", "inside_right", "inside_center", "outside_left", "outside_right")
-PASSES = ("intermediate", "curl", "dig", "out", "flood", "stick", "short")
+YARDS = {"holding": -10, "opi": -10, "tripping": 10, "roughing": 15, "facemask": 15}
+BEATEN = 0.05                     # part de holdings en plus par point d'avantage du défenseur sur le bloqueur le plus en difficulté
+BEATEN_BOUNDS = (0.35, 2.2)
+HOLDING_REF = 1.0                 # calage : le total de pénalités reste celui voulu (Game : LIVE_FOUL_RATE), les refus de la défense compris
+DEFENSE_REF = 1.0
 
 
 def _rng(*key) -> random.Random:
@@ -29,10 +28,77 @@ def pick(on_offense: bool, yards: int, kind: Optional[str], seed):
     """(faute, course ou passe) d'après les yards déjà tirés ; `kind` : le type du jeu appelé quand on le connaît."""
     rng = _rng(*seed)
     kind = kind if kind in ("run", "pass") else rng.choice(("run", "pass"))
-    n = abs(yards)
-    if on_offense:
-        return ("false_start" if n <= 5 else "opi" if kind == "pass" and rng.random() < 0.2 else "holding"), kind
-    return (rng.choice(("offside", "encroachment")) if n <= 5 else "tripping" if n <= 10 else "roughing" if kind == "pass" else "facemask"), "run" if 5 < n <= 10 else kind
+    return "false_start" if on_offense else rng.choice(("offside", "encroachment")), kind
+
+
+def outcome(res):
+    """(yards gagnés par l'attaque, ballon perdu). None : passe non attrapée ou jetée."""
+    kind = getattr(res, "kind", "rush")
+    if kind == "interception" or res.fumble_lost:
+        return (res.yards if kind in ("rush", "complete", "scramble") else None), True
+    return (None if kind in ("incomplete", "throwaway") else res.yards), False
+
+
+def beaten(res, kind: str):
+    """(bloqueur le plus en difficulté de l'action, son vis-à-vis, avantage du défenseur en points)."""
+    duels = [d for d in (res.matchups or {}).get("duels") or () if d.get("offense")]
+    if not duels:
+        return None, None, 0.0
+    d = min(duels, key=lambda d: d["edge"] if kind == "run" else -d["edge"])
+    return d["offense"], d["defense"], -d["edge"] if kind == "run" else d["edge"]
+
+
+def live(res, kind: str, rng, p_offense: float, p_defense: float, to_goal: float):
+    """(faute, yards) commise pendant cette action, ou None. Un seul tirage quand il ne se passe rien."""
+    u, how = rng.random(), getattr(res, "kind", "rush")
+    if getattr(res, "dpi", False):                              # l'interférence de la défense est déjà tirée par le moteur
+        return None
+    hurried = "pressure" in res.flags or how == "sack"
+    p_off = p_offense * HOLDING_REF * max(BEATEN_BOUNDS[0], min(BEATEN_BOUNDS[1], (1.35 if hurried else 0.9) + BEATEN * beaten(res, kind)[2]))
+    if u < p_off:
+        foul = "opi" if how == "complete" and res.air_yards >= 5 and rng.random() < 0.35 else "holding"
+        return foul, YARDS[foul]
+    tackled = how in ("rush", "complete", "scramble") and res.yards < to_goal
+    p_def = p_defense * DEFENSE_REF * (1.6 if kind == "pass" and hurried else 1.0 if tackled else 0.4)
+    if u >= p_off + p_def:
+        return None
+    if kind == "pass" and how != "scramble" and (hurried or not tackled or rng.random() < 0.5):
+        foul = "roughing"
+    else:
+        foul = "tripping" if rng.random() < 0.4 else "facemask"
+    return foul, YARDS[foul]
+
+
+def show(res, foul: str, kind: str) -> Optional[str]:
+    """Montre la faute sur la trace de l'action (s'il y en a une) et rend le nom du fautif."""
+    t = getattr(res, "trace", None)
+    if t is not None and t.get("frames"):
+        if not BUILD[foul](t):
+            _plain_mark(t, foul)
+        t["scene"] = "foul"
+        m = next((m for m in t["marks"] if m["type"] == "foul"), None)
+        who = next((p for p in t["players"] if m and p["id"] == m["player"]), None)
+        if who and who["name"]:
+            return who["name"]
+    if foul == "holding":
+        return beaten(res, kind)[0]
+    if foul == "opi":
+        return res.target.name if res.target is not None else None
+    who = getattr(res, "tackler", None) or getattr(res, "defender", None)
+    return who.name if who is not None else beaten(res, kind)[1]
+
+
+def _plain_mark(t, foul: str):
+    """Aucun geste ne s'y prête : le mouchoir tombe là où deux adversaires sont au contact, près du ballon."""
+    pl, n = t["players"], len(t["frames"])
+    k = max(1, min(n - 2, n // 2 if foul in ("holding", "opi") else n - 3))
+    groups = {"holding": ("OL",), "opi": ("WR", "TE")}.get(foul)
+    mine = [i for i, p in enumerate(pl) if p["team"] == ("O" if foul in ("holding", "opi") else "D") and (groups is None or p["group"] in groups)]
+    other = [i for i, p in enumerate(pl) if p["team"] == ("D" if foul in ("holding", "opi") else "O")]
+    if not mine or not other:
+        return
+    a, b = min(((i, j) for i in mine for j in other), key=lambda ij: _dist(_xy(t, k, ij[0]), _xy(t, k, ij[1])))
+    _mark(t, foul, a, b, k)
 
 
 def _xy(t, k, i):
@@ -159,45 +225,26 @@ def _at_tackle(t, kind) -> bool:
 BUILD = {"holding": _holding, "opi": _opi, "roughing": _roughing, "facemask": lambda t: _at_tackle(t, "facemask"), "tripping": lambda t: _at_tackle(t, "tripping")}
 
 
-def play(off_t, def_t, los: float, ball_y: float, foul: str, kind: str, ctx, seed) -> Optional[dict]:
-    """
-    Une action du moteur 2D avec la faute dedans. ctx : (appel, formation, unité offensive, unité défensive, appel défensif) quand la pénalité tombe sur un jeu
-    déjà appelé (le vôtre) : c'est lui qu'on voit ; sinon un jeu courant. None si aucun essai ne s'y prête.
-    """
-    from FootballEngine.scenes2d import _Untouched
-    rng = _rng("play", *seed)
-    with _Untouched(off_t, def_t):
-        if ctx is not None and ctx[0].kind == kind:
-            call, formation, off, dfn, dcall = ctx
-            name, tag, cov, tags = call.play, call.tag if kind == "pass" else None, COVERAGES[dcall.coverage], dcall.tags
-        else:
-            off = R.build_off_unit(off_t, OFF_PERSONNEL["11"], None)
-            dfn = R.build_def_unit(def_t, DEF_PERSONNEL["nickel"])
-            name, tag, cov, tags, formation = None, None, COVERAGES["cover_3"], (None, None), "shotgun"
-        for _ in range(TRIES):
-            pid = name or rng.choice(RUNS if kind == "run" else PASSES)
-            sub = random.Random(rng.random())
-            if kind == "run":
-                res = P.run_2d(off, dfn, RUN_PLAYS[pid], cov, tags, 70.0, 70.0, sub, formation=formation, los=los, ball_y=ball_y, record=True)
-                ok = not res.fumble_lost and res.yards >= (1 if foul != "holding" else 3)
-            else:
-                res = P.pass_2d(off, dfn, PASS_CONCEPTS[pid], cov, BLITZES["none"], tag, tags, 70.0, 70.0, sub, 100 - los, formation=formation, ball_y=ball_y, record=True)
-                ok = res.kind in (("complete", "incomplete") if foul == "roughing" else ("complete",))
-            if not ok or res.trace is None or los + res.yards >= 100 or len(res.trace["frames"]) < 18:
-                continue
-            if BUILD[foul](res.trace):
-                res.trace["scene"] = "foul"
-                return res.trace
-    return None
-
-
 def text(ev) -> Optional[str]:
     """« Holding on LT JONES (10 yards), the play comes back. » None si l'événement n'a pas de faute nommée."""
     foul = next((f[5:] for f in ev.flags if f.startswith("foul_")), None) or next((f for f in ev.flags if f in ("illegal_motion", "false_start")), None)
     if foul not in NAMES:
         return None
-    m = next((m for m in (ev.trace or {}).get("marks", ()) if m["type"] in ("foul", "flag") and m.get("player")), None)
-    who = next((p for p in ev.trace["players"] if p["id"] == m["player"]), None) if m else None
+    who = (ev.players or {}).get("fouler")
+    if not who:
+        m = next((m for m in (ev.trace or {}).get("marks", ()) if m["type"] in ("foul", "flag") and m.get("player")), None)
+        who = next((p for p in ev.trace["players"] if p["id"] == m["player"]), None) if m else None
     side = "the offense" if ev.result == "offense_penalty" else "the defense"
-    out = f"{NAMES[foul]} on {who['name'] if who and who['name'] else side}: {abs(ev.yards)} yards"
-    return out + (", automatic 1st down." if ev.first_down else ", the play comes back." if foul in LIVE and ev.result == "offense_penalty" else ".")
+    out = f"{NAMES[foul]} on {who['name'].replace('  ', ' ') if who and who['name'] else side}: {abs(ev.yards)} yard{'s' if abs(ev.yards) != 1 else ''}"
+    if "tacked_on" in ev.flags:
+        return out + " added to the end of the play, automatic 1st down."
+    return out + (", automatic 1st down." if ev.first_down else f", {_wiped(ev)}." if foul in LIVE and ev.result == "offense_penalty" else ".")
+
+
+def _wiped(ev) -> str:
+    """Ce que la faute efface."""
+    w = (ev.matchups or {}).get("wiped") or {}
+    name = {"rush": "run", "scramble": "scramble", "complete": "catch"}.get(w.get("result"))
+    if name and w.get("touchdown"):
+        return f"wiping out a {w['yards']}-yard touchdown {name}"
+    return f"wiping out a {w['yards']}-yard {name}" if name and w.get("yards", 0) >= 8 else "the play comes back"

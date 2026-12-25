@@ -1078,7 +1078,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if how == "past_los":
         tackler, how = _carry(w, c, ctx, flags, T2.MAX_T)
     spot = los + play.max_yards if play.max_yards and c.x - los > play.max_yards else c.x
-    lost = how != "touchdown" and rng.random() < R.Tuning.FUMBLE_RATE * (1 + (80 - runner_p["carrying"]) / 200)
+    lost = how != "touchdown" and rng.random() < R.fumble_chance(R.Tuning.FUMBLE_RATE, runner_p)
     lost = lost and how != "out_of_bounds" and round(spot) < 100
     dropped = _lost_ball(w, c, tackler, spot) if lost else None
     _show_fall(w, c)
@@ -2369,12 +2369,17 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         flags.append("out_of_bounds")
     res = R.PassResult("complete", min(yards, int(100 - los)), qbp, rp, defender, flags, reads, matchups, air_yards=air)
     res.tackler = tackler.p if tackler is not None else None
+    if how == "tackled" and los + yards < 100 and rng.random() < R.fumble_chance(R.Tuning.CATCH_FUMBLE_RATE, rp):
+        res.fumble_lost, res.fumble = True, _lost_ball(w, r, tackler, los + yards)
     _show_fall(w, r)
+    end_y = r.y                                              # le reste n'est que de l'image
+    if res.fumble_lost and w.rec.on:
+        _show_fumble(w, r, tackler, res.fumble)
     w.mark("end", how=how)
     w.frame()
     res.motion = getattr(w, "motion", None)
     res.trace = w.rec.export()
-    res.end_y = r.y
+    res.end_y = end_y
     return res
 
 

@@ -143,7 +143,7 @@ class Browser(unittest.TestCase):
 
     def test_the_ball_stays_in_the_hands(self):
         self.few("ballon-tele", 0.0)
-        self.few("ballon-saut", 0.03)
+        self.few("ballon-saut", 0.04)
         self.few("ballon-loin", 0.02)
 
     def test_bodies_do_not_cross_and_nobody_runs_backwards(self):

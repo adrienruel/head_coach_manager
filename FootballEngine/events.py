@@ -25,6 +25,26 @@ class Situation:
         return _plain(self)
 
 
+def caught(e) -> bool:
+    """Passe attrapée (action ou dict du journal) : complète, ou suivie d'un ballon perdu par le receveur."""
+    kind, result = (e["type"], e["result"]) if isinstance(e, dict) else (e.type, e.result)
+    return result == "complete" or kind == "pass" and result == "fumble"
+
+
+def fumble_roles(e):
+    """(rôle de celui qui a perdu le ballon, rôle de celui qui l'a fait sauter) dans `players` : receveur après une réception, QB sur un sack, sinon le coureur."""
+    kind = e["type"] if isinstance(e, dict) else e.type
+    return {"pass": ("target", "tackler"), "sack": ("qb", "defender"), "kickoff": ("returner", "tackler"), "punt": ("returner", "tackler")}.get(kind, ("carrier", "tackler"))
+
+
+def giveaways(events, team) -> int:
+    """Ballons perdus par `team` : interceptions, fumbles, et ceux des retours de coup de pied (l'attaque de l'action est alors l'autre équipe)."""
+    get = (lambda e, k: e.get(k) or ()) if events and isinstance(events[0], dict) else getattr          # les journaux enregistrés laissent de côté les champs vides
+    own = lambda e: get(e, "situation")["offense"] if isinstance(get(e, "situation"), dict) else get(e, "situation").offense      # noqa: E731
+    return sum(bool(get(e, "turnover")) and "turnover_on_downs" not in get(e, "flags") and get(e, "type") in ("run", "pass", "sack") and own(e) == team
+               or "return_fumble" in get(e, "flags") and (dict(get(e, "matchups") or {}).get("fumble") or {}).get("lost_by") == team for e in events)
+
+
 @dataclass
 class PlayEvent:
     play_id: int

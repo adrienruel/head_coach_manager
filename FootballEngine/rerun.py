@@ -34,7 +34,7 @@ def supported(e) -> bool:
         if not e.get("on_field") or call.get("custom"):
             return False
         return call.get("play") in RUN_PLAYS or (e["type"] != "run" and call.get("play") in PASS_CONCEPTS)      # course sur un jeu de passe (le QB s'échappe) : pas de rediffusion
-    return e["type"] == "field_goal" or e["type"] in ("kickoff", "punt") and bool(e.get("touchdown"))
+    return e["type"] == "field_goal" or e["type"] in ("kickoff", "punt") and bool(e.get("touchdown")) and e.get("result") != "blocked" and "return_fumble" not in (e.get("flags") or ())
 
 
 def _units(e, off_t, def_t):
@@ -73,6 +73,8 @@ def _cost(e, res, kind, los):
             return None
         td = res.fumble.back >= res.fumble.x
         if td != bool(e["touchdown"]):
+            return None
+        if e["type"] == "pass" and _id(getattr(res, "target", None)) != _who(e, "target"):
             return None
         return 0.5 * abs(res.yards - e["yards"]) + (0 if _id(res.fumble.by) == _who(e, "recoverer") else 2)
     if res.fumble_lost:

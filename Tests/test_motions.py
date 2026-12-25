@@ -276,7 +276,7 @@ class FullGame(unittest.TestCase):
         self.assertGreater(len(events), 5)
         infos = [e.offense_call.get("motion_info") for e in events if e.type != "penalty"]
         self.assertTrue(any(i and i.get("mover") for i in infos))
-        pens = [e for e in g.events if e.type == "penalty" and e.offense_call.get("motion")]
+        pens = [e for e in g.events if e.type == "penalty" and e.offense_call.get("motion") and "wiped" not in e.matchups]
         self.assertTrue(all(e.yards == -5 and e.flags for e in pens))
 
     def test_without_any_scheme_vocabulary_no_motion_is_ever_called(self):

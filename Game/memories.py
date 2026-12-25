@@ -17,6 +17,7 @@ import re
 import pandas as pd
 
 from FootballEngine import gamelog
+from FootballEngine.events import fumble_roles
 from Game import hall_of_fame as HOF
 
 PATH, WATCH = "Players/memories.csv", "Players/memory_watch.csv"
@@ -190,7 +191,7 @@ def playoff_game(save, week, gid, home, away, score, events, people):
             who = P.get("recoverer" if e["result"] == "fumble" else "defender")
             act = f"{'a fumble' if e['result'] == 'fumble' else 'an interception'} returned for a touchdown" + (f" by {nice(who['name'])}" if who else "")
             good = [_player(who, w, "good", f"Returned the {e['result']} that won {name}")]
-            bad = [_player(P.get("carrier") or P.get("qb"), l, "bad", f"Lost the ball that decided {name}")]
+            bad = [_player(P.get(fumble_roles(e)[0] if e["result"] == "fumble" else "qb") or P.get("qb"), l, "bad", f"Lost the ball that decided {name}")]
         elif e["type"] == "pass":
             act = f"{_an(e['yards'])}-yard touchdown pass from {nice(P['qb']['name'])} to {nice(P['target']['name'])}" if P.get("target") else "a touchdown pass"
             good = [_player(P.get("qb"), w, "good", f"Threw the touchdown that won {name}"), _player(P.get("target"), w, "good", f"Caught the touchdown that won {name}")]
@@ -209,9 +210,9 @@ def playoff_game(save, week, gid, home, away, score, events, people):
             act = f"an interception by {nice(P['defender']['name'])}" if P.get("defender") else "an interception"
             good, bad = [_player(P.get("defender"), w, "good", f"Sealed {name} with an interception")], [_player(qb, l, "bad", f"Threw the interception that ended {name}")]
         elif f["how"] == "fumble":
-            who = P.get("carrier") or P.get("qb")
+            who = P.get(fumble_roles(e)[0]) or P.get("qb")
             act = f"a fumble by {nice(who['name'])}" if who else "a fumble"
-            good = [_player(P.get("tackler") or P.get("defender"), w, "good", f"Forced the fumble that decided {name}"), _player(P.get("recoverer"), w, "good", f"Recovered the fumble that decided {name}")]
+            good = [_player(P.get(fumble_roles(e)[1]), w, "good", f"Forced the fumble that decided {name}"), _player(P.get("recoverer"), w, "good", f"Recovered the fumble that decided {name}")]
             bad = [_player(who, l, "bad", f"Fumbled away {name}")]
         else:
             act, bad = "a stop on fourth down", [_player(qb, l, "bad", f"Stopped on fourth down with {name} on the line")]

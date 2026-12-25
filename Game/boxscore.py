@@ -10,6 +10,7 @@ import os
 import pandas as pd
 
 from FootballEngine import render_text, recap
+from FootballEngine.events import caught, giveaways
 from Game import stats as game_stats
 
 DEFENSE_POSITIONS = {"DL", "LB", "CB", "S"}
@@ -63,6 +64,10 @@ def _score_text(e):
         return f"{nm('carrier') or nm('qb')} {y}-yd run"
     if e["type"] == "pass" and e.get("touchdown"):
         return f"{nm('target')} {y}-yd pass from {nm('qb')}"
+    if e.get("touchdown") and "return_fumble" in (e.get("flags") or ()):
+        return f"{nm('recoverer')} fumble return on the {e['type']}"
+    if e.get("touchdown") and e.get("result") == "blocked":
+        return f"{nm('recoverer')} blocked punt return"
     if e["type"] == "field_goal":
         return f"{nm('kicker')} {y}-yd field goal"
     return render_text.describe(recap._Ev(e))
@@ -91,7 +96,7 @@ def team_stats(events, team, opponent):
     runs = [e for e in off if e["type"] == "run"]
     passes = [e for e in off if e["type"] == "pass"]
     sacks = [e for e in off if e["type"] == "sack"]
-    comp = [e for e in passes if e["result"] == "complete"]
+    comp = [e for e in passes if caught(e)]
     third = [e for e in off if e["situation"]["down"] == 3]
     fourth = [e for e in off if e["situation"]["down"] == 4]
     conv = lambda l: sum(bool(e["first_down"] or e["touchdown"] and not e["turnover"]) for e in l)      # noqa: E731
@@ -110,7 +115,7 @@ def team_stats(events, team, opponent):
         "total_yards": pass_yds + sack_yds + rush_yds, "plays": len(off), "yards_per_play": round((pass_yds + sack_yds + rush_yds) / max(1, len(off)), 1),
         "passing": f"{len(comp)}/{len(passes)}, {pass_yds} yds", "passing_yards_net": pass_yds + sack_yds, "sacks": f"{len(sacks)}-{-sack_yds if sack_yds < 0 else sack_yds}",
         "rushing": f"{len(runs)} att, {rush_yds} yds", "rushing_avg": round(rush_yds / max(1, len(runs)), 1),
-        "turnovers": sum(bool(e["turnover"]) and "turnover_on_downs" not in e["flags"] for e in off),
+        "turnovers": giveaways(events, team),
         "interceptions_thrown": sum(e["result"] == "interception" for e in passes), "penalties": f"{len(pen)}-{sum(abs(e['yards']) for e in pen)}",
         "punts": f"{len(punts)}, {round(sum(e['yards'] for e in punts) / max(1, len(punts)), 1)} avg" if punts else "0",
         "time_of_possession": _mmss(possession), "explosive_plays": sum("explosive" in e["flags"] for e in off),

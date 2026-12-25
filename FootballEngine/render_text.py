@@ -131,6 +131,8 @@ def describe(ev, details: bool = False) -> str:
         if ev.result == "touchback":
             return f"Kickoff: touchback, ball at the {y}."
         who = f" by {_name(ev, 'returner')}" if ev.players.get("returner") else ""
+        if "return_fumble" in ev.flags:
+            return f"Kickoff returned{who} to the {y}, FUMBLE{_recovery(ev)}"
         if ev.touchdown:
             return f"Kickoff returned{who} all the way: TOUCHDOWN (+6)!"
         return f"Kickoff returned{who} to the {y}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
@@ -140,7 +142,10 @@ def describe(ev, details: bool = False) -> str:
         return "Successful two-point conversion (+2)." if ev.result == "good" else "Failed two-point conversion."
     if t == "punt":
         if ev.result == "blocked":
-            return f"Punt by {_name(ev, 'punter')}: BLOCKED!"
+            back = ((ev.matchups or {}).get("block") or {}).get("return", 0)
+            more = " Safety (+2)!" if "safety" in ev.flags else f" {_name(ev, 'recoverer')} takes it in for a TOUCHDOWN (+6)!" if ev.touchdown else \
+                f" Picked up by {_name(ev, 'recoverer')} and returned {back} yards." if back >= 2 else ""
+            return f"Punt by {_name(ev, 'punter')}: BLOCKED!{more}"
         base = f"{_name(ev, 'punter') if ev.players.get('punter') else 'The emergency punter'} punts {y} yards"
         at = next((int(f[5:]) for f in ev.flags if f.startswith("spot_")), None)
         let = f"{_name(ev, 'returner')} lets it go" if "let_go" in ev.flags and ev.players.get("returner") else ""
@@ -155,7 +160,9 @@ def describe(ev, details: bool = False) -> str:
         if ev.result == "return" and not ev.players.get("returner"):          # tombé près de l'en-but : retour non détaillé
             return base + "."
         if ev.result == "return":
-            ry = next((int(f.split("_")[1]) for f in ev.flags if f.startswith("return_")), 0)
+            ry = next((int(f.split("_")[1]) for f in ev.flags if f.startswith("return_") and f[7:].isdigit()), 0)
+            if "return_fumble" in ev.flags:
+                return base + f", {ry}-yard return by {_name(ev, 'returner')}, FUMBLE{_recovery(ev)}"
             if ev.touchdown:
                 return base + f", returned by {_name(ev, 'returner')} all the way: TOUCHDOWN (+6)!"
             return base + f", {ry}-yard return by {_name(ev, 'returner')}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
@@ -218,6 +225,8 @@ def describe(ev, details: bool = False) -> str:
         r = ev.result
         if r == "complete":
             text = f"{qb} to {target} for {y} yard{'s' if abs(y) != 1 else ''}" + (": TOUCHDOWN!" if ev.touchdown else ", 1st down." if ev.first_down else ".")
+        elif r == "fumble":
+            text = f"{qb} to {target} for {y} yard{'s' if abs(y) != 1 else ''}, FUMBLE{_recovery(ev)}"
         elif r == "interception":
             text = f"{qb} intercepted by {_name(ev, 'defender')}!" + (" Returned for a TOUCHDOWN!" if ev.touchdown else f" Returned {y} yards." if y >= 2 else "")
         elif r == "throwaway":

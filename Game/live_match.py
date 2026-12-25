@@ -12,6 +12,7 @@ from typing import Optional
 from FootballEngine import adapter, callsheet, concepts, gameclock, punt_calls, recap, render_text, roster, season_tendencies, substitutions, team_settings, view2d
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
+from FootballEngine.events import caught, fumble_roles
 from FootballEngine.motions import MOTIONS
 from FootballEngine import suggest
 from FootballEngine import looks as LK
@@ -570,7 +571,8 @@ class LiveMatch:
     def box_score(self, events):
         """Statistiques du match en cours : par équipe (yards, 1ers essais, 3e essai...) et par joueur (passes, courses, réceptions, défense, bottes)."""
         light = [{"situation": {"offense": e.situation.offense, "down": e.situation.down}, "type": e.type, "yards": e.yards, "first_down": e.first_down,
-                  "turnover": e.turnover, "flags": e.flags, "result": e.result, "touchdown": e.touchdown} for e in events]
+                  "turnover": e.turnover, "flags": e.flags, "result": e.result, "touchdown": e.touchdown,
+                  "matchups": {"fumble": e.matchups["fumble"]} if "fumble" in (e.matchups or {}) else {}} for e in events]
         g = self.game
         teams = {t: recap.team_stats(light, t) for t in (g.home.name, g.away.name)}
         rows = {t: {k: {} for k in ("passing", "rushing", "receiving", "defense", "kicking")} for t in teams}
@@ -591,12 +593,12 @@ class LiveMatch:
                     q["yds"] += e.yards
                     if "defender" in P:
                         row(de, "defense", P["defender"], tkl=0, sck=0, int=0)["sck"] += 1
-                elif e.result in ("complete", "incomplete", "interception"):
+                elif caught(e) or e.result in ("incomplete", "interception"):
                     q["att"] += 1
-                    if e.result == "complete":
+                    if caught(e):
                         q["cmp"] += 1
                         q["yds"] += e.yards
-                        q["td"] += e.touchdown
+                        q["td"] += e.touchdown and not e.turnover
                     elif e.result == "interception":
                         q["int"] += 1
                         if "defender" in P:
@@ -604,10 +606,10 @@ class LiveMatch:
                     if "target" in P:
                         t = row(off, "receiving", P["target"], tgt=0, rec=0, yds=0, td=0)
                         t["tgt"] += 1
-                        if e.result == "complete":
+                        if caught(e):
                             t["rec"] += 1
                             t["yds"] += e.yards
-                            t["td"] += e.touchdown
+                            t["td"] += e.touchdown and not e.turnover
             elif e.type == "run" and ("carrier" in P or "qb" in P):                     # scramble : le QB court
                 r = row(off, "rushing", P.get("carrier") or P["qb"], att=0, yds=0, td=0)
                 r["att"] += 1
@@ -718,7 +720,7 @@ class LiveMatch:
             me, title = P.get("defender"), "Pick six" if e.touchdown else "Interception"
         elif e.result == "fumble":
             back = ((e.matchups or {}).get("fumble") or {}).get("return", 0)
-            me, title = P.get("tackler") or P.get("defender"), "Forced fumble"
+            me, title = P.get(fumble_roles(e)[1]), "Forced fumble"
             if P.get("recoverer") and (e.touchdown or back >= 15 or not me):              # le retour est le vrai exploit
                 me, title = P["recoverer"], "Scoop and score" if e.touchdown else f"{back}-yard fumble return" if back >= 15 else "Fumble recovery"
         elif e.touchdown and e.type in ("run", "pass"):

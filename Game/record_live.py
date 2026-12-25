@@ -5,6 +5,7 @@ Les chiffres viennent des actions elles-mêmes, comptées comme le moteur les co
 Chaque action montrée porte ce qu'elle change : `hit`, ce qui vient de tomber, et `near`, l'objectif qui peut tomber dans la série qui suit (un seul, le plus important). L'écran ne les montre
 qu'une fois l'action terminée. Rien ici ne touche au match.
 """
+from FootballEngine.events import caught
 from Game import memories, record_watch as R
 
 REACH = {"pass_yds": 45, "rec_yds": 45, "rush_yds": 30}                        # à portée d'une action ; les autres statistiques avancent de un
@@ -20,7 +21,7 @@ def credits(e):
         out.append((P["kicker"], off, {"fgm": 1}))
     elif e.type == "sack" and P.get("defender"):
         out.append((P["defender"], de, {"sacks": 1}))
-    elif e.type == "pass" and e.result == "complete":
+    elif e.type == "pass" and caught(e):
         out += [(P.get("qb"), off, {"pass_yds": y, "pass_td": int(td)}), (P.get("target"), off, {"rec": 1, "rec_yds": y, "rec_td": int(td), "td": int(td)})]
     elif e.type == "pass" and e.result == "interception" and P.get("defender"):
         out.append((P["defender"], de, {"ints": 1}))

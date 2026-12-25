@@ -13,6 +13,7 @@ import random
 
 import pandas as pd
 
+from FootballEngine.events import fumble_roles
 from Game import nicknames
 
 PATH = "Players/personas.csv"
@@ -310,8 +311,9 @@ def late_plays(events):
         if e["type"] == "field_goal":
             add(P.get("kicker"), 0 if res == "good" else 1, 2)
         elif res in ("interception", "fumble") and e["type"] in ("run", "pass", "sack"):
-            add(P.get("qb") if res == "interception" or e["type"] == "sack" else runner, 1, 2)
-            add(P.get("defender") or P.get("tackler"), 0, 2)
+            lost, forced = ("qb", "defender") if res == "interception" else fumble_roles(e)
+            add(P.get(lost) or runner, 1, 2)
+            add(P.get(forced), 0, 2)
         elif e["type"] in ("run", "pass"):
             v = 2 if e.get("touchdown") else 1 if e.get("first_down") else 0
             if v:

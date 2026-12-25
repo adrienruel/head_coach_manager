@@ -31,7 +31,7 @@ from FootballEngine import scenes2d as SCN
 from FootballEngine import schemes as SCH
 from FootballEngine import show_blitz as SHOW
 from FootballEngine import situations as SIT
-from FootballEngine.events import PlayEvent, Situation
+from FootballEngine.events import PlayEvent, Situation, caught
 from FootballEngine.playbook import BLITZES, COVERAGES, CUSTOM_COVERAGE_DEFS, CUSTOM_PRESSURES, DEF_PERSONNEL, OFF_PERSONNEL, blitz_of, PASS_CONCEPTS, RUN_PLAYS, front_of, canonical_formation, front_allowed
 from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
@@ -39,7 +39,10 @@ from FootballEngine import special_teams as ST_
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
                "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
                "forced_fum", "fum_rec", "def_td"]
-PENALTY_RATE = 0.099           # chance de pénalité par action (~6,3 par équipe et par match ; NFL 2025 : 12,7 acceptées par match)
+BLOCK_TD, BLOCK_BACK_MEAN = 0.22, 4.0       # punt bloqué ramassé à ses 25 yards : part ramenée jusqu'à l'en-but (NFL : ~1 sur 4 ou 5), retour moyen sinon
+BLOCK_END_ZONE_TD = 0.55                    # ... bloqué dans l'en-but : part des touchdowns (le reste : safety)
+PENALTY_RATE = 0.0595          # chance de pénalité d'avant-snap par action (faux départ, hors-jeu ; 5 yards)
+LIVE_FOUL_RATE = 0.0396         # ... et de faute pendant l'action (FootballEngine/fouls2d.py) ; en tout ~6,3 par équipe et par match (NFL 2025 : 12,7 acceptées par match)
 HOME_EDGE = 0.09               # avantage à domicile : points d'attributs gagnés à domicile et perdus à l'extérieur (bruit, repères, voyage)
 CROWD_PENALTY = 0.07           # part de pénalités offensives en plus pour l'attaque qui joue à l'extérieur (faux départs dans le bruit)
 TOUCHBACK_BASE, TOUCHBACK_SPOT = 0.21, 35      # règle 2025 : touchback au 35, environ trois kickoffs sur quatre sont retournés
@@ -147,6 +150,7 @@ class Game(gameclock.RealClock):
         self.timeouts = {home.name: 3, away.name: 3}
         self._pending_td = None
         self._pending_kick_by = None
+        self._tack = None                       # faute de la défense à ajouter au bout de l'action
         self._kicking_team = self.other(self.first_receiver)
         self._ot_possessions = 0
         self._ot_first_td = False
@@ -292,7 +296,7 @@ class Game(gameclock.RealClock):
         power = kicker.mix(kick_power=.7, kick_accuracy=.3) if kicker else 70.0
         touchback = rng.random() < R.clip(TOUCHBACK_BASE + 0.004 * (power - 80) + self._st_bonus(kicking, 0.004), 0.05, 0.55)
         receiving = self.other(kicking)
-        ret = None
+        ret = dropped = None
         abs_td = False
         if touchback:
             start = TOUCHBACK_SPOT
@@ -302,7 +306,7 @@ class Game(gameclock.RealClock):
         else:
             start = int(R.clip(rng.gauss(29 + 0.6 * self._st_edge(receiving, kicking), 6), 12, 55))
             abs_td = rng.random() < max(0.0, KR_TD_RATE + 0.001 * self._st_edge(receiving, kicking))
-            self._credit_return("kickoff", receiving, kicking, rng.randint(85, 99) if abs_td else max(0, start - KICKOFF_CATCH), abs_td)
+            dropped = self._credit_return("kickoff", receiving, kicking, rng.randint(85, 99) if abs_td else max(0, start - KICKOFF_CATCH), abs_td)
         ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start)
         ev.players = {"kicker": self._who(kicker)}
         if self.real and not touchback:
@@ -315,6 +319,8 @@ class Game(gameclock.RealClock):
         elif abs_td:
             ev.touchdown = True
             self._score_touchdown(ev, receiving)
+        elif dropped:
+            self._return_fumble(ev, R.lost_fumble(rng, dropped[2], start), dropped[0], dropped[1], receiving, kicking)
         if touchback:
             self._scene(ev, SCN.kickoff_touchback, self.teams[receiving], self.teams[kicking], kicker, self._scene_seed(ev), teams=(receiving, kicking))
         self._emit(ev, ev.situation)
@@ -373,7 +379,7 @@ class Game(gameclock.RealClock):
 
     # ------------------------------------------------------------------ une action
     def _penalty_roll(self, ctx=None) -> Optional[PlayEvent]:
-        """ctx : (appel, formation, unités, appel défensif) quand le jeu est déjà choisi : la faute est alors montrée sur ce jeu (fouls2d)."""
+        """Faute d'avant-snap : 5 yards, l'action n'a pas lieu. ctx : (appel, formation, unités, appel défensif) quand le jeu est déjà choisi (fouls2d)."""
         rng = self.rng
         hc_off, hc_def = self.teams[self.offense].hc, self.teams[self.other(self.offense)].hc
         if rng.random() >= PENALTY_RATE * R.clip(1.0 + 0.006 * ((70 - hc_off.discipline) + (70 - hc_def.discipline)) / 2, 0.6, 1.5):
@@ -385,12 +391,12 @@ class Game(gameclock.RealClock):
         ev = self._new_event("penalty", 0)
         yard = float(self.yard)
         if on_offense:
-            yards = drawn = -rng.choice((5, 5, 5, 10, 10))
+            yards = drawn = -5
             ev.result, ev.yards = "offense_penalty", yards
             self.yard = max(1, self.yard + yards)
             self.dist += -yards
         else:
-            yards = drawn = rng.choice((5, 5, 5, 10, 15))
+            yards = drawn = 5
             yards = min(yards, 100 - self.yard - 1) if self.yard < 99 else 0
             ev.result, ev.yards = "defense_penalty", yards
             self.yard += yards
@@ -409,10 +415,76 @@ class Game(gameclock.RealClock):
         off_t, def_t, seed = self.teams[ev.situation.offense], self.teams[ev.situation.defense], self._scene_seed(ev)
         foul, kind = FOUL.pick(on_offense, drawn, ctx[0].kind if ctx else None, seed)
         ev.flags.append(f"foul_{foul}")
-        if foul in FOUL.LIVE:
-            self._scene(ev, FOUL.play, off_t, def_t, yard, self.ball_y, foul, kind, ctx, seed)
-        if ev.trace is None:
-            self._scene(ev, SCN.penalty, off_t, def_t, yard, self.ball_y, on_offense, ev.yards, seed, ctx)
+        self._scene(ev, SCN.penalty, off_t, def_t, yard, self.ball_y, on_offense, ev.yards, seed, ctx)
+
+    # --- fautes pendant l'action : elles viennent de ce qui s'est passé (bloqueur battu, QB frappé, plaquage)
+    def _live_foul(self, ev, res, kind: str, ball_y: float) -> bool:
+        """
+        Faute commise pendant l'action qui vient d'être jouée, avant de l'enregistrer. True : l'action ne compte pas (elle revient, ou la défense est punie depuis la ligne de départ).
+        Une faute de la défense sur une action qui a gagné du terrain s'ajoute à la fin de l'action (`_tack_on`).
+        """
+        hc_off, hc_def = self.teams[self.offense].hc, self.teams[self.other(self.offense)].hc
+        crowd = CROWD_PENALTY if not self.neutral and self.offense == self.away.name else -CROWD_PENALTY if not self.neutral else 0.0
+        share = R.clip(0.5 + crowd + 0.004 * (70 - hc_off.discipline) - 0.004 * (70 - hc_def.discipline), 0.25, 0.75)
+        rate = LIVE_FOUL_RATE * R.clip(1.0 + 0.006 * ((70 - hc_off.discipline) + (70 - hc_def.discipline)) / 2, 0.6, 1.5)
+        found = FOUL.live(res, kind, self.rng, rate * share, rate * (1.0 - share), 100 - self.yard)
+        if found is None:
+            return False
+        foul, yards = found
+        gain, lost = FOUL.outcome(res)
+        moved = gain is not None and not lost and gain > 0
+        short = gain is None or gain < self.dist
+        if yards < 0:                                        # faute de l'attaque : la défense refuse quand l'action l'arrange déjà
+            if lost or getattr(res, "kind", "") == "sack" or gain is not None and gain <= -3 or self.down >= 3 and short:
+                return False
+        elif moved and not (self.down == 4 and short):       # faute de la défense, l'action compte : les yards s'ajoutent au bout
+            if self.yard + gain < 100:
+                self._tack = (foul, yards, FOUL.show(res, foul, kind))
+            return False
+        wiped = {"kind": kind, "result": getattr(res, "kind", "rush"), "yards": int(gain or 0), "touchdown": bool(moved and self.yard + gain >= 100)}
+        ev.type, ev.flags, ev.matchups = "penalty", [f"foul_{foul}"], {"wiped": wiped}
+        ev.players = self._fouler(FOUL.show(res, foul, kind), self.offense if yards < 0 else self.other(self.offense))
+        ev.trace, self.ball_y = getattr(res, "trace", None), ball_y
+        self._enforce(ev, yards)
+        play, self._play_len = self._play_len, gameclock.DEFAULT_PLAY
+        ev.seconds = self._runoff("penalty", False)
+        if self.real:                                        # l'action a été jouée : elle a pris son temps, puis l'horloge repart quand le ballon est prêt (sauf passe incomplète)
+            ev.seconds = int(round(R.clip(play, 2.0, 14.0)))
+            self.pre["run"] = gain is not None and not lost
+        self._tick(ev.seconds)
+        return True
+
+    def _fouler(self, name, team: str) -> dict:
+        p = next((p for lst in self.teams[team].players.values() for p in lst if p.name == name), None) if name else None
+        return {"fouler": self._who(p)} if p is not None else {}
+
+    def _enforce(self, ev, yards: int):
+        """Avance ou recule le ballon ; jamais plus de la moitié de la distance à l'en-but. Faute de 10 yards ou plus de la défense : 1re tentative."""
+        if yards < 0:
+            yards = max(yards, -(self.yard // 2)) if self.yard < 20 else yards
+            ev.result = "offense_penalty"
+            self.dist -= yards
+        else:
+            yards = min(yards, max(1, (100 - self.yard) // 2)) if self.yard > 70 else yards
+            ev.result, ev.first_down = "defense_penalty", True
+        self.yard = int(R.clip(self.yard + yards, 1, 99))
+        ev.yards = yards
+        if yards > 0:
+            self.down, self.dist = 1, min(10, 100 - self.yard)
+
+    def _tack_on(self):
+        """Faute de la défense au bout d'une action qui compte : un événement à part, sans temps écoulé."""
+        found, self._tack = self._tack, None
+        if found is None or self._pending_td or self._pending_kick_by:
+            return
+        foul, yards, who = found
+        ev = self._new_event("penalty", 0, flags=[f"foul_{foul}", "tacked_on"])
+        ev.players = self._fouler(who, self.other(self.offense))
+        if self.real:
+            self._runoff("penalty", False)                    # play clock de 25 secondes après une faute
+        self._scene(ev, SCN.penalty, self.teams[self.offense], self.teams[self.other(self.offense)], float(self.yard), self.ball_y, False, yards, self._scene_seed(ev))
+        self._enforce(ev, yards)
+        self._emit(ev, ev.situation)
 
     def _play(self):
         rng = self.rng
@@ -435,6 +507,8 @@ class Game(gameclock.RealClock):
                 choice = picked
             if choice in ("fg", "punt"):
                 return self._special(off_t, choice)
+        elif self._kick_now(s, off_t):
+            return self._special(off_t, "fg")
         if self._wants_spike(off_t):
             return self._spike()
         pen = None if late else self._penalty_roll()
@@ -576,6 +650,7 @@ class Game(gameclock.RealClock):
             ev.flags += ["rpo_throw" if rpo["throw"] else "rpo_give"] + ([] if rpo["correct"] else ["bad_read"])
             ev.offense_call["rpo"] = "throw" if rpo["throw"] else "give"
         self._emit(ev, before)
+        self._tack_on()
         self._update_momentum(ev, off_t.name, def_t.name)
         for p in off.everyone() + dfn.everyone():
             p.play_adj, p.job = 0.0, ""
@@ -696,8 +771,27 @@ class Game(gameclock.RealClock):
             ev.defense_call["mastery"] = round(dtotal / max(1, len(defenders)), 1)
         return round(total / max(1, len(players)), 1)
 
+    def _save_the_clock(self, ev, offense: str) -> bool:
+        """L'action s'est finie dans le terrain et l'horloge a coulé jusqu'à zéro : avec un temps mort, l'attaque à portée de field goal l'arrête pour botter."""
+        left = ev.situation.clock - 6                            # l'action elle-même dure ~6 s
+        diff = self.score[offense] - self.score[self.other(offense)]
+        if left <= 0 or ev.seconds < 10 or ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.offense != offense or self.timeouts.get(offense, 0) <= 0:
+            return False
+        if self.quarter not in (2, 4) or self.quarter == 4 and not -3 <= diff <= 0:
+            return False
+        distance = 100 - self.yard + 17
+        if distance > 60 or R.field_goal_probability(distance, self.teams[offense].best("K")) < 0.3 or getattr(self.controllers.get(offense), "halftime_plan", None):
+            return False
+        self.timeouts[offense] -= 1
+        self.clock = left
+        t = self._new_event("timeout", 0, result=offense, flags=[f"left_{self.timeouts[offense]}"])
+        self._emit(t, t.situation)
+        return True
+
     def _consider_timeouts(self, ev, offense: str, defense: str):
         """Après une action qui a fait tourner l'horloge, la défense puis l'attaque peuvent appeler un temps mort (IA ou contrôleur)."""
+        if not self.real and self.clock <= 0 and self._save_the_clock(ev, offense):
+            return
         runoff = ev.seconds + (self.pre["owed"] or 0.0 if self.pre["run"] else 0.0) if self.real else ev.seconds
         if ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.clock <= 0 or runoff < 27:
             return
@@ -1045,8 +1139,8 @@ class Game(gameclock.RealClock):
             stats[t] = {"plays": len(snaps), "pass_pct": round(100.0 * (len(snaps) - len(runs)) / len(snaps), 1) if snaps else 0.0,
                         "yards": sum(e.yards for e in snaps), "rush_yards": sum(e.yards for e in runs), "pass_yards": sum(e.yards for e in passes),
                         "ypc": round(sum(e.yards for e in runs) / len(runs), 1) if runs else 0.0,
-                        "completions": sum(1 for e in passes if e.result == "complete"), "attempts": len(passes),
-                        "sacks": sum(1 for e in snaps if e.type == "sack"), "turnovers": sum(1 for e in self.events if e.turnover and e.situation.offense == t),
+                        "completions": sum(1 for e in passes if caught(e)), "attempts": len(passes),
+                        "sacks": sum(1 for e in snaps if e.type == "sack"), "turnovers": sum(1 for e in self.events if e.turnover and e.situation.offense == t) + sum("return_fumble" in e.flags and e.matchups["fumble"]["lost_by"] == t for e in self.events),
                         "points": self.score[t]}
         rushers, receivers = self.double_targets(name)
         rating = lambda p, attrs: round(sum(p.a.get(a, 0.0) for a in attrs) / len(attrs), 1)
@@ -1104,7 +1198,10 @@ class Game(gameclock.RealClock):
                 pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
             res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                                 ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard)
+        ball_y = self.ball_y
         self._spatial(ev, res)
+        if self._live_foul(ev, res, "run", ball_y):
+            return None
         yards = min(res.yards, 100 - self.yard)
         td = self.yard + yards >= 100
         ev.players = {"carrier": self._who(res.carrier), "tackler": self._who(res.tackler)}
@@ -1169,7 +1266,10 @@ class Game(gameclock.RealClock):
             res = R.resolve_pass(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                                  100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus,
                                  workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, in_game=True, **doubles)
+        ball_y = self.ball_y
         self._spatial(ev, res)
+        if self._live_foul(ev, res, "pass", ball_y):
+            return None
         ev.reads, ev.matchups, ev.flags = res.reads, res.matchups, list(res.flags)
         ev.players = {"qb": self._who(res.qb), "target": self._who(res.target), "defender": self._who(res.defender)}
         k = res.kind
@@ -1209,6 +1309,8 @@ class Game(gameclock.RealClock):
             if tackler:
                 ev.players["tackler"] = self._who(tackler)
                 self._bump(tackler, def_t.name, tackles=1)
+            if res.fumble_lost and not td:
+                return self._fumble(ev, res, "pass", res.target, tackler, off_t, def_t)
             return self._advance(ev, yards, "complete", self._out_of_bounds(res, 0.10, 0.40), off_t, kind="pass")
         if k == "interception":
             self._bump(res.qb, off_t.name, int_thrown=1)
@@ -1485,7 +1587,7 @@ class Game(gameclock.RealClock):
         snap_delta, bad_snap = self._snap(off_t.name)
         room = 100.0 - self.yard
         kick = PU.kick(punter, room, R.punt_leg(punter, self._st_bonus(off_t.name, 1.5) + 0.5 * snap_delta + PC.GROSS[calls[1]]), self.rng)
-        ret, let, abs_td = None, False, False
+        ret, let, abs_td, dropped, picked = None, False, False, None, None
         receiving = self.other(off_t.name)
         if bad_snap and self.rng.random() >= BAD_SNAP_BLOCK:  # snap raté mais récupéré : le punter dégage en catastrophe, plus court
             bad_snap, kick = False, PU.Punt(max(15, kick.gross - 14))
@@ -1494,7 +1596,8 @@ class Game(gameclock.RealClock):
         blocked = bad_snap or self.rng.random() < PC.block_chance(*calls, self._st_edge(receiving, off_t.name))
         yards = kick.gross
         if blocked:                                          # snap raté ou rush gagnant : punt bloqué ou ramassé derrière la ligne
-            yards, net_spot, result = 0, int(R.clip(100 - (self.yard - 6), 1, 99)), "blocked"
+            yards, result, picked = 0, "blocked", self._block_recovery(receiving)
+            net_spot = int(R.clip(100 - picked["x"] + picked["back"], 1, 99))
         elif land <= 0:
             net_spot, result, yards = 20, "touchback", int(room)
         elif kick.out:                                       # sorti en touche là où il a franchi la ligne
@@ -1518,7 +1621,7 @@ class Game(gameclock.RealClock):
             net_spot = int(max(1, min(99, land + roll if returned else land)))
             result = "return" if returned else "fair_catch"
             if returned:
-                self._credit_return("punt", receiving, off_t.name, int(roll), abs_td)
+                dropped = self._credit_return("punt", receiving, off_t.name, int(roll), abs_td)
         ev = self._new_event("punt", 10, result=result, yards=yards)
         ev.players = {"punter": self._who(punter)}
         ev.flags += [f"punt_{calls[0]}", f"pr_{calls[1]}"] + ["pin"] * kick.pin + ["let_go"] * let
@@ -1527,7 +1630,7 @@ class Game(gameclock.RealClock):
         if not blocked and result != "touchback" and not abs_td:
             ev.flags.append(f"spot_{net_spot}")
         if blocked:
-            self._scene(ev, SCN.blocked_punt, off_t, self.teams[receiving], float(self.yard), self.ball_y, self._scene_seed(ev))
+            self._scene(ev, SCN.blocked_punt, off_t, self.teams[receiving], float(self.yard), self.ball_y, self._scene_seed(ev), picked)
         elif ret is None:
             self._scene(ev, SCN.dead_punt, self.teams[receiving], off_t, punter, room, kick.gross, "touchdown" if abs_td else result, net_spot, self._scene_seed(ev),
                         calls, kick.y, let, kick.hang, teams=(receiving, off_t.name))
@@ -1543,9 +1646,40 @@ class Game(gameclock.RealClock):
         elif abs_td:
             ev.touchdown = True
             self._score_touchdown(ev, receiving)
+        elif dropped:
+            self._return_fumble(ev, R.lost_fumble(self.rng, dropped[2], net_spot), dropped[0], dropped[1], receiving, off_t.name)
+        elif picked is not None:
+            self._block_return(ev, picked, off_t, receiving)
         self._emit(ev, ev.situation)
         self._st_snap((off_t.name, "PUNT"), (receiving, "PR"))
         self._after_return_td()
+
+    def _block_recovery(self, receiving: str) -> dict:
+        """Punt bloqué : où l'équipe qui l'a contré ramasse le ballon (repère de l'équipe qui dégage), par qui, et son retour. x <= 0 : dans l'en-but."""
+        x = self.yard - 6 + int(round(self.rng.gauss(0.0, 2.0)))
+        rush = [p for n, p in ST_.unit(self.teams[receiving], "PR") if not n.startswith("R")]
+        by = self.rng.choice(rush) if rush else None
+        if x <= 0:                                           # ballon libre dans l'en-but : touchdown si la défense tombe dessus, sinon safety
+            td = self.rng.random() < BLOCK_END_ZONE_TD
+            return {"x": 0, "back": 0, "td": td, "safety": not td, "by": by if td else None}
+        td = self.rng.random() < R.clip(BLOCK_TD - 0.004 * (x - 25), 0.05, 0.6)            # il n'y a presque plus personne devant : plus l'en-but est proche, plus souvent
+        back = x if td else min(x - 1, int(self.rng.expovariate(1.0 / BLOCK_BACK_MEAN)))
+        return {"x": x, "back": max(0, back), "td": td, "safety": False, "by": by}
+
+    def _block_return(self, ev, picked: dict, off_t, receiving: str):
+        ev.players["recoverer"] = self._who(picked["by"])
+        ev.matchups["block"] = {"return": picked["back"]}
+        if picked["td"]:
+            ev.touchdown = True
+            self._bump(picked["by"], receiving, def_td=1)
+            self._score_touchdown(ev, receiving)
+        elif picked["safety"]:                               # récupéré par l'équipe qui dégage dans son propre en-but
+            self.score[receiving] += 2
+            ev.points = 2
+            ev.flags.append("safety")
+            self._kickoff_pending, self._kicking_team = True, off_t.name
+            if self.overtime:
+                self._ot_safety = True
 
     def _st_edge(self, receiving: str, kicking: str) -> float:
         """Points de contexte d'un retour : coordinateurs des équipes spéciales (teaching) des deux côtés."""
@@ -1563,6 +1697,10 @@ class Game(gameclock.RealClock):
             weights = [max(1.0, p.mix(tackle=.6, speed=.4)) ** 3 for p in cover]       # les meilleurs plaqueurs et les plus rapides arrivent les premiers
             tackler = self.rng.choices(cover, weights)[0]
             self._bump(tackler, kicking, tackles=1, st_tackles=1)
+            if returners and not td and self.rng.random() < R.fumble_chance(R.Tuning.RETURN_FUMBLE_RATE, returners[0]):
+                by = self.rng.choice([p for p in cover if p is not tackler] or cover)
+                return returners[0], tackler, by
+        return None
 
     def _return_event(self, ev, ret, receiving: str, kicking: str):
         """Retour 2D : retourneur, plaqueur, yards de retour, touchdown éventuel, trace (vue du côté de l'équipe qui reçoit)."""
@@ -1583,6 +1721,23 @@ class Game(gameclock.RealClock):
         if ret.touchdown:
             ev.touchdown = True
             self._score_touchdown(ev, receiving)
+        elif ret.fumble is not None:
+            self._return_fumble(ev, ret.fumble, ret.returner, ret.tackler, receiving, kicking)
+
+    def _return_fumble(self, ev, f, loser, forced, receiving: str, kicking: str):
+        """Ballon perdu par le retourneur : l'équipe qui a botté repart de là où elle l'a ramassé, plus son retour. `turnover` reste faux : l'attaque de l'action est celle qui botte."""
+        ev.flags.append("return_fumble")
+        ev.players["recoverer"] = self._who(f.by)
+        ev.matchups["fumble"] = {"return": f.back, "lost_by": receiving}
+        self._bump(loser, receiving, fumbles_lost=1)
+        self._bump(forced, kicking, forced_fum=1)
+        self._bump(f.by, kicking, fum_rec=1)
+        self.offense = receiving
+        self._flip(100 - f.x + f.back)
+        if f.back >= f.x:
+            ev.touchdown = True
+            self._bump(f.by, kicking, def_td=1)
+            self._score_touchdown(ev, kicking)
 
     def _after_return_td(self):
         td_team, self._pending_td = self._pending_td, None
@@ -1597,6 +1752,14 @@ class Game(gameclock.RealClock):
         kneels = 4 - self.down
         stops = min(kneels, self.timeouts.get(self.other(self.offense), 0))
         return self.KNEEL_RUNOFF * (kneels - stops) + self.KNEEL_STOPPED * stops
+
+    def _kick_now(self, s, off_t) -> bool:
+        """IA : plus le temps de rejouer, le field goal part avant la 4e tentative. Le joueur, lui, choisit son coup de pied dans la liste des jeux."""
+        ctrl = self.controllers.get(self.offense)
+        if ctrl is not None and hasattr(ctrl, "halftime_plan"):
+            return False
+        distance = 100 - self.yard + 17
+        return ai_mod.kick_before_fourth(s, self.timeouts.get(self.offense, 0), R.field_goal_probability(distance, off_t.best("K"), self._st_bonus(off_t.name, 0.01)), distance)
 
     def _wants_spike(self, off_t) -> bool:
         """2-minute drill sans temps mort : après un jeu qui a laissé tourner l'horloge, on jette le ballon au sol pour l'arrêter (IA ; le joueur appelle ses jeux)."""

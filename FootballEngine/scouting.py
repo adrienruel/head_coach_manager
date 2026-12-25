@@ -7,6 +7,7 @@ from typing import Dict, Iterable, List
 
 PASS_TYPES = ("pass", "sack")
 from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS as RUN_PLAYBOOK  # noqa: E402
+from FootballEngine.events import caught  # noqa: E402
 
 RUN_PLAYS = set(RUN_PLAYBOOK)
 DEPTH_OF = {k: v.depth for k, v in PASS_CONCEPTS.items()}
@@ -117,7 +118,7 @@ def _offense(team, plays: List[Dict], games) -> Dict:
     receivers: Dict[str, int] = defaultdict(int)
     rushers: Dict[str, int] = defaultdict(int)
     for e in passes:
-        if e["result"] == "complete" and e["players"].get("target"):
+        if caught(e) and e["players"].get("target"):
             receivers[e["players"]["target"]["name"]] += e["yards"]
     for e in runs:
         if e["players"].get("carrier") and e["result"] != "scramble":
@@ -127,7 +128,7 @@ def _offense(team, plays: List[Dict], games) -> Dict:
         "yds_per_play": round(sum(e["yards"] for e in plays) / max(1, n), 2),
         "ypc": round(sum(e["yards"] for e in runs) / max(1, len(runs)), 2),
         "yds_per_att": round(sum(e["yards"] for e in att) / max(1, len(att)), 2),
-        "comp_pct": _pct(sum(e["result"] == "complete" for e in att), len(att)), "int_pct": _pct(sum(e["result"] == "interception" for e in att), len(att)),
+        "comp_pct": _pct(sum(caught(e) for e in att), len(att)), "int_pct": _pct(sum(e["result"] == "interception" for e in att), len(att)),
         "sack_pct": _pct(sum(e["type"] == "sack" for e in passes), len(passes)), "pressure_pct": _pct(pressured, len(passes)),
         "turnovers_per_game": round(sum(e["turnover"] and "turnover_on_downs" not in e["flags"] for e in plays) / max(1, len(games)), 2),
         "by_situation": situations, "personnel": personnel,
@@ -169,11 +170,11 @@ def _defense(team, plays: List[Dict], games) -> Dict:
             continue
         if e["type"] == "sack":
             sackers[d["name"]] += 1
-        elif e["result"] in ("complete", "incomplete", "interception"):
+        elif caught(e) or e["result"] in ("incomplete", "interception"):
             row = per[d["name"]]
             row["targets"] += 1
             row["position"] = d["position"]
-            row["yards"] += e["yards"] if e["result"] == "complete" else 0
+            row["yards"] += e["yards"] if caught(e) else 0
             row["ints"] += e["result"] == "interception"
     rated = [{"name": k, "position": v["position"], "targets": v["targets"], "yards_per_target": round(v["yards"] / v["targets"], 1), "ints": v["ints"]}
              for k, v in per.items() if v["targets"] >= 5]

@@ -26,7 +26,7 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - [ ] Corriger la géométrie à l'origine des écarts (mesh, verticals, passes courtes explosives, écrans, courses 10+), puis retirer les compensations CONCEPT_ADJ / RUN_ADJ.
 - [ ] Jouer en 2D : jet sweeps, reverse, flea flicker.
 - [ ] Équipes spéciales spatiales : dégagements (distance), field goals, touchbacks.
-- [ ] Pénalités spatiales (tenue quand un bloqueur est battu, interférence sur un ballon disputé) : il faut pouvoir annuler une action jouée.
+- [x] Pénalités qui viennent de l'action (`fouls2d.live`, `Game._live_foul`) : holding surtout quand un bloqueur est battu, coup sur le QB quand le rush arrive, masque ou croche-pied au plaquage. L'action jouée revient, ou les yards s'ajoutent au bout ; la défense refuse la faute quand l'action l'arrange déjà. Même nombre total qu'avant (~6,3 par équipe).
 - [ ] Remplacer le tirage de 9 % de sorties en touche (Game._out_of_bounds) par des sorties réelles.
 - [ ] Découper `run_2d` et `pass_2d` en étapes nommées (placement, protection, routes, lecture, lancer, réception, course après la prise) : points d'accroche de l'animation.
 - [ ] Stabiliser les tests du 2D (test_2d_exploits.test_a_varied_game_plan_beats_the_ai, à revoir).
@@ -120,7 +120,7 @@ Le 2D devient la référence de la simulation ; l'abstrait n'est qu'un substitut
 - [x] **Temps mort** à la ligne, casque coupé compris, et en défense après l'appel jusqu'au snap (décision `set`) : les appels sont annulés, on rappelle un jeu. Demandé pendant une action, il part dès que le ballon est mort (sauf horloge déjà arrêtée).
 - [x] **Field goal et punt** sur n'importe quelle tentative (boutons de la feuille d'attaque, `special` dans l'appel).
 - [x] **Substitutions par formation** hors match (onglet Depth chart) : les formations dessinées par le joueur y sont aussi (clé `my:...`).
-- [ ] L'IA ne tente pas encore de field goal avant la 4e tentative quand la mi-temps ou le match se termine.
+- [x] Field goal avant la 4e tentative quand il ne reste plus le temps de rejouer (`ai.kick_before_fourth`), et temps mort pris pour garder le temps de botter (`Game._save_the_clock`, partie sans horloge réelle).
 
 ## 23/12/2026 (après-midi) — retours sur le moteur 3D
 
@@ -181,7 +181,8 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Punt : max protect, balanced, max cover. Retour : punt block, balanced, max return (`FootballEngine/punt_calls.py`), dans les deux moteurs, choisis par vous ou par le coach IA.
 - Le holder regarde le ballon, attrape le snap et le pose ; le lancer a un armé, un pas, un fouetté et un suivi ; quelques catchs par match sortent de l'ordinaire (plongeon, une main, au-dessus du défenseur, orteils sur la ligne), avec annonce et ralenti.
 - Focus du prochain jeu au-dessus de la feuille d'appels : stop run / pass, press, joueurs doublés ; en attaque, ce que la passe vise à battre.
-- [ ] Punt block : le punt bloqué n'est jamais ramené pour un touchdown, et il n'y a pas de faute sur le punter.
+- [x] Punt bloqué ramassé et ramené, parfois jusqu'au touchdown (~1 sur 5), ou safety dans l'en-but (`Game._block_recovery`, scène `scenes2d.blocked_punt`).
+- [ ] Pas encore de faute sur le punter.
 
 ### Ballons perdus (23/12/2026)
 
@@ -190,7 +191,8 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - 3D : bras du plaqueur sur le ballon, rebonds de travers, plongeons, mise en boule ou ramassage en courant ; la caméra descend sur le ballon, annonce FUMBLE!, puis l'équipe qui l'a.
 - Stats : forced_fum, fum_rec, def_td (interceptions ramenées comprises).
 - Le tas (23/12/2026) : quand le défenseur se couche sur le ballon, les 8 plus proches des deux équipes (porteur et plaqueur compris) se jettent en cercle par-dessus lui (`plays2d._pile_up`, marques `pile_up` puis `pile`), le tas reste au sol 2,4 secondes (suspense), l'arbitre vient au bord, se penche, puis désigne l'équipe qui a le ballon (geste déjà là) pendant qu'on se relève. Possession décidée avant, comme toujours : seule la mise en scène change.
-- [ ] Pas encore de ballon perdu après une réception ni sur un retour de coup de pied, ni récupéré par l'attaque.
+- [x] Ballon perdu après une réception (0,5 %) et sur un retour de coup de pied (0,8 %).
+- [ ] Un ballon perdu n'est pas encore récupéré par l'attaque.
 
 ### Screens (23/12/2026)
 

@@ -25,6 +25,8 @@ class Tuning:
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
     EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.069, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %)
     FUMBLE_RATE = 0.008
+    CATCH_FUMBLE_RATE = 0.005                # ballon perdu par un receveur plaqué (NFL : ~0,5 % des réceptions)
+    RETURN_FUMBLE_RATE = 0.008               # ... par un retourneur
     # --- protection / pression : chaque rusher affronte un bloqueur ; la pression arrive dès qu'un duel est perdu à temps
     PRESS_CENTER = 0.0
     PAIR_BASE, PAIR_SLOPE = 0.0856, 0.0025
@@ -339,6 +341,11 @@ class Fumble:
     back: int                         # yards de retour ; back >= x : touchdown de la défense
 
 
+def fumble_chance(rate: float, carrier: Player) -> float:
+    """Chance de perdre le ballon au plaquage, selon la tenue de balle du porteur."""
+    return rate * (1 + (80 - carrier["carrying"]) / 200)
+
+
 def lost_fumble(rng, by: Player, spot: float) -> Fumble:
     """Le ballon roule un peu, `by` le récupère, et le ramène ou non."""
     x = int(round(clip(spot + rng.gauss(-0.5, 2.0), 1, 99)))
@@ -487,7 +494,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     tackler_pool = dfn.lb + dfn.s + dfn.dl
     weights = [max(1.0, p["tackle"]) ** 2 * (1.6 if p in front else 1.0) for p in tackler_pool]        # le défenseur du côté du jeu plaque plus souvent
     tackler = rng.choices(tackler_pool, weights)[0] if tackler_pool else None
-    lost = rng.random() < Tuning.FUMBLE_RATE * (1 + (80 - carrier["carrying"]) / 200)
+    lost = rng.random() < fumble_chance(Tuning.FUMBLE_RATE, carrier)
     best, bad = max(zip(pairs, pair_edges), key=lambda x: x[1]), min(zip(pairs, pair_edges), key=lambda x: x[1])
     duels = [_duel(best[0][0], best[0][1], best[1]), _duel(bad[0][0], bad[0][1], bad[1])]
     if option is not None:
@@ -514,7 +521,7 @@ class PassResult:
     dpi: bool = False
     air_yards: int = 0
     return_yards: int = 0
-    fumble: Optional[Fumble] = None       # ballon perdu sur un sack : ramassage et retour
+    fumble: Optional[Fumble] = None       # ballon perdu (sack, ou receveur plaqué) : ramassage et retour
     tackler: Optional[Player] = None      # moteur 2D : qui a plaqué le receveur / le QB qui s'échappe
     trace: Optional[Dict] = None
     end_y: Optional[float] = None
@@ -817,8 +824,13 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         yac = rng.gammavariate(Tuning.YAC_SHAPE, max(0.1, yac_mean) / Tuning.YAC_SHAPE)       # médiane bien sous la moyenne, longue queue (comme le 2D : médiane 2, p90 12 yards)
         if yac >= 12.0:
             flags.append("explosive")
-        total = int(round(air + yac))
-        return PassResult("complete", min(total, yards_to_goal), qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
+        total = min(int(round(air + yac)), yards_to_goal)
+        res = PassResult("complete", total, qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
+        pool = dfn.lb + dfn.s + dfn.cb
+        if in_game and total < yards_to_goal and pool and rng.random() < fumble_chance(Tuning.CATCH_FUMBLE_RATE, chosen):
+            res.tackler, res.fumble_lost = rng.choice(pool), True
+            res.fumble = lost_fumble(rng, rng.choice([p for p in pool if p is not res.tackler] or pool), 100 - yards_to_goal + total)
+        return res
     if rng.random() < fit_int * clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * max(chosen_o - (1.0 - Tuning.INT_CONTEXT) * context, Tuning.INT_OPEN_FLOOR) + (Tuning.INT_PRESSURE if pressured else 0.0))
                            + Tuning.INT_AWARE * (80 - aware) - Tuning.INT_ACC * (acc - 85)
                            + (ARM_INT * max(0.0, ARM_REF - q["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):

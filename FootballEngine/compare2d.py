@@ -13,6 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from FootballEngine import gameplan, plays2d, roster
 from FootballEngine.balance import TARGETS
+from FootballEngine.events import caught
 from FootballEngine.game import simulate_game
 from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 
@@ -57,11 +58,11 @@ def collect(r) -> dict:
             m[f"{fam}.throwaway"] += 1
             continue
         m[f"{fam}.att"] += 1
-        m[f"{fam}.cmp"] += e.result == "complete"
+        m[f"{fam}.cmp"] += caught(e)
         m[f"{fam}.int"] += e.result == "interception"
         m[f"{fam}.dpi"] += e.result == "dpi"
-        m[f"{fam}.yds"] += e.yards if e.result == "complete" else 0
-        m[f"{fam}.20p"] += e.result == "complete" and e.yards >= 20
+        m[f"{fam}.yds"] += e.yards if caught(e) else 0
+        m[f"{fam}.20p"] += caught(e) and e.yards >= 20
     for team in (r.home, r.away):
         m["game.points"] += r.score[team]
     m["game.n"] += 2

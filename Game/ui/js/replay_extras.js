@@ -8,11 +8,11 @@ const RHUD=(()=>{
   function call(p){
     const o=p.offense,d=p.defense,y=Math.abs(p.yards||0),m=k=>p.trace&&p.trace.marks.some(x=>x.type===k);
     if(p.id==="presnap"||!p.type||p.replay)return null;
-    if(p.hl==="td")return["TOUCHDOWN!",p.result==="interception"||p.result==="fumble"?d:o];
+    if(p.hl==="td")return["TOUCHDOWN!",p.six||p.result==="interception"||p.result==="fumble"?d:o];
     if(p.type==="field_goal"||p.type==="extra_point")return p.result==="good"?["IT'S GOOD!",o]:[m("block")?"BLOCKED!":"NO GOOD",d];
     if(p.type==="two_point")return p.result==="good"?["TWO-POINT CONVERSION!",o]:["NO GOOD",d];
     if(p.result==="safety")return["SAFETY!",d];
-    if(p.hl==="turnover")return[m("interception")?"INTERCEPTION!":p.result==="fumble"?(m("fumble_recovery")?`${d.toUpperCase()} BALL!`:"FUMBLE!"):"TURNOVER!",d];
+    if(p.hl==="turnover")return[m("interception")?"INTERCEPTION!":p.result==="fumble"||m("fumble")?(m("fumble_recovery")?`${d.toUpperCase()} BALL!`:"FUMBLE!"):"TURNOVER!",d];
     if(p.hl==="sack")return["SACK!",d];
     if(p.type==="penalty")return[p.foul?`${p.foul.name.toUpperCase()} · ${Math.abs(p.yards||0)} YARDS`:"FLAG ON THE PLAY",p.result==="offense_penalty"?o:d];
     if(p.result==="blocked")return["BLOCKED!",d];

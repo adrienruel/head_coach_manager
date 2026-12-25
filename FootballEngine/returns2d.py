@@ -18,6 +18,7 @@ from typing import List, Optional
 from FootballEngine import geometry as G
 from FootballEngine import plays2d as P
 from FootballEngine import punt_calls as PC
+from FootballEngine import resolve as R
 from FootballEngine import special_teams as ST_
 from FootballEngine.geometry import Slot
 from FootballEngine.sim2d import DT
@@ -58,6 +59,7 @@ class ReturnResult:
     out_of_bounds: bool = False
     flags: List[str] = field(default_factory=list)
     trace: Optional[dict] = None
+    fumble: object = None         # ballon perdu au plaquage (resolve.Fumble, repère de l'équipe qui reçoit) : la couverture l'a
 
 
 # ----------------------------------------------------------------------------- qui joue les équipes spéciales
@@ -336,8 +338,12 @@ def _return_2d(ret_team, cov_team, kind: str, kick_x: float, land_x: float, land
     res.touchdown = how == "touchdown"
     res.out_of_bounds = how == "out_of_bounds"
     res.yards = int(round(min(100.0, c.x) - land_x))
+    if tackler is not None and how == "tackled" and ret is not None and rng.random() < R.fumble_chance(R.Tuning.RETURN_FUMBLE_RATE, ret):
+        res.fumble = P._lost_ball(w, c, tackler, min(99.0, c.x))
     P._show_fall(w, c)
-    w.mark("tackle" if tackler is not None else how)
+    if res.fumble is not None and w.rec.on:
+        P._show_fumble(w, c, tackler, res.fumble)
+    w.mark("tackle" if tackler is not None and res.fumble is None else "end" if res.fumble is not None else how)
     res.trace = w.rec.export()
     return res
 
