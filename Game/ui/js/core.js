@@ -256,13 +256,14 @@ async function nextStep(){
       if(p.live&&p.live.can&&!p.live.played){tab="preseason";renderNav();return startLive()}      // votre match de présaison se joue en direct
       return preseasonAdvance()}
     if(ph==="season"){const wd=await api("/api/week_days");
+      if(wd.playoffs){const pb=await api("/api/pro_bowl");if(pb.open&&(pb.can_coach||pb.can_watch)){tab="season";renderNav();return startLive(true,"pro_bowl")}}      // semaine du Pro Bowl
       if(!wd.bye&&wd.game){
         if(S.overview.quick_week){tab="season";renderNav();return playOrSim()}                               // version légère : directement au match
         if(wd.day!=="sun"){await api("/api/week_advance",{});tab="season";renderNav();await vSeason();return updateNextSub()}
         if(wd.can_coach){tab="season";renderNav();return playOrSim()}      // dimanche : en direct, ou simulé par votre staff
         return wd.playoffs?simRound():simWeeks(1)}                        // mode GM : le coach IA joue le match
       if(wd.playoff_bye)return simRound();                                // tête de série exemptée du premier tour : seulement ce tour, votre match vient après
-      return wd.playoffs?simPlayoffs():simWeeks(1)}
+      return wd.playoffs?simToProBowl():simWeeks(1)}
     if(ph==="season_done")return nextYear();
   }catch(e){toast(e.message,true)}
 }

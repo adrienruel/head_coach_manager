@@ -112,7 +112,8 @@ function rig(pl,num,kit,i,type="player"){
   const ref=type==="ref",host=type==="host"||type==="hosttalk",coach=host||type==="coach"||type==="chain",[hs,bs]=ref||coach?[1.02,1.02]:BULK[pl.g]||[1,1],sk=SKIN[(num*7+i)%6],wh="#f2f2ee",dk="#1a1c20";
   const J=ref?"#f4f4f4":kit.fill,tr=kit.trim,P=ref?dk:host?"#23262e":coach?"#b99b6b":sat(tr)>.45||lum(tr)>.8?wh:tr,band=Math.abs(lum(tr)-lum(J))<.12?(lum(J)>.5?dk:wh):tr;
   const sock=ref?dk:coach?P:J,shoe=coach||i%3===0?"#e9e9ea":i%3===1?dk:wh,glove=ref||coach?sk:i%4===0?band:i%4===1?dk:wh,sleeve=ref?(v=>dk):null,under=!ref&&!coach&&i%5===2?dk:!ref&&!coach&&i%5===4?wh:sk;
-  const K=[type,J,tr,bs,sk,i%60].join("|"),r=D.hr,hy=r*.92,root=new T.Group(),body=new T.Group();root.add(body);
+  const hat=kit.hat,HJ=hat?hat[0]:J,HB=hat?(Math.abs(lum(hat[1])-lum(HJ))<.12?(lum(HJ)>.5?dk:wh):hat[1]):band;      // Pro Bowl : chacun garde le casque de son club
+  const K=[type,J,tr,bs,sk,i%60,HJ,HB].join("|"),r=D.hr,hy=r*.92,root=new T.Group(),body=new T.Group();root.add(body);
   const hips=bone("h"+[type,P,J,bs].join("|"),a=>{a(sph(),P,[0,.02,0],[D.w*.82*bs,.15,D.w*.68*bs]);a(cyl(.2,.2,.05),ref||coach?dk:band,[0,.13,0],[bs*.99,1,bs*.80])});body.add(hips);
   const torso=bone("t"+[type,J,band,sk,bs].join("|"),a=>{const st=v=>Math.sin(Math.atan2(v.x,v.z)*13)>0?"#f7f7f7":"#15161a";a(ref?geo("lat2",()=>new T.LatheGeometry(TORSO.map(p=>new T.Vector2(...p)),104)):geo("lat",()=>lathe(0,99)),ref?st:J,[0,0,0],[bs,1,bs*.80]);
     a(cyl(.105,.12,.09),sk,[0,.54,0],[bs,1,bs]);if(!ref&&!coach){for(const s of[1,-1])a(sph(),J,[s*.235*bs,.375,0],[.135*bs,.10,.155*bs],[0,0,s*-.35]);a(geo("collar",()=>new T.TorusGeometry(.115,.022,6,20)),band,[0,.468,.01],[bs,bs,1],[PI/2,0,0])}
@@ -121,10 +122,10 @@ function rig(pl,num,kit,i,type="player"){
   if(type!=="ref"&&!coach){const m=new T.Mesh(numGeo(),numMat(num,kit.text));m.scale.set(bs,1,bs*.80);torso.add(m)}
   const head=bone("d"+K,a=>{
     a(big(),sk,[0,hy-r*.06,0],[r*.84,r*.92,r*.86]);face(a,sk,hy,r,i,type);
-    if(type==="player"){const mask=lum(band)>.75?"#e6e8ec":lum(band)<.2?"#2a2d34":band;
-      a(geo("shell",()=>new T.SphereGeometry(1,26,16,PI*.5+.80,PI*2-1.60,0,PI*.72)),J,[0,hy,0],[r*1.05,r*1.07,r*1.13],[0,0,0],true);a(geo("top",()=>new T.SphereGeometry(1,26,6,0,PI*2,0,PI*.37)),J,[0,hy,0],[r*1.055,r*1.075,r*1.135],[0,0,0],true);
-      a(geo("stripe",()=>new T.TorusGeometry(1,.055,6,26,PI*1.0)),band,[0,hy,-r*.02],[r*1.075,r*1.075,r*1.145],[0,PI/2,0],true);
-      for(const x of[-1,1]){a(sph(),band,[x*r*.985,hy+r*.12,-r*.22],[r*.088,r*.22,r*.22],[0,0,0],true);a(sph(),dk,[x*r*.995,hy-r*.16,r*.18],[r*.07,r*.09,r*.09]);a(sph(),dk,[x*r*.30,hy-r*.17,r*.83],[r*.15,r*.035,r*.05])}
+    if(type==="player"){const mask=lum(HB)>.75?"#e6e8ec":lum(HB)<.2?"#2a2d34":HB;
+      a(geo("shell",()=>new T.SphereGeometry(1,26,16,PI*.5+.80,PI*2-1.60,0,PI*.72)),HJ,[0,hy,0],[r*1.05,r*1.07,r*1.13],[0,0,0],true);a(geo("top",()=>new T.SphereGeometry(1,26,6,0,PI*2,0,PI*.37)),HJ,[0,hy,0],[r*1.055,r*1.075,r*1.135],[0,0,0],true);
+      a(geo("stripe",()=>new T.TorusGeometry(1,.055,6,26,PI*1.0)),HB,[0,hy,-r*.02],[r*1.075,r*1.075,r*1.145],[0,PI/2,0],true);
+      for(const x of[-1,1]){a(sph(),HB,[x*r*.985,hy+r*.12,-r*.22],[r*.088,r*.22,r*.22],[0,0,0],true);a(sph(),dk,[x*r*.995,hy-r*.16,r*.18],[r*.07,r*.09,r*.09]);a(sph(),dk,[x*r*.30,hy-r*.17,r*.83],[r*.15,r*.035,r*.05])}
       const bar=geo("bar",()=>new T.TorusGeometry(1,.042,5,14,PI*.96));for(const y of[-.20,-.44,-.66])a(bar,mask,[0,hy+r*y,r*.30],[r*.86,r*(y===-.20?.98:.94),r],[PI/2,0,.06],true);
       for(const x of[-.2,.2])a(geo("vb",()=>new T.CylinderGeometry(.04,.04,.5,6)),mask,[x*r,hy-r*.43,r*1.215],[r,r,r],[0,0,0],true)}
     else{const hair=HAIR[(i*5+2)%6];for(const x of[-1,1])a(sph(),sk,[x*r*.85,hy-r*.06,0],[r*.12,r*.19,r*.13]);

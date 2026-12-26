@@ -30,6 +30,7 @@ FEATURES = {
     "season_goals": ("Owner's goals", "Three goals a season"), "owner_whim": ("The owner's obsession", "He wants more than wins"), "bidding_calls": ("Bidding wars", "Agents call you back in free agency"),
     "special_skills": ("Skill trees", "For you and for the coaches and GMs of the league"), "personas": ("Reputations", "Tags, nicknames, players who turn the page"), "rivalries": ("Coach rivalries", "They remember"),
     "memories": ("Memories", "The league remembers its rare moments"), "legends": ("Star prospects", "From the next draft class"), "stories": ("Stories", "Careers told in chapters, and players who come to talk"), "prime_time": ("Prime time", "From the next season"),
+    "pro_bowl": ("Pro Bowl", "Coach your conference before the Super Bowl"),
     "record_watch": ("Record watch", "Records and milestones in sight"), "weekly_report": ("The Weekly Report", "The Tuesday show"), "ceremonies": ("Farewells and honors", "Retirements, Hall of Fame"),
 }
 

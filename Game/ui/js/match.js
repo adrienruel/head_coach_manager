@@ -92,11 +92,12 @@ let LIVE=null, LS={kind:"pass",personnel:"11",play:null,tag:"",d_personnel:"nick
 /* deux façons de jouer : 2D action par action (cet écran), ou 3D en temps réel (gameday.js) */
 /* le bouton NEXT un jour de match : jouer, ou laisser le staff */
 async function playOrSim(){return startLive(true)}
-async function startLive(sim){
+async function startLive(sim,game){
   const mode=await GD.choose(modeOf()==="gm",sim===true);if(!mode)return;
+  if(mode==="sim"&&game)return simProBowl();
   if(mode==="sim"){const s=await api("/api/season");return s.regular_done?simRound():simWeeks(1)}
   if(mode==="3d"&&R3D.ok!==true&&!await R3D.load()){toast("3D is not available in this browser: play in 2D instead.",true);return}
-  try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{mode});LS.play=LS.custom=null;renderLive()}catch(e){toast(e.message,true)}
+  try{LS.watching=false;clearTimeout(LS.timer);LIVE=await api("/api/live_start",{mode,game});LS.play=LS.custom=null;renderLive()}catch(e){toast(e.message,true)}
 }
 async function liveSend(payload){
   if(GD.on)return GD.send(payload);
@@ -131,7 +132,8 @@ function watchSchedule(){
 }
 const toggleAutoPlay=()=>{LS.watching=!LS.watching;if(LS.watching&&!R2D.playing)liveSend({action:"next"});else renderLive()};
 async function liveFinish(){
-  try{const po=LIVE&&LIVE.playoff, pre=LIVE&&LIVE.preseason;await api("/api/live_close",{});LIVE=null;document.body.classList.remove("live");cache={};
+  try{const po=LIVE&&LIVE.playoff, pre=LIVE&&LIVE.preseason, ex=LIVE&&LIVE.exhibition;await api("/api/live_close",{});LIVE=null;document.body.classList.remove("live");cache={};
+    if(ex){tab="season";renderNav();return vSeason()}                                                      // match d'exhibition : rien d'autre à simuler
     if(pre)startJob("/api/preseason_advance",{});else startJob(po?"/api/playoff_round":"/api/season_sim",po?{}:{weeks:1})}catch(e){toast(e.message,true)}
 }
 async function liveAbandon(){
@@ -181,8 +183,8 @@ function renderLive(){
     const f=l.final, t=f?f.teams:null;
     panel=`<div class="card"><h2>Game over: ${esc(me)} ${l.score[me]} - ${l.score[opp]} ${esc(opp)}</h2>
       ${t?`<table class="scores"><tr><th class="num">${esc(me)}</th><th></th><th class="num">${esc(opp)}</th></tr>${[["Yards","yards"],["Passing Yards","pass_yards"],["Rushing yards","rush_yards"],["1st downs","first_downs"],["3rd down","third_down"],["Fumbles lost","turnovers"]].map(([lab,k])=>`<tr><td class="num">${t[me][k]}</td><td class="muted" style="text-align:center">${lab}</td><td class="num">${t[opp][k]}</td></tr>`).join("")}</table>`:""}
-      <p class="row"><button class="btn primary" onclick="liveFinish()">${l.playoff?"Finish round →":l.preseason?"End preseason game →":"End week →"}</button></p>
-      <p class="muted fs12">${l.preseason?"The other preseason games of the round are simulated (injuries and playbook learning included), then the results are recorded.":"The other games of the week (or round) are simulated, then the results are recorded."}</p></div>`;
+      <p class="row"><button class="btn primary" onclick="liveFinish()">${l.exhibition?"Leave the stadium →":l.playoff?"Finish round →":l.preseason?"End preseason game →":"End week →"}</button></p>
+      <p class="muted fs12">${l.exhibition?"An exhibition: no injuries, no season statistics. The result is kept with the Pro Bowl teams.":l.preseason?"The other preseason games of the round are simulated (injuries and playbook learning included), then the results are recorded.":"The other games of the week (or round) are simulated, then the results are recorded."}</p></div>`;
   }else if(l.pending){
     panel=decisionPanel(l)+lp;
   }else panel=`<div class="card muted">The game advances...</div>`;

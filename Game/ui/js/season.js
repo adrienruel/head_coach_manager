@@ -68,10 +68,27 @@ async function loadAllPro(year){
     const block=(rows)=>rows.map(g=>`<tr><td>${posTag(g.position)}</td><td>${g.players.map(p=>`<a class="pl" onclick="showCareer('${p.player_id}')">${esc(p.name)}</a> <span class="muted">(${esc(p.team)})</span>`).join(" · ")}</td></tr>`).join("");
     const who=(g,c)=>g.players.filter(p=>p.conference===c).map(p=>`<a class="pl" onclick="showCareer('${p.player_id}')">${esc(p.name)}</a> <span class="muted">(${esc(p.team)})</span>`).join(" · ");
     const bowl=(rows)=>`<tr><th></th><th>AFC</th><th>NFC</th></tr>`+rows.map(g=>`<tr><td>${posTag(g.position)}</td><td>${who(g,"AFC")}</td><td>${who(g,"NFC")}</td></tr>`).join("");
+    let pb=null;try{pb=((await api("/api/pro_bowl")).history||[]).find(r=>r.year===d.year)}catch(e){}
     el.innerHTML=`<h2 style="margin-top:12px">All-Pro &amp; Pro Bowl <select onchange="loadAllPro(this.value)">${d.years.slice().reverse().map(y=>`<option value="${y}" ${y===d.year?"selected":""}>${y}</option>`).join("")}</select></h2>
       <h3 style="margin:8px 0 4px">First-team All-Pro</h3><table class="scores infotab">${block(d.all_pro)}</table>
-      <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted fs12 fw4">(per conference, by end-of-season rating at each position: 3 QB, 4 WR, 8 OL, 6 DL...)</span></h3><table class="scores infotab">${bowl(d.pro_bowl)}</table>`}catch(e){}
+      <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted fs12 fw4">(per conference, by end-of-season rating at each position: 3 QB, 4 WR, 8 OL, 6 DL...)</span></h3>${pb?`<p>${proBowlLine(pb)}</p>`:""}<table class="scores infotab">${bowl(d.pro_bowl)}</table>`}catch(e){}
 }
+/* ---------- Pro Bowl : la semaine libre avant le Super Bowl ---------- */
+function proBowlLine(r){const sc=Object.entries(r.score).sort((a,b)=>b[1]-a[1]),m=r.mvp;return `<b>${sc[0][0]} ${sc[0][1]} - ${sc[1][1]} ${sc[1][0]}</b>${r.coached?` <span class="chip good">You coached the ${esc(r.side)}</span>`:""}${m?`<br>Player of the game: <a class="pl" onclick="showCareer('${m.player_id}')">${esc(m.name)}</a> <span class="muted">(${esc(m.position)}, ${esc(m.team)}) ${esc(m.line)}</span>`:""}`}
+async function proBowlCard(s){
+  if(!s.regular_done)return "";
+  const d=await api("/api/pro_bowl");
+  if(d.result)return `<div class="card"><h2>⭐ Pro Bowl</h2><p>${proBowlLine(d.result)}</p></div>`;
+  if(!d.open)return "";
+  const pl=r=>`<a class="pl" onclick="showCareer('${r.player_id}')">${esc(r.name)}</a> <span class="muted">(${esc(r.team)}${r.alternate?", alternate":""})</span>`,hc=c=>`${c} <span class="muted fw4">${esc(d.staff[c].coach||"")} (${esc(d.staff[c].team)})</span>`;
+  const mine=d.mine.length?`<p>Your Pro Bowlers: ${d.mine.map(r=>`<a class="pl" onclick="showCareer('${r.player_id}')">${esc(r.name)}</a> ${posTag(r.position)}${r.why?` <span class="warn fs12">${esc(r.why)}</span>`:""}`).join(" · ")}</p>`:`<p class="muted">None of your players was selected this year.</p>`;
+  return `<div class="card"><h2>⭐ Pro Bowl: AFC vs NFC</h2>
+    <p>${d.busy?"Your team plays the Super Bowl: another staff coaches your conference.":d.can_coach?`Your staff has been chosen to coach the <b>${esc(d.side)}</b>. If you have a play calling sheet, it comes with you.`:d.can_watch?`Your coach leads the <b>${esc(d.side)}</b>.`:"The staffs play it before the Super Bowl."} <span class="muted">An exhibition: no injuries, no fatigue, no season statistics.</span></p>
+    ${mine}
+    <p class="row">${d.can_coach?`<button class="btn primary" onclick="startLive(false,'pro_bowl')">▶ Coach the ${esc(d.side)}</button>`:d.can_watch?`<button class="btn primary" onclick="startLive(false,'pro_bowl')">👁 Watch the game</button>`:""}<button class="btn" onclick="simProBowl()">⏩ Simulate</button></p>
+    <details><summary>Rosters</summary><table class="scores infotab"><tr><th></th><th>${hc("AFC")}</th><th>${hc("NFC")}</th></tr>${d.positions.map(g=>`<tr><td>${posTag(g.position)}</td><td>${g.AFC.map(pl).join(" · ")}</td><td>${g.NFC.map(pl).join(" · ")}</td></tr>`).join("")}</table>
+    ${d.absent.length?`<p class="muted fs12">Selected but not playing: ${d.absent.map(r=>`${esc(r.name)} (${esc(r.team)}, ${esc(r.why)})`).join(" · ")}</p>`:""}</details></div>`}
+async function simProBowl(){try{await api("/api/pro_bowl_sim",{});vSeason()}catch(e){toast(e.message,true)}}
 function noticeCard(s){
   const n=(s.notices||[]).slice(-4).reverse(); if(!n.length)return "";
   return `<div class="card"><h2>Your team news</h2>${n.map(x=>`<p class="warn">Week ${x.week}: ${esc(x.text)}</p>`).join("")}</div>`;
@@ -200,7 +217,7 @@ async function vSeasonBody(){
         <button class="btn" onclick="simSeason()">Simulate all</button></p>
       ${(s.until||[]).length?`<p class="row g8"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted fs12">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
-      <div class="sub" data-sub="week">${goals}<div id="momentsSlot">${momentsCard()}</div><div id="reportSlot">${await reportCard()}</div>${await recordCard()}${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
+      <div class="sub" data-sub="week">${goals}<div id="momentsSlot">${momentsCard()}</div><div id="reportSlot">${await reportCard()}</div>${await recordCard()}${await proBowlCard(s)}${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
       <div class="sub" data-sub="league">${primeCard(s,me)}<div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
       ${await scoreboardCard()}${leadersCard(s)}</div>
       <div class="sub" data-sub="settings">${planCard(s)}<div id="engSlot"></div></div>`;
@@ -255,6 +272,8 @@ async function startSeason(){
 async function simWeeks(w){startJob("/api/season_sim",{weeks:w})}
 function simUntil(){const el=document.getElementById("simUntil");if(el&&el.value)startJob("/api/season_sim_until",{until:el.value})}
 async function simRound(){startJob("/api/playoff_round",{})}
+/* équipe éliminée : « Next » s'arrête à la semaine du Pro Bowl, s'il y a quelque chose à y faire */
+async function simToProBowl(){const s=await api("/api/season"),pb=await api("/api/pro_bowl");if(pb.on&&!pb.result&&modeOf()&&!S.overview.unemployed&&(s.until||[]).some(o=>o.id==="round:super_bowl"))return startJob("/api/season_sim_until",{until:"round:super_bowl"});return simPlayoffs()}
 async function simPlayoffs(){startJob("/api/season_playoffs",{})}
 async function simSeason(){if(!await uiConfirm("Simulate the rest of the season, including playoffs?"))return;startJob("/api/sim_season",{})}
 async function nextYear(){

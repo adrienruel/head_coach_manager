@@ -57,7 +57,7 @@ class LiveController:
             return OffCall("11", ans["special"], ans["special"], None, None)
         if ans is not None and ans.get("custom"):
             from Game import play_designer
-            cp = play_designer.saved_play(self.live.user, ans["custom"])
+            cp = play_designer.saved_play(self.live.club, ans["custom"])
             return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, ans.get("no_huddle"), cp)
         return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None, ans.get("motion") or None,
                                       ans["no_huddle"] if isinstance(ans.get("no_huddle"), bool) else None, strength=ans.get("strength") or None)
@@ -212,8 +212,10 @@ class LiveMatch:
         self.year, self.week = save["year"], game_row["week"]
         self.preseason = int(game_row.get("preseason") or 0)             # 1 à 3 : match de présaison (rotation des titulaires, hors classement)
         self.game_id = game_row["game_id"]
-        self.user = save["team"]
-        home, away = roster.load_team(game_row["home"]), roster.load_team(game_row["away"])
+        self.club = save["team"]                             # votre club : vos feuilles, jeux et fronts
+        self.exhibition = game_row.get("exhibition")         # match hors saison régulière et playoffs (Game/pro_bowl.py) : son nom ; rien n'est écrit, vous dirigez l'équipe `side`
+        self.user = game_row.get("side") or self.club        # l'équipe que vous dirigez dans ce match
+        home, away = game_row.get("sheets") or (roster.load_team(game_row["home"]), roster.load_team(game_row["away"]))
         from Game import oc_career
         self.delegated = oc_career.delegated_decisions(save)        # mode Carrière : l'IA prend les décisions hors de vos responsabilités
         self.cond = threading.Condition()
@@ -225,8 +227,8 @@ class LiveMatch:
         self.spectate = modes.can_spectate(save)
         self.skip_to = None                                  # « Skip to » en cours : {"kind", et la situation au départ}
         self.skip = None                                     # (attaque, mi-temps) de la possession qu'on laisse filer
-        self.sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.user)
-        self.def_sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.user, "defense")
+        self.sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.club)
+        self.def_sheet = None if self.spectate else adapter.load_call_sheet(self.year, self.club, "defense")
         self.script = not self.sheet or self.real                         # sans feuille : tout se joue à la main
         self.presnap = (self.real or bool(save.get("live_presnap", False))) and not self.spectate   # mode pré-snap : voir la défense alignée et pouvoir changer de jeu
         self.sheet_calls = 0
@@ -239,19 +241,19 @@ class LiveMatch:
         self.engine = "2d" if self.real else save.get("live_engine", "2d")              # match regardé : moteur 2D (replay de chaque action) par défaut
         controllers = ({t.name: SpectatorController(self) for t in (home, away)} if self.spectate
                        else {self.user: LiveController(self)})
-        self.game = Game(home, away, playoff=self.playoff, controllers=controllers, plans=plans,
+        self.game = Game(home, away, playoff=self.playoff or bool(self.exhibition), controllers=controllers, plans=plans,
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
-                         neutral=str(self.game_id) == "SB", real_clock=self.real)
+                         neutral=str(self.game_id) == "SB" or bool(self.exhibition), real_clock=self.real)
         self.staff_def = {} if self.spectate else suggest.sheet(self.game, self.user, side="defense")
         self.staff_sheet = {} if self.spectate else suggest.sheet(self.game, self.user)      # ce que le coordinateur note là où votre feuille est vide
-        self.kits = view2d.with_numbers(view2d.kit_colors(home.name, away.name))
+        self.kits = game_row.get("kits") or view2d.with_numbers(view2d.kit_colors(home.name, away.name))
         self.units = view2d.starting_units(self.game.teams) if self.real else None       # qui se regroupe avant que le premier alignement soit connu
         self._replay_cache = (None, None)
         self.mark = 0                   # nombre d'événements au moment de la dernière décision publiée
         self.recent_from = 0
         self._view_cache = {}
         from Game import record_live
-        regular = self.real and not self.playoff and not self.preseason and isinstance(self.week, int)
+        regular = self.real and not self.playoff and not self.exhibition and not self.preseason and isinstance(self.week, int)
         self.records = memories.safe(record_live.Live, save, home.name, away.name, self.week) if regular else None      # records et paliers à portée (Game/record_live.py)
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
@@ -262,9 +264,10 @@ class LiveMatch:
             self.result = self.game.play()
             if self.dropped:
                 return
-            adapter.write_game_files(self.result, self.year, self.game_id)
-            with open(f"Games/{self.year}/GameLogs/{self.game_id}_live.flag", "w", encoding="utf-8") as f:
-                f.write("1")
+            if not self.exhibition:
+                adapter.write_game_files(self.result, self.year, self.game_id)
+                with open(f"Games/{self.year}/GameLogs/{self.game_id}_live.flag", "w", encoding="utf-8") as f:
+                    f.write("1")
             opp = self.game.other(self.user)
             self.final = recap.game_recap([e.to_dict() for e in self.result.events], self.user, opp,
                                           {self.user: self.result.score[self.user], opp: self.result.score[opp]})
@@ -429,7 +432,7 @@ class LiveMatch:
     def lineup(self):
         team = self.game.teams[self.user]
         out = substitutions.view(team, self._open_sides(), (self.kits.get(self.user) or {}).get("num"))
-        if len(self._open_sides()) == 2:                      # les équipes spéciales mélangent les deux côtés : au head coach et au GM seulement
+        if len(self._open_sides()) == 2 and not self.exhibition:                      # les équipes spéciales mélangent les deux côtés : au head coach et au GM seulement
             from FootballEngine import special_teams
             from Game import views
             out["special"] = views.st_view(team, plan=special_teams.plan(team))
@@ -442,7 +445,7 @@ class LiveMatch:
         if kind == "lineup":
             return
         if kind == "st":                                      # équipes spéciales : gardé aussi pour les matchs suivants, pris en compte au prochain coup de pied
-            if len(self._open_sides()) != 2:
+            if len(self._open_sides()) != 2 or self.exhibition:
                 raise ValueError("Your staff picks these players.")
             from Game import engine
             save = engine.load_save() if payload.get("slot") else {"team": self.user}
@@ -468,7 +471,8 @@ class LiveMatch:
                 base[pos] = list(team.players[pos])
             return
         team.packages = packages.change(getattr(team, "packages", None), side, payload.get("key"), payload.get("slot"), payload.get("player_id"))
-        team_settings.update(self.user, {"packages": team.packages})
+        if not self.exhibition:
+            team_settings.update(self.user, {"packages": team.packages})
 
     def _timeout(self):
         """
@@ -664,7 +668,7 @@ class LiveMatch:
         return None
 
     def _fresh_def(self):
-        mine = callsheet.def_register(self.user)
+        mine = callsheet.def_register(self.club)
         return {k: [x for x in (callsheet.def_refresh(e, mine) for e in entries) if x] for k, entries in (self.def_sheet or {}).items()}
 
     def call_sheet(self, sit, events):
@@ -691,7 +695,7 @@ class LiveMatch:
         events = list(g.events)
         mine_last = next((e for e in reversed(events) if e.type in ("pass", "sack") and e.situation.offense == self.user), None)
         return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
-                "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "game_id": self.game_id, "auto": self.auto,
+                "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "exhibition": self.exhibition, "game_id": self.game_id, "auto": self.auto,
                 "spectate": self.spectate, "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
                 "call_sheet": None if self.spectate else self.call_sheet(sit, events),
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
@@ -700,7 +704,7 @@ class LiveMatch:
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
                 "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final, "records": self.records_now(events),
                 "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
-                "options": options(self.user)}
+                "options": options(self.club)}
 
     def records_now(self, events):
         """Ce qui est déjà tombé (après un saut dans le match, l'écran rattrape son retard) et, à la fin, le bilan. None en dehors du mode 3D."""
@@ -819,7 +823,6 @@ def options(team=None):
 # ---------------------------------------------------------------- API
 def start(save, mode=None):
     """mode : « 3d » (Game day : horloge et play clock réelles, tout en 3D) ou « 2d » (action par action, rapide)."""
-    global CURRENT
     if save.get("phase") not in ("season", "preseason"):
         raise ValueError("No game to play.")
     from Game import oc_career
@@ -832,7 +835,7 @@ def start(save, mode=None):
         game = gameweek.upcoming_game(save)
     if not game:
         raise ValueError("No game to play: bye week, or your team is not / no longer in the playoffs.")
-    if CURRENT is not None and (CURRENT.year, CURRENT.user, CURRENT.game_id) == (save["year"], save["team"], game["game_id"]):
+    if CURRENT is not None and (CURRENT.year, CURRENT.club, CURRENT.game_id) == (save["year"], save["team"], game["game_id"]):
         return CURRENT.state()
     if CURRENT is not None and not CURRENT.finished:
         raise ValueError("Another live game is in progress.")
@@ -846,11 +849,35 @@ def start(save, mode=None):
         season._reset_user_depth(save)                                      # composition confiée au staff
     season._write_game_roster(record_watch.held_out(save, int(save.get("week") or 0) + 1) if save.get("phase") == "season" else ())                       # les blessés ne jouent pas
     roster.clear_cache()
-    CURRENT = LiveMatch(save, game, real=mode == "3d")
+    return _open(LiveMatch(save, game, real=mode == "3d"))
+
+
+def _open(match):
+    global CURRENT
+    CURRENT = match
     CURRENT.cond.acquire()
     CURRENT.cond.wait_for(lambda: CURRENT.pending is not None or CURRENT.finished, timeout=WAIT_SECONDS)
     CURRENT.cond.release()
     return CURRENT.state()
+
+
+def start_pro_bowl(save, mode=None):
+    """Le Pro Bowl en direct : l'équipe de votre conférence (Game/pro_bowl.py)."""
+    from Game import pro_bowl
+    collect_exhibition(save)
+    if CURRENT is not None and CURRENT.exhibition and not CURRENT.finished and (CURRENT.year, CURRENT.club) == (save["year"], save["team"]):
+        return CURRENT.state()
+    guard()
+    return _open(LiveMatch(save, pro_bowl.match_row(save), real=mode == "3d"))
+
+
+def collect_exhibition(save):
+    """Un match d'exhibition fini garde son résultat, même si son écran n'a pas été refermé."""
+    lv = CURRENT
+    if lv is not None and lv.exhibition and lv.finished and lv.result is not None and (lv.year, lv.club) == (save.get("year"), save.get("team")):
+        from Game import pro_bowl
+        return pro_bowl.record(save, lv.result.score, lv.result.stats, coached=not lv.spectate)
+    return None
 
 
 def state(save=None):
@@ -885,6 +912,9 @@ def close(save):
     if CURRENT is not None and not CURRENT.finished:
         CURRENT.decide({"action": "auto_rest"})
         CURRENT.thread.join(timeout=WAIT_SECONDS)
+    from Game import engine as game_engine
+    if CURRENT is not None and CURRENT.exhibition:
+        collect_exhibition(game_engine.load_save())
     CURRENT = None
     return {"ok": True}
 

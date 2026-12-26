@@ -799,7 +799,7 @@ def until_options(save):
         keys = [k for k, _, _ in ps.PLAYOFF_ROUNDS]
         if nxt is not None:
             for key, label, _ in ps.PLAYOFF_ROUNDS[keys.index(nxt[0]) + 1:]:
-                out.append({"id": f"round:{key}", "label": f"Before the {label}"})
+                out.append({"id": f"round:{key}", "label": f"Before the {label}" + (" (Pro Bowl week)" if key == "super_bowl" and save.get("pro_bowl", True) else "")})
         return out
     sched = _schedule(year)
     last_week, done = int(sched["Week"].max()), int(save.get("week", 0))
@@ -872,6 +872,9 @@ def sim_playoffs(save, progress, one_round=False):
         from Game import memories, skill_tree
         if key == "wildcard" and save.get("team") and _team_playoff_seed(year, save["team"]):
             memories.safe(skill_tree.on_playoffs, save)                          # January Voice : le vestiaire se lève avec vous
+        if key == "super_bowl" and save.get("team"):
+            from Game import pro_bowl
+            memories.safe(pro_bowl.before_super_bowl, save, progress)            # la semaine libre avant le Super Bowl : joué par les staffs si personne ne l'a dirigé
         _write_game_roster(set())                        # les blessés et suspendus ne jouent pas (la liste ne bougeait plus depuis la fin de la saison régulière)
         ps.MATCH_POOL.update(pool=_SHARED["pool"], workers=min(MAX_WORKERS, len(games)))
         rounds[key](year)

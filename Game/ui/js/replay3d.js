@@ -200,7 +200,7 @@ function dress(p,kitO,kitD){
   const sit=[];[home,away].forEach((t,j)=>{for(let k=0;k<11;k++){const g="WCTLSRDWCOS"[k],o=S.rig({g},(k*17+j*5+7)%89+1,kit(t),k+j*3,k%4===3?"player":"bare"),s=j?-1:1;o.root.position.set(s*(31.2+(k%2)*1.5),0,-50+(k-5)*2.5+(k%3)*.4);o.root.rotation.y=-s*PI/2+(k%3-1)*.35;o.hips.position.y=.62;
     const m=k%5;o.torso.rotation.x=.05;o.aL.u.rotation.set(m===1?-2.8:-.12,0,m===3?.75:.2);o.aL.f.rotation.x=m===1?-.35:m===3?-1.5:-.25;o.aR.u.rotation.set(m===1?-2.8:m===2?-.7:-.12,0,m===3?-.75:-.2);o.aR.f.rotation.x=m===1?-.35:m===2?-1.9:m===3?-1.5:-.25;sit.push(o)}});
   bench=S.bake(sit);bench.castShadow=false;bench.receiveShadow=false;scene.add(bench)}
-const rig=(...a)=>{const r=S.rig(...a);scene.add(r.root);return r};
+const rig=(...a)=>{const h=a[2]&&a[2].hats&&a[0]&&a[0].i&&a[2].hats[a[0].i];if(h)a[2]={...a[2],hat:h};const r=S.rig(...a);scene.add(r.root);return r};
 const D={hip:.60,th:.28,sh:.25};
 
 function dressEnds(p,kitO,kitD){[kitO,kitD].forEach((k,i)=>{const m=ends[i].material;if(m.map)m.map.dispose();const name=(i?p.defense:p.offense)||"";m.map=S.canvasTex(1024,188,(g,w,h)=>{g.fillStyle=k.fill;g.fillRect(0,0,w,h);g.fillStyle=k.text;g.font=`800 140px ${S.FONT}`;g.textAlign="center";g.textBaseline="middle";g.fillText(name.toUpperCase(),w/2,h/2+8,w*.86)});m.needsUpdate=true})}
