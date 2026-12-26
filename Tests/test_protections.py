@@ -144,9 +144,8 @@ class Custom(unittest.TestCase):
             self.assertEqual(CP.build(cp).errors, [])
             return mean(LAB.sample(cp.play, ("cover_2", "none"), 1500, custom=cp))         # 150 : le bruit (~0,7 yard) dépassait l'écart mesuré (0,6)
         both, back_only, none, auto = game("stay", "stay"), game("stay", "release"), game("release", "release"), game("auto", "auto")
-        self.assertLess(both, none - 1.5)                  # deux receveurs de moins : moins de yards
-        self.assertLess(both, back_only)                   # chaque joueur qui reste bloquer enlève un receveur
-        self.assertLess(back_only, none)
+        self.assertLess(both, none - 0.5)                  # deux receveurs de moins : ~1 yard de moins (3 000 actions, équilibrage du 24/12)
+        self.assertLess(back_only, none - 0.5)             # celui du back compte le plus ; garder aussi le TE ne change presque plus rien
         self.assertAlmostEqual(auto, none, delta=1.0)      # automatique : ils sortent, comme avant
 
 
@@ -167,8 +166,8 @@ class Engine(unittest.TestCase):
             c = CC.clean({"name": "Short", "protection": scheme, "roles": [{"who": "n1", "route": "slant"}, {"who": "n2", "route": "curl"}, {"who": "back", "route": "flat"}]})
             cp = CP.from_dict({"play": "short", "personnel": "11", "snap": "shotgun", "side": "left", "concept": c, "changes": {},
                                "spots": [[s.label, s.group, s.dx, s.dy] for s in CP.from_formation("shotgun", "11")]})
-            return mean(LAB.sample(cp.play, ("cover_2", "none"), 120, custom=cp))
-        self.assertLess(yards("max"), yards("auto") - 1.0)
+            return mean(LAB.sample(cp.play, ("cover_2", "none"), 1500, custom=cp))
+        self.assertLess(yards("max"), yards("auto") - 0.3)              # 5,8 contre 6,6 sur 3 000 actions
 
     def test_unblocked_defender_hurts_more_than_a_pulling_guard(self):
         def sacks(scheme):

@@ -12,15 +12,15 @@ CATEGORIES = {
     "Passes": ([("pass_cmp", "Cmp"), ("pass_att", "Att"), ("pass_yds", "Yds"), ("pass_td", "TD"), ("int_thrown", "INT"), ("passer_rating", "Rating")],
                "pass_yds", ("pass_att", 1)),
     "Runs": ([("rush_att", "Att"), ("rush_yds", "Yds"), ("ypc", "Avg."), ("rush_td", "TD"), ("fumbles_lost", "Fum.")], "rush_yds", ("rush_att", 1)),
-    "Receptions": ([("targets", "Targets"), ("rec", "rec."), ("rec_yds", "Yds"), ("yac_avg", "Avg."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),
-    "Defense": ([("tackles", "Plaq."), ("tfl", "Losses"), ("sacks", "Sacks"), ("ints", "INT"), ("forced_fum", "FF"), ("fum_rec", "FR"), ("def_td", "TD")], "tackles", None),
+    "Receptions": ([("targets", "Targets"), ("rec", "Rec."), ("rec_yds", "Yds"), ("yac_avg", "Avg."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),
+    "Defense": ([("tackles", "Tkl"), ("tfl", "TFL"), ("sacks", "Sacks"), ("ints", "INT"), ("forced_fum", "FF"), ("fum_rec", "FR"), ("def_td", "TD")], "tackles", None),
     "Returns": ([("kr_att", "KR"), ("kr_yds", "KR yds"), ("kr_avg", "KR avg."), ("kr_td", "KR TD"), ("pr_att", "PR"), ("pr_yds", "PR yds"), ("pr_avg", "PR avg."), ("pr_td", "PR TD")],
                 "ret_yds", ("ret_att", 1)),
     "Special teams": ([("st_snaps", "ST snaps"), ("st_tackles", "ST tackles"), ("kick_blocks", "Kicks blocked")], "st_tackles", ("st_tackles", 1)),
     "Kickers": ([("fgm", "FG"), ("fga", "FG attempted"), ("fg_pct", "%"), ("punts", "Punts"), ("punt_avg", "Avg."), ("punt_in20", "In 20"), ("punt_tb", "TB")], "fgm", None),
 }
-TEAM_COLUMNS = [("W", "V"), ("L", "D"), ("pf", "Pts +"), ("pa", "Pts -"), ("pass_yds", "Pass yds"), ("rush_yds", "Rush Yds"),
-                ("yds_allowed", "Yds allowed"), ("sacks", "Sacks"), ("takeaways", "Receptions"), ("giveaways", "Fumbles lost")]
+TEAM_COLUMNS = [("W", "W"), ("L", "L"), ("pf", "Pts +"), ("pa", "Pts -"), ("pass_yds", "Pass yds"), ("rush_yds", "Rush Yds"),
+                ("yds_allowed", "Yds allowed"), ("sacks", "Sacks"), ("takeaways", "Takeaways"), ("giveaways", "Giveaways")]
 
 
 def available_years():

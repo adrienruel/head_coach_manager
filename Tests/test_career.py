@@ -145,5 +145,15 @@ class OwnerByModeAndScenario(unittest.TestCase):
         for mode in ("gm", "coach", "gm_coach"):
             self.assertTrue(C.MODE_OBJECTIVES[mode])
 
+
+class SummaryAfterAFiring(unittest.TestCase):
+    def test_firings_and_signings_do_not_break_the_summary(self):
+        """L'historique contient aussi des événements sans bilan : l'écran de fin de saison ne s'ouvrait plus après un renvoi."""
+        season = {"year": 2030, "team": "A", "wins": 3, "losses": 14, "stage": "Did not qualify"}
+        got = C.career_summary([season, {"year": 2030, "team": "A", "event": "Fired by A"}, {"year": 2031, "team": "B", "event": "Signed with the B (3 y)"}])
+        self.assertEqual((got["seasons"], got["wins"], got["losses"], got["best"]["team"]), (1, 3, 14, "A"))
+        self.assertEqual(C.career_summary([{"year": 2030, "event": "Fired by A"}])["seasons"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

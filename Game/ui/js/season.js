@@ -15,7 +15,7 @@ async function setPlan(kind,value){
   const cur=(S.planNow||{practice:"balanced",plan:"balanced"});cur[kind]=value;S.planNow=cur;
   try{await api("/api/week_plan",{practice:cur.practice,plan:cur.plan});toast("Week plan saved")}catch(e){toast(e.message,true)}
 }
-const COUNT_LABELS={pass_att:"Passes",pass_cmp:"Comp.",pass_yds:"Pass yds",pass_td:"Passing TD",int_thrown:"INT",rush_att:"Runs",rush_yds:"Rush Yds",rush_td:"TD course",targets:"Targets",rec:"rec.",rec_yds:"Yds rec.",rec_td:"TDs",tackles:"Plaq.",tfl:"TFL",sacks:"Sacks",ints:"Int.",fga:"FG attempted",fgm:"FG made",punts:"Punts",punt_yds:"Yds punt",punt_in20:"Punts in 20",punt_tb:"Punt TB",fumbles_lost:"Fumbles",long_snaps:"Long snaps",bad_snaps:"Bad snaps",st_snaps:"ST snaps",st_tackles:"ST tackles",kick_blocks:"Kicks blocked",kr_att:"Kick returns",kr_yds:"KR yds",kr_td:"KR TD",pr_att:"Punt returns",pr_yds:"PR yds",pr_td:"PR TD",forced_fum:"Forced fumbles",fum_rec:"Fumble rec.",def_td:"Def. TD"};
+const COUNT_LABELS={pass_att:"Passes",pass_cmp:"Comp.",pass_yds:"Pass yds",pass_td:"Passing TD",int_thrown:"INT",rush_att:"Runs",rush_yds:"Rush Yds",rush_td:"Rushing TD",targets:"Targets",rec:"Rec.",rec_yds:"Rec. yds",rec_td:"Receiving TD",tackles:"Tackles",tfl:"TFL",sacks:"Sacks",ints:"Int.",fga:"FG attempted",fgm:"FG made",punts:"Punts",punt_yds:"Punt yds",punt_in20:"Punts in 20",punt_tb:"Punt TB",fumbles_lost:"Fumbles",long_snaps:"Long snaps",bad_snaps:"Bad snaps",st_snaps:"ST snaps",st_tackles:"ST tackles",kick_blocks:"Kicks blocked",kr_att:"Kick returns",kr_yds:"KR yds",kr_td:"KR TD",pr_att:"Punt returns",pr_yds:"PR yds",pr_td:"PR TD",forced_fum:"Forced fumbles",fum_rec:"Fumble rec.",def_td:"Def. TD"};
 async function showCareer(pid){
   try{const d=await api("/api/player_career?id="+pid);
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(d.name)} ${d.hall_of_fame?`<span class="chip good">Hall of Fame${d.hall_of_fame_year?" "+d.hall_of_fame_year:""}</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
@@ -85,7 +85,10 @@ function scenarioCard(s){
 const whimLine=w=>w?`<div class="whim"><p class="my4"><b>${esc(w.owner)}</b> <span class="muted">${esc(w.name)}</span></p><p class="my4">“${esc(w.said)}”</p><p class="my4 muted">${esc(w.goal)}${w.rank?`: you rank <b>${w.rank}</b> of ${w.of}. <span class="${w.tone}">${esc(w.mood)}</span>`:"."} Worth up to ${w.max} confidence points either way at the end of the season.</p></div>`:"";
 function ownerCard(s){
   const o=s.owner; if(!o)return "";
-  const h=o.history||[]; const last=h[h.length-1];
+  const h=o.history||[],end=h[h.length-1],last=end&&end.wins!=null?end:null;             // l'historique contient aussi les renvois et les signatures ({year, team, event})
+  const past=o.summary.seasons||h.length?`<p class="muted">Career: ${o.summary.seasons} season(s) · ${o.summary.titles} title(s) · ${o.summary.wins}-${o.summary.losses}${o.summary.best?` · best season: ${o.summary.best.wins} wins (${o.summary.best.year}, ${esc(o.summary.best.team)}, ${esc(o.summary.best.stage)})`:""}</p>
+      <table class="scores">${h.slice().reverse().map(x=>x.wins==null?`<tr><td>${x.year}</td><td>${esc(x.team||"")}</td><td colspan="4" class="muted">${esc(x.event||"")}</td></tr>`:`<tr><td>${x.year}</td><td>${esc(x.team)}</td><td class="num">${x.wins}-${x.losses}</td><td class="muted">goal ${num(x.expected,1)}</td><td>${esc(x.stage)}</td><td class="muted">${x.patience_before}→${x.patience}</td></tr>`).join("")}</table>`:"";
+  if(S.overview.unemployed)return past?`<div class="card"><h2>Your career</h2>${past}</div>`:"";                 // sans poste : le propriétaire de l'ancien club ne vous juge plus
   return `<div class="card" style="border-color:${o.fired?"var(--bad)":"var(--line)"}"><h2>Owner</h2>
     ${last?`<p>Objective: <b>${num(last.expected,1)} wins</b> · result: <b>${last.wins}-${last.losses}</b> · ${esc(last.stage)}</p>`:""}
     ${o.objective?`<p class="muted">What your owner judges (mode ${esc(MODE_LABEL[o.mode]||o.mode)}): ${esc(o.objective)}</p>`:""}
@@ -95,8 +98,7 @@ function ownerCard(s){
     ${o.finance&&o.finance.profit!=null?`<p class="muted">Popularity: <b>${Math.round(o.finance.popularity)}/100</b> · Season: Revenue ${money(o.finance.revenue)} · expenses ${money(o.finance.expenses)} · <span class="${o.finance.profit>=0?"good":"bad"}">profit ${money(o.finance.profit)}</span> (the owner also judges benefit and popularity; staff budget follows revenue)</p>`:""}
     <div class="capbar" style="margin:6px 0 10px"><i style="width:${o.patience}%;background:${o.patience<35?"var(--bad)":o.patience<50?"var(--warn)":"var(--good)"}"></i></div>
     ${o.fired?(o.mode==="career"?`<p class="bad"><b>You have been fired.</b> Teams are offering you a position:</p><div class="row">${o.job_offers.map(t=>`<button class="btn primary" onclick="newJob('${t}')">Join the ${esc(t)}</button>`).join("")}</div>`:`<p class="bad"><b>You have been fired.</b> See your job offers below (you can also take none).</p>`):""}
-    ${o.summary.seasons?`<p class="muted">Career: ${o.summary.seasons} season(s) · ${o.summary.titles} title(s) · ${o.summary.wins}-${o.summary.losses}${o.summary.best?` · best season: ${o.summary.best.wins} wins (${o.summary.best.year}, ${esc(o.summary.best.team)}, ${esc(o.summary.best.stage)})`:""}</p>
-      <table class="scores">${h.slice().reverse().map(x=>`<tr><td>${x.year}</td><td>${esc(x.team)}</td><td class="num">${x.wins}-${x.losses}</td><td class="muted">objectif ${num(x.expected,1)}</td><td>${esc(x.stage)}</td><td class="muted">${x.patience_before}→${x.patience}</td></tr>`).join("")}</table>`:""}</div>`;
+    ${past}</div>`;
 }
 async function newJob(team){if(!await uiConfirm(`Join the ${team}?`))return;try{await api("/api/new_job",{team});cache={};await refresh()}catch(e){toast(e.message,true)}}
 function awardsCard(s){

@@ -157,6 +157,7 @@ def job_offers(last_wins, current_team, rng, n=3):
 
 def career_summary(history):
     """Titres, meilleure saison, bilan cumulé à partir de l'historique (liste de dicts avec year, team, wins, losses, stage)."""
+    history = [h for h in history if "wins" in h]                 # les renvois et les signatures sont aussi dans l'historique ({year, team, event})
     if not history:
         return {"seasons": 0, "titles": 0, "wins": 0, "losses": 0, "best": None}
     best = max(history, key=lambda h: (h["wins"], STAGE_BONUS.get(h["stage"], 0)))

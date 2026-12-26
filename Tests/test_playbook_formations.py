@@ -29,8 +29,8 @@ NEW_RUNS = ("inside_veer_left", "inside_veer_right", "midline_left", "midline_ri
 NEW_PASSES = ("glance", "pop_pass", "dino", "twin_post", "sluggo", "rub_pick", "rb_delay", "te_whip", "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive", "pa_power_cross", "pa_te_corner", "pa_sprint", "stick", "smash", "drive", "y_cross", "comeback", "double_move", "pa_leak", "flea_flicker",
               "spacing", "shallow", "bubble_screen", "swing", "choice", "levels", "dagger", "angle", "mills", "wheel", "fade", "deep_out", "switch", "mesh_wheel", "mesh_dig", "snag", "double_smash", "stick_nod", "fade_stop", "tunnel_screen", "slip_screen", "middle_screen", "pa_shot",
               "pa_cross", "pa_dig", "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas")
-ABSTRACT_ONLY_RUNS = ("reverse", "jet_sweep_left", "jet_sweep_right")
-ABSTRACT_ONLY_PASSES = ("flea_flicker",)
+RECEIVER_RUNS = ("reverse", "jet_sweep_left", "jet_sweep_right")
+TRICK_PASSES = ("flea_flicker",)
 
 
 def stub_unit(code):
@@ -252,14 +252,10 @@ class NewPlays(unittest.TestCase):
                             self.assertIn(res.kind, ("complete", "incomplete", "interception", "sack", "scramble", "throwaway"))
                         self.assertTrue(-15 <= res.yards <= 100, (form, code, pid, res.yards))
 
-    def test_receiver_carriers_and_trick_passes_stay_in_the_abstract_engine(self):
-        for pid in ABSTRACT_ONLY_RUNS:
-            self.assertFalse(plays2d.supports("run", pid), pid)
-        for pid in ABSTRACT_ONLY_PASSES:
-            self.assertFalse(plays2d.supports("pass", pid), pid)
-        for pid in set(NEW_RUNS) - set(ABSTRACT_ONLY_RUNS):
+    def test_every_new_play_exists_in_2d_even_receiver_runs_and_trick_passes(self):
+        for pid in {*NEW_RUNS, *RECEIVER_RUNS}:
             self.assertTrue(plays2d.supports("run", pid), pid)
-        for pid in set(NEW_PASSES) - set(ABSTRACT_ONLY_PASSES):
+        for pid in {*NEW_PASSES, *TRICK_PASSES}:
             self.assertTrue(plays2d.supports("pass", pid), pid)
 
     def test_a_play_that_needs_a_fullback_is_badly_executed_without_one(self):

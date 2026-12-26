@@ -95,7 +95,7 @@ class RunsIn2D(unittest.TestCase):
             self.assertTrue(all(len(f) == 44 for f in tr["frames"]))
             end_ball_x = tr["ball"][-1][0] / tr["scale"]
             capped = PB.RUN_PLAYS[play].max_yards and res.yards == PB.RUN_PLAYS[play].max_yards
-            self.assertAlmostEqual(end_ball_x - 30, res.yards, delta=1.5 if res.matchups["end"] != "touchdown" and not capped else 99)
+            self.assertAlmostEqual(end_ball_x - 30, res.yards, delta=1.5 if res.matchups["end"] != "touchdown" and not capped and not res.fumble_lost else 99)      # ballon perdu : la trace suit le retour
             self.assertEqual(res.matchups["engine"], "2d")
             self.assertEqual(len(res.matchups["duels"]), 2)
             self.assertIsNotNone(res.carrier)
@@ -341,7 +341,7 @@ class SpecialTeams(unittest.TestCase):
         res = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=3, engine="2d")
         st = [e for e in res.events if e.type in ("kickoff", "punt") and e.result in ("return", "fair_catch") and e.trace and not e.trace.get("scene")]     # un punt qui tombe près de l'en-but reste tiré au sort (scène d'affichage)
         self.assertTrue(st)
-        self.assertTrue(all(e.trace and e.trace["teams"]["O"] == e.next_situation.offense for e in st if not e.touchdown))
+        self.assertTrue(all(e.trace and e.trace["teams"]["O"] == e.next_situation.offense for e in st if not e.touchdown and "return_fumble" not in e.flags))
         self.assertTrue(all(e.players.get("returner") for e in st))
         abstract = simulate_game(roster.load_team("Patriots"), roster.load_team("Chiefs"), seed=3)
         self.assertFalse(any(e.players.get("returner") for e in abstract.events if e.result == "return"))
