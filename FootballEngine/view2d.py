@@ -155,8 +155,10 @@ def compact_trace(t: dict) -> dict:
     more = {"scene": t["scene"]} if t.get("scene") else {}
     if t.get("presnap") and len(t["presnap"]) > 1:
         more.update(pre=t["presnap"], pre_dt=0.3)
+    if t.get("duels"):
+        more["duels"] = t["duels"]
     return {"v": TRACE_VERSION, **more, "scale": t["scale"], "dt": t["dt"], "los": t["los"], "frames": t["frames"], "ball": t["ball"], "marks": t["marks"],
-            "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"], "i": p.get("id")} for p in t["players"]]}
+            "players": [{"t": p["team"], "l": p["label"], "g": GROUP_LETTER.get(p["group"], "?"), "n": p["name"], "i": p.get("id"), **({"s": p["style"]} if p.get("style") else {})} for p in t["players"]]}
 
 
 def _deltas(rows):

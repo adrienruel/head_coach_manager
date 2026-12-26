@@ -92,16 +92,18 @@ function prep(p){
   spread(q,(i,j,k)=>{const t=k*dt;return F0&&t>F0.t-.3&&t<F0.rec+1.3&&[i,j].some(a=>a===F0.rb||a===F0.who||a===F0.by||F0.div.includes(a))||t<.35&&(i===q.qb||j===q.qb)||i===q.hold||j===q.hold||q.mesh&&Math.abs(t-q.mesh.t)<.6&&(i===q.mesh.qb||j===q.mesh.qb)||t>q.end-.4&&(i===q.final||j===q.final||i===q.last||j===q.last)});
   q.vel=q.pos.map(a=>a.map((_,k)=>{const u=Math.max(0,k-1),v=Math.min(n-1,k+1),d=(v-u)*dt||1;return[(a[v][0]-a[u][0])/d,(a[v][1]-a[u][1])/d]}));
   q.dist=q.pos.map(a=>{let s=0;return a.map((c,k)=>{if(k)s+=Math.hypot(c[0]-a[k-1][0],c[1]-a[k-1][1]);return s})});
+  RMOV.plan(q,tr,i=>i===q.final||i===q.tk||i===q.last||i===q.star||!!q.ct&&(q.ct.by===i||q.ct.help.includes(i))||!!F0||!!q.fl&&(q.fl.p===i||q.fl.on===i));RMOV.moves(q);
   q.head=[];q.back=[];q.eng=[];
   const slew=1-Math.exp(-dt*6.2),turn=8.6*dt;                      // un joueur se tourne vite, jamais d'un coup
   for(let i=0;i<N;i++){const O=q.pl[i].t==="O",g=q.pl[i].g,HH=[],B=[],E=[];let h=O?PI:0;
     for(let k=0;k<n;k++){const t=k*dt,v=q.vel[i][k],s=Math.hypot(v[0],v[1]),me=q.pos[i][k],hold=q.h[k],vd=Math.atan2(v[0],v[1]);
       let near=-1,nd=1.45;if(i!==hold&&t>.15)for(let j=0;j<N;j++)if(q.pl[j].t!==q.pl[i].t&&j!==hold){const c=q.pos[j][k],d=Math.hypot(c[0]-me[0],c[1]-me[1]);if(d<nd){nd=d;near=j}}
+      const mate=i===hold?-1:RMOV.mate(q,i,k);if(mate>=0&&mate!==hold)near=mate;
       const run=q.ret||q.place||q.scene==="punt"||q.scr&&t>=q.scr.t||q.ho&&t>q.ho.t||q.got&&t>=q.got.t||F0&&t>=F0.t;
-      const block=near>=0&&(g==="O"||q.pl[near].g==="O"||run);
+      const block=near>=0&&(mate>=0||g==="O"||q.pl[near].g==="O"||run);
       const foc=hold>=0?q.pos[hold][k]:q.b[k],toBall=Math.atan2(foc[0]-me[0],foc[1]-me[1]);let want=s>.7?vd:h,back=0;
       if(i===q.kk||i===q.hold)want=i===q.hold?(t<.34?-PI/2-.85:-PI/2):t<q.kick.t+.6||q.place?(q.ret?0:PI):s>.7?vd:h;
-      else if(block){const o=q.pos[near][k];want=Math.atan2(o[0]-me[0],o[1]-me[1]);back=Math.cos(want-vd)<0?1:0;if(s>4.4&&Math.cos(want-vd)<.3){want=vd;back=0}}
+      else if(block){const o=q.pos[near][k];want=Math.atan2(o[0]-me[0],o[1]-me[1]);back=Math.cos(want-vd)<0?1:0;if(mate<0&&s>4.4&&Math.cos(want-vd)<.3){want=vd;back=0}}
       else if(g==="O"&&!run){want=PI;back=v[1]>0?1:0}
       else if(i===q.qb&&hold===i&&!run){want=PI;back=v[1]>.3?1:0}
       else if(!O&&i!==hold){const away=Math.cos(vd-toBall)<-.2,live=!q.th||t<q.th.t;if(s<1||away&&live&&!q.ret&&s<5.6){want=toBall;back=s>=.7&&away?1:0}}
@@ -142,7 +144,7 @@ function acting(q,tr,who,mk,land){
   q.miss.forEach((m,j)=>{const k=clamp(Math.round(m.t/dt),0,n-1),c=q.h[k];if(c<0||c===m.p||m.p<0)return;const dx=q.pos[m.p][k][0]-q.pos[c][k][0],dz=q.pos[m.p][k][1]-q.pos[c][k][1],v=[q.pos[c][Math.min(n-1,k+2)][0]-q.pos[c][Math.max(0,k-2)][0],q.pos[c][Math.min(n-1,k+2)][1]-q.pos[c][Math.max(0,k-2)][1]];
     const h=hash(m.p+"|"+p.id)+j,vl=Math.hypot(v[0],v[1])||1,fr=(v[0]*dx+v[1]*dz)/vl/(Math.hypot(dx,dz)||1),fast=vl/(4*dt)>5.5;
     /* de face : il baisse l'épaule et le renverse, ou saute par-dessus s'il plonge ; de côté : main tendue ou tour sur lui-même */
-    const how=fr>.55?(fast&&h%4===0?"hurdle":h%4<3?"truck":"stiff"):h%3===0?"spin":"stiff";m.how=how;
+    const how=RMOV.beat(q.pl[c].s,fr,fast,h);m.how=how;
     q.moves.push({t:m.t,p:c,how,spin:how==="spin",side:v[1]*dx-v[0]*dz>0?1:-1})});
   /* main tendue avec le ballon : plongeon dans l'en-but sous pression, ou bras allongé quand le premier essai se joue à un yard */
   if(q.how==="touchdown"&&q.last>=0&&!q.ret){let d=9;for(let i=0;i<N;i++)if(q.pl[i].t!==q.pl[q.last].t)d=Math.min(d,gap(i,q.last,n-1));q.duck=d<2.4?1:0}
@@ -247,6 +249,9 @@ function pose(r,q,i,t,dt){
   if(st0>0){const c=q.ret?[.3,.9,0]:STANCE[pl.g]||[.3,.9,0],kb=(1-c[1])*2.6,stag=pl.g==="W"?.45:.18;lean=mix(lean,c[0]+Math.sin(performance.now()/700+i)*.012,st0);hx=mix(hx,-c[0]*.8,st0);to(L,[-kb-stag*.5,kb*1.75],st0);to(G,[-kb+stag,kb*1.75+.2],st0);
     if(c[2]===1){to(aR,[-c[0]-.12,-.02],st0);to(aL,[-c[0]+.25,-1.1],st0)}else if(c[2]===2){to(aL,[-.75,-.85],st0);to(aR,[-.75,-.85],st0)}else{to(aL,[-c[0]*.9,-.7],st0);to(aR,[-c[0]*.9,-.7],st0)}}
   if(eng>.02){const w=Math.sin(t*9+i)*.08;lean=mix(lean,.52,eng);to(L,[L[0]*.5-.62,1.12],eng);to(G,[G[0]*.5-.27,1.12],eng);to(aL,[-1.65+w,-.35-w],eng);to(aR,[-1.65-w,-.35+w],eng);hx=mix(hx,-.4,eng)}
+  /* duel de ligne (replay_moves.js) : mains accrochées, qui recule, qui se dégage, pancake */
+  const PO=()=>({L,G,aL,aR,oL,oR,lean,yaw,hx,bodyZ}),setP=P=>{oL=P.oL;oR=P.oR;lean=P.lean;yaw=P.yaw;hx=P.hx;bodyZ=P.bodyZ};
+  if(q.duels.length&&t>0){const P=RMOV.duel(q,i,t,PO());setP(P);if(P.fall){bodyX=mix(bodyX,P.fall.dir*1.42,P.fall.c);bodyY=mix(bodyY,.25+P.fall.low,P.fall.c);const c=posAt(a,clamp(P.freeze+.15,0,q.T),q.dt);if(t>P.freeze+.15){r.root.position.x=c[0];r.root.position.z=c[1]}}}
   /* frappe : pied d'appui, balancier, accompagnement */
   let lift=0;if(kd<99){const d=kd,punt=q.kt==="punt",r1=q.leg>0,K=r1?G:L,Sup=r1?L:G,near=r1?aR:aL,opp=r1?aL:aR,on=sm(-.36,-.2,d)*(1-sm(.62,.95,d));
     if(on>0){const c=curve(punt?PUNT:KICK,d);to(K,[c[0],c[1]],on);to(Sup,[mix(-.12,.12,sm(-.15,.2,d)),mix(.42,.10,sm(-.1,.12,d))],on);
@@ -283,6 +288,7 @@ function pose(r,q,i,t,dt){
   let air=0;if(q.hop&&(q.reach.includes(i)||i===q.swat)){const d=(t-q.landT)/.34;if(Math.abs(d)<1){air=q.hop*(1-d*d);to(L,[-.35,.9],1-d*d);to(G,[.15,.55],1-d*d)}}
   if(i===q.swat){const c=sm(q.landT-.34,q.landT-.08,t)*(1-sm(q.landT+.06,q.landT+.34,t)),w=sm(q.landT-.05,q.landT+.06,t);to(aR,[-q.swatA+w*.9,-.08],c);to(aL,[-.7,-.8],c);oR+=.12*c;yaw=mix(yaw,.35,c);hx=mix(hx,-.3,c)}
   for(const m of q.moves)if(m.p===i){if(m.spin){const c=clamp((t-m.t+.22)/.5,0,1);if(c>0&&c<1)r.root.rotation.y+=m.side*2*PI*c*c*(3-2*c)}
+    else if(m.how==="juke"){if(Math.abs(t-m.t)<.5){const P=PO();RMOV.juke(m,t,P);setP(P)}}
     else if(m.how==="hurdle"){const d=(t-m.t)/.36;if(Math.abs(d)<1){const j=1-d*d;air=.95*j;to(L,[-1.35,1.25],j);to(G,[.35,1.35],j);to(aL,[-1.9,-.5],j);oL=mix(oL,.9,j);lean=mix(lean,.28,j);hx=mix(hx,-.2,j)}}                                                          // il saute par-dessus
     else if(m.how==="truck"){const c=sm(m.t-.26,m.t-.04,t)*(1-sm(m.t+.14,m.t+.42,t));if(c>0){lean=mix(lean,.98,c);yaw=mix(yaw,-m.side*.45,c);to(aL,[-.9,-1.7],c);oL=mix(oL,.35,c);hx=mix(hx,-.45,c)}}                                                                           // l'épaule en avant
     else{const c=sm(m.t-.3,m.t-.08,t)*(1-sm(m.t+.12,m.t+.36,t));if(c>0){const l=m.side>0;to(l?aL:aR,[-1.5,-.08],c);if(l)oL=mix(oL,.75,c);else oR=mix(oR,.75,c);yaw=mix(yaw,m.side*.3,c);stiff=l?0:c}}}

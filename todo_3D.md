@@ -223,4 +223,11 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Réglages (pause > Controls) : « Several angles », « Living crowd » ; tribune peinte en qualité très basse. Aucun effet sur les résultats.
 - Tests : `Tests/test_presentation_3d.py`.
 
-À faire. Lot 2 : duels de ligne, gestes du porteur. Lot 3 : histoires des joueurs dans le match, banc, fin de match.
+### Présentation, lot 2 : duels de ligne et gestes du porteur (26/12/2026)
+
+- Trace : `duels` ([bloqueur, défenseur, début, fin, écart, dégagé]) et style du porteur (`s` : power, shifty). Lus à la fin, aucun tirage : mêmes scores avant et après.
+- `replay_moves.js` : mains accrochées, celui qui domine est bas et pousse, l'autre se redresse et recule ; swim ou rip quand le défenseur se dégage ; pancake (un au plus par action, 5 à 8 par match).
+- Porteur : épaule et bras tendu pour un power, crochet, tour sur lui-même et saut pour un shifty ; crochets montrés là où sa course casse près d'un défenseur.
+- Réglage : « Line battles and running styles ».
+
+À faire. Lot 3 : histoires des joueurs dans le match, banc, fin de match.

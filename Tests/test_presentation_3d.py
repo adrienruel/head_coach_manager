@@ -51,6 +51,23 @@ class Presentation(unittest.TestCase):
         self.assertLess(m["calm"]["gone"], 0.1)
         self.assertEqual(m["none"]["jump"], 0)
 
+    def test_line_battles_and_moves(self):
+        """Duels lus dans la trace : qui tient, qui se dégage, un pancake seulement quand le bloqueur écrase son homme jusqu'au bout ; le style du porteur choisit son geste."""
+        r = self.run_js("replay_moves.js", "RMOV", """
+          const mk=(duels,id='a')=>{const q={p:{id,type:'run'},dt:.1,n:31,N:4,T:3,end:3,scene:'',pos:[0,1,2,3].map(()=>Array(31).fill([0,0]))};RMOV.plan(q,{duels},()=>false);return q};
+          const q=mk([[0,2,.4,null,34,0],[1,3,.5,1.5,-12,1]]),weak=mk([[0,2,.4,null,9,0]]),old=mk(undefined);
+          const pose=(i,t)=>RMOV.duel(q,i,t,{L:[0,0],G:[0,0],aL:[0,0],aR:[0,0],oL:0,oR:0,lean:0,yaw:0,hx:0,bodyZ:0});
+          RMOV.on=false;const off=mk([[0,2,.4,null,34,0]]);RMOV.on=true;
+          return{mate:[RMOV.mate(q,0,10),RMOV.mate(q,3,10),RMOV.mate(q,3,20),RMOV.mate(old,0,10)],pan:q.pan,weak:weak.pan,off:off.duels.length,lean:[pose(0,1.2).lean,pose(2,1.2).lean],
+            power:[...Array(8).keys()].map(h=>RMOV.beat('power',.9,true,h)),shifty:[...Array(8).keys()].map(h=>RMOV.beat('shifty',.1,true,h))}""")
+        self.assertEqual(r["mate"], [2, 1, -1, -1])
+        self.assertEqual((r["pan"]["b"], r["pan"]["d"]), (0, 2))
+        self.assertIsNone(r["weak"])
+        self.assertEqual(r["off"], 0)
+        self.assertGreater(r["lean"][0], r["lean"][1] + 0.4)                     # le bloqueur qui domine est bas, l'autre se redresse
+        self.assertTrue(set(r["power"]) <= {"truck", "stiff"})
+        self.assertTrue(set(r["shifty"]) <= {"juke", "spin"})
+
 
 if __name__ == "__main__":
     unittest.main()

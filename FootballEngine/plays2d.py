@@ -363,11 +363,12 @@ def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Bli
 # ----------------------------------------------------------------------------- monde d'une action
 class Pair:
     """Duel de blocage en cours : edge > 0 = le bloqueur gagne."""
-    __slots__ = ("b", "d", "edge", "kind", "t0", "help")
+    __slots__ = ("b", "d", "edge", "kind", "t0", "help", "t1", "won")
 
     def __init__(self, b: Body, d: Body, edge: float, kind: str, t0: float):
         self.b, self.d, self.edge, self.kind, self.t0 = b, d, edge, kind, t0
         self.help = 0
+        self.t1, self.won = None, None         # quand et par qui le duel a été rompu (trace seulement)
 
 
 class World:
@@ -388,6 +389,7 @@ class World:
         self.rest = (los, ball_y)              # où le ballon est posé quand personne ne le tient (après une passe incomplète)
         self.rec = Recorder(self.bodies, los, ball_y, record)
         self.duels: List[Pair] = []            # tous les duels engagés (pour le résumé)
+        self.rec.duels = self.duels            # ... et pour la trace : la 3D montre qui tient, qui recule, qui se dégage
         self.flags_screen = False
         self.cov_id = ""
         self.run_play = False                  # course (et non passe) : yards après contact (T2.RUN_DRIVE)
@@ -412,6 +414,7 @@ class World:
     def release(self, p: Pair, winner: str, goal: Optional[Tuple[float, float]] = None):
         if p in self.pairs:
             self.pairs.remove(p)
+        p.t1, p.won = self.t, winner
         for o in self.off:
             if o.pair is p:
                 o.pair, o.state = None, "block"

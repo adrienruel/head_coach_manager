@@ -163,6 +163,17 @@ def logistic(z: float) -> float:
 
 
 # ----------------------------------------------------------------------------- trace (positions dans le temps)
+STYLE_GAP = 7                 # écart entre trucking et agility à partir duquel un porteur a un style marqué
+
+
+def carry_style(b: "Body") -> str:
+    """Comment ce joueur court ballon en main, pour les gestes montrés en 3D : power (épaule, bras tendu), shifty (crochet, tour sur lui-même) ou "" (les deux). Rien pour les lignes."""
+    if b.p is None or b.group in ("OL", "DL", "LS", "K", "P"):
+        return ""
+    gap = b.attr("trucking") - b.attr("agility")
+    return "power" if gap >= STYLE_GAP else "shifty" if gap <= -STYLE_GAP else ""
+
+
 class Recorder:
     """Positions de tous les corps à chaque pas + ballon + moments clés ; rien n'est lu par la simulation (la trace ne change jamais le résultat)."""
 
@@ -172,6 +183,7 @@ class Recorder:
         self.frames: List[List[int]] = []
         self.ball: List[List[int]] = []
         self.marks: List[dict] = []
+        self.duels: list = []                  # duels de blocage du monde simulé (plays2d.World.duels), lus à la fin seulement
         self.los, self.ball_y = los, ball_y
 
     def frame(self, bx: float, by: float, bz: float = 0.0):
@@ -215,10 +227,14 @@ class Recorder:
             return None
         out = {"dt": DT, "scale": SCALE_TRACE, "los": self.los, "ball_y": round(self.ball_y, 2),
                 "players": [{"id": b.p.id if b.p is not None else None, "name": b.p.name if b.p is not None else "", "team": b.team,
-                             "label": b.label, "group": b.group} for b in self.bodies],
+                             "label": b.label, "group": b.group, "style": carry_style(b)} for b in self.bodies],
                 "frames": self.frames, "ball": self.ball, "marks": self.marks}
         if getattr(self, "presnap", None):                      # motion : images avant le snap (0,3 s), sans effet sur la simulation
             out["presnap"] = self.presnap
+        if self.duels:                                          # [bloqueur, défenseur, début, fin (None : jusqu'au bout), écart (> 0 : le bloqueur domine), 1 si le défenseur s'est dégagé]
+            at = {id(b): i for i, b in enumerate(self.bodies)}
+            out["duels"] = [[at[id(p.b)], at[id(p.d)], round(p.t0, 1), None if p.t1 is None else round(p.t1, 1), int(round(p.edge)), int(p.won == "d")]
+                            for p in self.duels if id(p.b) in at and id(p.d) in at]
         return out
 
 
