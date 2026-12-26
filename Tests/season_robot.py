@@ -66,10 +66,10 @@ class Stuck(Exception):
 
 
 class Robot:
-    def __init__(self, root, mode="gm_coach", team="Colts", version="hardcore", quick=False, log=print, live="2d", start="league", scenario=None, fired=False):
+    def __init__(self, root, mode="gm_coach", team="Colts", version="hardcore", quick=False, log=print, live="2d", start="league", scenario=None, fired=False, years=1, monkey=0, size=(1366, 860)):
         from playwright.sync_api import sync_playwright
         self.root, self.start, self.scenario, self.fired = root, start, scenario, fired
-        self.year0, self.lost, self.hired = None, False, False
+        self.lost, self.hired, self.years, self.monkey = False, False, years, monkey
         self.mode, self.team, self.version, self.quick, self.say, self.live = mode, team, version, quick, log, live
         self.problems, self.refusals, self.slow, self.seen = [], [], [], set()
         self.where, self.open, self.pages, self.clicks, self.played_live = "", {}, 0, 0, False
@@ -83,7 +83,7 @@ class Robot:
         self.pw = sync_playwright().start()
         self.browser = self.pw.chromium.launch(executable_path=find_browser(), headless=True, args=[
             "--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--mute-audio"])
-        self.p = self.browser.new_page(viewport={"width": 1366, "height": 860})
+        self.p = self.browser.new_page(viewport={"width": size[0], "height": size[1]})
         self.p.set_default_timeout(20000)
         self.p.on("pageerror", lambda e: self.note("script", str(e)))
         self.p.on("console", lambda m: self.note("console", m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
@@ -266,6 +266,36 @@ class Robot:
                 self.js("t=>go(t)", tab)
                 self.settle()
         self.where = base
+
+    def play_around(self, n):
+        """Joueur distrait : `n` clics au hasard, n'importe où (champs remplis au passage), confirmations acceptées une fois sur deux. Ne fait pas avancer la partie."""
+        import random
+        rng, here = random.Random(f"{self.mode}-{self.label()}"), self.label()
+        tabs = self.js("()=>[...document.querySelectorAll('#nav button[data-tab]')].map(b=>b.dataset.tab)")
+        for i in range(n):
+            if i % 12 == 0:
+                tab = rng.choice(tabs)
+                self.where = f"{here} / {tab} (random)"
+                self.js("t=>{closeModal();go(t)}", tab)
+                self.settle()
+            hit = self.js("""([seed,rx])=>{const vis=e=>e&&getComputedStyle(e).display!=='none'&&e.getClientRects().length,root=vis(document.getElementById('modal'))?'#modal':'#main';
+              let x=seed;const rnd=()=>(x=(x*1103515245+12345)%2147483648)/2147483648,skip=new RegExp(rx);
+              for(const f of document.querySelectorAll(root+' select,'+root+' input')){if(!f.offsetParent||f.disabled||rnd()<.6)continue;
+                if(f.tagName==='SELECT'){if(f.options.length)f.selectedIndex=Math.floor(rnd()*f.options.length)}else if(f.type==='number'||f.type==='range'){const a=+(f.min||0),b=+(f.max||20);f.value=String(Math.round(a+(b-a)*rnd()))}
+                else if(f.type==='checkbox'||f.type==='radio'){f.click();continue}else if(f.type==='text'||f.type==='search')f.value=['Smith','','42','Ünî <b>x</b>'][Math.floor(rnd()*4)];else continue;
+                f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}
+              const L=[...document.querySelectorAll(root+' [onclick],'+root+' summary')].filter(b=>{if(!b.offsetParent||b.disabled)return false;const c=(b.getAttribute('onclick')||'').trim(),f=(c.match(/^(?:event\\.stopPropagation\\(\\);)?\\s*([A-Za-z0-9_.]+)/)||[])[1]||'';return !(skip.test(f)&&f!=='closeModal')});
+              if(!L.length)return '';const b=L[Math.floor(rnd()*L.length)];b.click();return (b.getAttribute('onclick')||b.tagName).slice(0,90)}""", [rng.randrange(1, 10 ** 6), LEAVE.pattern])
+            before = self.where
+            self.where += f" : {hit}"
+            self.clicks += 1
+            self.settle()
+            self.answer_confirm(rng.random() < 0.5)
+            self.settle()
+            self.check("#modal" if self.js("()=>getComputedStyle(document.getElementById('modal')).display!=='none'") else "#main")
+            self.where = before
+        self.js("()=>closeModal()")
+        self.dialogs()
 
     # ---------- déroulé ----------
     def new_game(self):
@@ -515,14 +545,14 @@ class Robot:
         self.settle()
         self.answer_confirm()
 
-    def season(self, until=None, max_steps=400):
+    def season(self, until=None, max_steps=1500):
         """D'étape en étape jusqu'à l'intersaison suivante (ou au début de la phase `until`)."""
         start, last, steps, t0 = self.state()["year"], None, 0, time.time()
         while steps < max_steps:
             s = self.state()
             if s["phase"] != last:
                 self.say(f"[{time.time() - t0:5.0f}s] {self.label()}  ({self.pages} screens, {self.clicks} buttons, {len(self.problems)} problems)")
-                over = s["year"] != start if not self.fired else self.hired and s["phase"] == "preseason"
+                over = s["year"] >= start + self.years if not self.fired else self.hired and s["phase"] == "preseason"
                 if last is not None and (s["phase"] == until or over):
                     self.crawl()
                     return
@@ -531,7 +561,11 @@ class Robot:
                     self.say(f"  job: {self.job_state()}")
                 self.dialogs()
                 self.crawl(poke=not self.quick)
+                if self.monkey:
+                    self.play_around(self.monkey)
                 last = s["phase"]
+                if s["phase"] == "season":
+                    self.skipped = False
             elif not self.quick and s["phase"] == "season" and steps % 9 == 0:
                 self.crawl()
             if s["phase"] == "season":
@@ -569,11 +603,11 @@ class Robot:
         return self
 
 
-def run(mode="gm_coach", team="Colts", version="hardcore", until=None, quick=False, root=ROOT, log=print, shot=None, keep=None, live="2d", start="league", scenario=None, fired=False):
+def run(mode="gm_coach", team="Colts", version="hardcore", until=None, quick=False, root=ROOT, log=print, shot=None, keep=None, live="2d", start="league", scenario=None, fired=False, **more):
     """Joue une partie dans une copie du projet et retourne le robot (problems, refusals, slow, finished)."""
     work = keep or tempfile.mkdtemp(prefix="season_robot_")
     copy_project(work, root)
-    r = Robot(work, mode, team, version, quick or fired, log, live, start, scenario, fired)
+    r = Robot(work, mode, team, version, quick or fired, log, live, start, scenario, fired, **more)
     try:
         r.play(until)
         if shot:
@@ -600,6 +634,9 @@ def main():
     a.add_argument("--start", choices=["league", "initial"], default="league", help="initial: empty rosters and a 53-round draft")
     a.add_argument("--scenario", help="start from this scenario (rebuild, qb_out, three_peat, cap_hell, playoff_race, young_qb)")
     a.add_argument("--fired", action="store_true", help="lose every game, get fired, spend a year without a job, then accept an offer")
+    a.add_argument("--years", type=int, default=1, help="how many seasons in a row")
+    a.add_argument("--monkey", type=int, default=0, help="random clicks at the start of every phase")
+    a.add_argument("--size", default="1366x860", help="window size")
     a.add_argument("--live", choices=["2d", "3d"], default="2d", help="how the first game is played")
     a.add_argument("--until", choices=PHASES, help="stop when this phase starts")
     a.add_argument("--quick", action="store_true", help="open the screens without trying their buttons")
@@ -610,7 +647,7 @@ def main():
     done = []
     for m in (list(MODES) if o.all else [o.mode]):
         print(f"--- {MODES[m]}")
-        r = run(m, o.team, o.version, o.until, o.quick, o.root, keep=o.keep, start=o.start, scenario=o.scenario, fired=o.fired, live=o.live, shot=(o.json + ".png") if o.json else None)
+        r = run(m, o.team, o.version, o.until, o.quick, o.root, keep=o.keep, start=o.start, scenario=o.scenario, fired=o.fired, live=o.live, years=o.years, monkey=o.monkey, size=tuple(int(x) for x in o.size.split('x')), shot=(o.json + ".png") if o.json else None)
         done.append({"mode": m, "finished": r.finished, "problems": r.problems, "refusals": r.refusals, "slow": sorted(r.slow, reverse=True)[:40]})
         print(report(r))
     if o.json:

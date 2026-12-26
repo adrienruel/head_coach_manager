@@ -26,9 +26,9 @@ class Situation:
 
 
 def caught(e) -> bool:
-    """Passe attrapée (action ou dict du journal) : complète, ou suivie d'un ballon perdu par le receveur."""
+    """Passe attrapée (action ou dict du journal) : complète, suivie d'un ballon perdu par le receveur, ou arrêtée dans son propre en-but (safety)."""
     kind, result = (e["type"], e["result"]) if isinstance(e, dict) else (e.type, e.result)
-    return result == "complete" or kind == "pass" and result == "fumble"
+    return result == "complete" or kind == "pass" and result in ("fumble", "safety")
 
 
 def fumble_roles(e):

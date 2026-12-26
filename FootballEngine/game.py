@@ -224,6 +224,8 @@ class Game(gameclock.RealClock):
         ev.next_situation = self.situation()
         if self.real:
             self._stamp(ev)
+        elif ev.situation.quarter == self.quarter:             # fin de quart, avertissement des deux minutes : l'action n'a pris que le temps qui restait (temps de possession)
+            ev.seconds = max(0, min(ev.seconds, ev.situation.clock - self.clock))
         self.events.append(ev)
         return ev
 
@@ -772,6 +774,13 @@ class Game(gameclock.RealClock):
             ev.defense_call["mastery"] = round(dtotal / max(1, len(defenders)), 1)
         return round(total / max(1, len(players)), 1)
 
+    def _give_back(self, ev, seconds: int):
+        """Un temps mort arrête l'horloge juste après l'action : les secondes qui auraient coulé sont rendues, et l'action n'est plus comptée que pour sa durée (possession)."""
+        self.clock += seconds
+        ev.seconds -= seconds
+        if ev.next_situation is not None and ev.next_situation.quarter == self.quarter:
+            ev.next_situation.clock += seconds
+
     def _save_the_clock(self, ev, offense: str) -> bool:
         """L'action s'est finie dans le terrain et l'horloge a coulé jusqu'à zéro : avec un temps mort, l'attaque à portée de field goal l'arrête pour botter."""
         left = ev.situation.clock - 6                            # l'action elle-même dure ~6 s
@@ -784,7 +793,7 @@ class Game(gameclock.RealClock):
         if distance > 60 or R.field_goal_probability(distance, self.teams[offense].best("K")) < 0.3 or getattr(self.controllers.get(offense), "halftime_plan", None):
             return False
         self.timeouts[offense] -= 1
-        self.clock = left
+        self._give_back(ev, left - self.clock)
         t = self._new_event("timeout", 0, result=offense, flags=[f"left_{self.timeouts[offense]}"])
         self._emit(t, t.situation)
         return True
@@ -816,7 +825,7 @@ class Game(gameclock.RealClock):
             if wants:
                 self.timeouts[team] -= 1
                 refund = max(0, ev.seconds - 6)                  # le temps qui aurait coulé avant le snap suivant est conservé
-                self.clock += refund
+                self._give_back(ev, refund)
                 t = self._new_event("timeout", 0, result=team, flags=[f"left_{self.timeouts[team]}"])
                 t.situation.clock = self.clock
                 self._emit(t, t.situation)
@@ -1203,7 +1212,7 @@ class Game(gameclock.RealClock):
         self._spatial(ev, res)
         if self._live_foul(ev, res, "run", ball_y):
             return None
-        yards = min(res.yards, 100 - self.yard)
+        yards = max(-self.yard, min(res.yards, 100 - self.yard))              # pas plus loin que son propre en-but
         td = self.yard + yards >= 100
         ev.players = {"carrier": self._who(res.carrier), "tackler": self._who(res.tackler)}
         ev.matchups, ev.flags = res.matchups, list(res.flags)
@@ -1214,6 +1223,8 @@ class Game(gameclock.RealClock):
             return self._fumble(ev, res, "run", res.carrier, res.tackler, off_t, def_t)
         if res.tackler and not td:
             self._bump(res.tackler, def_t.name, tackles=1, tfl=int(yards < 0))
+        if self.yard + yards <= 0:                                             # plaqué dans son propre en-but
+            return self._safety(ev, off_t, def_t)
         self._advance(ev, yards, "rush", self._out_of_bounds(res, 0.12, 0.35, spatial_floor=0.09), off_t)
 
     def _fumble(self, ev, res, kind, loser, forced, off_t, def_t):
@@ -1285,10 +1296,12 @@ class Game(gameclock.RealClock):
                 return self._fumble(ev, res, "sack", res.qb, res.defender, off_t, def_t)
             return self._advance(ev, yards, "sack", False, off_t, kind="sack")
         if k == "scramble":
-            yards = min(res.yards, 100 - self.yard)
+            yards = max(-self.yard, min(res.yards, 100 - self.yard))
             ev.type, ev.yards = "run", yards
             td = self.yard + yards >= 100
             self._bump(res.qb, off_t.name, rush_att=1, rush_yds=yards, rush_td=int(td))
+            if self.yard + yards <= 0:
+                return self._safety(ev, off_t, def_t)
             return self._advance(ev, yards, "scramble", self._out_of_bounds(res, 0.25, 0.25), off_t, kind="scramble")
         if k == "throwaway":
             self._bump(res.qb, off_t.name, pass_att=1)                 # passe jetée dans le vide : une tentative incomplète (comme en NFL)
@@ -1298,7 +1311,7 @@ class Game(gameclock.RealClock):
         self._bump(res.qb, off_t.name, pass_att=1)
         self._bump(res.target, off_t.name, targets=1)
         if k == "complete":
-            yards = min(res.yards, 100 - self.yard)
+            yards = max(-self.yard, min(res.yards, 100 - self.yard))
             td = self.yard + yards >= 100
             self._bump(res.qb, off_t.name, pass_cmp=1, pass_yds=yards, pass_td=int(td))
             self._bump(res.target, off_t.name, rec=1, rec_yds=yards, rec_td=int(td))
@@ -1312,6 +1325,8 @@ class Game(gameclock.RealClock):
                 self._bump(tackler, def_t.name, tackles=1)
             if res.fumble_lost and not td:
                 return self._fumble(ev, res, "pass", res.target, tackler, off_t, def_t)
+            if self.yard + yards <= 0:
+                return self._safety(ev, off_t, def_t)
             return self._advance(ev, yards, "complete", self._out_of_bounds(res, 0.10, 0.40), off_t, kind="pass")
         if k == "interception":
             self._bump(res.qb, off_t.name, int_thrown=1)
@@ -1324,7 +1339,8 @@ class Game(gameclock.RealClock):
             new_yard = INT_TOUCHBACK if end_zone and res.return_yards < INT_TOUCHBACK else 100 - spot + res.return_yards
             ev.yards = res.return_yards
             self.offense = self.other(self.offense)
-            self.yard, self.down, self.dist = int(R.clip(new_yard, 1, 99)), 1, 10
+            self.yard, self.down = int(R.clip(new_yard, 1, 99)), 1
+            self.dist = min(10, 100 - self.yard)                                   # rendu tout près de l'en-but : « & goal »
             if new_yard >= 100:                                                    # retour pour un touchdown
                 ev.touchdown = True
                 self._bump(res.defender, def_t.name, def_td=1)

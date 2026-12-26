@@ -4,11 +4,12 @@ import random
 import sys
 import unittest
 from types import SimpleNamespace as NS
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
-from FootballEngine import ai, fouls2d as F, resolve as R, roster  # noqa: E402
+from FootballEngine import ai, fouls2d as F, render_text, resolve as R, roster  # noqa: E402
 from FootballEngine.events import caught, giveaways  # noqa: E402
 from FootballEngine.game import Game  # noqa: E402
 from Game import boxscore  # noqa: E402
@@ -85,6 +86,47 @@ class BlockedPunts(unittest.TestCase):
         g.yard = 31
         n = [g._block_recovery(B)["td"] for _ in range(2000)]
         self.assertAlmostEqual(sum(n) / len(n), 0.22, delta=0.04)
+
+
+class GoalLines(unittest.TestCase):
+    """Près des en-buts et de la fin des quarts : le ballon ne sort pas du terrain et le temps est compté juste."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.results = [game(s).play() for s in range(60)] + [game(s, "2d").play() for s in range(6)]
+
+    def test_a_runner_tackled_in_his_own_end_zone_is_a_safety(self):
+        real = R.resolve_run
+
+        def stuffed(*a, **k):
+            res = real(*a, **k)
+            res.yards, res.fumble_lost = -4, False
+            return res
+        seen = 0
+        for seed in range(12):
+            g = game(seed)
+            g.offense, g.yard, g.down, g.dist, g.clock, g._kickoff_pending = A, 2, 1, 10, 500, False
+            with mock.patch.object(R, "resolve_run", stuffed):
+                g._play()
+            for e in (e for e in g.events if e.type == "run" and e.result != "scramble" and e.situation.yard_line == 2):
+                self.assertEqual((e.result, e.points, e.yards, g.score[B]), ("safety", 2, -2, 2))
+                self.assertIn("SAFETY", render_text.describe(e))
+                self.assertEqual(g.stats[e.players["carrier"]["id"]]["rush_yds"], -2)
+                seen += 1
+        self.assertGreater(seen, 2)
+
+    def test_the_ball_stays_on_the_field_and_goal_to_go_is_never_longer_than_the_field(self):
+        for r in self.results:
+            for e in r.events:
+                s = e.situation
+                self.assertTrue(1 <= s.yard_line <= 99, (e.type, e.result, s))
+                if e.type in ("run", "pass", "sack"):
+                    self.assertLessEqual(s.distance, 100 - s.yard_line)
+
+    def test_a_quarter_lasts_fifteen_minutes(self):
+        for r in self.results:
+            for q in (1, 2, 3, 4):
+                self.assertEqual(sum(e.seconds for e in r.events if e.situation.quarter == q), 900)
 
 
 class LooseBalls(unittest.TestCase):

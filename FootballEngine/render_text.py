@@ -212,25 +212,30 @@ def describe(ev, details: bool = False) -> str:
         extra.append(("QB keeps" if "option_keep" in flags else "QB pitches") + (", wrong read" if "bad_read" in flags else ", right read"))
     tail = f" ({', '.join(extra)})" if extra else ""
     if t == "run":
-        who = _name(ev, "carrier") if ev.result != "scramble" else _name(ev, "qb")
-        verb = "scrambles" if ev.result == "scramble" else "runs"
+        scramble = ev.result == "scramble" or "scramble" in flags and not ev.players.get("carrier")
+        who = _name(ev, "qb" if scramble else "carrier")
+        verb = "scrambles" if scramble else "runs"
         yards = f"{y} yard{'s' if abs(y) != 1 else ''}"
         if ev.turnover and ev.result == "fumble":
             text = f"{who} fumbles after {yards}{_recovery(ev)}"
         elif ev.touchdown:
             text = f"{who} {verb} {yards}: TOUCHDOWN!"
+        elif ev.result == "safety":
+            text = f"{who} is tackled in his own end zone: SAFETY (+2)!"
         elif y < 0:
             text = f"{who} is stopped for a loss of {-y}" + (", 1st down." if ev.first_down else ".")
         else:
             text = f"{who} {verb} for {yards}" + (", 1st down." if ev.first_down else ".")
         return f"{play}{setup}: {text}{tail}"
     if t == "sack":
-        text = f"{_name(ev, 'qb')} sacked by {_name(ev, 'defender')} ({y} yards)." + (f" Fumble{_recovery(ev)}" if ev.turnover else "")
+        text = f"{_name(ev, 'qb')} sacked by {_name(ev, 'defender')} ({y} yards)." + (f" Fumble{_recovery(ev)}" if ev.turnover else " In the end zone: SAFETY (+2)!" if ev.result == "safety" else "")
         return f"Sack{setup}: {text}{tail}"
     if t == "pass":
         qb, target = _name(ev, "qb"), _name(ev, "target")
         r = ev.result
-        if r == "complete":
+        if r == "safety":
+            text = f"{qb} to {target}, tackled in his own end zone: SAFETY (+2)!"
+        elif r == "complete":
             text = f"{qb} to {target} for {y} yard{'s' if abs(y) != 1 else ''}" + (": TOUCHDOWN!" if ev.touchdown else ", 1st down." if ev.first_down else ".")
         elif r == "fumble":
             text = f"{qb} to {target} for {y} yard{'s' if abs(y) != 1 else ''}, FUMBLE{_recovery(ev)}"

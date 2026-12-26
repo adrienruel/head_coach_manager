@@ -218,6 +218,8 @@ def tell(year, gid, e):
         return (f"{hit} knocks the ball loose from {loser}, " + ("and picks it up himself" if hit == by else f"{by} picks it up") if hit else f"{loser} loses the ball, {by} picks it up") + (" and takes it to the end zone" if e["touchdown"] else "")
     if t == "sack":
         return f"{_p(e, 'defender')} sacks {_p(e, 'qb')}" + (" in the end zone for a safety" if "safety" in e["flags"] else "")
+    if "safety" in e["flags"]:
+        return f"{_p(e, 'target') or _p(e, 'carrier') or _p(e, 'qb')} is tackled in his own end zone for a safety"
     if t == "pass" and e["result"] == "complete":
         return (f"{_p(e, 'qb')} finds {_p(e, 'target')} for {y} {'yard' if y == 1 else 'yards'}" + (" and the touchdown" if e["touchdown"] else "") + (f", off {trick}" if trick else ""))
     if t == "pass":
