@@ -66,9 +66,9 @@ class Stuck(Exception):
 
 
 class Robot:
-    def __init__(self, root, mode="gm_coach", team="Colts", version="hardcore", quick=False, log=print, live="2d"):
+    def __init__(self, root, mode="gm_coach", team="Colts", version="hardcore", quick=False, log=print, live="2d", start="league"):
         from playwright.sync_api import sync_playwright
-        self.root = root
+        self.root, self.start = root, start
         self.mode, self.team, self.version, self.quick, self.say, self.live = mode, team, version, quick, log, live
         self.problems, self.refusals, self.slow, self.seen = [], [], [], set()
         self.where, self.open, self.pages, self.clicks, self.played_live = "", {}, 0, 0, False
@@ -282,6 +282,8 @@ class Robot:
         self.settle()
         self.js("m=>{const b=[...document.querySelectorAll('#main button')].find(b=>b.innerText.trim().split('\\n')[0].trim().toLowerCase()===m.toLowerCase());b.click()}", self.version)
         self.settle()
+        if self.start == "initial":                               # effectifs vides, tout le monde se choisit à la draft
+            self.click_text("Initial Draft")
         self.p.locator("input[placeholder*=LASTNAME]").fill("Robot TESTER")
         self.check()
         self.click_text("Continue")
@@ -465,11 +467,11 @@ class Robot:
         return self
 
 
-def run(mode="gm_coach", team="Colts", version="hardcore", until=None, quick=False, root=ROOT, log=print, shot=None, keep=None, live="2d"):
+def run(mode="gm_coach", team="Colts", version="hardcore", until=None, quick=False, root=ROOT, log=print, shot=None, keep=None, live="2d", start="league"):
     """Joue une partie dans une copie du projet et retourne le robot (problems, refusals, slow, finished)."""
     work = keep or tempfile.mkdtemp(prefix="season_robot_")
     copy_project(work, root)
-    r = Robot(work, mode, team, version, quick, log, live)
+    r = Robot(work, mode, team, version, quick, log, live, start)
     try:
         r.play(until)
         if shot:
@@ -493,6 +495,7 @@ def main():
     a.add_argument("--all", action="store_true", help="the four modes, one after the other")
     a.add_argument("--team", default="Colts")
     a.add_argument("--version", choices=["hardcore", "light"], default="hardcore")
+    a.add_argument("--start", choices=["league", "initial"], default="league", help="initial: empty rosters and a 53-round draft")
     a.add_argument("--until", choices=PHASES, help="stop when this phase starts")
     a.add_argument("--quick", action="store_true", help="open the screens without trying their buttons")
     a.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
@@ -502,7 +505,7 @@ def main():
     done = []
     for m in (list(MODES) if o.all else [o.mode]):
         print(f"--- {MODES[m]}")
-        r = run(m, o.team, o.version, o.until, o.quick, o.root, keep=o.keep, shot=(o.json + ".png") if o.json else None)
+        r = run(m, o.team, o.version, o.until, o.quick, o.root, keep=o.keep, start=o.start, shot=(o.json + ".png") if o.json else None)
         done.append({"mode": m, "finished": r.finished, "problems": r.problems, "refusals": r.refusals, "slow": sorted(r.slow, reverse=True)[:40]})
         print(report(r))
     if o.json:

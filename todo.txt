@@ -24,6 +24,16 @@ LES CHANTIERS RESTANTS (décidés le 24/12/2026 ; le n°2, les versions, est fai
    - À décider : le langage du moteur et la cible (navigateur, application, Unity). L'interface et la 3D sont déjà en JS et peuvent rester.
    - À faire après l'équilibrage : on ne traduit pas des règles qui bougent encore. Prévoir des parties de référence, à résultats identiques à graine égale, pour vérifier la traduction.
 
+SAISON COMPLÈTE DANS LE NAVIGATEUR (26/12/2026) : FAIT
+------------------------------------------------------
+- Tests/season_robot.py joue comme un joueur, dans un vrai navigateur et sur une copie du projet : tous les écrans, leurs boutons, camp, saison, playoffs, intersaison.
+  python -m Tests.season_robot --mode gm|coach|gm_coach|career [--version light] [--start initial] [--quick] ; il faut « pip install playwright » et Chrome ou Edge.
+  À relancer après un gros changement, et à garder pour la migration. Version courte dans Tests/test_season_robot.py (FULL_SEASON=1 pour les quatre modes en entier).
+- Pannes trouvées et corrigées : « Next » au marché des coachs ; mode Coach bloqué après ce marché ; mode GM bloqué en playoffs ; tête de série n°1 dont tous les playoffs étaient
+  simulés d'un coup ; écran de la semaine en erreur en playoffs ; page qui ne s'ouvrait pas parfois ; demandes des coachs sur un effectif périmé ; draft initiale : plafond dépassé,
+  effectifs incomplets (Draft/session.staff_pick), écrans en erreur avant et après.
+- Pas couvert : match 3D du début à la fin, renvoi et période sans poste, scénarios.
+
 EN COURS
 --------
 - Cycle de 25 saisons relancé le 21/12 avec les correctifs audibles / salaires initiaux / rôles IA / tags de situation (log Game/reports/cycle25c.log) ; à comparer à l'ancien rapport : payroll_ratio 2026 ~0,86 (pas 0,23), guards manquants, écart de yards des audibles >= -0,5, taux des situations, parité.

@@ -130,6 +130,7 @@ function pbSections(d,view,keep){
   return pbTabs(view,d.categories.map(c=>{const ps=d.plays.filter(p=>p.category===c.id&&keep(p));return pbSection(c.label,"",ps.length,ps.map(p=>pbCard(p,"")))}));
 }
 async function vPlaybook(){
+  if(noRoster("Playbook"))return;
   const d=await api("/api/playbook"); cache.playbook=d; cache.pbRender=vPlaybookDraw;
   try{cache.defPlaybook=await api("/api/defense_playbook")}catch(e){cache.defPlaybook=null}
   vPlaybookDraw();

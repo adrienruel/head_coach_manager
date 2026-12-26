@@ -167,7 +167,7 @@ def user_pick(save, player_id):
 def user_auto_pick(save):
     ds = DraftSession(save)
     _check_user_turn(ds, save)
-    ds.make_pick(ds.team_board(save["team"]).iloc[0]["player_id"], auto=True)
+    ds.make_pick(ds.staff_pick(save["team"]), auto=True)
 
 
 def respond_trade_offer(save, accept):

@@ -95,7 +95,10 @@ const SLOT_TIP={OL:"Order matters: runs to the left are blocked by LT and LG, in
   DL:"Order matters: LE and DT-L face the runs to the left, DT-R and RE the runs to the right.",
   LB:"MLB is an inside linebacker (reads, tackles), SLB and WLB are outside linebackers (speed, rush). A player out of his role loses attribute points.",
   S:"FS is the free safety (range, zone coverage), SS the strong safety (tackling, close to the line). A player out of his role loses attribute points."};
+/* départ par la draft initiale : avant le premier choix, il n'y a personne à placer */
+const noRoster=title=>{if(S.overview.roster_size)return false;$("#main").innerHTML=phaseWaitCard(title,"Your roster is empty: pick your players in the initial draft first.");return true};
 async function vDepth(){
+  if(noRoster("Depth chart"))return;
   DEPTH=await api("/api/depth");DEPTH_YOUTH=(await api("/api/depth_pref")).youth;ST_DEPTH=await api("/api/st_depth");drawDepth();
 }
 let ST_DEPTH=null;

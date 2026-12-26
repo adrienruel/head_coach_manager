@@ -35,6 +35,8 @@ def roster_issues(save):
     counts = mine["position"].value_counts()
     for p in POSITIONS:
         if counts.get(p, 0) < int(minimum.loc[p, "minimum"]):
+            if counts.get(p, 0) >= int(minimum.loc[p, "for_ratings"]) and not ((ratings["position"] == p) & ~ratings["player_id"].isin(rt["player"])).any():
+                continue                                     # plus aucun agent libre à ce poste dans la ligue : avec assez de titulaires, on joue quand même
             issues.append(f"Position {p} : {counts.get(p, 0)} player(s), minimum {int(minimum.loc[p, 'minimum'])}.")
     mine_ids = set(rt[rt["team"] == ti]["player"])
     return {"issues": issues, "size": int(len(mine)), "ir": sum(1 for p, f in flags.items() if f == "IR" and p in mine_ids),
@@ -86,6 +88,10 @@ def auto_fix_roster(save):
     Les coupes pour le plafond peuvent vider un poste et les remplaçants coûtent un minimum : on recommence jusqu'à 6 fois.
     """
     import Rosters.rosters_functions as rf
+    if save.get("initial_start") and not save.get("initial_capped") and not save.get("career"):      # partie déjà passée par une draft initiale, première saison pas commencée
+        from Game import initial_league
+        initial_league.fit_under_cap(save)
+        write_save(save)
     _active_table(save)
     rf.fill_roster(save["team"])
     for _ in range(6):

@@ -3,6 +3,7 @@ Séance de draft : sélections, échanges de picks et chrono, partagés par le j
 (Draft/draft.py). Toutes les décisions de l'IA (tableaux, échanges) passent par ici : une seule implémentation.
 """
 from Players.spread import K as SPREAD_K
+import os
 import zlib
 from contextlib import contextmanager
 
@@ -36,7 +37,10 @@ class DraftSession:
         self.capital = pd.read_csv("Rosters/draft_capital.csv")
         self.philosophy = pd.read_csv("Teams/draft_philosophy.csv").set_index("Team")
         self.board = pd.read_csv("Draft/draftboards.csv")
-        self.prospects = pd.read_csv("Draft/all_prospects_ratings.csv")
+        pool = "Draft/all_prospects_ratings.csv"
+        if self.initial and self.draft.get("finished") and not os.path.exists(pool):
+            pool = "Players/all_players_ratings.csv"                  # draft initiale terminée : le vivier était la ligue entière (son bilan reste consultable)
+        self.prospects = pd.read_csv(pool)
         self._prospects_by_id = self.prospects.set_index("player_id")
         self.picks = self.draft["picks"]
         self.trade_counts = self.draft.setdefault("trade_counts", {})
@@ -129,6 +133,41 @@ class DraftSession:
 
     def team_board(self, team):
         return self.board[self.board["Team"] == team].sort_values("Final Grade", ascending=False)
+
+    def staff_pick(self, team):
+        """Le joueur que le staff de l'équipe choisit : le premier de son tableau ; à la draft initiale, parmi les postes que son effectif permet encore."""
+        board = self.team_board(team)
+        if self.initial:
+            allowed = self._open_positions(team)
+            fits = board[board["Position"].isin(allowed)]
+            board = fits if len(fits) else board
+        return board.iloc[0]["player_id"]
+
+    def _open_positions(self, team):
+        """
+        Draft initiale : une équipe construit 53 joueurs de zéro. Elle ne prend plus un poste au maximum ; quand il lui reste juste assez de tours, elle comble ses
+        minimums ; et elle laisse aux autres les postes rares (sinon des équipes finissaient avec 2 linebackers et sans botteur, sans agent libre pour les dépanner).
+        """
+        if not hasattr(self, "_limits"):
+            self._limits = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+            self._have = {t: {} for t in self.teams}
+            self._counted = 0
+        for p in self.picks[self._counted:]:
+            self._have[p["team"]][p["position"]] = self._have[p["team"]].get(p["position"], 0) + 1
+        self._counted = len(self.picks)
+        low, high = self._limits["minimum"].astype(int), self._limits["maximum_active"].astype(int)
+        have = self._have[team]
+        lack = {p: max(0, low[p] - have.get(p, 0)) for p in low.index}
+        left = int((self.order["Teams"].iloc[self.current:] == team).sum())
+        must = [p for p, k in lack.items() if k]
+        if must and sum(lack.values()) >= left:
+            return must
+        pool = self._prospects_by_id["position"].value_counts().to_dict()
+        for h in self._have.values():
+            for p, k in h.items():
+                pool[p] = pool.get(p, 0) - k
+        wanted = {p: sum(max(0, low[p] - h.get(p, 0)) for t, h in self._have.items() if t != team) for p in low.index}
+        return [p for p in low.index if have.get(p, 0) < high[p] and (lack[p] or pool.get(p, 0) > wanted[p])]
 
     def mock_draft(self, n=32):
         """
@@ -356,7 +395,7 @@ class DraftSession:
             if offer is not None:
                 self._execute(offer, owner)          # le pick change de main, le chrono continue
         elif name == "pick":
-            self.make_pick(self.team_board(self.order.iloc[self.current]["Teams"]).iloc[0]["player_id"])
+            self.make_pick(self.staff_pick(self.order.iloc[self.current]["Teams"]))
         elif name in ("offer", "offer2") and owner == user:
             if not self.clock.prompt_allowed(self._prompts(), self.current, "offer", pending):
                 return
@@ -365,7 +404,7 @@ class DraftSession:
                 self.draft["offer"] = {**offer, "selection": sel, "received": self._describe(offer["picks"])}
                 self._note_prompt(offer["buyer"])
         elif name == "deadline" and owner == user:
-            self.make_pick(self.team_board(user).iloc[0]["player_id"], auto=True)
+            self.make_pick(self.staff_pick(user), auto=True)
 
     def skip_to_user(self):
         """Fait jouer les équipes IA (échanges inclus) sans chrono jusqu'à votre prochain pick."""
@@ -378,7 +417,7 @@ class DraftSession:
             offer = self._find_offer()
             if offer is not None:
                 self._execute(offer, row["Teams"])
-            self.make_pick(self.team_board(self.order.iloc[self.current]["Teams"]).iloc[0]["player_id"])
+            self.make_pick(self.staff_pick(self.order.iloc[self.current]["Teams"]))
 
     def sim_step(self):
         """Résout le pick en cours (échange éventuel puis sélection). Le staff choisit pour vous si c'est votre tour."""
@@ -390,7 +429,7 @@ class DraftSession:
         team = self.order.iloc[self.current]["Teams"]
         self.draft["offer"] = None
         self.draft["proposal"] = None
-        self.make_pick(self.team_board(team).iloc[0]["player_id"], auto=(team == self.save["team"]))
+        self.make_pick(self.staff_pick(team), auto=(team == self.save["team"]))
 
     def sim_until(self, stop):
         """

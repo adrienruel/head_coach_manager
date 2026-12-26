@@ -26,6 +26,29 @@ def close(save):
     for path in (college_season.CLASS_PATH, college_season.PROSPECTS_PATH, "Draft/all_prospects_potentials.csv"):
         if os.path.exists(path):
             os.remove(path)
+    fit_under_cap(save)
+
+
+CAP_SHARE = 0.88                    # part du plafond gardée après la draft initiale : il reste de quoi signer les postes oubliés (botteurs, remplaçants)
+
+
+def fit_under_cap(save):
+    """
+    Une fois les 53 tours joués, une équipe qui n'a choisi que des titulaires dépassait largement le plafond (jusqu'à 140 %) et la saison ne pouvait pas commencer.
+    Ses contrats sont réduits tous dans la même proportion, comme au départ d'une ligue établie (Game/lifecycle.reprice_contracts).
+    """
+    from Game import economy
+    ct = pd.read_csv("Rosters/contracts.csv")
+    cap, floor = float(save["cap"]), economy.min_salary(save["year"])
+    ct["Offer"] = ct["Offer"].astype(float)
+    for ti, offers in ct.groupby("Team")["Offer"]:
+        over = offers.sum() - CAP_SHARE * cap
+        room = (offers - floor).clip(lower=0)                     # on ne descend jamais sous le salaire minimum
+        if over > 0 and room.sum() > 0:
+            ct.loc[offers.index, "Offer"] = offers - room * min(1.0, over / room.sum())
+    ct["Offer"] = np.maximum(floor, ct["Offer"].round(-3)).astype(int)
+    ct.to_csv("Rosters/contracts.csv", index=False)
+    save["initial_capped"] = True
 
 
 def snake_order(teams, year, rounds=ROUNDS):
