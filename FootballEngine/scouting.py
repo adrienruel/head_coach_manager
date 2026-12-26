@@ -102,7 +102,7 @@ def _offense(team, plays: List[Dict], games) -> Dict:
     gaps = Counter(RUN_PLAYBOOK[k].gap for k, v in run_plays.items() for _ in range(v))
     depth = Counter(DEPTH_OF.get(e["offense_call"].get("play"), "short") for e in passes if e["type"] == "pass")
     concepts = Counter(e["offense_call"]["play"] for e in passes if e["type"] == "pass")
-    tags = Counter(e["offense_call"].get("tag") or "aucun" for e in passes if e["type"] == "pass")
+    tags = Counter(e["offense_call"].get("tag") or "none" for e in passes if e["type"] == "pass")
     att = [e for e in passes if e["type"] == "pass" and e["result"] != "throwaway"]
     red = [e for e in plays if e["situation"]["yard_line"] >= 80]
     fourth = [e for g in games for e in g["events"] if e["situation"]["offense"] == team and e["situation"]["down"] == 4
@@ -159,8 +159,8 @@ def _defense(team, plays: List[Dict], games) -> Dict:
     vs_pers: Dict[str, Counter] = defaultdict(Counter)
     for e in plays:
         vs_pers[e["offense_call"].get("personnel", "?")][e["defense_call"].get("personnel")] += 1
-    tag1 = Counter((e["defense_call"].get("tags") or [None])[0] or "aucun" for e in plays)
-    tag2 = Counter((e["defense_call"].get("tags") or [None, None])[1] or "aucun" for e in plays if (e["defense_call"].get("tags") or [None])[0])
+    tag1 = Counter((e["defense_call"].get("tags") or [None])[0] or "none" for e in plays)
+    tag2 = Counter((e["defense_call"].get("tags") or [None, None])[1] or "none" for e in plays if (e["defense_call"].get("tags") or [None])[0])
     man = sum(v for k, v in cov.items() if k in ("man", "cover_1", "two_man"))
     per = defaultdict(lambda: {"targets": 0, "yards": 0, "ints": 0, "position": ""})        # défenseurs ciblés
     sackers = Counter()

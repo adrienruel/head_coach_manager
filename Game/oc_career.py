@@ -251,7 +251,7 @@ def route_allowed(save, path, body=None):
         return False, f"As a {side['label'].lower()}, you only set the {'offense' if side['role'] == 'OC' else 'defense'}."
     if path in ("/api/staff_hire", "/api/staff_fire") and "staff_all" not in owned:
         if (body or {}).get("role") not in side["staff"]:
-            return False, f"You only manage the staff {'offensif' if side['role'] == 'OC' else 'défensif'}."
+            return False, f"You only manage the {'offensive' if side['role'] == 'OC' else 'defensive'} staff."
     return True, ""
 
 

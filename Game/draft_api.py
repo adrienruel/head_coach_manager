@@ -212,7 +212,7 @@ def draft_sim(save, mode, pick=None):
             raise ValueError(f"Pick #{target} has already passed or is in progress.")
         idx = order.index[order["Pick"] == target]
         if len(idx) == 0:
-            raise ValueError(f"Pick #{target} inconnu.")
+            raise ValueError(f"Pick #{target} does not exist.")
         n = ds.sim_until(lambda i: i >= int(idx[0]))
     elif mode == "next_round":
         rnd = int(order.iloc[ds.current]["Round"])

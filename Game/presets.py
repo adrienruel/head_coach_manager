@@ -185,7 +185,7 @@ def snapshot(name, label, save=None, kind="save", data_root=None):
 def restore(name):
     """Remet les CSV de données et retourne le contenu de save.json du preset."""
     if not exists(name):
-        raise ValueError(f"Preset inconnu : {name}")
+        raise ValueError(f"Unknown save: {name}")
     src = _path(name)
     meta = get_meta(name)
     for folder in DATA_FOLDERS:

@@ -102,7 +102,7 @@ class Robot:
     # ---------- ce qui ne va pas ----------
     def note(self, kind, text):
         text = " ".join(str(text).split())[:320]
-        key = (kind, re.sub(r"\d+", "#", text), self.where.split(" / ")[-1] if kind in ("width", "empty") else "")
+        key = (kind, re.sub(r"\d+", "#", text), self.where.split(" / ")[-1] if kind in ("width", "empty", "cut") else "")
         if key in self.seen:
             return
         self.seen.add(key)
@@ -190,6 +190,11 @@ class Robot:
         if wide > 4:
             out = self.js("()=>[...document.querySelectorAll('body *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+4).slice(-3).map(e=>e.tagName+'.'+e.className+' '+(e.innerText||'').slice(0,40)).join(' ; ')")
             self.note("width", f"page {wide} px wider than the window: {out}")
+        cut = self.js("""sel=>{const root=document.querySelector(sel);if(!root)return '';for(const t of root.querySelectorAll('table')){if(!t.offsetParent)continue;
+            let box=t.parentElement,r=t.getBoundingClientRect();while(box&&box!==document.body){const o=getComputedStyle(box).overflowX,b=box.getBoundingClientRect();
+              if(o==='auto'||o==='scroll')break;if(r.right>b.right+6)return Math.round(r.right-b.right)+' px: '+t.innerText.replace(/\\s+/g,' ').slice(0,70);box=box.parentElement}}return ''}""", scope)
+        if cut:
+            self.note("cut", "table wider than its card, " + cut)
         if self.js("()=>!!document.getElementById('fatal')"):
             self.note("fatal", self.p.inner_text("#fatal"))
 
@@ -330,6 +335,9 @@ class Robot:
                 break
             self.settle()
             self.answer_confirm()
+        if s["phase"] == "coach_hiring":                         # coachs convoités ailleurs : il faut répondre avant d'ouvrir le marché
+            while self.js("()=>{const b=document.querySelector('#main [onclick^=answerPoach]');if(b)b.click();return !!b}"):
+                self.settle()
         self.p.locator("#hdr button[onclick='nextStep()']").first.click(timeout=8000)
         self.settle()
         for _ in range(4):

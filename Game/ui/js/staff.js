@@ -19,18 +19,18 @@ async function answerPoach(cid,keep){try{const r=await api("/api/coach_poach_ans
 function poachBlock(m){
   const rows=(m.poach||[]).map(o=>`<tr><td><b>${esc(o.name)}</b> <span class="muted">${esc(ROLE_NAMES[o.from_role]||o.from_role)} · ${cl(o.old_rating)}</span></td>
     <td>${o.college?`<b>${esc(o.team)}</b> (university) wants to hire him as a coach`:`${esc(o.team)} offers him: <b>${esc(ROLE_NAMES[o.to_role]||o.to_role)}</b>`} <span class="muted">(${o.college?"":cl(o.rating)+" at this position · "}${money(o.salary)} · ${o.years} yrs)</span></td>
-    <td>${o.answer==="kept"?`<span class="good">Retain</span>`:o.answer==="left"?`<span class="muted">Game</span>`:`<button class="btn primary" title="Salary +25 % (${money(o.current_salary*1.25)}, contract of at least 2 years" onclick="answerPoach('${o.coach_id}',true)">Keep (+25 %)</button> <button class="btn" onclick="answerPoach('${o.coach_id}',false)">Let go</button>`}</td></tr>`).join("");
+    <td>${o.answer==="kept"?`<span class="good">Retained</span>`:o.answer==="left"?`<span class="muted">Gone</span>`:`<button class="btn primary" title="Salary +25 % (${money(o.current_salary*1.25)}, contract of at least 2 years" onclick="answerPoach('${o.coach_id}',true)">Keep (+25 %)</button> <button class="btn" onclick="answerPoach('${o.coach_id}',false)">Let go</button>`}</td></tr>`).join("");
   return rows?`<h3>Offers received by your coaches</h3><p class="muted">Teams with an open position want to promote your coaches (position coach → coordinator, coordinator → head coach) and universities want to hire some of them (never your head coach). Keep them by increasing their salary, or let them go: their position becomes vacant.</p><table class="scores">${rows}</table>`:"";
 }
 function firingCard(m){
   const rows=(m.review||[]).map(r=>`<tr><td><b>${esc(r.label)}</b></td><td>${esc(r.name)}</td><td class="num">${cl(r.rating)}</td><td class="num muted" title="Rank among league coaches at this position">${r.percentile} %</td>
     <td class="num">${r.contract} yr${r.contract>1?"s":""} · ${money(r.salary||0)}</td><td class="num" title="Half of the remaining contract years">${r.severance?money(r.severance):"–"}</td>
-    <td class="${r.advice==="fire"?"warn":"muted"}">${r.advice==="fire"?"⚠ "+r.reasons.map(esc).join(" ; "):"garder"}</td>
+    <td style="white-space:normal;min-width:150px" class="${r.advice==="fire"?"warn":"muted"}">${r.advice==="fire"?"⚠ "+r.reasons.map(esc).join(" ; "):"keep"}</td>
     <td><button class="btn danger" onclick="fireStaff('${r.role}','${esc(r.name).replace(/'/g,"")}')">Fire</button></td></tr>`).join("");
   return `<div class="card bd-accent"><div class="row"><h2 class="m0">Firings — who leaves, who stays?</h2>
     <span class="ml-auto"><button class="btn primary" onclick="endFiring()">Finish firings → open the market</button></span></div>
     <p class="muted">Before the market, decide the fate of each member of your staff. A fired coach releases their position (indemnity: half of remaining contract years); a retained coach stays until the end of their contract. The staff council takes into account the season's record and the coach's level compared to the league.</p>
-    <table class="scores"><tr><th>Position</th><th>Coach</th><th>Grade</th><th>Rank</th><th>Contract</th><th>Indemnity</th><th>Advice</th><th></th></tr>${rows}</table>${poachBlock(m)}</div>`;
+    ${poachBlock(m)}<table class="scores"><tr><th>Position</th><th>Coach</th><th>Grade</th><th>Rank</th><th>Contract</th><th>Indemnity</th><th>Advice</th><th></th></tr>${rows}</table></div>`;
 }
 async function marketPanel(){
   const m=await api("/api/coach_market");
