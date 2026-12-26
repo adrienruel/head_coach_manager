@@ -199,11 +199,14 @@ class Offers(unittest.TestCase):
 
     def test_club_summary_describes_the_offering_roster(self):
         import pandas as pd
-        ev = pd.DataFrame({"Player": ["Q", "W", "D"], "Position": ["QB", "WR", "CB"], "Grade": [80.0, 70.0, 60.0], "Team": ["Bears"] * 3})
-        with mock.patch("pandas.read_csv", lambda *a, **k: ev):
+        from Game.core import teams_info
+        teams = teams_info()["Team"].tolist()
+        notes = pd.DataFrame({"player_id": ["q", "w", "d", "x"], "name": ["QUICK  Al", "W", "D", "ELSEWHERE"], "position": ["QB", "WR", "CB", "QB"], "grade": [80.0, 70.0, 60.0, 99.0]})
+        rt = pd.DataFrame({"team": [teams.index("Bears")] * 3 + [teams.index("Lions")], "player": ["q", "w", "d", "x"]})
+        with mock.patch.object(C.pd, "read_csv", lambda path, *a, **k: rt if "roster_table" in path else notes), mock.patch("Game.core.teams_info", return_value=pd.DataFrame({"Team": teams})):
             c = C.club_summary("Bears")
-            self.assertEqual(c["qb"]["name"], "Q")
-            self.assertEqual(c["defense"], 60.0)
+            self.assertEqual(c["qb"]["name"], "QUICK Al")                    # le QB du club, pas le mieux noté du marché
+            self.assertEqual((c["offense"], c["defense"]), (75.0, 60.0))
             self.assertIsNone(C.club_summary("Nobody"))
 
 

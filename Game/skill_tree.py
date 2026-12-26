@@ -122,7 +122,7 @@ def progress(save, root):
     if root in ("off_mind", "def_mind"):
         from Game.career import PLAYOFF_STAGES
         hist = save.get("career") or []
-        done = any(int(h.get("wins") or 0) >= 12 for h in hist) if root == "off_mind" else any(h.get("stage") in PLAYOFF_STAGES and PLAYOFF_STAGES.index(h["stage"]) >= 2 for h in hist)
+        done = any(int(h.get("wins") or 0) >= 12 for h in hist) if root == "off_mind" else any(h["playoff_wins"] >= 1 if "playoff_wins" in h else h.get("stage") in PLAYOFF_STAGES and PLAYOFF_STAGES.index(h["stage"]) >= 2 for h in hist)      # saisons d'avant : d'après le tour atteint
         return int(done), need
     if root == "silver_tongue":
         return min(need, sum(float(v) >= 1.5 for v in ((save.get("press") or {}).get("mood") or {}).values())), need

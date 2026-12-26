@@ -824,6 +824,16 @@ def until_options(save):
     return out
 
 
+def _playoff_wins(year, team):
+    """Matchs de playoffs gagnés par cette équipe cette saison (une tête de série exemptée puis battue n'en a aucun)."""
+    n = 0
+    for name in ("wildcard_round_results", "divisional_round_results", "conference_round_results", "super_bowl_result"):
+        path = f"Games/{year}/{name}.csv"
+        if os.path.exists(path):
+            n += sum(team == (r.Home if r.Home_Score > r.Away_Score else r.Away) for r in pd.read_csv(path).itertuples())
+    return int(n)
+
+
 def sim_until(save, until, progress):
     """Simule jusqu'à une cible de until_options : 'deadline', 'bye', 'week:N', 'regular' ou 'round:<ronde>' (playoffs : s'arrête avant cette ronde)."""
     import Games.play_season as ps
@@ -876,7 +886,8 @@ def sim_playoffs(save, progress, one_round=False):
             break
         key, label, games = nxt
         progress(f"Playoffs: {label}...")
-        from Game import memories, skill_tree
+        from Game import memories, skill_tree, strategy_perks
+        memories.safe(strategy_perks.refresh, save)                              # arbres de stratégie : compétences coupées ou changement de club depuis la dernière semaine
         if key == "wildcard" and save.get("team") and _team_playoff_seed(year, save["team"]):
             memories.safe(skill_tree.on_playoffs, save)                          # January Voice : le vestiaire se lève avec vous
         if key == "super_bowl" and save.get("team"):
@@ -1098,7 +1109,7 @@ def evaluate_owner(save):
     after = scenarios.protected_patience(save, after)           # « Rebuild » : propriétaire à la patience maximale pendant 3 saisons
     entry = {"year": year, "team": team, "wins": wins, "losses": losses, "expected": round(expected, 1), "stage": stage,
              "patience_before": round(before), "patience": round(after), "verdict": career.verdict(after),
-             "popularity": round(fin["popularity"]), "profit": fin["profit"], "detail": detail, "scenario_result": result, "goals": judged}
+             "popularity": round(fin["popularity"]), "profit": fin["profit"], "detail": detail, "scenario_result": result, "goals": judged, "playoff_wins": _playoff_wins(year, team)}
     save["patience"] = after
     save.setdefault("career", []).append(entry)
     save["fired"] = career.is_fired(after)

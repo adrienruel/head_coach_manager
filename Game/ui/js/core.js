@@ -84,6 +84,7 @@ async function refresh(){
   if(ph!=="setup"&&modeOf()==="career"){try{CAREER=await api("/api/career")}catch(e){CAREER=null}}
   if(!tab||!tabsFor(ph).includes(tab)||lastPhase!==ph) tab=defaultTab(ph);
   if(CAREER&&CAREER.start_choice&&!window._startChoice&&tabsFor(ph).includes("career")){tab="career";window._startChoice=true}      // départ sur offres : on arrive sur le choix du club
+  if(window._landing&&ph!=="setup"&&!S.job.running){if(tabsFor(ph).includes(window._landing))tab=window._landing;window._landing=null}
   const wanted=new URLSearchParams(location.search).get("tab");           // ex. http://localhost:8765/?tab=depth
   if(wanted&&!window._tabInit&&tabsFor(ph).includes(wanted)){tab=wanted;window._tabInit=true}
   lastPhase=ph;

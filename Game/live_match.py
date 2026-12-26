@@ -6,6 +6,7 @@ Le match tourne dans un fil d'exécution (FootballEngine.Game) ; chaque fois que
 4e essai, temps mort) le fil s'arrête et expose la décision en attente. L'interface lit l'état (/api/live) et répond (/api/live_decide).
 À la fin, les fichiers du match sont écrits comme pour un match simulé et un drapeau demande à la simulation de la semaine de ne pas le rejouer.
 """
+import dataclasses
 import threading
 from typing import Optional
 
@@ -19,7 +20,7 @@ from FootballEngine import looks as LK
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
 from Game import gameweek, memories, modes
 
-CURRENT: Optional["LiveGame"] = None
+CURRENT: Optional["LiveMatch"] = None
 WAIT_SECONDS = 20
 HEADSET_SLACK = 2.0        # secondes de tolérance : un changement demandé juste avant la coupure du casque arrive un peu après
 
@@ -239,6 +240,9 @@ class LiveMatch:
         from Game import strategy_perks
         strategy_perks.refresh(save)
         plans = adapter.build_plans(home, away, self.year, self.game_id)
+        mine = adapter.load_perks(self.year).get(self.club) if self.exhibition else None
+        if mine and self.user in plans:                                 # Pro Bowl : votre staff dirige la conférence, vos arbres de stratégie le suivent
+            plans[self.user] = dataclasses.replace(plans[self.user], perks=tuple(mine))
         self.playoff = bool(game_row.get("playoff"))
         self.engine = "2d" if self.real else save.get("live_engine", "2d")              # match regardé : moteur 2D (replay de chaque action) par défaut
         controllers = ({t.name: SpectatorController(self) for t in (home, away)} if self.spectate

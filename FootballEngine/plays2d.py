@@ -1287,7 +1287,7 @@ def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, o
                   protect: bool, formation: Optional[str] = None) -> Dict[int, float]:
     """Points de contexte par receveur (mêmes termes que resolve_pass, sans les écarts de joueurs que l'espace mesure déjà)."""
     depth = concept.depth
-    trick = "play_action" if concept.play_action else None
+    trick = "play_action" if concept.play_action else "screen" if concept.id == "screen" else None      # comme resolve_pass : deviner « passe » face à l'écran, c'est tomber dans le piège
     common = (concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov) - T2.TAG_PASS_SCALE * defense_tag_points(def_tags, "pass", depth, trick)
               - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0) + plan_off - plan_def + _ctx_coach(oc_q, dc_q)
               + (concept.fit_blitz if blitz.extra_rushers else 0.0) - 0.5 * cov.depth_strength[depth] + formation_cover_points(formation, cov))

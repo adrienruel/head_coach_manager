@@ -371,7 +371,7 @@ def make_offers(st, standings_wins, team, rng, year, vacancies=()):
         wins = standings_wins.get(o["team"])
         o["last_wins"] = None if wins is None else int(wins)
         o["expected_wins"] = None if wins is None else int(max(6, min(12, wins + 2)))      # ce que le propriétaire du club attend de vous
-        o["expires"] = "at the start of next season"
+        o["expires"] = "until kickoff of the next season"
     return offers
 
 
@@ -410,11 +410,11 @@ def start_offers(year, side="offense", rng=None, n=START_OFFERS):
     out = []
     for i, t in enumerate(fired[:max(n, 1)]):
         rank = order.index(t) + 1
-        reason = f"They let their {label.lower()} go after the {rank}{'st' if rank == 1 else 'nd' if rank == 2 else 'rd' if rank == 3 else 'th'}-worst {unit} in the league" if t in worst else f"They let their {label.lower()} go after last season"
+        reason = f"They let their {label.lower()} go after the {'' if rank == 1 else '2nd-' if rank == 2 else '3rd-' if rank == 3 else f'{rank}th-'}worst {unit} in the league" if t in worst else f"They let their {label.lower()} go after last season"
         w = wins.get(t)
         out.append({"id": f"{year}-start-{i}", "kind": role, "team": str(t), "role": role, "label": f"{label}, {t}", "reason": reason, "years": 3,
                     "salary": float(M.ask_salary(60, role, year)), "last_wins": None if w is None else int(w),
-                    "expected_wins": None if w is None else int(max(6, min(12, w + 2))), "expires": "at the start of next season"})
+                    "expected_wins": None if w is None else int(max(6, min(12, w + 2))), "expires": "until kickoff of the next season"})
     return out
 
 
@@ -556,22 +556,25 @@ OFFENSE_POSITIONS = ("QB", "RB", "WR", "TE", "OT", "OG", "C", "OL", "FB")
 
 
 def club_summary(team, side="offense"):
-    """Aperçu de l'effectif d'un club qui propose un poste : son QB, ses meilleurs joueurs offensifs et la force moyenne de l'attaque et de la défense."""
-    import pandas as pd
+    """Aperçu de l'effectif d'un club qui propose un poste : son QB, ses meilleurs joueurs de votre côté du ballon et le niveau moyen de ses titulaires en attaque et en défense."""
+    from Game import economy
+    from Game.core import teams_info
     try:
-        ev = pd.read_csv("Teams/team_players_evaluation.csv")
+        rt, notes = pd.read_csv("Rosters/roster_table.csv"), pd.read_csv("Players/all_players_ratings.csv")
     except OSError:
         return None
-    ev = ev[ev["Team"] == team]
-    if ev.empty:
+    names = teams_info()["Team"].tolist()
+    if team not in names:
         return None
-    off = ev[ev["Position"].isin(OFFENSE_POSITIONS)].sort_values("Grade", ascending=False)
-    dfn = ev[~ev["Position"].isin(OFFENSE_POSITIONS) & ~ev["Position"].isin(("K", "P", "LS"))].sort_values("Grade", ascending=False)
-    qb = off[off["Position"] == "QB"].head(1)
-    return {"qb": None if qb.empty else {"name": str(qb.iloc[0]["Player"]), "grade": round(float(qb.iloc[0]["Grade"]), 1)},
-            "offense": round(float(off.head(11)["Grade"].mean()), 1) if len(off) else None,
-            "defense": round(float(dfn.head(11)["Grade"].mean()), 1) if len(dfn) else None,
-            "stars": [{"name": str(r["Player"]), "position": str(r["Position"]), "grade": round(float(r["Grade"]), 1)} for _, r in (off if side == "offense" else dfn).head(4).iterrows()]}
+    squad = notes[notes["player_id"].isin(rt[rt["team"] == names.index(team)]["player"])].drop_duplicates("player_id").sort_values("grade", ascending=False)
+    first = squad[squad.groupby("position").cumcount() < squad["position"].map(economy.STARTERS).fillna(1)]          # les titulaires
+    if first.empty:
+        return None
+    off, dfn = first[first["position"].isin(OFFENSE_POSITIONS)], first[first["position"].isin(DEFENSE_POSITIONS)]
+    clean = lambda r: {"name": " ".join(str(r["name"]).split()), "grade": round(float(r["grade"]), 1)}      # noqa: E731
+    qb = off[off["position"] == "QB"]
+    return {"qb": None if qb.empty else clean(qb.iloc[0]), "offense": round(float(off["grade"].mean()), 1) if len(off) else None, "defense": round(float(dfn["grade"].mean()), 1) if len(dfn) else None,
+            "stars": [{**clean(r), "position": str(r["position"])} for _, r in (off if side == "offense" else dfn).head(4).iterrows()]}
 
 
 def view(save):

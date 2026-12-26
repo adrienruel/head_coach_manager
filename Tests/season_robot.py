@@ -24,7 +24,7 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODES = {"gm": "GM", "coach": "Coach", "gm_coach": "GM + Coach", "career": "Career"}
+MODES = {"gm": "GM", "coach": "Coach", "gm_coach": "God Mode", "career": "Career"}
 PHASES = ["coach_hiring", "resign", "free_agency", "draft", "preseason", "season", "season_done"]
 SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".idea", ".vscode"}
 BROKEN = re.compile(r"\bundefined\b|\bNaN\b|\[object |\bnull\b|\bInfinity\b")
@@ -195,6 +195,11 @@ class Robot:
               if(o==='auto'||o==='scroll')break;if(r.right>b.right+6)return Math.round(r.right-b.right)+' px: '+t.innerText.replace(/\\s+/g,' ').slice(0,70);box=box.parentElement}}return ''}""", scope)
         if cut:
             self.note("cut", "table wider than its card, " + cut)
+        lost = self.js("""sel=>{const root=document.querySelector(sel);if(!root)return '';const out=[];for(const b of root.querySelectorAll('button,select,input')){if(!b.offsetParent)continue;const r=b.getBoundingClientRect();if(!r.width)continue;
+            for(let box=b.parentElement;box&&box!==document.body;box=box.parentElement){const o=getComputedStyle(box).overflowX;if(o==='auto'||o==='scroll')break;const c=box.getBoundingClientRect();
+              if((box.classList.contains('card')||o==='hidden')&&c.width>60&&r.right>c.right+6){out.push((b.innerText||b.name||b.id||b.tagName).trim().slice(0,40)+' ('+Math.round(r.right-c.right)+' px)');break}}}return out.slice(0,3).join(' ; ')}""", scope)
+        if lost:
+            self.note("lost", "control outside its card: " + lost)
         if self.js("()=>!!document.getElementById('fatal')"):
             self.note("fatal", self.p.inner_text("#fatal"))
 

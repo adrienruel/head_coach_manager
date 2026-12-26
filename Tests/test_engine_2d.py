@@ -4,6 +4,7 @@ import os
 import random
 import sys
 import unittest
+import unittest.mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -377,6 +378,24 @@ class Calibration(unittest.TestCase):
             base += compare2d._per_play(compare2d.bench(concept, 200, 3)["2d"])
             boosted += compare2d._per_play(compare2d.bench(concept, 200, 3, ("off", ("WR", "TE"), 15.0))["2d"])
         self.assertGreater(boosted, base)
+
+
+class ScreenTrap(unittest.TestCase):
+    """Deviner « passe » face à un écran : la défense tombe dans le piège, en 2D comme dans le moteur simulé."""
+
+    def test_guessing_pass_against_a_screen_helps_the_offense(self):
+        from FootballEngine import plays2d
+        from FootballEngine.playbook import BLITZES, COVERAGES, PASS_CONCEPTS
+        seen = []
+        real = plays2d.defense_tag_points
+        with unittest.mock.patch.object(plays2d, "defense_tag_points", lambda *a: seen.append(a[3]) or real(*a)):
+            for name in ("screen", "stick"):
+                try:
+                    plays2d._receiver_ctx(unittest.mock.MagicMock(wrs=[], tes=[], rbs=[]), None, PASS_CONCEPTS[name], COVERAGES["cover_3"], BLITZES["none"], None, ("pass", None), 70.0, 70.0, 0.0, 0.0, False)
+                except ZeroDivisionError:
+                    pass
+        self.assertEqual(seen, ["screen", None])
+        self.assertLess(real(("pass", None), "pass", "short", "screen"), 0)
 
 
 if __name__ == "__main__":
