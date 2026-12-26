@@ -133,7 +133,7 @@ def pick(save, event_id, targets):
     if any(t not in valid for t in targets):
         raise ValueError("Target not invited to this event.")
     if _cost(event, targets) > budget(save, event):
-        raise ValueError(f"Budget Overrun: {_cost(event, targets)} Points demanded for {budget(save, event)} disponibles.")
+        raise ValueError(f"Your targets cost {_cost(event, targets)} scouting points and you have {budget(save, event)}: remove some on the Prospects screen.")
     st["picks"][event["id"]] = targets
     write_save(save)
     return view(save)

@@ -125,7 +125,7 @@ def assign(save, positions, players):
     if any(p not in known for p in players):
         raise ValueError("Unknown prospect.")
     if cost(positions, players) > budget(save):
-        raise ValueError(f"Budget Overrun: {cost(positions, players)} Points demanded for {budget(save)} disponibles.")
+        raise ValueError(f"Your targets cost {cost(positions, players)} scouting points and you have {budget(save)}: remove some first.")
     user_scouting.set_pending(save["team"], positions, players)
     import Draft.draftboard as draftboard
     draftboard.refresh_team(save["team"])

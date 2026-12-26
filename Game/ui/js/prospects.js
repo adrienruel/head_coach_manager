@@ -35,10 +35,11 @@ function pdBudget(cur){
 function pdOptions(cur){
   const q=PD.q.toLowerCase(), opts=cur.options.filter(o=>!q||(o.name+" "+(o.college||"")+" "+(o.position||"")).toLowerCase().includes(q)||PD.sel.includes(String(o.id)));
   const label=o=>cur.kind==="player"||cur.kind==="visit"?`<b>#${o.rank}</b> ${esc(o.name)} <span class="muted">${esc(o.position)} · ${esc(o.college)}</span>`:`${esc(o.name)} <span class="muted">(${o.count})</span>`;
-  return opts.slice(0,150).map(o=>`<label><input type="checkbox" value="${esc(String(o.id))}" ${PD.sel.includes(String(o.id))?"checked":""} onchange="pdToggle(this.value,this.checked)"> ${label(o)}</label>`).join("");
+  return opts.slice(0,150).map(o=>`<label><input type="checkbox" value="${esc(String(o.id))}" ${PD.sel.includes(String(o.id))?"checked":""} onchange="pdToggle(this.value,this.checked,this)"> ${label(o)}</label>`).join("");
 }
 function pdFilter(v){PD.q=v;$("#pdOpts").innerHTML=pdOptions(pdCurrent())}
-function pdToggle(id,on){PD.sel=on?[...PD.sel,id]:PD.sel.filter(x=>x!==id);$("#pdBudget").innerHTML=pdBudget(pdCurrent())}
+function pdToggle(id,on,box){const c=pdCurrent();if(on&&(PD.sel.length+1)*c.cost>c.budget){if(box)box.checked=false;return toast("No scouting points left for this step: remove a target first",true)}
+  PD.sel=on?[...PD.sel,id]:PD.sel.filter(x=>x!==id);$("#pdBudget").innerHTML=pdBudget(pdCurrent())}
 async function pdSave(){const cur=PD.data.events.find(e=>e.status==="current");try{PD.data=await api("/api/predraft_pick",{event:cur.id,targets:PD.sel});PD.ev=null;drawProspects();toast("Selection Saved")}catch(e){toast(e.message,true)}}
 async function pdNext(){
   const cur=PD.data.events.find(e=>e.status==="current");

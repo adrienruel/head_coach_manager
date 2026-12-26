@@ -202,6 +202,8 @@ class SpectatorController:
 
 
 class LiveMatch:
+    dropped = False                                          # partie quittée en plein match (voir abandon)
+
     def __init__(self, save, game_row, real=False):
         self.real = bool(real)                               # mode 3D « Game day » : horloge et play clock réelles
         self.elapsed, self.expired = None, False
@@ -219,7 +221,6 @@ class LiveMatch:
         self.answer = None
         self.seq = 0
         self.auto = False
-        self.dropped = False                                 # partie quittée en plein match (voir abandon)
         self.finished = False
         self.spectate = modes.can_spectate(save)
         self.skip_to = None                                  # « Skip to » en cours : {"kind", et la situation au départ}
