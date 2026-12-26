@@ -69,8 +69,8 @@ async function loadAllPro(year){
     const who=(g,c)=>g.players.filter(p=>p.conference===c).map(p=>`<a class="pl" onclick="showCareer('${p.player_id}')">${esc(p.name)}</a> <span class="muted">(${esc(p.team)})</span>`).join(" · ");
     const bowl=(rows)=>`<tr><th></th><th>AFC</th><th>NFC</th></tr>`+rows.map(g=>`<tr><td>${posTag(g.position)}</td><td>${who(g,"AFC")}</td><td>${who(g,"NFC")}</td></tr>`).join("");
     el.innerHTML=`<h2 style="margin-top:12px">All-Pro &amp; Pro Bowl <select onchange="loadAllPro(this.value)">${d.years.slice().reverse().map(y=>`<option value="${y}" ${y===d.year?"selected":""}>${y}</option>`).join("")}</select></h2>
-      <h3 style="margin:8px 0 4px">First-team All-Pro</h3><table class="scores">${block(d.all_pro)}</table>
-      <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted fs12 fw4">(per conference, by end-of-season rating at each position: 3 QB, 4 WR, 8 OL, 6 DL...)</span></h3><table class="scores">${bowl(d.pro_bowl)}</table>`}catch(e){}
+      <h3 style="margin:8px 0 4px">First-team All-Pro</h3><table class="scores infotab">${block(d.all_pro)}</table>
+      <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted fs12 fw4">(per conference, by end-of-season rating at each position: 3 QB, 4 WR, 8 OL, 6 DL...)</span></h3><table class="scores infotab">${bowl(d.pro_bowl)}</table>`}catch(e){}
 }
 function noticeCard(s){
   const n=(s.notices||[]).slice(-4).reverse(); if(!n.length)return "";
@@ -112,7 +112,7 @@ function seasonCommon(s,me){
 const slotChip=x=>x&&x.prime?`<span class="chip prime" title="${esc(x.label)}">${esc({kickoff:"KICKOFF",thanksgiving:"THANKSGIVING",tnf:"TNF",sat:"SAT",snf:"SNF",mnf:"MNF"}[x.slot]||"")}</span>`:"";
 /* les affiches de prime time de la semaine à venir (Game/prime_time.py) */
 const primeCard=(s,me)=>(s.showcase||[]).length?`<div class="card"><h2>In prime time this week</h2><div class="slate">${s.showcase.map(g=>`<div class="${[g.home,g.away].includes(me)?"me":""}"><span class="chip prime">${esc(g.label)}</span><b>${esc(g.away)} at ${esc(g.home)}</b><span class="muted fs12">${esc(g.day)} ${esc(g.date)}, ${esc(g.time)}${g.flexed===1?" · moved here from Sunday afternoon":""}</span></div>`).join("")}</div></div>`:"";
-const gameRow=(g,me)=>`<tr><td>S${g.Week}</td><td>${g.Home===me?"vs "+esc(g.Away):"@ "+esc(g.Home)} ${slotChip(g.slot)}</td><td class="muted fs12">${g.slot?`${esc(g.slot.day)} ${esc(g.slot.date)}${g.result?"":", "+esc(g.slot.time)}`:""}</td><td class="num">${g.result?g.Home_Score+"–"+g.Away_Score:""}</td><td><b class="${g.result==="W"?"good":g.result==="L"?"bad":"muted"}">${g.result||"Upcoming"}</b></td><td>${g.result&&g.GameId!=null?`<button class="btn" onclick="showBoxScore('${g.GameId}')">Box</button>`:""}</td></tr>`;
+const gameRow=(g,me)=>`<tr><td>W${g.Week}</td><td>${g.Home===me?"vs "+esc(g.Away):"@ "+esc(g.Home)} ${slotChip(g.slot)}</td><td class="muted fs12">${g.slot?`${esc(g.slot.day)} ${esc(g.slot.date)}${g.result?"":", "+esc(g.slot.time)}`:""}</td><td class="num">${g.result?g.Home_Score+"–"+g.Away_Score:""}</td><td><b class="${g.result==="W"?"good":g.result==="L"?"bad":"muted"}">${g.result||"Upcoming"}</b></td><td>${g.result&&g.GameId!=null?`<button class="btn" onclick="showBoxScore('${g.GameId}')">Box</button>`:""}</td></tr>`;
 async function engineCard(){
   const m=await api("/api/match_engine"), e=m.engine, le=m.live_engine||"2d";
   return `<div class="card"><div class="row"><b>Game engine</b>

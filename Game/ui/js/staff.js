@@ -159,7 +159,7 @@ function offersPanel(){
   const o=TR.offers; if(!o)return "";
   const un=(o.unsolicited||[]).map(u=>offerRow(u,u.player_id,u.name,u.position,u.age,u.my_value)).join("");
   const sw=(o.swaps||[]).map(swapRow).join("");
-  const lg=(o.league||[]).map(t=>`<tr><td class="muted">${esc(t.phase==="season"?"S"+t.week:t.phase)}</td><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.player)} ${posTag(t.position)}</td><td class="muted">${t.picks.map(esc).join(", ")}</td></tr>`).join("");
+  const lg=(o.league||[]).map(t=>`<tr><td class="muted">${esc(t.phase==="season"?"W"+t.week:t.phase)}</td><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.player)} ${posTag(t.position)}</td><td class="muted">${t.picks.map(esc).join(", ")}</td></tr>`).join("");
   return `<div class="card"><h2>Pick offers for your players</h2>${un?`<p class="muted">Teams are calling you: these offers exceed the player's value for you (offer value vs your value for the player, in trade points).</p><table class="scores">${un}</table>`:`<p class="muted">No offers for now. They refresh every trade week.</p>`}</div>
     <div class="card"><h2>Player-for-player trades offered</h2>${sw?`<table class="scores">${sw}</table>`:`<p class="muted">No trades offered for now.</p>`}</div>
     ${lg?`<div class="card"><h2>In the league</h2><table class="scores">${lg}</table></div>`:""}`;
