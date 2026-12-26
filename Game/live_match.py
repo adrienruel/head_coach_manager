@@ -405,7 +405,7 @@ class LiveMatch:
             if payload.get("action") == "skip_to":
                 if payload.get("to") not in {s["id"] for s in self.skips()}:
                     raise ValueError("You can't skip to this moment.")
-                self.skip_to = {"kind": payload["to"], "events": len(self.game.events), "quarter": self.game.quarter, "yard": self.game.yard}
+                self.skip_to = {"kind": payload["to"], "events": len(self.game.events) + (self.pending["kind"] in ("kickoff", "onside")), "quarter": self.game.quarter, "yard": self.game.yard}
                 answer = {"auto": True}
             elif self.pending["kind"] == "watch":
                 if payload["action"] == "drive":

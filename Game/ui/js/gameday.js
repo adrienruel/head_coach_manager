@@ -5,7 +5,7 @@
 const GD=(()=>{
 const HEADSET=15;                                        // casque coupé à :15 : ensuite le QB choisit seul (gameclock.HEADSET_CUT)
 const RUN_TO=22,SNAP_AT=11,RUN_RATE=16;                   // horloge accélérée : après votre appel, elle descend vite jusqu'à :22 (il reste du temps pour changer), puis jusqu'à :11 pour le snap
-const SET_TIME=5.6,SET_NH=3.8,HOLD=3.2;                         // secondes : du huddle à la ligne, sans huddle, puis avant le snap automatique
+const SET_TIME=3.9,SET_NH=3.2,HOLD=2;                         // secondes : du huddle à la ligne, sans huddle, puis avant le snap automatique
 let el=null,view,panelEl,barEl,resEl,slowEl,halfEl,capEl,skipEl,pauseEl,raf=null,last=0,box=null;
 const st={on:false};
 const pref=(k,d)=>{try{const v=localStorage.getItem("gd_"+k);return v===null?d:v==="1"}catch(e){return d}},keep=(k,v)=>{try{localStorage.setItem("gd_"+k,v?"1":"0")}catch(e){}};
@@ -67,7 +67,7 @@ function next(){
   if(st.q.length){const p=st.q[0],tm=p.tm||{b:p.clock,snap:p.clock,end:p.clock,run:false,used:0,pc:25};
     if(p.q!==st.quarter){period(p.q);return}
     if(p.type==="timeout"){st.q.shift();st.mode="dead";const c=st.ctx=context({...p,type:undefined},{pc:25,run:false,clock:tm.snap,quarter:p.q},0);c.wait=2.8;c.shot="coach";c.coach=p.result;c.kind="timeout";say(`TIMEOUT ${String(p.result).toUpperCase()}`,p.result);RSND.play("whistle");timeouts(p);return}
-    if(!p.trace){st.q.shift();st.mode="dead";const c=st.ctx=context(p,{pc:25,run:false,clock:tm.snap,quarter:p.q},0);c.wait=2.6;c.kind="text";say(p.text.slice(0,60),p.offense);return}
+    if(!p.trace){st.q.shift();st.mode="dead";const c=st.ctx=context(p,{pc:25,run:false,clock:tm.snap,quarter:p.q},0);c.wait=2.6;c.kind="text";if(p.type==="penalty"&&p.foul){c.wait=2.2;say(`${p.foul.name.toUpperCase()}, ${Math.abs(p.yards||0)} YARDS`,p.yards>0?p.defense:p.offense,2.4)}else say(p.text.slice(0,60),p.offense);return}
     /* action que l'utilisateur n'a pas préparée : son avant-snap se déroule tout seul */
     st.q.shift();st.mode="dead";const scrim=SCRIM.includes(p.type),pp={...p,type:undefined,score:p.before||p.score};
     if(!scrim){st.ctx=null;return play(p,1.8)}
@@ -166,7 +166,7 @@ function step(dt){if(skipEl.classList.contains("on")&&(st.busy||st.over))skipMen
 function stepPlay(dt){const p=st.play,tm=p.tm||{snap:p.clock,end:p.clock},was=st.t,k=st.skip&&st.t>st.dur?4:1;st.t+=dt*k;
   const T=Math.max(.5,R3D.endOf(p)),f=Math.max(0,Math.min(1,st.t/T)),gc=tm.snap-(tm.snap-tm.end)*f;hud(gc,null);if(!st.res)st.msg=null;board(p,!!st.res);
   const bump=e=>was<e&&st.t>=e;R3D.draw(view,p,kitOf(p.offense),kitOf(p.defense),st.t,dt*k,bump);COMM.during(p,bump);
-  const big=p.hl==="td"||p.type==="field_goal"||p.type==="extra_point"||p.hl==="turnover",tail=p.hl==="td"?5:p.hl==="turnover"||p.hl==="sack"||p.spec?3.2:big?2.6:p.trace.scene?1.7:2.1;
+  const big=p.hl==="td"||p.type==="field_goal"||p.type==="extra_point"||p.hl==="turnover",tail=p.hl==="td"?5:p.hl==="turnover"||p.hl==="sack"||p.spec?3.2:big?2.6:p.trace.scene?1.7:1.6;
   if(!st.res&&st.t>T+.35){result(p);COMM.after(p);BCAST.note(p);const c=RHUD.call(p);if(c&&!/FIRST DOWN|TOUCHBACK|FAIR|FLAG|YARDS/.test(c[0])||(p.hl==='big'||p.spec)&&c)st.msg=c}
   if(st.t>T+tail){st.mode="dead";st.tail=tail;st.ctx=null;if(p.trace&&!p.trace.scene)st.last=p;const w=RDIR.worth(p);st.since=(st.since||0)+1;if((w>1||w&&pref("angles",true)&&st.since>=10)&&!st.skip&&pref("replays",true)){st.since=0;startReplay(p,()=>aside(p)||next())}else if(st.skip||!aside(p))next()}}
 /* ---------- petites scènes ---------- (replay_scenes.js) : après un gros moment, le banc de celui qui jubile ou de celui qui encaisse ; parfois la famille du héros. Coupé dans Controls */

@@ -4,6 +4,7 @@ const DAYCAL_FIXED={game:"🏈 Game day",off:"😴 Day off",cutdown:"✂️ Cutd
 const DAYCAL_SLOTS=[["am","Morning","field"],["pm","Afternoon","field"],["eve","Evening","evening"]];
 const DAYCAL_SKIPS=[["next_game","Next game"],["end_camp","End of camp"],["cutdown","Cutdown"],["week1","Week 1"]];
 const dcWeekday=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+const dcDay=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
 async function dcLoad(){
   try{DAYCAL.data=await api("/api/day_calendar?days="+DAYCAL.days)}catch(e){DAYCAL.data={available:false,reason:e.message}}
   return DAYCAL.data;
@@ -27,7 +28,7 @@ function dcSelect(day,slot,kind,d){
 }
 function dcRow(day,d){
   const fixed=DAYCAL_FIXED[day.kind], g=day.game;
-  const what=g?(g.opponent?`${esc(g.label)} · ${g.at_home?"vs":"at"} ${esc(g.opponent)}`:esc(g.label)):(day.kind==="bye"?"Bye week":fixed?esc(fixed):"Practice");
+  const what=g?(g.opponent?`${esc(g.label)} · ${g.at_home?"vs":"at"} ${esc(g.opponent)}`:esc(g.label)):(day.kind==="bye"?"Bye week":fixed?esc(fixed):day.camp_week?`Training camp, week ${day.camp_week}`:"Practice");
   const cls=day.status==="today"?"background:color-mix(in srgb,var(--accent) 12%,transparent)":"";
   const cells=fixed&&day.kind!=="bye"?`<td colspan="3" class="muted">${esc(fixed)}${g?"":" — set by the NFL calendar"}</td>`
     :DAYCAL_SLOTS.map(([slot,,kind])=>`<td>${dcSelect(day,slot,kind,d)}</td>`).join("");
@@ -43,16 +44,17 @@ async function vDayCal(){
   const t=d.days[0], gameToday=!!(t&&t.kind==="game"&&t.game&&!t.game.played);
   const gameTab=S.phase==="preseason"?"preseason":"season";
   const gameNote=gameToday?`<p class="warn">🏈 ${esc(t.game.label)} is today: play the game before moving on. <button class="btn primary" onclick="go('${gameTab}')">Go to the game</button></p>`:"";
+  const campNote=d.camp_stop?`<p class="warn">🏕️ ${esc(d.camp_stop)}: every day is planned. Finish the week on the Preseason page to move on. <button class="btn primary" onclick="go('preseason')">Go to Preseason</button></p>`:"", stuck=gameToday||!!d.camp_stop;
   const log=(d.log||[]).slice().reverse().slice(0,7).map(e=>`<tr><td>${esc(dcWeekday(e.date))}</td><td>${esc(dcActLabel(e.am,d.options))}</td><td>${esc(dcActLabel(e.pm,d.options))}</td><td>${esc(dcActLabel(e.eve,d.options))}</td><td class="muted">${e.source==="player"?"You":e.source==="staff"?"Staff":"NFL"}</td></tr>`).join("");
   main.innerHTML=`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><h2 class="m0">📆 Training calendar</h2>
       <span class="chip">${esc(String(d.phase||"").replace("_"," "))}</span>${film}
       <span class="muted ml-auto">${esc(dcWeekday(d.date))}</span></div>
     ${d.role==="oc"||d.role==="dc"?`<p class="muted">As ${d.role==="oc"?"offensive":"defensive"} coordinator you set the focus of your unit when the head coach has it practice. When he chooses rest, special teams, fitness or film, the slot is his (greyed out).</p>`:""}
     <p class="muted">Three slots a day: morning and afternoon on the field (rest, situations, play packages), evening for film, gym or rest. ★ is the staff pick, used by default and by Skip to… The standard staff week keeps your wear and training risk unchanged; more gym and fewer rests wear the squad more.</p>
-    <div class="row g8" style="flex-wrap:wrap"><button class="btn primary" onclick="dcNext()" ${d.can_plan&&!gameToday?"":"disabled"}>Next day ▶</button>
-      <select id="dcSkip" ${d.can_plan?"":"disabled"} aria-label="Skip to">${skips}</select><button class="btn" onclick="dcSkip()" ${d.can_plan&&!gameToday?"":"disabled"}>Skip to…</button>
+    <div class="row g8" style="flex-wrap:wrap"><button class="btn primary" onclick="dcNext()" ${d.can_plan&&!stuck?"":"disabled"}>Next day ▶</button>
+      <select id="dcSkip" ${d.can_plan?"":"disabled"} aria-label="Skip to">${skips}</select><button class="btn" onclick="dcSkip()" ${d.can_plan&&!stuck?"":"disabled"}>Skip to…</button>
       <select id="dcDays" onchange="dcDaysChange(this.value)" aria-label="Days shown">${[7,14,21,28].map(n=>`<option value="${n}" ${n===DAYCAL.days?"selected":""}>${n} days</option>`).join("")}</select></div>
-    ${gameNote}
+    ${gameNote}${campNote}
     ${d.can_plan?"":`<p class="muted">The AI coach manages practices in this mode: the calendar is read-only.</p>`}</div>
     <div class="card" style="overflow-x:auto"><table><thead><tr><th>Day</th><th>What</th><th>Morning</th><th>Afternoon</th><th>Evening</th><th>Plan</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${log?`<div class="card"><h3 class="m0">Recently played</h3><table><thead><tr><th>Day</th><th>Morning</th><th>Afternoon</th><th>Evening</th><th></th></tr></thead><tbody>${log}</tbody></table></div>`:""}`;

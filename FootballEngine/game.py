@@ -457,7 +457,7 @@ class Game(gameclock.RealClock):
                 return False
         elif moved and not (self.down == 4 and short):       # faute de la défense, l'action compte : les yards s'ajoutent au bout
             if self.yard + gain < 100:
-                self._tack = (foul, yards, FOUL.show(res, foul, kind))
+                self._tack = (foul, yards, FOUL.show(res, foul, kind), getattr(res, "trace", None) is not None)
             return False
         wiped = {"kind": kind, "result": getattr(res, "kind", "rush"), "yards": int(gain or 0), "touchdown": bool(moved and self.yard + gain >= 100)}
         ev.type, ev.flags, ev.matchups = "penalty", [f"foul_{foul}"], {"wiped": wiped}
@@ -495,12 +495,13 @@ class Game(gameclock.RealClock):
         found, self._tack = self._tack, None
         if found is None or self._pending_td or self._pending_kick_by:
             return
-        foul, yards, who = found
+        foul, yards, who, shown = found
         ev = self._new_event("penalty", 0, flags=[f"foul_{foul}", "tacked_on"])
         ev.players = self._fouler(who, self.other(self.offense))
         if self.real:
             self._runoff("penalty", False)                    # play clock de 25 secondes après une faute
-        self._scene(ev, SCN.penalty, self.teams[self.offense], self.teams[self.other(self.offense)], float(self.yard), self.ball_y, False, yards, self._scene_seed(ev))
+        if not shown:                                         # le mouchoir est déjà tombé pendant l'action : on ne remet pas les équipes en place pour le montrer une deuxième fois
+            self._scene(ev, SCN.penalty, self.teams[self.offense], self.teams[self.other(self.offense)], float(self.yard), self.ball_y, False, yards, self._scene_seed(ev))
         self._enforce(ev, yards)
         self._emit(ev, ev.situation)
 

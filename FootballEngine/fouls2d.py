@@ -212,13 +212,14 @@ def _at_tackle(t, kind) -> bool:
     end = next((m for m in t["marks"] if m["type"] in ("end", "tackle") and m.get("how", "tackled") == "tackled"), None)
     if end is None:
         return False
-    k = max(2, min(n - 2, int(round(end["t"] / t["dt"]))))
+    hit = next((m for m in t["marks"] if m["type"] == "contact"), end)      # le contact, pas la fin de la chute : le mouchoir part pendant que le porteur tombe
+    k = max(2, min(n - 2, int(round(hit["t"] / t["dt"])) + 1))
     ball = [v / t["scale"] for v in t["ball"][k][:2]]
     c = min((i for i, p in enumerate(pl) if p["team"] == "O"), key=lambda i: _dist(_xy(t, k, i), ball))
     d = min((i for i, p in enumerate(pl) if p["team"] == "D"), key=lambda i: _dist(_xy(t, k, i), _xy(t, k, c)))
     if _dist(_xy(t, k, d), _xy(t, k, c)) > 2.0:
         return False
-    _mark(t, kind, d, c, max(1, k - 2), 0.3)
+    _mark(t, kind, d, c, k, 0.1)
     return True
 
 

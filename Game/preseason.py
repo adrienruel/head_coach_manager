@@ -102,6 +102,12 @@ def calendar(save):
     return CAL.plan(int(save.get("year")), int(save.get("season_start_shift", 0) or 0))
 
 
+def _today(save):
+    """Jour courant du calendrier d'entraînement (Game/day_calendar.py) : les deux écrans montrent la même date."""
+    from Game import day_calendar
+    return day_calendar.current_day(save, {}).isoformat()
+
+
 def step(save):
     """Nombre d'étapes terminées (0 à 4) ; 4 hors pré-saison (la connaissance acquise reste)."""
     if save.get("phase") != "preseason":
@@ -153,7 +159,7 @@ def view(save):
     if mini:                                                    # le camp se joue semaine par semaine
         camp_steps = camp_steps[:1] + [{"id": f"camp_{i + 1}", "label": f"Training camp — week {i + 1}", "state": "done" if (done >= 1 or i < cw) else "current" if i == cw else "todo"}
                                        for i in range(n_camp)]
-    return {"available": True, "camps_stage": done < 1, "camp": {"week": cw, "weeks": n_camp, "calendar": calendar(save), "shift": int(save.get("season_start_shift", 0) or 0),
+    return {"available": True, "camps_stage": done < 1, "camp": {"week": cw, "weeks": n_camp, "calendar": calendar(save), "today": _today(save), "shift": int(save.get("season_start_shift", 0) or 0),
                                                               "week1": CAL.week1(int(save["year"]), int(save.get("season_start_shift", 0) or 0)).isoformat(), "max_shift": CAL.MAX_SHIFT,
                                                               "wear_effect": wear_effect(save), "can_change": done < 1 and cw == 0},
             "steps": camp_steps + [{"id": k, "label": n, "state": "done" if i < done else "current" if i == done else "todo"} for i, (k, n) in enumerate(STEPS) if i >= 1],

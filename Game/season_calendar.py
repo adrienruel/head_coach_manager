@@ -43,15 +43,25 @@ def camp_weeks(year: int, shift: int = 0) -> int:
     return max(MIN_CAMP_WEEKS, (first_game - camp_open(year)).days // 7)
 
 
+def camp_start(year: int, shift: int, week: int) -> dt.date:
+    """
+    Premier jour de la semaine de camp numéro `week` (0 = la première) ; au-delà de la dernière, le jour du premier match de pré-saison. La première commence à l'ouverture du camp
+    (elle prend les jours en trop), les autres durent sept jours et mènent au premier match. L'écran de la pré-saison et le calendrier d'entraînement lisent tous les deux cette date.
+    """
+    first_game = week1(year, shift) + dt.timedelta(days=PRESEASON_OFFSETS[0])
+    n = camp_weeks(year, shift)
+    if week <= 0:
+        return min(camp_open(year), first_game)
+    return first_game - dt.timedelta(weeks=max(0, n - int(week)))
+
+
 def plan(year: int, shift: int = 0) -> List[Dict]:
     """Semaines du camp à la semaine 1 : [{id, kind, label, start, days}] (start : date de début de la semaine ; days : jours jusqu'à la semaine suivante)."""
     w1 = week1(year, shift)
-    first_game = w1 + dt.timedelta(days=PRESEASON_OFFSETS[0])
-    n = camp_weeks(year, shift)
     out = []
-    for i in range(n):                                                # les semaines de camp finissent la veille du premier match de pré-saison
-        start = first_game - dt.timedelta(weeks=n - i)
-        out.append({"id": f"camp_{i + 1}", "kind": "camp", "label": f"Training camp — week {i + 1}", "start": start.isoformat(), "days": 7})
+    for i in range(camp_weeks(year, shift)):                          # les semaines de camp finissent la veille du premier match de pré-saison
+        start = camp_start(year, shift, i)
+        out.append({"id": f"camp_{i + 1}", "kind": "camp", "label": f"Training camp — week {i + 1}", "start": start.isoformat(), "days": (camp_start(year, shift, i + 1) - start).days})
     for k, off in enumerate(PRESEASON_OFFSETS, start=1):
         out.append({"id": f"pre_{k}", "kind": "preseason", "label": f"Preseason game {k}", "start": (w1 + dt.timedelta(days=off)).isoformat(),
                     "days": (PRESEASON_OFFSETS[k] - off) if k < len(PRESEASON_OFFSETS) else -off})

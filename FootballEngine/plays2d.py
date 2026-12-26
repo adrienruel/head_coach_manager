@@ -34,7 +34,7 @@ from FootballEngine import resolve as R
 from FootballEngine import show_blitz as SHOW
 from FootballEngine.playbook import (BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST, FORMATIONS, Blitz, Coverage, PassConcept, RunPlay,
                                      defense_tag_points, formation_cover_points, offense_tag_points, run_bonus)
-from FootballEngine.sim2d import CONTACT, DT, SCALE_TRACE, Body, Recorder, closest_approach, intercept_point, logistic
+from FootballEngine.sim2d import BACK_LINE, CONTACT, DT, SCALE_TRACE, Body, Recorder, closest_approach, intercept_point, logistic
 
 RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left",
                           "counter_right", "qb_sneak", "power_left", "power_right", "toss_left", "toss_right", "read_option_left",
@@ -61,6 +61,7 @@ def supports(kind: str, play: str) -> bool:
     return play in (RUN_PLAYS_2D if kind == "run" else PASS_CONCEPTS_2D)
 
 
+DEEPEST = 108.0                             # un défenseur ne s'aligne pas et ne recule pas derrière la ligne de fond
 SCREEN_ROUTES = ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")
 RB_OUTLETS = ("checkdown", "flat", "angle")
 
@@ -378,7 +379,7 @@ class World:
         self.rng, self.los, self.ball_y = rng, los, ball_y
         self.protect = False                    # le back et le TE restent bloquer : moins de receveurs, donc des défenseurs libres pour aider
         self.off = [Body(s.player, "O", s.label, s.group, s.x, s.y, s.side) for s in off_slots]
-        self.dfn = [Body(s.player, "D", s.label, s.group, s.x, s.y, s.side) for s in def_slots]
+        self.dfn = [Body(s.player, "D", s.label, s.group, min(s.x, DEEPEST), s.y, s.side) for s in def_slots]
         for b in self.dfn:
             b.job = jobs.get(id(b.p))
         self.bodies = self.off + self.dfn
@@ -708,6 +709,8 @@ def _carry(w: World, c: Body, ctx: float, flags: List[str], max_t: float, slide_
     """Le porteur court jusqu'au plaquage, à la sortie du terrain ou à l'en-but ; tous les défenseurs libres le poursuivent."""
     side_pref = 1.0 if w.rng.random() < 0.5 else -1.0
     start_x = c.x
+    for b in w.bodies:
+        b.inside = False
     for o in w.off:
         if o is not c and o.state in ("route", "ball"):
             o.state = "block"
@@ -1250,6 +1253,7 @@ def _fit_step(w: World, d: Body, c: Body, t: float, los: float) -> bool:
 
 
 def _run_defender(w: World, d: Body, c: Body, t: float, los: float, aim_y: float, has_ball: bool):
+    d.inside = True
     if d.state == "down":
         d.hold(0.3)
         return
@@ -1988,6 +1992,7 @@ def _option_read(w: World, b: Body):
 
 
 def _route_step(b: Body, t: float):
+    b.inside = True                                          # un receveur ne sort pas du terrain en courant sa route
     if t < b.info.get("release", 0.0):
         if b.info.get("check"):
             b.steer(b.x0 + 0.3, b.y0, factor=0.3)
@@ -2018,7 +2023,15 @@ def _route_step(b: Body, t: float):
         sp = b.speed
         ux, uy = (b.vx / sp, b.vy / sp) if sp > 0.3 else (1.0, 0.0)
         ty = b.y + uy * 3.0
-        if ty < 1.5 or ty > G.FIELD_W - 1.5:                 # le long de la ligne de touche
+        wall = ty < 1.5 or ty > G.FIELD_W - 1.5
+        if b.x > BACK_LINE - 3.0:                            # au fond de l'en-but : il glisse le long de la ligne de fond, puis revient vers l'intérieur s'il est aussi contre la touche
+            turn = b.info.get("back_line")
+            if turn is None:
+                turn = b.info["back_line"] = (1.0 if uy > 0 else -1.0) if abs(uy) > 0.35 and not wall else 1.0 if b.y < G.MID else -1.0
+            ux, uy = (-0.3 if b.x > BACK_LINE - 0.8 else 0.1), turn
+            if wall:
+                uy = b.info["back_line"] = 1.0 if b.y < G.MID else -1.0
+        elif wall:                                           # le long de la ligne de touche
             uy = 0.0
             ux = 1.0
         b.steer(b.x + ux * 3.0, G.clamp(b.y + uy * 3.0, 1.0, G.FIELD_W - 1.0), factor=carry_speed_factor(b.vmax), arrive=False)
@@ -2158,6 +2171,7 @@ def _double_team_target(w: World, d: Body, max_dist: float = 40.0) -> Optional[B
 
 def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     job = d.job
+    d.inside = True
     if d.state == "down":
         d.hold(0.3)
         return
@@ -2209,7 +2223,7 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     if job.read:
         _read_two(w, d, t, los)
         return
-    lx, ly = job.x, job.y
+    lx, ly = min(job.x, DEEPEST), job.y
     if t < d.info.get("zreact", 0.3) + 0.4:
         d.steer(lx, ly, factor=0.85)
         return
@@ -2271,7 +2285,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
-    r.state = "ball"
+    r.state, r.inside = "ball", False
     passed = [d for d in w.dfn if d.job is not None and d.job.kind == "rush"] if r.info.get("route") in SCREEN_ROUTES else None      # rushers laissés passer
     react_extra = T2.CTX_LAG * cx
     for d in w.dfn:

@@ -143,5 +143,42 @@ class Scrambles(unittest.TestCase):
             self.assertGreater(sacks, 0, engine)
 
 
+class InsideTheField(unittest.TestCase):
+    def test_routes_and_coverage_stay_on_the_field_near_the_goal_line(self):
+        from FootballEngine import geometry as G, plays2d as P
+        from FootballEngine.playbook import BLITZES, COVERAGES, PASS_CONCEPTS
+        off_t, def_t = roster.load_team(A), roster.load_team(B)
+        from FootballEngine import resolve as R
+        from FootballEngine.playbook import DEF_PERSONNEL, OFF_PERSONNEL
+        for name in ("verticals", "post", "corner", "wheel", "pa_leak", "smash"):
+            for to_goal in (4, 12, 50):
+                for seed in range(6):
+                    off, dfn = R.build_off_unit(off_t, OFF_PERSONNEL["11"]), R.build_def_unit(def_t, DEF_PERSONNEL["nickel"])
+                    t = P.pass_2d(off, dfn, PASS_CONCEPTS[name], COVERAGES["cover_3"], BLITZES["none"], None, (None, None), 70, 70, random.Random(seed), to_goal, ball_y=G.MID + 3).trace
+                    thrown = next((m["t"] for m in t["marks"] if m["type"] in ("throw", "sack", "scramble", "throwaway")), 0)
+                    for f in t["frames"][:int(thrown / t["dt"])]:
+                        for i, p in enumerate(t["players"]):
+                            x, y = f[2 * i] / t["scale"], f[2 * i + 1] / t["scale"]
+                            self.assertTrue(x < 111.0 and -1.0 < y < G.FIELD_W + 1.0, (name, to_goal, seed, p["group"], x, y))
+
+
+class FlagsOnTime(unittest.TestCase):
+    def test_a_foul_shown_during_the_play_is_not_played_a_second_time(self):
+        seen = 0
+        for seed in range(10):
+            events = simulate_game(roster.load_team(A), roster.load_team(B), seed=seed, engine="2d").events
+            for before, e in zip(events, events[1:]):
+                if "tacked_on" not in e.flags:
+                    continue
+                seen += 1
+                self.assertIsNone(e.trace)
+                marks = before.trace["marks"]
+                flag, hit = next(m for m in marks if m["type"] == "flag"), next((m for m in marks if m["type"] == "contact"), None)
+                foul = next(m for m in marks if m["type"] == "foul")
+                if hit and foul["foul"] in ("facemask", "tripping"):
+                    self.assertLess(flag["t"] - hit["t"], 0.35)                    # le mouchoir part au plaquage, pas une fois l'action finie
+        self.assertGreater(seen, 3)
+
+
 if __name__ == "__main__":
     unittest.main()

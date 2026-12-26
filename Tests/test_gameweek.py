@@ -92,6 +92,9 @@ class LiveMatchFlow(unittest.TestCase):
     def test_game_waits_for_the_user_and_rejects_invalid_calls(self):
         lm = self.make()
         self.wait_pending(lm)
+        if lm.pending["kind"] == "kickoff":                       # votre équipe donne le coup d'envoi : il se choisit d'abord
+            lm.decide({"action": "call", "id": lm.pending["id"], "choice": "placement"})
+            self.wait_pending(lm)
         self.assertIn(lm.pending["kind"], ("offense", "defense"))
         kind, pid = lm.pending["kind"], lm.pending["id"]
         with self.assertRaises(ValueError):
@@ -120,7 +123,7 @@ class LiveMatchFlow(unittest.TestCase):
                 lm.decide({"action": "call", "id": p["id"], "choice": "punt"})
             elif p["kind"] == "halftime":
                 lm.decide({"action": "call", "id": p["id"], "choice": "calm"})
-            elif p["kind"] == "punt_call":
+            elif p["kind"] in ("punt_call", "kickoff"):
                 lm.decide({"action": "call", "id": p["id"], "choice": p["options"][1]["id"]})
             else:
                 lm.decide({"action": "call", "id": p["id"], "choice": False})

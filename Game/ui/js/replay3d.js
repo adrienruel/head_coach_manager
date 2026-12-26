@@ -502,7 +502,7 @@ function deadBall(c,dt){
     for(const w of want){let a=dead.ag.find(a=>!a.w&&a.id===w.x.i&&a.team===w.team);
       if(!a){const s=w.team===api.away?-1:1,o=rig(w.x,w.num,kit(w.team),w.num);o.root.position.set(s*(29.5+Math.random()*2),0,clamp(z0+(Math.random()-.5)*14,-96,-4));a={id:w.x.i,g:w.x.g,team:w.team,r:o,k:1,ph:Math.random()*6,sp:0};dead.ag.push(a)}a.w=w}
     dead.show=!!c.show;if(want.length||c.show)for(const a of dead.ag)if(!a.w){const o=a.r.root.position;a.w={out:true,at:[(a.team===api.away?-1:1)*30.5,clamp(o.z,-94,-6),0]}}
-    for(const a of dead.ag){if(!a.w)a.w={at:[a.r.root.position.x,a.r.root.position.z,a.r.root.rotation.y]};const o=a.r.root.position,d=Math.hypot(a.w.at[0]-o.x,a.w.at[1]-o.z);a.set=0;a.v=q&&!a.w.out?clamp(d/Math.max(.5,(c.eta||5)-.4),2,8.6):a.w.out?6:clamp(d/(c.hurry?3.2:4.6),1.5,6.5)}}
+    for(const a of dead.ag){if(!a.w)a.w={at:[a.r.root.position.x,a.r.root.position.z,a.r.root.rotation.y]};const o=a.r.root.position,d=Math.hypot(a.w.at[0]-o.x,a.w.at[1]-o.z);a.set=0;a.v=q&&!a.w.out?clamp(d/Math.max(.5,(c.eta||4)-.4),2.4,9.4):a.w.out?6:clamp(d/(c.hurry?2.8:3.3),1.8,7.6)}}
   losL.visible=true;losL.position.z=z0;fdL.visible=!!(p.dist&&p.down);fdL.position.z=-Math.min(100,p.yard+(p.dist||0));
   let ready=true;const q=dead.q;
   dead.ag=dead.ag.filter(a=>{const r=a.r,o=r.root,g=a.w.at,dx=g[0]-o.position.x,dz=g[1]-o.position.z,d=Math.hypot(dx,dz);a.k=Math.min(1,a.k+dt/1.1);

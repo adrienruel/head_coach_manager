@@ -243,7 +243,7 @@ def current_day(save, games: Optional[Dict[dt.date, Dict]] = None) -> dt.date:
             return w1 + dt.timedelta(days=CAL.PRESEASON_OFFSETS[min(step - 1, len(CAL.PRESEASON_OFFSETS)) - 1] + 1)
         if step == 1:
             return first_pre
-        return min(CAL.camp_open(year) + dt.timedelta(weeks=camp), first_pre)
+        return CAL.camp_start(year, _shift(save), camp)
     if save.get("phase") == "season":
         done = int(save.get("week", 0) or 0)
         if done <= 0:
@@ -389,6 +389,9 @@ def _advance_one(save, games, byes, force: bool = False) -> Dict:
     day = current_day(save, games)
     if day >= bounds(save)[1]:
         raise ValueError("The day by day calendar ends with week 18.")
+    camp = None if force else camp_stop(save, day)
+    if camp:
+        raise ValueError(f"{camp}: finish this week on the Preseason page before moving on.")
     g = None if force else _blocking_game(day, games)
     if g:
         raise ValueError(f"{g['label']}: play the game before moving on.")
@@ -477,6 +480,9 @@ def skip_to(save, target: str, games=None, byes=None):
         raise ValueError("This date is outside the calendar.")
     played, stopped = [], None
     while current_day(save, games) < goal:
+        stopped = camp_stop(save, current_day(save, games))
+        if stopped:
+            break
         g = _blocking_game(current_day(save, games), games)
         if g:
             stopped = g["label"]
@@ -500,7 +506,7 @@ def _locks(save, plan) -> Dict[str, bool]:
 def _day_view(save, day: dt.date, games, byes, today: dt.date, avg_wear) -> Dict:
     plan = plan_for(save, day, games, byes, avg_wear)
     g = games.get(day)
-    return {"locked": _locks(save, plan), "date": _iso(day), "weekday": day.strftime("%a"), "phase": phase_of(save, day), "kind": plan["kind"], "status": "past" if day < today else "today" if day == today else "future",
+    return {"locked": _locks(save, plan), "date": _iso(day), "weekday": day.strftime("%a"), "phase": phase_of(save, day), "camp_week": camp_week_of(save, day), "kind": plan["kind"], "status": "past" if day < today else "today" if day == today else "future",
             "am": plan["am"], "pm": plan["pm"], "eve": plan["eve"], "source": plan["source"], "recommended": plan.get("recommended"),
             "recovery_window": plan["kind"] != DP.KIND_GAME and (_distance(day, games, after=True) or 99) <= DP.POST_GAME_DAYS,
             "game": ({k: g[k] for k in ("type", "label", "week", "opponent", "at_home", "played")} if g else None)}
@@ -535,7 +541,7 @@ def view(save, games=None, byes=None, days: int = 14):
     wear = _avg_wear(save)
     shown = [_day_view(save, today + dt.timedelta(days=i), games, byes, today, wear) for i in range(days) if today + dt.timedelta(days=i) <= last]
     year = int(save["year"])
-    return {"date": _iso(today), "first": _iso(first), "last": _iso(last), "phase": phase_of(save, today), "days": shown,
+    return {"date": _iso(today), "first": _iso(first), "last": _iso(last), "phase": phase_of(save, today), "days": shown, "camp_stop": camp_stop(save, today),
             "key_dates": {"camp_open": _iso(CAL.camp_open(year)), "end_camp": _iso(target_date(save, "end_camp", games)), "cutdown": _iso(cutdown_day(save)),
                           "week1": _iso(CAL.week1(year, _shift(save)))},
             "bye_weeks": byes, "log": [e for e in (save.get("day_log") or []) if e.get("year") == save.get("year")][-14:],
@@ -653,9 +659,25 @@ def week_start(save, week: int) -> dt.date:
 
 
 def camp_target(save, camp_week: int) -> dt.date:
-    """Fin (exclue) de la semaine de camp numéro `camp_week` (0 = la première) : sept jours, jamais au-delà du premier match de pré-saison."""
-    first_pre = CAL.week1(int(save["year"]), _shift(save)) + dt.timedelta(days=CAL.PRESEASON_OFFSETS[0])
-    return min(CAL.camp_open(int(save["year"])) + dt.timedelta(weeks=int(camp_week) + 1), first_pre)
+    """Fin (exclue) de la semaine de camp numéro `camp_week` (0 = la première) : le premier jour de la suivante, ou du premier match de pré-saison."""
+    return CAL.camp_start(int(save["year"]), _shift(save), int(camp_week) + 1)
+
+
+def camp_week_of(save, day: dt.date) -> Optional[int]:
+    """Numéro (1, 2...) de la semaine de camp de ce jour, le même que sur l'écran de la pré-saison ; None hors du camp."""
+    if phase_of(save, day) != PHASE_CAMP:
+        return None
+    year, shift = int(save["year"]), _shift(save)
+    return max([1] + [i + 1 for i in range(CAL.camp_weeks(year, shift)) if CAL.camp_start(year, shift, i) <= day])
+
+
+def camp_stop(save, day: dt.date) -> Optional[str]:
+    """Le calendrier est au bout de la semaine de camp en cours, que la ligue n'a pas encore jouée : son nom (on la joue sur l'écran de la pré-saison avant d'aller plus loin)."""
+    st = save.get("preseason") or {}
+    if save.get("phase") != "preseason" or int(st.get("step", 0) or 0) >= 1 or st.get("year", save.get("year")) != save.get("year"):
+        return None
+    done = int(st.get("camp_week", 0) or 0)
+    return f"Training camp — week {done + 1}" if day >= camp_target(save, done) else None
 
 
 def preseason_target(save, game_number: int) -> dt.date:

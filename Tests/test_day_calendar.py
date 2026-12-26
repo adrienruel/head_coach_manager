@@ -79,7 +79,7 @@ class CalendarDays(Env):
     def test_the_current_day_comes_from_the_progress_of_the_game(self):
         self.assertEqual(DC.current_day(self.save), CAL.camp_open(2026))
         self.save["preseason"]["camp_week"] = 2
-        self.assertEqual(DC.current_day(self.save), CAL.camp_open(2026) + dt.timedelta(weeks=2))
+        self.assertEqual(DC.current_day(self.save), CAL.camp_start(2026, 0, 2))
         self.save.update(phase="season", week=0)
         self.assertEqual(DC.current_day(self.save), CAL.week1(2026, 0))
         self.save["week"] = 3
@@ -161,6 +161,8 @@ class Navigation(Env):
         self.assertNotIn(day.isoformat(), self.save["day_plans"])                    # le plan joué est consommé
 
     def test_skip_to_the_end_of_camp_uses_the_staff_for_every_day(self):
+        self.save["preseason"].update(camp_week=CAL.camp_weeks(2026), step=1)                 # le camp de la ligue est joué
+        self.save["calendar_day"] = {"year": 2026, "date": CAL.camp_open(2026).isoformat()}
         out = DC.skip_to(self.save, "end_camp")
         first_pre = CAL.week1(2026, 0) + dt.timedelta(days=CAL.PRESEASON_OFFSETS[0])
         self.assertEqual(DC.current_day(self.save), first_pre)
@@ -168,7 +170,32 @@ class Navigation(Env):
         self.assertTrue(all(e["source"] == "staff" for e in out["played"]))
         self.assertIsNone(out["stopped_at_game"])
 
+    def test_the_calendar_and_the_camp_move_week_by_week_together(self):
+        """Semaines du camp (écran de la pré-saison) et jours du calendrier : mêmes dates, et le calendrier n'avance pas plus vite que le camp."""
+        for year in range(2025, 2036):
+            for shift in (-2, 0, 2):
+                self.save.update(year=year, season_start_shift=shift)
+                self.save.pop("calendar_day", None)
+                weeks = [w for w in CAL.plan(year, shift) if w["kind"] == "camp"]
+                self.assertEqual(weeks[0]["start"], CAL.camp_open(year).isoformat())
+                for i, w in enumerate(weeks):
+                    self.save["preseason"] = {"step": 0, "camp_week": i}
+                    day = dt.date.fromisoformat(w["start"])
+                    self.assertEqual((DC.current_day(self.save), DC.camp_target(self.save, i)), (day, day + dt.timedelta(days=w["days"])))
+                    self.assertEqual({DC.camp_week_of(self.save, day + dt.timedelta(days=d)) for d in range(w["days"])}, {i + 1})
+                self.assertEqual(DC.camp_target(self.save, len(weeks) - 1), CAL.week1(year, shift) + dt.timedelta(days=CAL.PRESEASON_OFFSETS[0]))
+        self.save.update(year=2026, season_start_shift=0, preseason={"step": 0, "camp_week": 0})
+        out = DC.skip_to(self.save, "week1")
+        self.assertEqual((out["stopped_at_game"], DC.current_day(self.save)), ("Training camp — week 1", CAL.camp_start(2026, 0, 1)))
+        self.assertEqual(DC.view(self.save, days=7)["camp_stop"], "Training camp — week 1")
+        with self.assertRaises(ValueError):
+            DC.next_day(self.save)
+        self.save["preseason"]["camp_week"] = 1                                          # la semaine est jouée : le calendrier repart
+        self.assertIsNone(DC.camp_stop(self.save, DC.current_day(self.save)))
+        self.assertEqual(DC.next_day(self.save)["played"]["date"], CAL.camp_start(2026, 0, 1).isoformat())
+
     def test_skip_to_stops_before_a_game_that_has_not_been_played(self):
+        self.save["preseason"].update(camp_week=CAL.camp_weeks(2026), step=1)
         out = DC.skip_to(self.save, "week1")
         first_pre = CAL.week1(2026, 0) + dt.timedelta(days=CAL.PRESEASON_OFFSETS[0])
         self.assertEqual(DC.current_day(self.save), first_pre)

@@ -39,16 +39,20 @@ def acceleration(p) -> float:
     return clamp(5.6 + 0.06 * (p["speed"] - 60.0) + 0.03 * (agile - 60.0) - 0.015 * (p["size"] - 80.0), 4.5, 11.0)
 
 
+BACK_LINE, EDGE = 109.2, 0.7      # où s'arrête un joueur qui reste dans le terrain : fond de l'en-but, lignes de touche
+
+
 class Body:
     """Un joueur sur le terrain pendant une action."""
     __slots__ = ("p", "team", "label", "group", "x", "y", "vx", "vy", "vmax", "acc", "state", "job", "stun", "pair", "route", "wp",
-                 "settle", "react", "info", "idx", "x0", "y0", "side", "hist", "px", "py")
+                 "settle", "react", "info", "idx", "x0", "y0", "side", "hist", "px", "py", "inside")
 
     def __init__(self, p, team: str, label: str, group: str, x: float, y: float, side: int = 0):
         self.p, self.team, self.label, self.group = p, team, label, group
         self.x, self.y, self.vx, self.vy = x, y, 0.0, 0.0
         self.px, self.py = x, y      # position au pas précédent (contact continu : deux joueurs ne se traversent pas)
         self.x0, self.y0, self.side = x, y, side
+        self.inside = False          # route ou couverture : il freine avant la ligne de touche et la ligne de fond
         self.vmax, self.acc = max_speed(p), acceleration(p)
         self.state = "idle"          # block, engaged, rush, route, cover, zone, pursue, carrier, down, done
         self.job = None              # geometry.Job (défense)
@@ -100,7 +104,21 @@ class Body:
         """Va dans une direction (vitesse voulue en yd/s) plutôt que vers un point."""
         self._accelerate(wx, wy, self.vmax * (0.35 if self.stun > 0 else 1.0), acc_mult)
 
+    def _hold_lines(self, wx, wy, acc_mult):
+        """Vitesse voulue ramenée à ce qui lui permet encore de s'arrêter avant la ligne de fond ou la ligne de touche."""
+        k = 1.2 * self.acc * acc_mult                            # de la marge : il tourne en même temps qu'il freine
+        room = BACK_LINE - self.x
+        if room < 8.0 and wx > 0.0:
+            wx = min(wx, math.sqrt(k * room)) if room > 0.0 else -1.0
+        room = FIELD_W - EDGE - self.y if wy > 0.0 else self.y - EDGE
+        if room < 8.0 and wy:
+            cap = math.sqrt(k * room) if room > 0.0 else -1.0
+            wy = max(wy, -cap) if wy < 0.0 else min(wy, cap)
+        return wx, wy
+
     def _accelerate(self, wx, wy, vmax, acc_mult):
+        if self.inside:
+            wx, wy = self._hold_lines(wx, wy, acc_mult)
         ax, ay = wx - self.vx, wy - self.vy
         a = math.hypot(ax, ay)
         lim = self.acc * acc_mult * DT
