@@ -132,7 +132,7 @@ class Learning(unittest.TestCase):
         self.assertTrue(view["done"])
         self.assertGreater(self.mastery(pid, "slant"), before_base + 3)
         self.assertAlmostEqual(self.mastery(pid, "verticals"), before_other, places=3)
-        self.assertEqual(self.PL.load_base()["Patriots"][:2], ["inside_center", "outside_left"])
+        self.assertEqual(self.PL.load_base()["Patriots"][:2], ["inside_left", "outside_left"])          # inside_center et inside_left sont un seul concept
         with self.assertRaises(ValueError):
             self.PL.run_camp(self.save, ["short"] * 4)                    # déjà fait cette saison
 
@@ -193,7 +193,7 @@ class Learning(unittest.TestCase):
         self.PL.ai_camps(self.save)
         base = self.PL.load_base()
         self.assertEqual(set(base), set(TEAMS))
-        self.assertEqual(base["Patriots"], ["inside_center", "outside_left", "short", "slant"])
+        self.assertEqual(base["Patriots"], ["inside_left", "outside_left", "short", "slant"])          # un concept se retient d'un seul bloc : inside_center devient le concept inside
         self.assertEqual(len(base["Chiefs"]), 10)
         roster.clear_cache()
         p = roster.load_team("Chiefs").best("QB")

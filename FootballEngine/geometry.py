@@ -43,7 +43,7 @@ OL_LABELS = ("LT", "LG", "C", "RG", "RT")
 OL_Y = (4.2, 2.1, 0.0, -2.1, -4.2)            # LT à gauche (y croissants)
 QB_SPOT = {"under_center": -1.0, "shotgun": -5.0, "pistol": -4.0, "split_back": -1.0, "heavy": -1.0, "trips": -5.0, "bunch": -5.0,
            "off_balanced": -1.0, "empty": -5.0, "doubles": -5.0, "ace": -1.0, "offset_i": -1.0, "wing": -1.0, "trey": -4.0,
-           "i_form": -1.0, "weak_i": -1.0, "twins": -1.0}
+           "i_form": -1.0, "weak_i": -1.0, "twins": -1.0, "six_ol": -1.0, "tackle_over": -1.0}
 # backs : (dx, dy) par formation, pour 1 ou 2 backs (le 2e est le fullback / H-back)
 BACKS = {
     "under_center": ((-7.0, 0.0), (-4.5, 0.0)),
@@ -51,6 +51,8 @@ BACKS = {
     "pistol": ((-7.0, 0.0), (-4.2, -2.2)),
     "split_back": ((-6.0, -2.4), (-6.0, 2.4)),         # deux backs côte à côte derrière les guards / tackles
     "heavy": ((-6.0, 0.0), (-3.6, 0.0)),               # fullback collé derrière le QB, running back derrière lui
+    "six_ol": ((-7.0, 0.0), (-4.5, 0.0)),
+    "tackle_over": ((-7.0, 0.0), (-4.5, 0.0)),
     "trips": ((-5.2, -1.8), (-5.2, 1.8)),
     "bunch": ((-5.2, -1.8), (-5.2, 1.8)),
     "off_balanced": ((-7.0, 0.0), (-4.5, 0.0)),
@@ -182,8 +184,9 @@ def _offense_alignment(off, formation: str, los: float, ball_y: float, spots=Non
     formation = formation if formation in QB_SPOT else "shotgun"
     out: List[Slot] = []
     ol_y = OL_Y_FORMATION.get(formation, OL_Y)
-    for i, p in enumerate(off.ol[:5]):
-        out.append(Slot(p, OL_LABELS[i] if i < 5 else f"OL{i}", "OL", los - (0.5 if i == 2 else 0.8), ball_y + ol_y[i], 0))
+    for i, p in enumerate(off.ol[:6]):
+        out.append(Slot(p, OL_LABELS[i] if i < 5 else "OL6", "OL", los - (0.5 if i == 2 else 0.8), ball_y + (ol_y[i] if i < 5 else min(ol_y) - 2.1), 0))     # sixième lineman : à droite du RT, inéligible
+    wide = 2.1 if len(off.ol) > 5 else 0.0                                          # il pousse vers l'extérieur le tight end de son côté
     out.append(Slot(off.qb, "QB", "QB", los + QB_SPOT[formation], ball_y, 0))
     backs = BACKS[formation]
     for i, p in enumerate(off.rbs[:2]):
@@ -192,6 +195,7 @@ def _offense_alignment(off, formation: str, los: float, ball_y: float, spots=Non
     te_spots = TE_FORMATION_SPOTS.get(formation, TE_SPOTS)
     for i, p in enumerate(off.tes[:3]):
         dx, dy, lab = te_spots[i]
+        dy -= wide if dy < 0 else 0.0
         out.append(Slot(p, lab, "TE", los + dx, ball_y + dy, 1 if dy > 0 else -1))
     for p, (dx, dy, lab) in zip(off.wrs, _wr_spots(len(off.wrs), len(off.tes), ball_y, formation)):
         out.append(Slot(p, lab, "WR", los + dx, clamp(ball_y + dy, 2.0, FIELD_W - 2.0), 1 if dy > 0 else -1))

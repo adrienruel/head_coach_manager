@@ -77,7 +77,8 @@ class Tuning:
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.093, 0.0394, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
-    MATCH_YAC = {"short": 1.3, "screen": 0.85}
+    MATCH_YAC = {"short": 1.6, "intermediate": 1.4, "deep": 0.75, "screen": 0.70}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    BEATER_SCALE = 0.85          # les beaters offensifs valent plus en abstrait qu'en 2D (la référence) à points égaux : +2,3 contre +1,7 yard par passe lue (0,65 donnait trop peu : +1,3)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
     COACH_POINTS = 0.42
@@ -245,6 +246,16 @@ def _place(players: List[Player], position: str) -> None:
         p.misfit = roles.misfit(position, i, p.role) if p.position == position else 0.0
 
 
+def _swing_tackle(team: TeamSheet, used: set) -> List[Player]:
+    """Le meilleur tackle encore disponible (rôle OT), à défaut le meilleur lineman restant."""
+    pool = [p for p in rotation.candidates(team, "OL", used) if not p.resting]
+    pick = next((p for p in pool if p.role == "OT"), None) or next(iter(pool), None)
+    if pick is None:
+        return rotation.select(team, "OL", 1, used, ("TE", "DL"))
+    used.add(pick.id)
+    return [pick]
+
+
 def _arrange_backs(team: TeamSheet, rbs: List[Player], n: int, used: set) -> List[Player]:
     """Un seul back : un vrai running back ; deux backs ou plus : le fullback (s'il est frais) en deuxième, le porteur de balle d'abord."""
     if not rbs:
@@ -275,6 +286,8 @@ def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str]
     qb = rotation.select(team, "QB", 1, used, ("RB", "WR", "TE"))            # plus aucun QB valide : un joueur de champ prend le ballon
     ol = rotation.select(team, "OL", 5, used, ("TE", "DL"))
     _place(ol, "OL")
+    if personnel.ol > 5:                                                          # sixième lineman : par défaut le deuxième tackle droit (le tackle de rotation)
+        ol = ol + _swing_tackle(team, used)
     back_key = None
     if kind == "pass" and distance >= 6:
         back_key = lambda p: p.mix(catching=.4, route__running=.3, pass_block_footwork=.3)          # noqa: E731
@@ -292,7 +305,9 @@ def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str]
         if wr is not None:
             used.add(wr.id)
             rbs = [wr]
-    tes = rotation.select(team, "TE", personnel.te, used, ("OL", "WR"))
+    tes = rotation.select(team, "TE", personnel.te - personnel.tackle, used, ("OL", "WR"))
+    if personnel.tackle:                                                          # le tackle éligible : le meilleur OL qui reste (il ne court presque jamais de route, mais peut recevoir)
+        tes = tes + _swing_tackle(team, used)
     wrs = rotation.select(team, "WR", personnel.wr, used, ("TE", "RB"))
     if not qb:                                                                    # équipe décimée : le meilleur joueur blessé reste en jeu
         qb = [next(iter(team.players.get("QB") or team.players.get("WR") or team.players[next(iter(team.players))]))]
@@ -771,7 +786,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             d = _zone_defender(dfn, t, off, depth)
             dskill = (0.5 * (coverage_value(d, d.mix(zone_coverage=.55, awareness=.2, speed=.25)) if d else 60.0)
                       + 0.5 * _avg(coverage_value(p, p.mix(zone_coverage=.55, awareness=.2, speed=.25)) for p in unit))
-        o = (Tuning.REC_SCALE * RECEIVER_WEIGHT * (_receiver_skill(t, depth) - COVERAGE_REF) - Tuning.COV_SCALE * (dskill - COVERAGE_REF) - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov)
+        o = (Tuning.REC_SCALE * RECEIVER_WEIGHT * (_receiver_skill(t, depth) - COVERAGE_REF) - Tuning.COV_SCALE * (dskill - COVERAGE_REF) - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + Tuning.BEATER_SCALE * offense_tag_points(off_tag, cov)
              + formation_cover_points(formation, cov)
              - defense_tag_points(def_tags, "pass", depth, "play_action" if concept.play_action else ("screen" if concept.id == "screen" else None))
              + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)

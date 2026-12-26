@@ -817,7 +817,7 @@ def _coverage_options(team=None):
 
 def options(team=None):
     """Vocabulaire proposé par l'interface (identifiants et libellés)."""
-    return {"personnel": [{"id": k, "label": f"{k} · {p.rb} RB, {p.te} TE, {p.wr} WR"} for k, p in OFF_PERSONNEL.items()],
+    return {"personnel": [{"id": k, "label": f"{k} · {p.rb} RB, {p.te} TE, {p.wr} WR" + (" · 6 OL" if p.ol > 5 else " · tackle-eligible" if p.tackle else "")} for k, p in OFF_PERSONNEL.items()],
             "categories": [{"id": k, "label": n} for k, n in concepts.GRAND_TYPES],           # grands types : l'interface n'affiche qu'une catégorie à la fois
             "run": [{"id": k, "label": v.name, "category": concepts.grand_type(k), "concept": concepts.PLAY_CONCEPT.get(k, ""), "concept_label": _concept_label(k)} for k, v in RUN_PLAYS.items()],
             "pass": [{"id": k, "label": v.name, "depth": v.depth, "beats": _beats(v), "category": concepts.grand_type(k), "concept": concepts.PLAY_CONCEPT.get(k, ""), "concept_label": _concept_label(k)} for k, v in PASS_CONCEPTS.items()],

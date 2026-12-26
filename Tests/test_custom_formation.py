@@ -61,7 +61,7 @@ class BuiltInFormations(unittest.TestCase):
         problems = []
         for key, f in PB.FORMATIONS.items():
             for code, p in PB.OFF_PERSONNEL.items():
-                if not any(PB.formation_allowed(key, code, k) for k in ("run", "pass")):
+                if code not in PB.STANDARD_PERSONNEL or not any(PB.formation_allowed(key, code, k) for k in ("run", "pass")):
                     continue
                 unit = SimpleNamespace(ol=mk(5), qb=SimpleNamespace(), rbs=mk(p.rb), tes=mk(p.te), wrs=mk(p.wr))
                 slots = G.offense_alignment(unit, key, 30.0, G.MID)

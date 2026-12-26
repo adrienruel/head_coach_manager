@@ -646,7 +646,7 @@ class Game(gameclock.RealClock):
             pcall = ai_mod.OffCall(call.personnel, "pass", RUN_PLAYS[call.play].rpo, None, formation, strength=call.strength)
             self._pass(ev, off, dfn, PASS_CONCEPTS[pcall.play], cov, blitz, pcall, dcall, off_t, def_t, bonus)
         elif call.kind == "run":
-            self._run(ev, off, dfn, own_concept or RUN_PLAYS[call.play], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
+            self._run(ev, off, dfn, own_concept or RUN_PLAYS[self._exec_id(call)], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
         else:
             self._pass(ev, off, dfn, own_concept or PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
         if rpo:
@@ -1372,24 +1372,31 @@ class Game(gameclock.RealClock):
         return (SIT.points(off_t, "offense", sit, off.everyone(), off_t.oc.play_calling),
                 SIT.points(def_t, "defense", sit, dfn.everyone(), def_t.dc.gameplanning))
 
+    @staticmethod
+    def _exec_id(call) -> str:
+        """Le jeu se nomme par rapport au côté fort de la formation (strong = « _left », weak = « _right »). Côté fort à droite : le jeu s'exécute de l'autre côté du terrain."""
+        p = call.play
+        if call.kind == "run" and call.strength == "right" and not call.custom and p in RUN_PLAYS and p.endswith(("_left", "_right")):
+            q = p[:-5] + "_right" if p.endswith("_left") else p[:-6] + "_left"
+            return q if q in RUN_PLAYS else p
+        return p
+
     def _strength_for(self, call, off, dfn) -> Optional[str]:
         """
         Côté fort que choisit le staff : « left » / « right », ou None (milieu du terrain, rien ne le désigne).
         Passe : le côté ouvert (le plus large du terrain) : plus de place pour les routes, les receveurs en surnombre y sont.
-        Course : le côté du jeu (plus de blockers là où il va), sauf un counter, un reverse ou un jeu truqué qui part à l'opposé ; un jeu au centre va du côté où la ligne a le meilleur duel.
+        Course : les jeux se nomment par rapport au côté fort ; le staff choisit où il veut courir (meilleur duel de ligne, sinon côté ouvert) : le côté fort est de ce côté pour un jeu strong, de l'autre pour un jeu weak.
         Les duels : chaque côté, tackle et guard contre la moitié de ligne défensive en face (la ligne ne change pas de côté : c'est l'attaque qui s'adapte).
         """
         wide = "right" if self.ball_y > GEO.MID + 1.0 else "left" if self.ball_y < GEO.MID - 1.0 else None
         play = RUN_PLAYS.get(call.play) if call.kind == "run" else None
         if play is None:
             return wide
-        if play.side in ("left", "right"):
-            away = play.style == "counter" or "counter" in play.id or play.trick or play.id.startswith("reverse")
-            return ("left" if play.side == "right" else "right") if away else play.side
         edge = self._side_duels(off, dfn, play)
-        if abs(edge["left"] - edge["right"]) >= 1.0:
-            return max(edge, key=edge.get)
-        return wide
+        target = max(edge, key=edge.get) if abs(edge["left"] - edge["right"]) >= 1.0 else wide or "left"        # où le staff veut courir : le côté du meilleur duel de ligne, sinon le côté ouvert
+        if play.side in ("left", "right") and play.id.endswith("_right"):
+            return "left" if target == "right" else "right"                 # un jeu côté faible va vers `target` : le côté fort est de l'autre côté
+        return target
 
     @staticmethod
     def _side_duels(off, dfn, play) -> Dict[str, float]:

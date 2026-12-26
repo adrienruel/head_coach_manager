@@ -10,7 +10,7 @@ from FootballEngine.motions import MOTIONS
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB, protections as PROT
 from FootballEngine import custom_run as RUN
 from FootballEngine import team_settings as TS
-from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, formation_allowed
+from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, STANDARD_PERSONNEL, formation_allowed
 
 RESULT: Dict = {}          # dernier test : {"team", "design", "base", "custom", "alert"}
 
@@ -25,11 +25,11 @@ def presets(personnel: str):
 
 
 def view(save, personnel: str = "11", formation: str = "shotgun"):
-    personnel = personnel if personnel in OFF_PERSONNEL else "11"
+    personnel = personnel if personnel in STANDARD_PERSONNEL else "11"
     ids = [p["id"] for p in presets(personnel)]
     formation = formation if formation in ids else ids[0]
     spots = [[s.label, s.group, s.dx, s.dy] for s in CP.from_formation(formation, personnel)]
-    return {"personnel": [{"id": k, "label": k} for k in OFF_PERSONNEL], "formations": presets(personnel), "formation": formation,
+    return {"personnel": [{"id": k, "label": k} for k in STANDARD_PERSONNEL], "formations": presets(personnel), "formation": formation,
             "start": {"personnel": personnel, "snap": FORMATIONS[formation]["snap"], "spots": spots},
             "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()],
             "motions": [{"id": m.id, "label": m.name, "kinds": list(m.kinds), "text": m.text} for m in MOTIONS.values()],

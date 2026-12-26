@@ -11,7 +11,7 @@ from typing import Dict, List, Optional
 from FootballEngine.motions import MOTIONS
 from FootballEngine import (concepts as C, custom_concept as CC, custom_coverage as CCV, custom_formation as CF, custom_front as CFR,
                             custom_play as CP, custom_pressure as CPR, custom_run as RUN, geometry as G, play_lab as LAB, team_settings as TS)
-from FootballEngine.playbook import DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, formation_allowed
+from FootballEngine.playbook import DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, STANDARD_PERSONNEL, formation_allowed
 
 FORMAT = "hcm-playbook"
 CONTEXT_FILE = "head_coach_manager_context.md"
@@ -47,10 +47,10 @@ def context(save: Optional[dict] = None) -> str:
     plays = LAB.supported()
     passes = "\n".join(f"- `{p}`: {label(p)} ({C.CONCEPTS[C.PLAY_CONCEPT[p]].label})" for p in plays if p in PASS_CONCEPTS)
     runs = "\n".join(f"- `{p}`: {label(p)} ({C.CONCEPTS[C.PLAY_CONCEPT[p]].label})" for p in plays if p in RUN_PLAYS and not RUN_PLAYS[p].rpo)
-    off = "\n".join(f"- `{k}`: {p.rb} RB, {p.te} TE, {p.wr} WR; labels {', '.join(f'{lab} ({g})' for lab, g in CP.labels(k).items())}" for k, p in OFF_PERSONNEL.items())
+    off = "\n".join(f"- `{k}`: {p.rb} RB, {p.te} TE, {p.wr} WR; labels {', '.join(f'{lab} ({g})' for lab, g in CP.labels(k).items())}" for k, p in OFF_PERSONNEL.items() if k in STANDARD_PERSONNEL)
     deff = "\n".join(f"- `{k}`: {p.dl} DL, {p.lb} LB, {p.cb} CB, {p.s} S" for k, p in DEF_PERSONNEL.items())
     forms = "\n".join(f"- `{k}` ({f.get('set_label') or f.get('label') or k}, {f['snap']}): personnel "
-                      + ", ".join(p for p in OFF_PERSONNEL if formation_allowed(k, p, 'pass') or formation_allowed(k, p, 'run')) for k, f in FORMATIONS.items())
+                      + ", ".join(p for p in STANDARD_PERSONNEL if formation_allowed(k, p, 'pass') or formation_allowed(k, p, 'run')) for k, f in FORMATIONS.items())
     motions = "\n".join(f"  - `{m.id}` ({', '.join(m.kinds)}): {m.text}" for m in MOTIONS.values())
     limits = ", ".join(f"{n} {section}" for section, (_f, _l, n) in SECTIONS.items())
     return f"""# Head Coach Manager: convert my playbook
@@ -181,7 +181,7 @@ def _play(d: dict, formations: dict, concepts: dict):
         base = formations[ref]
     elif ref in FORMATIONS:
         personnel = str(d.get("personnel") or "11")
-        if personnel not in OFF_PERSONNEL:
+        if personnel not in STANDARD_PERSONNEL:
             raise ValueError(f"unknown personnel {personnel}")
         base = _formation_dict(ref, ref, personnel)
     else:

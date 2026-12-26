@@ -348,6 +348,10 @@ for _pid in ("counter_left", "counter_right"):
 for _pid in ("draw", "qb_sneak", "short", "intermediate", "deep", "slant", "mesh", "curl", "dig", "post", "verticals", "screen", "hitch", "out", "flood", "corner",
              "pa_post", "pa_boot"):
     PLAY_FORMATIONS.setdefault(_pid, _BASE_TABLES[_pid if _pid in _BASE_TABLES else "short"])
+# six linemen : les jeux physiques de courte distance s'alignent aussi en six OL ou tackle over (seulement avec ce personnel, voir playbook.formation_allowed)
+for _pid, _tab in list(PLAY_FORMATIONS.items()):
+    if _pid.rsplit("_", 1)[0] in ("power", "iso", "dive", "trap", "wham", "duo", "gt_counter", "counter_lead", "inside", "pa_leak", "waggle") or _pid in ("inside_center", "qb_sneak", "dive", "pa_leak", "waggle"):
+        PLAY_FORMATIONS[_pid] = {**_tab, "six_ol": 2.0, "tackle_over": 1.5}
 
 
 # Power Run (décembre 2026)

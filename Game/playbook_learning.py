@@ -76,6 +76,22 @@ def start_over():
         os.remove(STAFF_PATH)
 
 
+def concepts_of(plays):
+    """Les jeux regroupés par concept (une clé par concept, l'ordre est gardé)."""
+    return list(dict.fromkeys(knowledge.concept_key(p) for p in plays))
+
+
+def concept_label(play):
+    """Nom du concept : celui du jeu de côté fort, sans le côté (« Wham », « Iso (fullback) »)."""
+    import re
+    play = knowledge.concept_key(play)
+    name = play_label(play)
+    if play not in knowledge._CONCEPT.values():
+        return name
+    name = re.sub(r"\s+(strong|weak|left|right|center)\b", "", name, flags=re.I)
+    return re.sub(r"^(strong|weak)\s+", "", name, flags=re.I).capitalize() if re.match(r"(?i)(strong|weak)\s", name) else name
+
+
 def play_label(play):
     if play.startswith("custom:"):
         from FootballEngine import custom_concept
@@ -99,7 +115,7 @@ def load_base():
     if not os.path.exists(BASE_PATH):
         return {}
     df = pd.read_csv(BASE_PATH)
-    return {t: list(g["play"]) for t, g in df.groupby("team", sort=False)}
+    return {t: list(dict.fromkeys(knowledge.concept_key(p) for p in g["play"])) for t, g in df.groupby("team", sort=False)}
 
 
 def _write_base(base):
@@ -355,12 +371,14 @@ class Book:
         return knowledge.unworked(*self._career[pid], self._pos.get(pid, ""), key, str(pid))
 
     def get(self, pid, play):
+        play = knowledge.concept_key(play)
         v = self.m.get((pid, play))
         return self.default(pid, play) if v is None else v
 
     def learn(self, pid, play, rate, skill_mult=1.0, skills=None):
         """`skill_mult` : rapport entre l'apprentissage des assignations et celui du jeu (staff : coordinateur + coach de poste, voir _skill_mult)."""
         rate = max(0.0, min(0.6, rate * self.tutored.get(pid, 1.0)))                    # rookies d'un head coach pédagogue (Game/special_skills.py)
+        play = knowledge.concept_key(play)
         levels, k = self.m, (pid, play)
         m = levels.get(k)
         if m is None:
@@ -394,6 +412,7 @@ class Book:
 
     def effective(self, pid, play):
         """Maîtrise d'un jeu telle que le moteur la lit (knowledge.mastery_of) : assignations partagées + maîtrise propre."""
+        play = knowledge.concept_key(play)
         own = self.get(pid, play)
         pos = self._pos.get(pid, "")
         skills = assignments.skills_for(pos, play)
@@ -448,7 +467,13 @@ def ai_base_offense(team, n=10):
     n_runs = max(3, min(5, round(n * (1.0 - run_pass / 100.0) * 0.7 + 1)))
     classic = ["inside_center", "outside_right", "inside_left", "outside_left", "inside_right", "draw", "counter_left", "counter_right"]
     run_pool = [p for p in RUN_PLAYS if p not in ("qb_sneak", "inside_center") and taste("runs", p) >= 0.7]       # le sneak est un jeu de situation
-    runs = ["inside_center"] + sorted(run_pool, key=lambda p: (-round(taste("runs", p), 2), classic.index(p) if p in classic else 99, p))[:n_runs - 1]
+    ranked = sorted(run_pool, key=lambda p: (-round(taste("runs", p), 2), classic.index(p) if p in classic else 99, p))
+    runs = ["inside_left"]                                                          # un concept s'apprend des deux côtés : on n'en compte qu'un seul
+    for p in ranked:
+        if len(runs) >= n_runs:
+            break
+        if knowledge.concept_key(p) not in runs:
+            runs.append(knowledge.concept_key(p))
     depth_val = {"short": 0.0, "intermediate": 0.5, "deep": 1.0}
     passes = sorted((c for c in PASS_CONCEPTS.values() if c.id != "screen" and taste("concepts", c.id) >= 0.7),
                     key=lambda c: (round(abs(depth_val[c.depth] - depth_pref) - 0.3 * math.log(taste("concepts", c.id)), 2), c.id))
@@ -465,7 +490,7 @@ def camp_view(save):
     mine = players[players["team"] == team]
     book = Book(players)
     base = load_base().get(team) or ai_base_offense(team)
-    plays = st.get("plays") or base
+    plays = concepts_of(st.get("plays") or base)
     roster_view = mine.sort_values(["position", "grade"], ascending=[True, False])
     from FootballEngine import concepts as CPT
     from FootballEngine import roster
@@ -478,10 +503,10 @@ def camp_view(save):
     rookies = rookies_of(team_all) if minicamp is None else set()
     return {"available": save.get("phase") == "preseason", "done": bool(st.get("done")), "minicamp": minicamp,
             "rookies_waiting": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning)} for r in team_all.itertuples() if r.player_id in rookies], "min": CAMP_MIN, "max": CAMP_MAX,
-            "selected": plays, "players_selected": st.get("players") or list(mine["player_id"]), "result": st.get("result"),
+            "selected": plays, "concepts": True, "players_selected": st.get("players") or list(mine["player_id"]), "result": st.get("result"),
             "categories": [{"id": k, "label": n} for k, n in CPT.GRAND_TYPES], "recommended": ai_base_offense(team), "scheme": oc.scheme if oc else "",
-            "plays": [{"id": p, "label": play_label(p), "kind": "run" if p in RUN_PLAYS else "pass", "category": CPT.grand_type(p), "in_playbook": p in in_book,
-                       "mastery": round(sum(book.effective(pid, p) for pid in mine["player_id"]) / max(1, len(mine)), 1)} for p in OFF_PLAYS],
+            "plays": [{"id": p, "label": concept_label(p), "kind": "run" if p in RUN_PLAYS else "pass", "category": CPT.grand_type(p), "in_playbook": any(knowledge.concept_key(q) == p for q in in_book),
+                       "mastery": round(sum(book.effective(pid, p) for pid in mine["player_id"]) / max(1, len(mine)), 1)} for p in OFF_PLAYS if knowledge.concept_key(p) == p],
             "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning),
                          "mastery": round(sum(book.effective(r.player_id, p) for p in plays) / len(plays), 1)} for r in roster_view.itertuples()]}
 
@@ -572,9 +597,9 @@ def run_camp(save, plays=None, player_ids=None):
     if st.get("year") == save["year"] and st.get("done"):
         raise ValueError("This season's training camp is already done.")
     team = save["team"]
-    plays = list(dict.fromkeys(plays or ai_base_offense(team)))
+    plays = concepts_of(plays or ai_base_offense(team))
     if not CAMP_MIN <= len(plays) <= CAMP_MAX:
-        raise ValueError(f"Choose between {CAMP_MIN} and {CAMP_MAX} plays for the base offense.")
+        raise ValueError(f"Choose between {CAMP_MIN} and {CAMP_MAX} concepts for the base offense.")
     unknown = [p for p in plays if p not in RUN_PLAYS and p not in PASS_CONCEPTS]
     if unknown:
         raise ValueError(f"Unknown play: {unknown[0]}")
@@ -594,7 +619,7 @@ def run_camp(save, plays=None, player_ids=None):
     base = load_base()
     base[team] = plays
     _write_base(base)
-    result = [{"play": p, "label": play_label(p), "before": round(before[p], 1), "after": round(after[p], 1)} for p in plays]
+    result = [{"play": p, "label": concept_label(p), "before": round(before[p], 1), "after": round(after[p], 1)} for p in plays]
     save["training_camp"] = {"year": save["year"], "plays": plays, "players": pids, "done": True, "result": result}
     write_save(save)
     return camp_view(save)

@@ -379,6 +379,7 @@ def new_game(team, progress, preset=None, mode=None, start=None, character=None,
         save["career_mode"] = oc_career.new_state(built["coach"]["name"], team, year, built["side"])
         if offers:
             save["career_mode"]["offers"] = offers
+            save["career_mode"]["start_choice"] = True                                # l'écran Carrière s'ouvre sur ces offres : le joueur choisit son club (le premier n'est qu'un point de départ)
     _apply_version(save, setup)
     write_save(save)
     if start == "initial":                                       # départ « Draft initiale » : effectifs vides, 53 tours sans échanges

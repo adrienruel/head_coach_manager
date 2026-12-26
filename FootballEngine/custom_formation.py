@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Sequence
 
 from FootballEngine import geometry as G
-from FootballEngine.playbook import OFF_PERSONNEL, SNAPS
+from FootballEngine.playbook import OFF_PERSONNEL, SNAPS, STANDARD_PERSONNEL
 
 LINE_FRONT, LINE_BACK = -0.2, -1.0     # sur la ligne : LINE_BACK <= dx <= LINE_FRONT
 BACKFIELD_FRONT = -1.2                 # en retrait : dx <= BACKFIELD_FRONT (entre les deux : ambigu, refusé)
@@ -51,7 +51,7 @@ def validate(spots: Sequence[Spot], personnel: str, snap: str) -> Report:
     """Rapport complet ; les listes d'éligibilité ne sont remplies que pour une formation légale."""
     report = Report()
     err = report.errors
-    if personnel not in OFF_PERSONNEL:
+    if personnel not in STANDARD_PERSONNEL:                         # les formations du joueur s'alignent à cinq linemen
         err.append(f"unknown personnel: {personnel}")
     if snap not in SNAPS:
         err.append(f"unknown snap: {snap}")

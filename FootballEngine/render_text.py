@@ -29,7 +29,7 @@ FRONT_NAMES = {"base": "", "over": "over", "under": "under", "wide_9": "wide 9",
                "goal_line": "goal line", "stack_33": "3-3 stack", "mug": "mug", "amoeba": "amoeba", "eagle": "eagle"}
 COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 3", "cover_4": "Cover 4", "man": "Man", "cover_6": "Cover 6", "two_man": "2-Man"}
 FORMATION_NAMES = {"under_center": "singleback under center", "shotgun": "singleback shotgun", "pistol": "singleback pistol", "i_form": "I-formation",
-                   "weak_i": "weak I", "twins": "twins", "split_back": "pro set", "heavy": "heavy", "trips": "trips",
+                   "weak_i": "weak I", "twins": "twins", "split_back": "pro set", "heavy": "heavy", "six_ol": "six OL", "tackle_over": "tackle over", "trips": "trips",
                    "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "strong I",
                    "wing": "wing", "trey": "trey"}
 BLITZ_NAMES = {"none": "", "lb": " + blitz LB", "db": " + blitz DB", "zone": " + zone blitz", "all_out": " + all-out blitz", "dog": " + linebacker dog", "double_a": " + double A-gap blitz",

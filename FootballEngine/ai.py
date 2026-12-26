@@ -11,7 +11,7 @@ from typing import Dict, Optional, Tuple
 from FootballEngine import gameplan as GP
 from FootballEngine import schemes as SCH
 from FootballEngine import show_blitz as SHOW
-from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEPTHS, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
+from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEPTHS, DEF_PERSONNEL, FORMATIONS, HEAVY_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
 from FootballEngine.resolve import clip
 from FootballEngine.roster import Coach
 
@@ -333,7 +333,9 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
     return clip(p, 0.08, 0.95)
 
 
-OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07}
+OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07, "12j": .012, "21j": .008, "22j": .006, "12t": .012, "22t": .006}      # six linemen : rare hors du jeu court
+WEAK_SIDE_SHARE = 0.6        # les jeux se nomment par rapport au côté fort de la formation (strong = « _left », weak = « _right ») : environ 62 % des courses vont du côté fort
+HEAVY_SHORT = {"12j": .06, "21j": .05, "22j": .06, "12t": .07, "22t": .05}                  # à 2 yards ou moins, les équipes qui aiment le jeu physique sortent le sixième lineman
 OFF_PERSONNEL_PASS = {"11": .58, "10": .17, "12": .12, "20": .03, "21": .06, "22": .01, "13": .01}
 SPAM_FROM, SPAM_MIN_PLAYS = 0.50, 8      # un détail de jeu (profondeur, côté) au-delà de 50 % des jeux vus, après 8 jeux : la défense mise dessus avec ses tags
 DEPTH_NORMAL = {"short": 0.525, "intermediate": 0.355, "deep": 0.12}     # répartition des passes d'une attaque ordinaire (mesurée sur trois ligues simulées)
@@ -517,10 +519,10 @@ class OffenseAI:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
         if kind == "pass":
             base = {"under_center": 0.15, "shotgun": 0.72, "pistol": 0.13, "split_back": 0.05, "heavy": 0.03, "trips": 0.10, "bunch": 0.04,
-                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09, "i_form": 0.04, "weak_i": 0.02, "twins": 0.07}
+                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09, "i_form": 0.04, "weak_i": 0.02, "twins": 0.07, "six_ol": 0.5, "tackle_over": 0.5}
         else:
             base = {"under_center": 0.42, "shotgun": 0.36, "pistol": 0.22, "split_back": 0.10, "heavy": 0.06,
-                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08, "i_form": 0.10, "weak_i": 0.05, "twins": 0.06}
+                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08, "i_form": 0.10, "weak_i": 0.05, "twins": 0.06, "six_ol": 0.5, "tackle_over": 0.5}
         if kind == "run" and s.distance <= 2:
             base["under_center"] += 0.35
             base["heavy"] += 0.15
@@ -564,15 +566,18 @@ class OffenseAI:
         kind = "pass" if rng.random() < p_pass else "run"
         table = dict(OFF_PERSONNEL_PASS if kind == "pass" else OFF_PERSONNEL_RUN)
         if kind == "run" and s.distance <= 2:
-            table.update({"22": .22, "13": .10, "21": .26, "12": .26, "11": .12, "10": 0.0, "20": 0.02})
+            table.update({"22": .22, "13": .10, "21": .26, "12": .26, "11": .12, "10": 0.0, "20": 0.02, **HEAVY_SHORT})
         mode = s.mode()
         if kind == "run" and mode == "milk":
-            table.update({"11": .24, "12": .27, "21": .27, "22": .12, "13": .05, "10": 0.0, "20": 0.01})
+            table.update({"11": .24, "12": .27, "21": .27, "22": .12, "13": .05, "10": 0.0, "20": 0.01, "12j": .02, "21j": .02, "22j": .015, "12t": .02, "22t": .01})
         if kind == "pass" and (s.distance >= 8 or (mode == "hurry" and s.clock < 150)):
-            table.update({"11": .50, "10": .34, "12": .06, "21": .02, "22": 0.0, "13": 0.0})
+            table.update({"11": .50, "10": .34, "12": .06, "21": .02, "22": 0.0, "13": 0.0, "12j": 0.0, "21j": 0.0, "22j": 0.0, "12t": 0.0, "22t": 0.0})
         for code, m in self.scheme.get("personnel", {}).items():          # le schéma a ses personnels favoris
             if code in table:
                 table[code] *= m
+        for code in HEAVY_PERSONNEL:                                        # six linemen : seulement dans le playbook de la philosophie (Erhardt-Perkins, Power Run) ; les autres doivent le créer
+            if code in table and code not in self.scheme.get("personnel", {}):
+                del table[code]
         personnel = _weighted(rng, table)
         formation = self._formation(kind, s, personnel)
         pc = self.oc.play_calling
@@ -610,6 +615,8 @@ class OffenseAI:
                 weights["draw"] *= 0.3
             for pid in weights:
                 weights[pid] *= taste_of("runs", pid) * situation_mult("run", pid, s) * self._plan_mult(pid) * know_of(pid) * self._nh_mult(pid)
+                if pid.endswith("_right"):                                  # un jeu côté faible (« _right ») : les attaques courent surtout vers le côté fort
+                    weights[pid] *= WEAK_SIDE_SHARE
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)

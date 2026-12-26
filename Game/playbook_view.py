@@ -242,6 +242,8 @@ FORMATION_NOTES = {                   # keys = formation id (alignment), not the
     "pro_set": "Two backs side by side behind the QB: outside runs and play fakes, base of the West Coast. Needs 2 backs (20, 21, 22).",
     "ace": "Two tight ends in line and only one back: balanced, good run and play-action threat. Needs 2 TE and 1 back (12, 13).",
     "heavy": "Fullback and TE tight, three to four blockers in front of the QB: inside run +2.4 and protection, but the defense won't be fooled. Needs 3 blockers (12, 13, 21, 22).",
+    "six_ol": "A sixth lineman, ineligible, next to the right tackle: one more blocker and one receiver less (12j, 21j, 22j). Inside run +2.6 and protection, but the defense knows what is coming. In the Erhardt-Perkins and Power Run playbooks; other systems must create it.",
+    "tackle_over": "A tackle declared eligible lines up as a tight end (12t, 22t): a blocker in line who can still catch the ball (think Nate Solder). In the Erhardt-Perkins and Power Run playbooks; other systems must create it.",
     "wing": "One TE wing and an offset fullback: outside runs +1.6 and play fakes. Needs 1 TE and 2 backs (21, 22).",
     "unbalanced": "An unbalanced line: left tackle shifts right, four linemen on one side. Outside run +1.8 on the strong side; needs a TE (11, 12, 13, 21, 22).",
     "twins": "Two receivers (outside and slot) on one side, a single one on the other, the TE in line: the balanced 2x1. Needs 2 WR and 1 TE (11, 12, 21).",
@@ -251,7 +253,7 @@ FORMATION_NOTES = {                   # keys = formation id (alignment), not the
     "bunch": "Three clustered receivers: their routes cross and hinder man coverage (+2.2 vs man), less good vs zone. Passes only, 3 WR.",
     "empty": "No back in the backfield: five receivers. The defense must declare its coverage, but no one helps with protection: the QB faces more pressure. Pass only (10, 11).",
 }
-SET_ORDER = ("singleback", "i_form", "strong_i", "weak_i", "pro_set", "ace", "heavy", "wing", "unbalanced", "twins", "trey", "doubles", "trips", "bunch", "empty")
+SET_ORDER = ("singleback", "i_form", "strong_i", "weak_i", "pro_set", "ace", "heavy", "six_ol", "tackle_over", "wing", "unbalanced", "twins", "trey", "doubles", "trips", "bunch", "empty")
 
 
 def formations():

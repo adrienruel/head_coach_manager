@@ -71,6 +71,16 @@ class Packages(unittest.TestCase):
         self.assertEqual(len({p.id for p in u.everyone()}), 11)
         self.assertEqual(SUB.apply(self.t, self.unit(), "offense", "11", "shotgun"), [])
 
+    def test_any_position_can_take_any_spot_except_kicking_units(self):
+        lb = self.t.players["LB"][0].id
+        self.t.packages = {"offense": {"trips": {"TE1": lb}}}
+        u = self.unit("12")
+        self.assertEqual(SUB.apply(self.t, u, "offense", "12", "trips"), ["TE1"])
+        self.assertEqual(u.tes[0].id, lb)
+        k = self.t.players["K"][0].id
+        self.t.packages = {"offense": {"trips": {"TE1": k}}}
+        self.assertEqual(SUB.apply(self.t, self.unit("12"), "offense", "12", "trips"), [])
+
     def test_a_player_already_on_the_field_swaps_places(self):
         u = self.unit()
         a, b = u.wrs[0].id, u.wrs[1].id

@@ -123,8 +123,22 @@ def unworked(exp: float, learning: float, position: str, key: str, player_id: st
     return default_mastery(exp, learning)
 
 
+_CONCEPT: Dict[str, str] = {}
+
+
+def concept_key(play: str) -> str:
+    """Un concept se travaille et s'apprend d'un seul bloc : « Wham à droite » = « Wham à gauche » (côté fort / faible), l'inside run au centre = l'inside run sur un côté.
+    La clé du concept est le jeu de côté fort (`*_left`) ; tout autre jeu est sa propre clé."""
+    if not _CONCEPT:
+        from FootballEngine.playbook import RUN_PLAYS
+        _CONCEPT.update({p: p[:-6] + "_left" for p in RUN_PLAYS if p.endswith("_right") and p[:-6] + "_left" in RUN_PLAYS})
+        _CONCEPT["inside_center"] = "inside_left"
+    return _CONCEPT.get(play, play)
+
+
 def own_mastery(player, key: str) -> float:
     """Maîtrise propre à un jeu, une technique ou un élément d'appel."""
+    key = concept_key(key)
     m = getattr(player, "mastery", None)
     if m:
         if type(m) is Known:
@@ -202,6 +216,10 @@ def mastery_rows(path: str = MASTERY_PATH):
     key = _mastery_key(path)
     if _MASTERY["key"] != key or time.time_ns() - key[1] < _MASTERY_FRESH_NS:
         df = pd.read_csv(path, dtype={"player_id": str})
+        concept_key("")
+        if df["play"].isin(list(_CONCEPT)).any():                                # fichier d'avant les concepts : les deux côtés d'un jeu se rejoignent (le meilleur niveau reste)
+            df["play"] = df["play"].map(concept_key)
+            df = df.groupby(["player_id", "play"], sort=False, as_index=False).agg(mastery=("mastery", "max"), **({"team": ("team", "first")} if "team" in df.columns else {}))
         pids = df["player_id"].tolist()
         _MASTERY.update(key=key, levels=dict(zip(zip(pids, df["play"].tolist()), df["mastery"].astype(float).tolist())), teams=dict(zip(pids, df["team"].tolist())) if "team" in df.columns else {})
     return _MASTERY["levels"], _MASTERY["teams"]

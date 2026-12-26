@@ -36,7 +36,7 @@ TRICK_PASSES = ("flea_flicker",)
 def stub_unit(code):
     p = PB.OFF_PERSONNEL[code]
     mk = lambda n: [SimpleNamespace() for _ in range(n)]  # noqa: E731
-    return SimpleNamespace(ol=mk(5), qb=SimpleNamespace(), rbs=mk(p.rb), tes=mk(p.te), wrs=mk(p.wr))
+    return SimpleNamespace(ol=mk(p.ol), qb=SimpleNamespace(), rbs=mk(p.rb), tes=mk(p.te), wrs=mk(p.wr))
 
 
 def calls(scheme, n=2500, seed=3, **philosophy):
@@ -185,7 +185,12 @@ class FormationRules(unittest.TestCase):
         self.assertTrue(PB.formation_allowed("heavy", "22", "run"))
         self.assertFalse(PB.formation_allowed("heavy", "10", "run"))         # pas assez de bloqueurs
         for base in PB.BASE_FORMATIONS:
-            self.assertTrue(all(PB.formation_allowed(base, c, k) for c in PB.OFF_PERSONNEL for k in ("run", "pass")))
+            self.assertTrue(all(PB.formation_allowed(base, c, k) for c in PB.STANDARD_PERSONNEL for k in ("run", "pass")))
+            self.assertFalse(any(PB.formation_allowed(base, c, k) for c in PB.HEAVY_PERSONNEL for k in ("run", "pass")))     # six linemen : seulement leurs formations
+        self.assertTrue(PB.formation_allowed("six_ol", "22j", "run"))
+        self.assertFalse(PB.formation_allowed("six_ol", "22", "run"))
+        self.assertTrue(PB.formation_allowed("tackle_over", "12t", "pass"))
+        self.assertFalse(PB.formation_allowed("tackle_over", "12j", "run"))
 
     def test_a_call_with_an_impossible_formation_is_refused(self):
         ai.validate_off_call(ai.OffCall("11", "pass", "stick", None, "trips"))

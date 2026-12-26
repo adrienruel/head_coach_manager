@@ -53,8 +53,17 @@ async function offenseCampCard(){
 }
 function campChip(p){
   const on=window._camp.plays.has(p.id), rec=(CAMP.recommended||[]).includes(p.id);
-  return `<button class="campchip ${on?"on":""}" data-id="${esc(p.id)}" onclick="campToggle('plays','${p.id}')" title="${rec?"Recommended by your staff · ":""}Team mastery ${num(p.mastery,0)}${p.in_playbook?"":" · not in your coordinator's playbook"}">${rec?"★ ":""}${esc(p.label)} <b class="${masteryClass(p.mastery)}">${num(p.mastery,0)}</b></button>`;
+  return `<button class="campchip ${on?"on":""}" data-id="${esc(p.id)}" onclick="campToggle('plays','${p.id}')" onmouseenter="campTip(event,'${p.id}')" onmousemove="campTipMove(event)" onmouseleave="campTipHide()" title="${rec?"Recommended by your staff · ":""}Team mastery ${num(p.mastery,0)}${p.in_playbook?"":" · not in your coordinator's playbook"}">${rec?"★ ":""}${esc(p.label)} <b class="${masteryClass(p.mastery)}">${num(p.mastery,0)}</b></button>`;
 }
+/* survol d'un concept : le schéma du jeu (celui du playbook, côté fort) à côté du curseur */
+function campTip(e,id){
+  let box=document.getElementById("campTip");if(!box){box=document.createElement("div");box.id="campTip";document.body.appendChild(box)}
+  window._campTipId=id;
+  const fill=()=>{if(window._campTipId!==id)return;const h=playPreview(id,fill);box.innerHTML=h||'<div class="muted fs12">Loading…</div>';box.style.display="block";campTipMove(e)};
+  fill();
+}
+function campTipMove(e){const box=document.getElementById("campTip");if(!box||box.style.display!=="block")return;const w=box.offsetWidth,h=box.offsetHeight;let x=e.clientX+18,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-18;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);box.style.left=x+"px";box.style.top=y+"px"}
+function campTipHide(){window._campTipId=null;const box=document.getElementById("campTip");if(box)box.style.display="none"}
 function campPlaysHtml(){
   const c=CAMP, st=window._camp, book=st.onlyBook;
   const shown=c.plays.filter(p=>!book||p.in_playbook||st.plays.has(p.id));

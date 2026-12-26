@@ -71,9 +71,9 @@ OFFENSE: Dict[str, dict] = {
     },
     # --- Erhardt-Perkins : un jeu = un concept, joué de tous les personnels et de toutes les formations ; le plus gros livre, plan refait chaque semaine (Belichick, McDaniels).
     "Erhardt-Perkins": {
-        "personnel": {"12": 1.6, "11": 1.0, "21": 1.3, "22": 1.1, "13": 0.9, "10": 0.5, "20": 0.5},
+        "personnel": {"12": 1.6, "11": 1.0, "21": 1.3, "22": 1.1, "13": 0.9, "10": 0.5, "20": 0.5, "12t": 1.2, "22t": 1.1, "12j": 1.0, "21j": 1.0, "22j": 1.0},
         "formations": {"off_balanced": 1.6, "ace": 1.5, "trey": 1.5, "twins": 1.5, "bunch": 1.3, "trips": 1.2, "offset_i": 1.1, "split_back": 1.0, "heavy": 1.0,
-                       "wing": 1.0, "empty": 1.0, "doubles": 1.0, "i_form": 1.0, "weak_i": 1.0, "under_center": 1.0, "shotgun": 1.0, "pistol": 1.0},
+                       "wing": 1.0, "empty": 1.0, "doubles": 1.0, "i_form": 1.0, "weak_i": 1.0, "under_center": 1.0, "shotgun": 1.0, "pistol": 1.0, "tackle_over": 1.3, "six_ol": 1.0},
         "runs": {"power": 1.6, "iso": 1.5, "dive": 1.4, "trap": 1.5, "counter": 1.3, "inside": 1.4, "duo": 1.4, "wham": 1.4, "gt_counter": 1.3, "power_1b": 1.2,
                  "buck": 1.0, "outside": 0.9, "draw": 1.0, "zone_slice": 1.0, "counter_lead": 1.0, "qb_sneak": 1.0},
         "option": {"rpo_slant": 0.8, "rpo_stick": 0.8},
@@ -106,8 +106,8 @@ OFFENSE: Dict[str, dict] = {
     },
     # --- Power Run : gap blocking, fullback, deux tight ends, I et jumbo ; la passe sort du play action (Lombardi, Parcells, Harbaugh).
     "Power Run": {
-        "personnel": {"22": 3.5, "21": 2.5, "12": 3.0, "13": 3.0, "11": 0.5, "20": 0.05, "10": 0.03},
-        "formations": {"offset_i": 9.5, "i_form": 3.0, "under_center": 3.0, "heavy": 4.7, "wing": 4.7, "ace": 3.8, "off_balanced": 3.4, "weak_i": 3.0, "split_back": 1.3,
+        "personnel": {"22": 3.5, "21": 2.5, "12": 3.0, "13": 3.0, "11": 0.5, "20": 0.05, "10": 0.03, "12j": 2.0, "21j": 2.0, "22j": 2.5, "12t": 1.5, "22t": 1.5},
+        "formations": {"offset_i": 9.5, "i_form": 3.0, "under_center": 3.0, "heavy": 4.7, "six_ol": 4.0, "tackle_over": 2.5, "wing": 4.7, "ace": 3.8, "off_balanced": 3.4, "weak_i": 3.0, "split_back": 1.3,
                        "pistol": 0.25, "twins": 0.3, "trey": 0.3, "shotgun": 0.25, "doubles": 0.1, "trips": 0.1, "bunch": 0.15, "empty": 0.1},
         "runs": {"power": 2.6, "iso": 2.4, "counter_lead": 2.2, "gt_counter": 2.2, "wham": 2.0, "trap": 2.0, "duo": 2.0, "dive": 1.8, "inside": 1.6, "counter": 1.8,
                  "power_1b": 1.8, "buck": 1.4, "pin_pull": 1.4, "qb_sneak": 2.0, "toss": 1.0, "lead_stretch": 1.2, "qb_power": 1.2,

@@ -12,13 +12,21 @@ class OffPersonnel:
     code: str            # « 11 » = 1 RB, 1 TE (donc 3 WR)
     rb: int
     te: int
+    ol: int = 5          # 6 = sixième lineman (« j », jumbo) : inéligible, il prend la place d'un receveur
+    tackle: bool = False   # « t » : un des tight ends est un lineman déclaré éligible (tackle-eligible), il compte comme TE
 
     @property
     def wr(self):
-        return 5 - self.rb - self.te
+        return 5 - self.rb - self.te - (self.ol - 5)
+
+    @property
+    def label(self):
+        return self.code + (" · 6th OL, ineligible" if self.ol > 5 else " · tackle-eligible" if self.tackle else "")
 
 
-OFF_PERSONNEL: Dict[str, OffPersonnel] = {c: OffPersonnel(c, int(c[0]), int(c[1])) for c in ("10", "11", "12", "13", "20", "21", "22")}
+STANDARD_PERSONNEL = ("10", "11", "12", "13", "20", "21", "22")
+HEAVY_PERSONNEL = ("12j", "21j", "22j", "12t", "22t")        # six linemen : le sixième inéligible (j), ou éligible à la place d'un TE (t)
+OFF_PERSONNEL: Dict[str, OffPersonnel] = {c: OffPersonnel(c, int(c[0]), int(c[1]), 6 if c.endswith("j") else 5, c.endswith("t")) for c in STANDARD_PERSONNEL + HEAVY_PERSONNEL}
 
 
 @dataclass(frozen=True)
@@ -62,93 +70,93 @@ class RunPlay:
 
 
 RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
-    RunPlay("inside_left", "Inside run left", "inside", "left"), RunPlay("inside_center", "Inside run center", "inside", "center"),
-    RunPlay("inside_right", "Inside run right", "inside", "right"), RunPlay("outside_left", "Outside run left", "outside", "left"),
-    RunPlay("outside_right", "Outside run right", "outside", "right"),
+    RunPlay("inside_left", "Inside run strong", "inside", "left"), RunPlay("inside_center", "Inside run center", "inside", "center"),
+    RunPlay("inside_right", "Inside run weak", "inside", "right"), RunPlay("outside_left", "Outside run strong", "outside", "left"),
+    RunPlay("outside_right", "Outside run weak", "outside", "right"),
     RunPlay("draw", "Draw", "inside", "center", {"dime": 4.0, "nickel": 2.0, "4-3": -1.0, "3-4": -2.0, "blitz": 3.0}),
-    RunPlay("counter_left", "Left counter", "inside", "left", {"blitz": 2.5, "3-4": 1.0}),
-    RunPlay("counter_right", "Right counter", "inside", "right", {"blitz": 2.5, "3-4": 1.0}),
+    RunPlay("counter_left", "Strong counter", "inside", "left", {"blitz": 2.5, "3-4": 1.0}),
+    RunPlay("counter_right", "Weak counter", "inside", "right", {"blitz": 2.5, "3-4": 1.0}),
     RunPlay("qb_sneak", "QB sneak", "inside", "center", {}, "QB", 3, 4.0),
     # Power Run : le guard du côté faible tire et ouvre le couloir (mêmes blocs que le counter, sans le leurre)
-    RunPlay("power_left", "Power left", "inside", "left", {"4-3": 1.0, "3-4": -0.5, "blitz": -1.5}, bonus=0.6, style="power"),
-    RunPlay("power_right", "Power right", "inside", "right", {"4-3": 1.0, "3-4": -0.5, "blitz": -1.5}, bonus=0.6, style="power"),
+    RunPlay("power_left", "Power strong", "inside", "left", {"4-3": 1.0, "3-4": -0.5, "blitz": -1.5}, bonus=0.6, style="power"),
+    RunPlay("power_right", "Power weak", "inside", "right", {"4-3": 1.0, "3-4": -0.5, "blitz": -1.5}, bonus=0.6, style="power"),
     # Wide Zone / Option : toss sweep, le porteur prend toute la largeur ; bon contre les fronts légers, risqué contre les OLB qui tiennent le bord
-    RunPlay("toss_left", "Toss sweep left", "outside", "left", {"dime": 3.0, "nickel": 1.5, "4-3": 0.5, "3-4": -1.5, "blitz": 1.5}),
-    RunPlay("toss_right", "Toss sweep right", "outside", "right", {"dime": 3.0, "nickel": 1.5, "4-3": 0.5, "3-4": -1.5, "blitz": 1.5}),
+    RunPlay("toss_left", "Toss sweep strong", "outside", "left", {"dime": 3.0, "nickel": 1.5, "4-3": 0.5, "3-4": -1.5, "blitz": 1.5}),
+    RunPlay("toss_right", "Toss sweep weak", "outside", "right", {"dime": 3.0, "nickel": 1.5, "4-3": 0.5, "3-4": -1.5, "blitz": 1.5}),
     # Option / RPO : le quarterback lit l'ailier défensif et garde le ballon (résultat selon sa vitesse et son agilité, pas sa force)
-    RunPlay("read_option_left", "Read option left (QB reads)", "outside", "left", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0, option=True),
-    RunPlay("read_option_right", "Read option right (QB reads)", "outside", "right", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0, option=True),
+    RunPlay("read_option_left", "Read option strong (QB reads)", "outside", "left", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0, option=True),
+    RunPlay("read_option_right", "Read option weak (QB reads)", "outside", "right", {"nickel": 1.0, "dime": 1.5, "3-4": -1.0, "blitz": -2.0}, "QB", 0, 7.0, option=True),
     # trick play : reverse, un receveur reprend le ballon à contre-courant (la défense qui court vers l'autre côté est piégée)
     RunPlay("reverse", "Reverse", "outside", "right", {"blitz": 2.0, "3-4": 0.5}, "WR", 0, 0.3, "", True),
     # --- course intérieure : dive rapide, trap (le guard piège le tackle qui pénètre), iso (le fullback ouvre dans le trou)
     RunPlay("dive", "Dive", "inside", "center", {"nickel": 1.0, "dime": 2.0, "3-4": -1.0, "4-3": 0.3, "blitz": -1.0}, bonus=0.4),
-    RunPlay("trap_left", "Trap left", "inside", "left", {"3-4": 1.0, "4-3": 0.6, "blitz": 3.0, "dime": -1.0}, bonus=0.3, style="power"),
-    RunPlay("trap_right", "Trap right", "inside", "right", {"3-4": 1.0, "4-3": 0.6, "blitz": 3.0, "dime": -1.0}, bonus=0.3, style="power"),
-    RunPlay("iso_left", "Iso left (fullback)", "inside", "left", {"4-3": 0.8, "3-4": 0.5, "nickel": -1.5, "dime": -3.0, "blitz": -1.0}, bonus=0.8, min_rb=2),
-    RunPlay("iso_right", "Iso right (fullback)", "inside", "right", {"4-3": 0.8, "3-4": 0.5, "nickel": -1.5, "dime": -3.0, "blitz": -1.0}, bonus=0.8, min_rb=2),
+    RunPlay("trap_left", "Trap strong", "inside", "left", {"3-4": 1.0, "4-3": 0.6, "blitz": 3.0, "dime": -1.0}, bonus=0.3, style="power"),
+    RunPlay("trap_right", "Trap weak", "inside", "right", {"3-4": 1.0, "4-3": 0.6, "blitz": 3.0, "dime": -1.0}, bonus=0.3, style="power"),
+    RunPlay("iso_left", "Iso strong (fullback)", "inside", "left", {"4-3": 0.8, "3-4": 0.5, "nickel": -1.5, "dime": -3.0, "blitz": -1.0}, bonus=0.8, min_rb=2),
+    RunPlay("iso_right", "Iso weak (fullback)", "inside", "right", {"4-3": 0.8, "3-4": 0.5, "nickel": -1.5, "dime": -3.0, "blitz": -1.0}, bonus=0.8, min_rb=2),
     # --- course extérieure : stretch (zone, le porteur lit et recoupe), buck sweep (le guard tire vers l'extérieur), triple option (pitch)
-    RunPlay("stretch_left", "Stretch left", "outside", "left", {"dime": 2.0, "nickel": 1.0, "4-3": 0.3, "3-4": -1.0, "blitz": 1.0}, bonus=0.2),
-    RunPlay("stretch_right", "Stretch right", "outside", "right", {"dime": 2.0, "nickel": 1.0, "4-3": 0.3, "3-4": -1.0, "blitz": 1.0}, bonus=0.2),
-    RunPlay("buck_left", "Buck sweep left", "outside", "left", {"4-3": 0.8, "3-4": -0.5, "nickel": 0.5, "blitz": -1.0}, bonus=0.5, style="power"),
-    RunPlay("buck_right", "Buck sweep right", "outside", "right", {"4-3": 0.8, "3-4": -0.5, "nickel": 0.5, "blitz": -1.0}, bonus=0.5, style="power"),
-    RunPlay("triple_option_left", "Triple option left (pitch)", "outside", "left", {"nickel": 1.2, "dime": 2.0, "3-4": -1.0, "blitz": -1.5}, bonus=4.2, option=True),
-    RunPlay("triple_option_right", "Triple option right (pitch)", "outside", "right", {"nickel": 1.2, "dime": 2.0, "3-4": -1.0, "blitz": -1.5}, bonus=4.2, option=True),
+    RunPlay("stretch_left", "Stretch strong", "outside", "left", {"dime": 2.0, "nickel": 1.0, "4-3": 0.3, "3-4": -1.0, "blitz": 1.0}, bonus=0.2),
+    RunPlay("stretch_right", "Stretch weak", "outside", "right", {"dime": 2.0, "nickel": 1.0, "4-3": 0.3, "3-4": -1.0, "blitz": 1.0}, bonus=0.2),
+    RunPlay("buck_left", "Buck sweep strong", "outside", "left", {"4-3": 0.8, "3-4": -0.5, "nickel": 0.5, "blitz": -1.0}, bonus=0.5, style="power"),
+    RunPlay("buck_right", "Buck sweep weak", "outside", "right", {"4-3": 0.8, "3-4": -0.5, "nickel": 0.5, "blitz": -1.0}, bonus=0.5, style="power"),
+    RunPlay("triple_option_left", "Triple option strong (pitch)", "outside", "left", {"nickel": 1.2, "dime": 2.0, "3-4": -1.0, "blitz": -1.5}, bonus=4.2, option=True),
+    RunPlay("triple_option_right", "Triple option weak (pitch)", "outside", "right", {"nickel": 1.2, "dime": 2.0, "3-4": -1.0, "blitz": -1.5}, bonus=4.2, option=True),
     # --- le quarterback garde : QB power (dans le trou, courses de lecture), le résultat vient de sa vitesse / agilité
-    RunPlay("qb_power_left", "QB power left", "inside", "left", {"nickel": 1.0, "dime": 2.0, "3-4": -1.5, "blitz": -2.0}, "QB", 0, 5.5),
-    RunPlay("qb_power_right", "QB power right", "inside", "right", {"nickel": 1.0, "dime": 2.0, "3-4": -1.5, "blitz": -2.0}, "QB", 0, 5.5),
+    RunPlay("qb_power_left", "QB power strong", "inside", "left", {"nickel": 1.0, "dime": 2.0, "3-4": -1.5, "blitz": -2.0}, "QB", 0, 5.5),
+    RunPlay("qb_power_right", "QB power weak", "inside", "right", {"nickel": 1.0, "dime": 2.0, "3-4": -1.5, "blitz": -2.0}, "QB", 0, 5.5),
     # --- spread : speed option, counter read (bash), power read, QB draw, RPO (inside zone + bubble / slant / stick)
-    RunPlay("speed_option_left", "Speed option left", "outside", "left", {"nickel": 0.8, "dime": 1.5, "3-4": -1.0, "blitz": -1.5}, bonus=4.0, option=True),
-    RunPlay("speed_option_right", "Speed option right", "outside", "right", {"nickel": 0.8, "dime": 1.5, "3-4": -1.0, "blitz": -1.5}, bonus=4.0, option=True),
-    RunPlay("counter_read_left", "Counter read left (bash)", "inside", "left", {"blitz": 1.5, "3-4": 0.5, "nickel": 0.3}, bonus=3.5, style="counter", option=True),
-    RunPlay("counter_read_right", "Counter read right (bash)", "inside", "right", {"blitz": 1.5, "3-4": 0.5, "nickel": 0.3}, bonus=3.5, style="counter", option=True),
-    RunPlay("power_read_left", "Power read left", "inside", "left", {"nickel": 0.5, "dime": 1.0, "3-4": -1.0, "blitz": -1.5}, bonus=3.5, style="power", option=True),
-    RunPlay("power_read_right", "Power read right", "inside", "right", {"nickel": 0.5, "dime": 1.0, "3-4": -1.0, "blitz": -1.5}, bonus=3.5, style="power", option=True),
+    RunPlay("speed_option_left", "Speed option strong", "outside", "left", {"nickel": 0.8, "dime": 1.5, "3-4": -1.0, "blitz": -1.5}, bonus=4.0, option=True),
+    RunPlay("speed_option_right", "Speed option weak", "outside", "right", {"nickel": 0.8, "dime": 1.5, "3-4": -1.0, "blitz": -1.5}, bonus=4.0, option=True),
+    RunPlay("counter_read_left", "Counter read strong (bash)", "inside", "left", {"blitz": 1.5, "3-4": 0.5, "nickel": 0.3}, bonus=3.5, style="counter", option=True),
+    RunPlay("counter_read_right", "Counter read weak (bash)", "inside", "right", {"blitz": 1.5, "3-4": 0.5, "nickel": 0.3}, bonus=3.5, style="counter", option=True),
+    RunPlay("power_read_left", "Power read strong", "inside", "left", {"nickel": 0.5, "dime": 1.0, "3-4": -1.0, "blitz": -1.5}, bonus=3.5, style="power", option=True),
+    RunPlay("power_read_right", "Power read weak", "inside", "right", {"nickel": 0.5, "dime": 1.0, "3-4": -1.0, "blitz": -1.5}, bonus=3.5, style="power", option=True),
     RunPlay("qb_draw", "QB draw", "inside", "center", {"dime": 3.0, "nickel": 1.5, "4-3": -1.0, "3-4": -2.0, "blitz": 3.0}, "QB", 0, 4.5),
-    RunPlay("rpo_bubble_left", "RPO inside zone + bubble left", "inside", "left", {}, bonus=0.5, rpo="bubble_screen"),
-    RunPlay("rpo_bubble_right", "RPO inside zone + bubble right", "inside", "right", {}, bonus=0.5, rpo="bubble_screen"),
-    RunPlay("rpo_slant_left", "RPO inside zone + slant left", "inside", "left", {}, bonus=0.5, rpo="slant"),
-    RunPlay("rpo_slant_right", "RPO inside zone + slant right", "inside", "right", {}, bonus=0.5, rpo="slant"),
-    RunPlay("rpo_stick_left", "RPO inside zone + stick left", "inside", "left", {}, bonus=0.5, rpo="stick"),
-    RunPlay("rpo_stick_right", "RPO inside zone + stick right", "inside", "right", {}, bonus=0.5, rpo="stick"),
+    RunPlay("rpo_bubble_left", "RPO inside zone + bubble strong", "inside", "left", {}, bonus=0.5, rpo="bubble_screen"),
+    RunPlay("rpo_bubble_right", "RPO inside zone + bubble weak", "inside", "right", {}, bonus=0.5, rpo="bubble_screen"),
+    RunPlay("rpo_slant_left", "RPO inside zone + slant strong", "inside", "left", {}, bonus=0.5, rpo="slant"),
+    RunPlay("rpo_slant_right", "RPO inside zone + slant weak", "inside", "right", {}, bonus=0.5, rpo="slant"),
+    RunPlay("rpo_stick_left", "RPO inside zone + stick strong", "inside", "left", {}, bonus=0.5, rpo="stick"),
+    RunPlay("rpo_stick_right", "RPO inside zone + stick weak", "inside", "right", {}, bonus=0.5, rpo="stick"),
     # --- receveur porteur (motion) : jet sweep, le receveur part en mouvement et prend le ballon à pleine vitesse (moteur abstrait)
-    RunPlay("jet_sweep_left", "Jet sweep left", "outside", "left", {"4-3": 0.8, "3-4": -1.0, "nickel": 1.0, "blitz": 1.5}, "WR", 0, 0.6),
-    RunPlay("jet_sweep_right", "Jet sweep right", "outside", "right", {"4-3": 0.8, "3-4": -1.0, "nickel": 1.0, "blitz": 1.5}, "WR", 0, 0.6))}
+    RunPlay("jet_sweep_left", "Jet sweep strong", "outside", "left", {"4-3": 0.8, "3-4": -1.0, "nickel": 1.0, "blitz": 1.5}, "WR", 0, 0.6),
+    RunPlay("jet_sweep_right", "Jet sweep weak", "outside", "right", {"4-3": 0.8, "3-4": -1.0, "nickel": 1.0, "blitz": 1.5}, "WR", 0, 0.6))}
 
 RUN_PLAYS.update({p.id: p for p in (
-    RunPlay("zone_slice_left", "Inside zone slice left", "inside", "left", {"4-3": 0.4, "nickel": 0.6, "dime": 1.0, "3-4": -0.3, "blitz": -0.5}, bonus=0.3),
-    RunPlay("zone_slice_right", "Inside zone slice right", "inside", "right", {"4-3": 0.4, "nickel": 0.6, "dime": 1.0, "3-4": -0.3, "blitz": -0.5}, bonus=0.3),
-    RunPlay("lead_stretch_left", "Fullback stretch left", "outside", "left", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2),
-    RunPlay("lead_stretch_right", "Fullback stretch right", "outside", "right", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2))})
+    RunPlay("zone_slice_left", "Inside zone slice strong", "inside", "left", {"4-3": 0.4, "nickel": 0.6, "dime": 1.0, "3-4": -0.3, "blitz": -0.5}, bonus=0.3),
+    RunPlay("zone_slice_right", "Inside zone slice weak", "inside", "right", {"4-3": 0.4, "nickel": 0.6, "dime": 1.0, "3-4": -0.3, "blitz": -0.5}, bonus=0.3),
+    RunPlay("lead_stretch_left", "Fullback stretch strong", "outside", "left", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2),
+    RunPlay("lead_stretch_right", "Fullback stretch weak", "outside", "right", {"4-3": 0.5, "nickel": 0.5, "dime": 1.5, "3-4": -0.8, "blitz": 0.8}, bonus=0.3, min_rb=2))})
 
 RUN_PLAYS.update({p.id: p for p in (
-    RunPlay("duo_left", "Duo left", "inside", "left", {"4-3": 0.7, "nickel": 0.9, "dime": 1.2, "3-4": 0.3, "blitz": -0.2}, bonus=0.2),
-    RunPlay("duo_right", "Duo right", "inside", "right", {"4-3": 0.7, "nickel": 0.9, "dime": 1.2, "3-4": 0.3, "blitz": -0.2}, bonus=0.2),
-    RunPlay("crack_toss_left", "Crack toss left", "outside", "left", {"4-3": 0.4, "nickel": 0.6, "dime": 1.8, "3-4": 0.3, "blitz": 1.0}, bonus=0.2),
-    RunPlay("crack_toss_right", "Crack toss right", "outside", "right", {"4-3": 0.4, "nickel": 0.6, "dime": 1.8, "3-4": 0.3, "blitz": 1.0}, bonus=0.2),
-    RunPlay("pin_pull_left", "Pin and pull left", "outside", "left", {"4-3": 0.6, "nickel": 0.6, "dime": 1.4, "3-4": -0.4, "blitz": 0.6}, style="power", bonus=0.3),
-    RunPlay("pin_pull_right", "Pin and pull right", "outside", "right", {"4-3": 0.6, "nickel": 0.6, "dime": 1.4, "3-4": -0.4, "blitz": 0.6}, style="power", bonus=0.3))})
+    RunPlay("duo_left", "Duo strong", "inside", "left", {"4-3": 0.7, "nickel": 0.9, "dime": 1.2, "3-4": 0.3, "blitz": -0.2}, bonus=0.2),
+    RunPlay("duo_right", "Duo weak", "inside", "right", {"4-3": 0.7, "nickel": 0.9, "dime": 1.2, "3-4": 0.3, "blitz": -0.2}, bonus=0.2),
+    RunPlay("crack_toss_left", "Crack toss strong", "outside", "left", {"4-3": 0.4, "nickel": 0.6, "dime": 1.8, "3-4": 0.3, "blitz": 1.0}, bonus=0.2),
+    RunPlay("crack_toss_right", "Crack toss weak", "outside", "right", {"4-3": 0.4, "nickel": 0.6, "dime": 1.8, "3-4": 0.3, "blitz": 1.0}, bonus=0.2),
+    RunPlay("pin_pull_left", "Pin and pull strong", "outside", "left", {"4-3": 0.6, "nickel": 0.6, "dime": 1.4, "3-4": -0.4, "blitz": 0.6}, style="power", bonus=0.3),
+    RunPlay("pin_pull_right", "Pin and pull weak", "outside", "right", {"4-3": 0.6, "nickel": 0.6, "dime": 1.4, "3-4": -0.4, "blitz": 0.6}, style="power", bonus=0.3))})
 
 RUN_PLAYS.update({p.id: p for p in (
-    RunPlay("wham_left", "Wham left", "inside", "left", {"4-3": 0.6, "3-4": 1.0, "nickel": 0.8, "dime": 1.4, "blitz": 0.2}, style="power", bonus=0.3),
-    RunPlay("wham_right", "Wham right", "inside", "right", {"4-3": 0.6, "3-4": 1.0, "nickel": 0.8, "dime": 1.4, "blitz": 0.2}, style="power", bonus=0.3),
-    RunPlay("gt_counter_left", "GT counter left", "inside", "left", {"4-3": 0.8, "3-4": 0.6, "nickel": 0.7, "dime": 1.0, "blitz": 0.9}, style="counter", bonus=0.4),
-    RunPlay("gt_counter_right", "GT counter right", "inside", "right", {"4-3": 0.8, "3-4": 0.6, "nickel": 0.7, "dime": 1.0, "blitz": 0.9}, style="counter", bonus=0.4),
-    RunPlay("power_1b_left", "Power un back left", "inside", "left", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
-    RunPlay("power_1b_right", "Power un back right", "inside", "right", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
-    RunPlay("counter_lead_left", "Fullback counter left", "inside", "left", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2),
-    RunPlay("counter_lead_right", "Fullback counter right", "inside", "right", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2))})
+    RunPlay("wham_left", "Wham strong", "inside", "left", {"4-3": 0.6, "3-4": 1.0, "nickel": 0.8, "dime": 1.4, "blitz": 0.2}, style="power", bonus=0.3),
+    RunPlay("wham_right", "Wham weak", "inside", "right", {"4-3": 0.6, "3-4": 1.0, "nickel": 0.8, "dime": 1.4, "blitz": 0.2}, style="power", bonus=0.3),
+    RunPlay("gt_counter_left", "GT counter strong", "inside", "left", {"4-3": 0.8, "3-4": 0.6, "nickel": 0.7, "dime": 1.0, "blitz": 0.9}, style="counter", bonus=0.4),
+    RunPlay("gt_counter_right", "GT counter weak", "inside", "right", {"4-3": 0.8, "3-4": 0.6, "nickel": 0.7, "dime": 1.0, "blitz": 0.9}, style="counter", bonus=0.4),
+    RunPlay("power_1b_left", "Power un back strong", "inside", "left", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
+    RunPlay("power_1b_right", "Power un back weak", "inside", "right", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
+    RunPlay("counter_lead_left", "Fullback counter strong", "inside", "left", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2),
+    RunPlay("counter_lead_right", "Fullback counter weak", "inside", "right", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2))})
 
 RUN_PLAYS.update({p.id: p for p in (
-    RunPlay("inside_veer_left", "Inside veer left", "inside", "left", {"4-3": 0.6, "3-4": -0.5, "nickel": 0.5, "dime": 1.0, "blitz": -1.5}, bonus=3.8, option=True),
-    RunPlay("inside_veer_right", "Inside veer right", "inside", "right", {"4-3": 0.6, "3-4": -0.5, "nickel": 0.5, "dime": 1.0, "blitz": -1.5}, bonus=3.8, option=True),
-    RunPlay("midline_left", "Midline option left", "inside", "left", {"4-3": 0.4, "3-4": -1.0, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, bonus=3.4, option=True),
-    RunPlay("midline_right", "Midline option right", "inside", "right", {"4-3": 0.4, "3-4": -1.0, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, bonus=3.4, option=True),
-    RunPlay("load_option_left", "Load option left", "outside", "left", {"nickel": 1.0, "dime": 1.8, "3-4": -0.8, "blitz": -1.0}, bonus=4.3, option=True),
-    RunPlay("load_option_right", "Load option right", "outside", "right", {"nickel": 1.0, "dime": 1.8, "3-4": -0.8, "blitz": -1.0}, bonus=4.3, option=True),
-    RunPlay("rpo_glance_left", "RPO inside zone + glance left", "inside", "left", {}, bonus=0.5, rpo="glance"),
-    RunPlay("rpo_glance_right", "RPO inside zone + glance right", "inside", "right", {}, bonus=0.5, rpo="glance"),
-    RunPlay("rpo_pop_left", "RPO inside zone + pop pass left", "inside", "left", {}, bonus=0.5, rpo="pop_pass"),
-    RunPlay("rpo_pop_right", "RPO inside zone + pop pass right", "inside", "right", {}, bonus=0.5, rpo="pop_pass"))})
+    RunPlay("inside_veer_left", "Inside veer strong", "inside", "left", {"4-3": 0.6, "3-4": -0.5, "nickel": 0.5, "dime": 1.0, "blitz": -1.5}, bonus=3.8, option=True),
+    RunPlay("inside_veer_right", "Inside veer weak", "inside", "right", {"4-3": 0.6, "3-4": -0.5, "nickel": 0.5, "dime": 1.0, "blitz": -1.5}, bonus=3.8, option=True),
+    RunPlay("midline_left", "Midline option strong", "inside", "left", {"4-3": 0.4, "3-4": -1.0, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, bonus=3.4, option=True),
+    RunPlay("midline_right", "Midline option weak", "inside", "right", {"4-3": 0.4, "3-4": -1.0, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, bonus=3.4, option=True),
+    RunPlay("load_option_left", "Load option strong", "outside", "left", {"nickel": 1.0, "dime": 1.8, "3-4": -0.8, "blitz": -1.0}, bonus=4.3, option=True),
+    RunPlay("load_option_right", "Load option weak", "outside", "right", {"nickel": 1.0, "dime": 1.8, "3-4": -0.8, "blitz": -1.0}, bonus=4.3, option=True),
+    RunPlay("rpo_glance_left", "RPO inside zone + glance strong", "inside", "left", {}, bonus=0.5, rpo="glance"),
+    RunPlay("rpo_glance_right", "RPO inside zone + glance weak", "inside", "right", {}, bonus=0.5, rpo="glance"),
+    RunPlay("rpo_pop_left", "RPO inside zone + pop pass strong", "inside", "left", {}, bonus=0.5, rpo="pop_pass"),
+    RunPlay("rpo_pop_right", "RPO inside zone + pop pass weak", "inside", "right", {}, bonus=0.5, rpo="pop_pass"))})
 
 # le joueur lu de chaque option / RPO du livre (les autres : l'ailier défensif pour une option, le linebacker pour un RPO)
 BOOK_READS = {"inside_veer": "tackle", "midline": "tackle", "triple_option": "tackle", "load_option": "force", "speed_option": "force",
@@ -207,6 +215,12 @@ FORMATIONS.update({
     # Twins : deux receveurs du même côté (extérieur et slot), un receveur seul de l'autre, TE en ligne : 2x1 équilibré
     "twins": {"label": "Twins", "run": {"inside": 0.6, "outside": 0.6, "draw": -0.3}, "pressure": -0.2, "play_action": 1.2,
               "kinds": ("run", "pass"), "min_wr": 2, "min_te": 1, "vs_zone": 0.4},
+    # Six OL (jumbo) : un sixième lineman inéligible, à droite du tackle ; un bloqueur de plus, un receveur de moins (12j, 21j, 22j). Jamais une surprise : la défense sait ce qui vient.
+    "six_ol": {"label": "Six OL (jumbo)", "run": {"inside": 2.6, "outside": 0.2, "draw": -2.0}, "pressure": -0.2, "play_action": 2.2,
+               "kinds": ("run", "pass"), "min_te": 1, "ol6": True},
+    # Tackle over : un tackle déclaré éligible compte comme tight end (12t, 22t) : bloqueur en ligne, mais il peut recevoir (Nate Solder)
+    "tackle_over": {"label": "Tackle over", "run": {"inside": 1.7, "outside": 1.0, "draw": -1.2}, "pressure": 0.2, "play_action": 2.4,
+                    "kinds": ("run", "pass"), "min_te": 2, "tackle": True},
 })
 
 # Une formation est un ALIGNEMENT (I-formation, Strong I, Twins, Trips...) ; le snap (sous le centre, shotgun, pistol) est la profondeur du QB.
@@ -219,6 +233,7 @@ FORMATION_SET_OF: Dict[str, Tuple[str, str, str]] = {
     "wing": ("wing", "Wing", "under_center"), "off_balanced": ("unbalanced", "Unbalanced", "under_center"), "twins": ("twins", "Twins", "under_center"),
     "trey": ("trey", "Trey (TE + 2 WR)", "pistol"), "doubles": ("doubles", "Doubles (2x2)", "shotgun"), "trips": ("trips", "Trips", "shotgun"),
     "bunch": ("bunch", "Bunch", "shotgun"), "empty": ("empty", "Empty", "shotgun"),
+    "six_ol": ("six_ol", "Six OL (jumbo)", "under_center"), "tackle_over": ("tackle_over", "Tackle over", "under_center"),
 }
 for _k, (_sid, _sl, _snap) in FORMATION_SET_OF.items():
     FORMATIONS[_k]["set"], FORMATIONS[_k]["set_label"], FORMATIONS[_k]["snap"] = _sid, _sl, _snap
@@ -240,6 +255,8 @@ def formation_allowed(formation: Optional[str], personnel: str, kind: str) -> bo
     if f is None:
         return False
     pers = OFF_PERSONNEL[personnel]
+    if bool(f.get("ol6")) != (pers.ol > 5) or bool(f.get("tackle")) != pers.tackle:        # le sixième lineman ne se joue que dans ses deux formations, et elles que avec lui
+        return False
     return (kind in f.get("kinds", ("run", "pass")) and f.get("min_rb", 0) <= pers.rb <= f.get("max_rb", 9) and pers.wr >= f.get("min_wr", 0)
             and pers.te >= f.get("min_te", 0) and pers.rb + pers.te >= f.get("min_blockers", 0) and _legal(formation, personnel))
 
@@ -255,7 +272,7 @@ def _legal(formation: str, personnel: str) -> bool:
         from FootballEngine import geometry as G
         n = OFF_PERSONNEL[personnel]
         mk = lambda k: [SimpleNamespace() for _ in range(k)]  # noqa: E731
-        unit = SimpleNamespace(ol=mk(5), qb=SimpleNamespace(), rbs=mk(n.rb), tes=mk(n.te), wrs=mk(n.wr))
+        unit = SimpleNamespace(ol=mk(n.ol), qb=SimpleNamespace(), rbs=mk(n.rb), tes=mk(n.te), wrs=mk(n.wr))
         _LEGAL[key] = not G.alignment_problems(G.offense_alignment(unit, formation, 30.0, G.MID), 30.0)
     return _LEGAL[key]
 
@@ -529,14 +546,14 @@ def blitz_of(blitz: str) -> Blitz:
 
 
 # ----------------------------------------------------------------------------- tags (anti-défense)
-OFFENSE_TAG_BONUS, OFFENSE_TAG_MALUS = 4.0, 3.0
+OFFENSE_TAG_BONUS, OFFENSE_TAG_MALUS = 18.0, 16.0          # beater de famille : lu = environ +1,3 yard par passe, raté = -1,2 (comme un tag défensif lu ou raté)
 DEFENSE_TAG1_BONUS, DEFENSE_TAG1_MALUS = 12.0, 12.0
 DEFENSE_TAG2_BONUS, DEFENSE_TAG2_MALUS = 12.0, 14.0       # le 2e tag est plus risqué et plus rémunérateur
 DEFENSE_TAGS1 = ("run", "pass")
 DEFENSE_TAGS2 = {"run": ("inside", "outside"), "pass": DEPTHS}
 
 
-OFFENSE_SPECIFIC_BONUS, OFFENSE_SPECIFIC_SAME_FAMILY, OFFENSE_SPECIFIC_MALUS = 6.0, 1.0, 3.0
+OFFENSE_SPECIFIC_BONUS, OFFENSE_SPECIFIC_SAME_FAMILY, OFFENSE_SPECIFIC_MALUS = 24.0, 6.0, 16.0
 OFFENSE_TAGS = ("man_beater", "zone_beater", "cover_1_beater", "cover_2_beater", "cover_3_beater", "cover_4_beater", "blitz_beater")
 # blitz_beater : protection renforcée (RB / TE restent bloquer) -> moins de pression, surtout face au blitz, mais seulement 2 lectures
 # ----------------------------------------------------------------------------- fronts défensifs (alignement de la ligne et des linebackers)

@@ -32,6 +32,37 @@ class StartOffers(unittest.TestCase):
             self.assertLessEqual(wins[0], max(wins))
 
 
+class FirstChoice(unittest.TestCase):
+    """Le club où l'on est placé au départ fait partie des offres : l'accepter règle le contrat sans déplacer personne."""
+
+    def test_accepting_the_placement_club_only_sets_the_contract(self):
+        import tempfile
+
+        import pandas as pd
+        from Game import coach_hiring, core
+        old = os.getcwd()
+        with tempfile.TemporaryDirectory() as d:
+            os.chdir(d)
+            os.makedirs("Coaches")
+            pd.DataFrame([{"Team": "Colts", "Position": "OC", "Coach": oc_career.USER_COACH_ID, "contract": 3, "salary": 1.0},
+                          {"Team": "Bears", "Position": "OC", "Coach": "C2", "contract": 2, "salary": 2.0}]).to_csv(coach_hiring.TEAM_COACHES, index=False)
+            offer = {"id": "x", "kind": "OC", "team": "Colts", "role": "OC", "label": "OC, Colts", "years": 5, "salary": 3.5}
+            save = {"team": "Colts", "year": 2026, "career_mode": {"level": "oc1", "offers": [offer], "start_choice": True, "history": []}}
+            real, core.write_save = core.write_save, lambda s: None
+            try:
+                oc_career.apply_offer(save, "x")
+            finally:
+                core.write_save = real
+                os.chdir(old)
+            tc = pd.read_csv(os.path.join(d, "Coaches", "team_coaches.csv")) if os.path.exists(os.path.join(d, "Coaches", "team_coaches.csv")) else None
+        self.assertEqual(save["team"], "Colts")
+        self.assertNotIn("start_choice", save["career_mode"])
+        self.assertEqual(save["career_mode"]["offers"], [])
+        me = tc[tc["Coach"] == oc_career.USER_COACH_ID].iloc[0]
+        self.assertEqual((me["Team"], int(me["contract"]), float(me["salary"])), ("Colts", 5, 3.5))
+        self.assertEqual(len(tc), 2)                                       # personne n'a été déplacé ni remplacé
+
+
 class Naming(unittest.TestCase):
     def test_the_full_mode_is_called_god_mode(self):
         self.assertEqual(modes.MODES["gm_coach"]["label"], "God Mode")

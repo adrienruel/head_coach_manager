@@ -441,7 +441,13 @@ def apply_offer(save, offer_id, rng=None, years=None):
             raise ValueError("Choose a contract length between 1 and 5 years.")
         offer = {**offer, "years": opt["years"], "salary": opt["salary"]}
     save["unemployed"] = False
-    if offer["kind"] == "HCGM":
+    st.pop("start_choice", None)
+    if offer["kind"] != "HCGM" and offer["team"] == save.get("team") and offer["role"] == LEVELS[LEVEL_INDEX[st["level"]]]["role"]:         # le club où l'on a été placé au départ : on garde sa place, on règle seulement le contrat
+        tc = pd.read_csv(coach_hiring.TEAM_COACHES)
+        mine = (tc["Coach"] == USER_COACH_ID) & (tc["Team"] == offer["team"])
+        tc.loc[mine, "contract"], tc.loc[mine, "salary"] = offer["years"], offer["salary"]
+        tc.to_csv(coach_hiring.TEAM_COACHES, index=False)
+    elif offer["kind"] == "HCGM":
         st["level"] = "hcgm"
     else:
         old_team, old_role = save["team"], LEVELS[LEVEL_INDEX[st["level"]]]["role"]
@@ -487,6 +493,7 @@ def start_season(save, expected_wins, league_ppg=None):
     if st.get("offers"):                                      # les offres non acceptées expirent au début de la saison
         st["history"].append({"year": int(save["year"]), "event": f"{len(st['offers'])} Expired offer(s)"})
         st["offers"] = []
+        st.pop("start_choice", None)
     from Game import goals, memories
     st.pop("hc_says", None)
     if level_of(save)["role"] == "HC":                        # head coach : il répond des objectifs du propriétaire
@@ -571,4 +578,4 @@ def view(save):
             "powers": [{"id": p, "label": POWERS[p]} for p in POWERS if p in lv["powers"]],
             "locked": [{"id": p, "label": POWERS[p]} for p in POWERS if p not in lv["powers"] and (nxt is None or p in nxt["powers"])],
             "next": None if nxt is None else {"label": nxt["label"], "reputation": nxt["reputation"]},
-            "offers": [{**o, "club": club_summary(o["team"], side_of(save))} for o in st.get("offers", [])], "history": st.get("history", [])[-12:]}
+            "start_choice": bool(st.get("start_choice")) and bool(st.get("offers")), "offers": [{**o, "club": club_summary(o["team"], side_of(save))} for o in st.get("offers", [])], "history": st.get("history", [])[-12:]}

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import concept_eligibility as CE, concepts as C, custom_concept as CC, custom_formation as CF, custom_run as RUN, geometry as G, plays2d
-from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, STANDARD_PERSONNEL
 
 
 @dataclass(frozen=True)
@@ -60,7 +60,7 @@ def from_dict(d: dict) -> CustomPlay:
     cp = CustomPlay(CC.base_play(concept) if concept else str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
                     {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0), concept,
                     str(d["motion"]) if d.get("motion") else None)
-    if cp.play not in PASS_CONCEPTS and cp.play not in RUN_PLAYS or cp.personnel not in OFF_PERSONNEL:
+    if cp.play not in PASS_CONCEPTS and cp.play not in RUN_PLAYS or cp.personnel not in STANDARD_PERSONNEL:
         raise ValueError(f"unknown play or personnel: {cp.play} {cp.personnel}")
     return cp
 
