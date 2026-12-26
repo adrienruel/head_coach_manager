@@ -129,6 +129,7 @@ async function newGame(team){
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
   const offers=team===null;
   if(!await uiConfirm(offers?`Start your career with offers from the teams that fired their ${CHAR.side==="offense"?"offensive":"defensive"} coordinator?`:`Start with the ${team}?`))return;
+  window._landing=offers?"career":null;                                // les offres s'affichent dès que la partie est prête
   startJob("/api/new_game",{team:offers?"":team,preset:TPL,mode:MODE,start:START,character:{...charPayload(),offers},setup:verPayload()});
 }
 async function startScenario(id,team){
