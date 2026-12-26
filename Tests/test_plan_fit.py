@@ -6,21 +6,32 @@ from FootballEngine import gameplan as GP, roster, schemes as SCH
 
 
 class MatchupFit(unittest.TestCase):
-    def test_a_focus_is_worth_more_against_a_weak_unit(self):
+    def test_a_focus_is_worth_what_the_opponent_concedes(self):
         plan = GP.make_plan(("run_inside",), (), 90.0, 90.0)
-        weak, strong = {"run_inside": 2.0}, {"run_inside": 0.3}
-        self.assertGreater(GP.run_points(plan, None, "inside", weak)[0], GP.run_points(plan, None, "inside", strong)[0] * 3)
-        self.assertEqual(GP.run_points(plan, None, "inside")[0], GP.run_points(plan, None, "inside", {})[0])           # sans lecture : valeur de base
+        weak, average, strong = {"run_inside": 2.0}, {"run_inside": GP.FIT_CENTER}, {"run_inside": 0.3}
+        base = GP.run_points(plan, None, "inside")[0]
+        self.assertGreater(GP.run_points(plan, None, "inside", weak)[0], base)                 # viser une faiblesse rapporte plus que la valeur de base
+        self.assertAlmostEqual(GP.run_points(plan, None, "inside", average)[0], 0.0)           # face à un adversaire moyen : rien, il faut viser
+        self.assertLess(GP.run_points(plan, None, "inside", strong)[0], 0.0)                   # viser sa force coûte des points
+        self.assertEqual(base, GP.run_points(plan, None, "inside", {})[0])                     # sans lecture : valeur de base
 
     def test_defense_and_pass_focus_scale_too(self):
         off, dfn = GP.make_plan(("pass_deep",), (), 90.0, 90.0), GP.make_plan((), ("cover_deep", "pass_rush"), 90.0, 90.0)
         a1, _, _ = GP.pass_points(off, None, "deep", "zone", {"pass_deep": 0.5})
         a2, _, _ = GP.pass_points(off, None, "deep", "zone", {"pass_deep": 2.0})
-        self.assertAlmostEqual(a2 / a1, 4.0, places=5)
+        self.assertLess(a1, 0.0)
+        self.assertGreater(a2, 0.0)
+        self.assertAlmostEqual(a2 / a1, GP.focus_factor({"x": 2.0}, "x") / GP.focus_factor({"x": 0.5}, "x"), places=5)
         _, d, p = GP.pass_points(None, dfn, "deep", "zone", None, {"cover_deep": 2.0, "pass_rush": 0.5})
         _, d0, p0 = GP.pass_points(None, dfn, "deep", "zone")
-        self.assertAlmostEqual(d, 2.0 * d0)
-        self.assertAlmostEqual(p, 0.5 * p0)
+        self.assertAlmostEqual(d, GP.focus_factor({"x": 2.0}, "x") * d0)
+        self.assertAlmostEqual(p, GP.focus_factor({"x": 0.5}, "x") * p0)
+
+    def test_the_league_average_focus_is_worth_nothing(self):
+        self.assertAlmostEqual(GP.focus_factor({"f": GP.FIT_CENTER}, "f"), 0.0)
+        self.assertEqual(GP.focus_factor({}, "f"), 1.0)
+        self.assertEqual(GP.focus_factor(None, "f"), 1.0)
+        self.assertGreater(GP.focus_factor({"f": GP.FIT_MAX}, "f"), 1.0)
 
     def test_fit_changes_with_the_opponent_and_stays_in_bounds(self):
         if not os.path.exists(os.path.join("Rosters", "full_roster.csv")):

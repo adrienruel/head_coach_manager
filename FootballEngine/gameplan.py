@@ -129,6 +129,7 @@ def play_in_focus(focus: str, play_id: str) -> bool:
 
 
 FIT_SLOPE, FIT_MIN, FIT_MAX = 0.8, 0.3, 1.9      # un focus vaut FIT_MIN (adversaire fort là-dessus : effort perdu) à FIT_MAX fois sa valeur de base (adversaire faible là-dessus)
+FIT_CENTER, FIT_GAIN = 0.90, 2.0       # un focus vaut FIT_GAIN × (adéquation − FIT_CENTER) fois sa valeur de base : 0 face à un adversaire moyen (0,90 est la moyenne de la ligue), négatif face à une force (effort perdu, jeu prévisible)
 
 
 def matchup_fit(team, opponent) -> Dict[str, float]:
@@ -148,11 +149,22 @@ def matchup_fit(team, opponent) -> Dict[str, float]:
     return out
 
 
+def focus_factor(fit: Optional[Dict[str, float]], focus: str) -> float:
+    """
+    Multiplicateur du bonus d'un focus. Sans lecture de l'adversaire (`fit` vide ou focus absent) : 1,0, la valeur de base. Avec lecture : le focus ne vaut que par ce que
+    l'adversaire concède, de -FIT_GAIN × (FIT_CENTER − FIT_MIN) (viser sa force) à FIT_GAIN × (FIT_MAX − FIT_CENTER) (viser sa faiblesse). Un plan qui couvre simplement
+    les jeux les plus fréquents ne rapporte plus rien en moyenne : il faut viser ce que l'adversaire concède.
+    """
+    if not fit or focus not in fit:
+        return 1.0
+    return FIT_GAIN * (fit[focus] - FIT_CENTER)
+
+
 def run_points(off: Optional[Plan], dfn: Optional[Plan], gap: str, fit_off: Optional[Dict[str, float]] = None, fit_def: Optional[Dict[str, float]] = None) -> Tuple[float, float]:
     """(points pour l'attaque, points pour la défense) sur une course inside / outside. `fit_*` : multiplicateurs de l'adversaire (matchup_fit) ; absent = 1,0."""
     fo, fd = fit_off or {}, fit_def or {}
-    a = FOCUS_POINTS * off.quality_off * off.w(f"run_{gap}") * fo.get(f"run_{gap}", 1.0) if off and f"run_{gap}" in off.offense else 0.0
-    d = FOCUS_POINTS * dfn.quality_def * dfn.w(f"stop_{gap}") * fd.get(f"stop_{gap}", 1.0) if dfn and f"stop_{gap}" in dfn.defense else 0.0
+    a = FOCUS_POINTS * off.quality_off * off.w(f"run_{gap}") * focus_factor(fo, f"run_{gap}") if off and f"run_{gap}" in off.offense else 0.0
+    d = FOCUS_POINTS * dfn.quality_def * dfn.w(f"stop_{gap}") * focus_factor(fd, f"stop_{gap}") if dfn and f"stop_{gap}" in dfn.defense else 0.0
     return a, d
 
 
@@ -163,16 +175,16 @@ def pass_points(off: Optional[Plan], dfn: Optional[Plan], depth: str, family: st
     fo, fd = fit_off or {}, fit_def or {}
     if off:
         q = FOCUS_POINTS * off.quality_off
-        a += q * off.w(f"pass_{depth}") * fo.get(f"pass_{depth}", 1.0) if f"pass_{depth}" in off.offense else 0.0
-        a += 0.8 * q * off.w(f"beat_{family}") * fo.get(f"beat_{family}", 1.0) if f"beat_{family}" in off.offense else 0.0
-        p -= 0.8 * q * off.w("protection") * fo.get("protection", 1.0) if "protection" in off.offense else 0.0
+        a += q * off.w(f"pass_{depth}") * focus_factor(fo, f"pass_{depth}") if f"pass_{depth}" in off.offense else 0.0
+        a += 0.8 * q * off.w(f"beat_{family}") * focus_factor(fo, f"beat_{family}") if f"beat_{family}" in off.offense else 0.0
+        p -= 0.8 * q * off.w("protection") * focus_factor(fo, "protection") if "protection" in off.offense else 0.0
     if dfn:
         q = FOCUS_POINTS * dfn.quality_def
-        d += q * dfn.w(f"cover_{depth}") * fd.get(f"cover_{depth}", 1.0) if f"cover_{depth}" in dfn.defense else 0.0
+        d += q * dfn.w(f"cover_{depth}") * focus_factor(fd, f"cover_{depth}") if f"cover_{depth}" in dfn.defense else 0.0
         for fam, focus in (("man", "press_man"), ("zone", "zone_discipline")):
             if family == fam and focus in dfn.defense:
-                d += 0.8 * q * dfn.w(focus) * fd.get(focus, 1.0)
-        p += 0.8 * q * dfn.w("pass_rush") * fd.get("pass_rush", 1.0) if "pass_rush" in dfn.defense else 0.0
+                d += 0.8 * q * dfn.w(focus) * focus_factor(fd, focus)
+        p += 0.8 * q * dfn.w("pass_rush") * focus_factor(fd, "pass_rush") if "pass_rush" in dfn.defense else 0.0
     return a, d, p
 
 
@@ -430,13 +442,16 @@ def _ai_doubles(team, opponent, q_off: float, q_def: float, me: Dict[str, float]
     return rushers, receivers
 
 
+WOPP_BASE, WOPP_GAIN = 0.3, 2.7        # poids de l'adversaire dans le choix : le gain d'un focus ne dépend que de ce qu'il concède, un bon staff vise donc surtout cela
+
+
 def _choose(team, opponent, tend: Dict[str, float], rng, bias: Optional[Dict[str, Dict[str, float]]] = None):
     """Focus de chaque côté : (focus, qualité de lecture, profil de l'adversaire, profil de l'équipe)."""
     opp_prof = unit_profile(opponent) if opponent is not None else None
     chosen, quals = {}, {}
     for side, scorer in (("offense", _offense_scores), ("defense", _defense_scores)):
         q = decision_quality(team, side)
-        wopp = 0.3 + 0.9 * q                                  # un bon staff s'adapte à l'adversaire, un faible reste sur ses habitudes
+        wopp = WOPP_BASE + WOPP_GAIN * q                                  # un bon staff s'adapte à l'adversaire, un faible reste sur ses habitudes
         scores = scorer(team, opp_prof, tend if q > 0.15 else {}, wopp)
         for f, v in ((bias or {}).get(side) or {}).items():
             scores[f] = scores.get(f, 0.0) + v * (0.4 + 0.6 * q)         # le contexte (score) pèse selon la lecture du staff
