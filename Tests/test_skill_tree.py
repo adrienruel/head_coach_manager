@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from Game import bidding_war as BW, conduct, personas as P, resign_negotiation as RN, skill_tree as T, special_skills as K, tradeoffs  # noqa: E402
 from Tests.test_special_skills import PLAYERS, InTemp  # noqa: E402
 
-ROOTS = {"hc": ["big_brother", "leader", "teacher", "iron_fist", "silver_tongue"], "gm": ["smooth_talker", "investigator", "shark"]}
+ROOTS = {"hc": ["big_brother", "leader", "teacher", "iron_fist", "silver_tongue", "off_mind", "def_mind"], "gm": ["smooth_talker", "investigator", "shark"]}
 
 
 class Base(InTemp):
@@ -86,7 +86,7 @@ class Shape(Base):
 
     def test_the_view_is_complete(self):
         v = T.view(self.save)
-        self.assertEqual(len(v["trees"]), 8)
+        self.assertEqual(len(v["trees"]), 10)
         self.assertTrue(all(len(t["nodes"]) == 3 and t["own"] for t in v["trees"]))
         self.assertEqual(T.view({**self.save, "special_skills": False}), {"on": False})
 
@@ -262,3 +262,31 @@ class Office(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Strategy(Base):
+    """Les arbres de stratégie : ce qu'ils changent dans le plan de match (FootballEngine/gameplan.py) et ce que le moteur lit (Game/strategy_perks.py)."""
+
+    def test_the_plan_of_a_strategist_is_worth_more_and_reads_pay_more(self):
+        from FootballEngine import gameplan as GP
+        fit = {"run_inside": 1.5, "pass_short": 0.4}
+        base = GP.make_plan(("run_inside", "pass_short"), ("stop_inside", "cover_short"), 90, 90)
+        mind = GP.Plan(base.offense, base.defense, base.quality_off, base.quality_def, base.weights, perks=("off_mind",))
+        self.assertAlmostEqual(GP.run_points(mind, None, "inside", fit)[0], GP.run_points(base, None, "inside", fit)[0] * GP.MIND_GAIN)
+        good = GP.Plan(base.offense, base.defense, base.quality_off, base.quality_def, base.weights, perks=("off_good", "off_safe"))
+        self.assertGreater(GP.focus_factor(fit, "run_inside", good, "off"), GP.focus_factor(fit, "run_inside", base, "off"))        # bonne lecture : plus
+        self.assertGreater(GP.focus_factor(fit, "pass_short", good, "off"), GP.focus_factor(fit, "pass_short", base, "off"))         # mauvaise : moins coûteuse (négative, plus proche de zéro)
+        self.assertEqual(GP.focus_factor(fit, "run_inside", good, "def"), GP.focus_factor(fit, "run_inside", base, "def"))           # l'arbre offensif ne touche pas la défense
+
+    def test_the_perks_follow_the_nodes_you_own(self):
+        from Game import strategy_perks as SP
+        self.save["team"], self.save["career"] = self.save.get("team") or "Patriots", [{"wins": 12, "stage": "Eliminated in Divisional"}]
+        self.give("motion_man", "tendency_board")
+        with mock.patch("Game.special_skills._ai_teams", return_value={}), mock.patch("Game.special_skills.roles", return_value=["hc"]):
+            got = SP.perks_of(self.save)[self.save["team"]]
+        self.assertIn("off_mind", got)
+        self.assertIn("off_good", got)
+        self.assertIn("def_safe", got)
+        self.assertNotIn("def_good", got)
+        self.assertEqual(T.progress(self.save, "off_mind"), (1, 1))
+        self.assertEqual(T.progress(self.save, "def_mind"), (1, 1))

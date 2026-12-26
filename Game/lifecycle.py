@@ -349,6 +349,11 @@ def new_game(team, progress, preset=None, mode=None, start=None, character=None,
     tmpl = presets.restore(preset)
     _upgrade_template(preset, tmpl, progress)
     year = int(tmpl["year"])
+    offers = None
+    if mode == "career" and (character or {}).get("offers"):         # départ sur offres : les clubs qui ont renvoyé leur coordinateur ; on commence chez le premier, les autres restent à accepter
+        from Game import oc_career
+        offers = oc_career.start_offers(year, (character or {}).get("side") or "offense")
+        team = offers[0]["team"] if offers else team
     if tmpl.get("phase") != "resign":
         _offseason_prelude(year, progress)
         tmpl = {"phase": "resign", "year": year, "cap": salary_cap(year), "resigned": [],
@@ -372,6 +377,8 @@ def new_game(team, progress, preset=None, mode=None, start=None, character=None,
         from Game import oc_career
         oc_career.install(save, built["coach"], side=built["side"])
         save["career_mode"] = oc_career.new_state(built["coach"]["name"], team, year, built["side"])
+        if offers:
+            save["career_mode"]["offers"] = offers
     _apply_version(save, setup)
     write_save(save)
     if start == "initial":                                       # départ « Draft initiale » : effectifs vides, 53 tours sans échanges

@@ -89,7 +89,7 @@ async function refresh(){
   render();
 }
 const modeOf=()=>(S.overview&&S.overview.mode)||"gm_coach";
-const MODE_LABEL={gm:"GM",coach:"Coach",gm_coach:"GM + Coach",career:"Career"};
+const MODE_LABEL={gm:"GM",coach:"Coach",gm_coach:"God Mode",career:"Career"};
 let CAREER=null;                       // mode Carrière : niveau, pouvoirs, réputation (/api/career)
 function tabsFor(ph){const hide=(S.overview&&S.overview.hidden_tabs)||[];return tabsAll(ph).filter(t=>!hide.includes(t))}
 function tabsAll(ph){

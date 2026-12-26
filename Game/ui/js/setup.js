@@ -37,7 +37,7 @@ async function vSetup(){
         <div class="teams">${P.scenarios.map(x=>`<button class="${x.id===HOME.scenario?"sel":""}" onclick="pickScenario('${x.id}')"><b>${esc(x.label)}</b>${x.start_week?` · week ${x.start_week}`:""}<div class="muted fs12 fw4">${esc(x.detail)}</div>${x.warning?`<div style="font-size:12px;font-weight:400;color:#e0a030;margin-top:4px">${esc(x.warning)}</div>`:""}</button>`).join("")}</div></div>
         ${sel?(sel.teams&&sel.teams.length?`<div class="card"><h2>${esc(sel.label)} · Eligible teams</h2><p class="muted">Click on a team to see its roster, staff, and picks.</p>${teamBtns(sel.teams,HOME.preview)}</div><div id="teamPreview"></div>`
           :`<div class="card muted">${sel.teams?"No eligible teams in this league.":"Scenario not prepared: run \"python -m Game.make_base --scenarios-only\"."}</div>`):""}`
-      :`<p class="muted">Click on a team to see its roster, staff, and picks before starting.</p><div id="teamPreview"></div>
+      :`${MODE==="career"?`<div class="card"><h2>Or receive offers</h2><p class="muted">The teams that fired their ${CHAR.side==="offense"?"offensive":"defensive"} coordinator at the end of last season make you an offer. You pick one when the game starts.</p><button class="btn primary" onclick="newGame(null)">Receive offers →</button></div>`:""}<p class="muted">Click on a team to see its roster, staff, and picks before starting.</p><div id="teamPreview"></div>
         ${Object.keys(byDiv).sort().map(d=>`<div class="card"><h2>${esc(d)}</h2><div class="teams">${byDiv[d].map(t=>`<button data-team="${esc(t.Team)}" class="${HOME.preview===t.Team?"sel":""}" onclick="previewTeam('${t.Team}')"><b>${esc(t.City)} ${esc(t.Team)}</b>${(S.overview.last_records||{}).records&&S.overview.last_records.records[t.Team]?`<div class="muted fs12 fw4">${S.overview.last_records.season}: ${S.overview.last_records.records[t.Team]}</div>`:""}</button>`).join("")}</div></div>`).join("")}`;
     html=homeBack("mode","Game Mode")+`<div class="card"><h2 class="m0">New game · ${esc(modeLabel)}${START==="initial"?" · Initial Draft":""}</h2>${tabs}</div>${body}`;
   }
@@ -110,7 +110,7 @@ function charTable(attrs,box,sheet){
 }
 function charCard(){
   const career=MODE==="career", coach=charHasCoach(), gm=charHasGm();
-  const title=MODE==="gm"?"Your GM":MODE==="gm_coach"?"Your GM + head coach":career?"Your coach":"Your head coach";
+  const title=MODE==="gm"?"Your GM":MODE==="gm_coach"?"God Mode: your GM and head coach":career?"Your coach":"Your head coach";
   const sideLabel=career?"Position":"Coaching background";
   const sideOpts=career?[["offense","Offensive coordinator"],["defense","Defensive coordinator"]]:[["offense","Offense"],["defense","Defense"]];
   return `<div class="card"><h2>${title}</h2><div class="row" style="gap:12px;flex-wrap:wrap">
@@ -120,15 +120,16 @@ function charCard(){
     <label>${CHAR.side==="offense"?"Offensive":"Defensive"} system <select onchange="CHAR.scheme=this.value">${(CHAR.side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES).map(x=>`<option ${x===CHAR.scheme?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
     <button class="btn" onclick="previewScheme()">🧠 Preview this system</button>`:""}</div>
     ${coach?`<p class="muted mt6 mb0"><b>${esc(CHAR.scheme)}</b>: ${esc(((cache.schemeList&&cache.schemeList[CHAR.side]||[]).find(n=>n.name===CHAR.scheme)||{}).tagline||"")}</p>`:""}
-    <p class="muted">${career?`You are starting as ${CHAR.side==="offense"?"offensive":"defensive"} coordinator from a team of your choice. `:""}Distribute ${charPool()} points${gm&&coach?" between your two sheets (the more you put on one, the less on the other)":""}: <b>${charLeft()} remaining</b>. Lower an attribute down to ${CHAR_MIN} to regain points. Your salary then earns points to improve both sheets.</p>
+    <p class="muted">${career?`You are starting as ${CHAR.side==="offense"?"offensive":"defensive"} coordinator from a team of your choice, or from the offers of the teams that fired their coordinator. `:""}Distribute ${charPool()} points${gm&&coach?" between your two sheets (the more you put on one, the less on the other)":""}: <b>${charLeft()} remaining</b>. Lower an attribute down to ${CHAR_MIN} to regain points. Your salary then earns points to improve both sheets.</p>
     ${coach?`<h3 style="margin:8px 0 2px">Coach</h3>${charTable(Object.fromEntries(Object.entries(CHAR_ATTRS).filter(([k])=>k!=="teaching"||!verOff("playbook_learning")).map(([k,n])=>[k,k==="team_chemistry"&&verOff("team_chemistry")?"Leadership":n])),CHAR.boosts,"coach")}${skillPick("hc")}`:""}
     ${gm?`<h3 style="margin:8px 0 2px">GM</h3>${charTable(CHAR_GM_ATTRS,CHAR.gm_boosts,"gm")}${skillPick("gm")}`:""}</div>`;
 }
 const charPayload=()=>({name:CHAR.name,age:CHAR.age,side:CHAR.side,scheme:CHAR.scheme,boosts:charHasCoach()?CHAR.boosts:{},gm_boosts:charHasGm()?CHAR.gm_boosts:{},skills:{hc:charHasCoach()&&!verOff(SKILL_NEEDS[CHAR.skills.hc])?CHAR.skills.hc:null,gm:charHasGm()?CHAR.skills.gm:null}});
 async function newGame(team){
   if(!CHAR.name.trim()){toast("Name your character (previous step).",true);return}
-  if(!await uiConfirm(`Start with the ${team}?`))return;
-  startJob("/api/new_game",{team,preset:TPL,mode:MODE,start:START,character:charPayload(),setup:verPayload()});
+  const offers=team===null;
+  if(!await uiConfirm(offers?`Start your career with offers from the teams that fired their ${CHAR.side==="offense"?"offensive":"defensive"} coordinator?`:`Start with the ${team}?`))return;
+  startJob("/api/new_game",{team:offers?"":team,preset:TPL,mode:MODE,start:START,character:{...charPayload(),offers},setup:verPayload()});
 }
 async function startScenario(id,team){
   if(MODE==="career"){toast("Scenarios are not available in Career Mode.",true);return}

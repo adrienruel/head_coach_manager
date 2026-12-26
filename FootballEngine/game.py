@@ -1089,6 +1089,9 @@ class Game(gameclock.RealClock):
             self._set_plan(name, GP.ai_replan(sheet, self.teams[other], plan, live, self.score[name] - self.score[other], self._history.get(other)))
 
     def _set_plan(self, name, plan):
+        old = self.plans.get(name)
+        if old is not None and old.perks and not plan.perks:                  # les arbres de stratégie du head coach suivent ses plans, à la mi-temps aussi
+            plan = dataclasses.replace(plan, perks=old.perks)
         self.plans[name] = plan
         self.ai_off[name].plan = plan
 

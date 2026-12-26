@@ -15,7 +15,7 @@ MODES = {
                                     "the game plan and practices."},
     "coach": {"label": "Coach", "detail": "You manage the depth chart, game plan, and practices. An AI GM manages contracts, free agency, "
                                           "draft and trades, and runs the rest of the offseason by itself. You recruit your own staff."},
-    "gm_coach": {"label": "GM + Coach", "detail": "You manage everything: roster, staff, depth chart, game plan."},
+    "gm_coach": {"label": "God Mode", "detail": "You are the GM and the head coach: roster, staff, depth chart, game plan. Every responsibility, in your hands."},
     "career": {"label": "Career", "detail": "You create a coach who starts as offensive coordinator: you manage the offense, gain responsibilities based on your results "
                                               "and receive offers from other teams (coordinator, then head coach, then GM)."},
 }
@@ -36,7 +36,7 @@ def controls_gm(save):
 
 
 def recruits_staff(save):
-    """Le recrutement du staff (marché des coachs, licenciements) est à vous en mode GM, Coach et GM + Coach ; en Carrière c'est le GM de l'équipe."""
+    """Le recrutement du staff (marché des coachs, licenciements) est à vous en mode GM, Coach et God Mode (GM + Coach) ; en Carrière c'est le GM de l'équipe."""
     return not (save or {}).get("unemployed") and mode_of(save) in ("gm", "coach", "gm_coach")
 
 

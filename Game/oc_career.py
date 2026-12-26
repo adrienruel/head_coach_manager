@@ -366,6 +366,49 @@ def make_offers(st, standings_wins, team, rng, year, vacancies=()):
     return offers
 
 
+START_OFFERS, FIRED_WORST, FIRED_BASE = 3, 0.25, 0.04      # offres de départ ; chance qu'une unité parmi les 8 pires, ou n'importe quelle autre, ait renvoyé son coordinateur
+
+
+def start_offers(year, side="offense", rng=None, n=START_OFFERS):
+    """
+    Offres de départ du mode Carrière (au lieu de choisir son équipe) : les clubs qui ont renvoyé leur coordinateur à la fin de la saison précédente, avec
+    la même règle que les licenciements de l'intersaison (Coaches/create_coaches.staff_firings) : l'unité parmi les 8 pires (25 %), les autres (4 %).
+    Retourne des offres au format de `make_offers`, la plus pressante (la pire unité) d'abord ; `n` au moins, complétées par les plus mauvaises unités.
+    """
+    import os
+    rng = rng or np.random.default_rng()
+    role, label = SIDES[side]["role"], SIDES[side]["label"]
+    path = f"Games/{int(year) - 1}/season_results.csv"
+    tc = pd.read_csv("Coaches/team_coaches.csv")
+    teams = sorted(set(tc[(tc["Position"] == role) & (tc["Coach"] != USER_COACH_ID)]["Team"]))
+    pf, pa, wins = {}, {}, {}
+    if os.path.exists(path):
+        for r in pd.read_csv(path).itertuples():
+            for t, a, b in ((r.Home, r.Home_Score, r.Away_Score), (r.Away, r.Away_Score, r.Home_Score)):
+                pf[t], pa[t] = pf.get(t, 0) + a, pa.get(t, 0) + b
+                wins[t] = wins.get(t, 0) + (1 if a > b else 0)
+    score = {t: (pf.get(t, 0) if side == "offense" else -pa.get(t, 0)) for t in teams}          # plus bas = pire unité
+    order = sorted(teams, key=lambda t: score[t])
+    worst = set(order[:8]) if pf else set()
+    fired = [t for t in order if rng.random() < (FIRED_WORST if t in worst else FIRED_BASE)]
+    for t in order:
+        if len(fired) >= n:
+            break
+        if t not in fired:
+            fired.append(t)
+    fired.sort(key=lambda t: score[t])
+    unit = "offense" if side == "offense" else "defense"
+    out = []
+    for i, t in enumerate(fired[:max(n, 1)]):
+        rank = order.index(t) + 1
+        reason = f"They let their {label.lower()} go after the {rank}{'st' if rank == 1 else 'nd' if rank == 2 else 'rd' if rank == 3 else 'th'}-worst {unit} in the league" if t in worst else f"They let their {label.lower()} go after last season"
+        w = wins.get(t)
+        out.append({"id": f"{year}-start-{i}", "kind": role, "team": str(t), "role": role, "label": f"{label}, {t}", "reason": reason, "years": 3,
+                    "salary": float(M.ask_salary(60, role, year)), "last_wins": None if w is None else int(w),
+                    "expected_wins": None if w is None else int(max(6, min(12, w + 2))), "expires": "at the start of next season"})
+    return out
+
+
 def decline_offer(save, offer_id):
     """Refuse une offre (elle disparaît ; les autres restent valables jusqu'au début de la saison)."""
     from Game.core import write_save

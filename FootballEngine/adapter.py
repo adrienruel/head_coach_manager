@@ -3,6 +3,7 @@ Passerelle avec le reste du jeu : même contrat que MatchEngine.match_engine.sim
 dans Games/<année>/GameLogs, résultat sous forme de dictionnaire). Active avec la variable d'environnement FOOTBALL_ENGINE=new.
 Le flux complet d'événements est enregistré en plus (<id>_events.json) pour les renderers.
 """
+import dataclasses
 import gzip
 import json
 import os
@@ -43,6 +44,22 @@ def play_log_rows(result):
 
 def gameplans_path(year):
     return f"Games/{year}/gameplans.json"
+
+
+def perks_path(year):
+    return f"Games/{year}/strategy_perks.json"
+
+
+def load_perks(year):
+    """Arbres de stratégie des head coachs (Game/strategy_perks.py) : {équipe: [off_mind, off_good, ...]} ; vide si le fichier n'existe pas."""
+    path = perks_path(year)
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
 
 
 def load_user_plans(year, game_id):
@@ -112,6 +129,7 @@ def build_plans(home, away, year, game_id, history=None):
     if history is None:
         history = season_tendencies.load(year)                  # le scouting d'un staff IA : ce que la saison a appris de l'adversaire
     out = {}
+    perks = load_perks(year)
     for t, other in ((home, away), (away, home)):
         if t.name in mine:
             out[t.name] = gameplan.make_plan(mine[t.name].get("offense"), mine[t.name].get("defense"), t.oc.play_calling, t.dc.gameplanning,
@@ -119,6 +137,8 @@ def build_plans(home, away, year, game_id, history=None):
                                            double_receivers=mine[t.name].get("double_receivers"))
         else:
             out[t.name] = gameplan.ai_plan(t, opponent=other, history=history.get(other.name))
+        if perks.get(t.name):
+            out[t.name] = dataclasses.replace(out[t.name], perks=tuple(perks[t.name]))
     return out
 
 

@@ -68,7 +68,7 @@ class Owning(InTemp):
             K.at_creation({"hc"}, {"hc": "shark"})
         self.assertEqual(K.at_creation({"hc", "gm"}, {"hc": "silver_tongue", "gm": "silver_tongue"}), {"hc": ["silver_tongue"]})          # une seule fois, l'autre reste à choisir
         self.save["skills"] = {"hc": ["teacher"]}
-        self.assertEqual((len(K.choices(self.save, "hc")), len(K.choices(self.save, "gm"))), (4, 4))
+        self.assertEqual((len(K.choices(self.save, "hc")), len(K.choices(self.save, "gm"))), (6, 4))
 
     def test_your_role_decides_what_is_active(self):
         self.assertEqual(len(K.mine(self.save)), 6)

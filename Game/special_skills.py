@@ -5,6 +5,7 @@ Compétences spéciales du head coach et du GM (Specs/spec_personnages_vivants.m
               Leader of Men   relever un vestiaire au plus bas, une fois par saison
               Teacher         prendre un rookie à part : il apprend plus vite, le reste de l'équipe perd une séance de jeux
               Iron Fist       permanent : moins d'incidents, les plus sensibles y perdent du moral
+              Offensive / Defensive Strategist   permanent : le plan de match de ce côté vaut 15 % de plus (leurs arbres : Game/strategy_perks.py)
   Les deux    Smooth Talker   permanent : ce que vos mots vous coûtent devant la presse baisse d'un tiers
   GM          Closer          convaincre un joueur attiré par l'argent avec une promesse ; elle se juge en fin de saison
               Investigator    faire enquêter sur un joueur ; la réponse est parfois fausse
@@ -27,6 +28,8 @@ SKILLS = {
     "leader": {"role": "hc", "name": "Leader of Men", "icon": "🔥", "text": "Lift a locker room that has hit bottom.", "limit": "Once per season, only when morale is low."},
     "teacher": {"role": "hc", "name": "Teacher", "icon": "📘", "text": "Take a rookie aside: he learns the playbook much faster.", "limit": "Once per week. The rest of the team loses one playbook session."},
     "iron_fist": {"role": "hc", "name": "Iron Fist", "icon": "✊", "text": "Always on: fewer incidents in your locker room.", "limit": "Sensitive players lose a little morale every week."},
+    "off_mind": {"role": "hc", "name": "Offensive Strategist", "icon": "📋", "text": "Always on: your game plan's offensive focuses are worth 15% more.", "limit": "A focus still has to hit what the defense concedes: aim at their strength and it costs you."},
+    "def_mind": {"role": "hc", "name": "Defensive Strategist", "icon": "🛡️", "text": "Always on: your game plan's defensive focuses are worth 15% more.", "limit": "A focus still has to hit what the offense does well: guard the wrong thing and it costs you."},
     "silver_tongue": {"role": "any", "name": "Smooth Talker", "icon": "🎙️", "text": "Always on: what your words cost you in front of the press drops by a third.", "limit": "The fans, the owner and your players still hear everything."},
     "smooth_talker": {"role": "gm", "name": "Closer", "icon": "🤝", "text": "Win over a player who follows the money without paying more.", "limit": "Three talks per season. You make a promise, and he will hold you to it."},
     "investigator": {"role": "gm", "name": "Investigator", "icon": "🕵️", "text": "Have someone look into a player's character, or how sincere he is.", "limit": "Three times per season. The answer is sometimes wrong."},
@@ -78,7 +81,8 @@ def of_person(person_id, role, attrs, reformed=False):
     """Compétences d'un coach ou d'un GM de l'IA : une sur trois environ n'en a aucune, deux au plus."""
     a = lambda k, d: float(attrs.get(k) if attrs.get(k) == attrs.get(k) and attrs.get(k) is not None else d)      # noqa: E731
     odds = ({"big_brother": 0.80 if reformed else 0.12 + 0.006 * (a("team_chemistry", 70) - 70), "leader": 0.14 + 0.007 * (a("team_chemistry", 70) - 70),
-             "teacher": 0.14 + 0.007 * (a("teaching", 70) - 70), "iron_fist": 0.14 + 0.008 * (a("discipline", 70) - 70)} if role == "hc" else
+             "teacher": 0.14 + 0.007 * (a("teaching", 70) - 70), "iron_fist": 0.14 + 0.008 * (a("discipline", 70) - 70),
+             "off_mind": 0.08 + 0.006 * (a("gameplanning", 70) - 70), "def_mind": 0.08 + 0.006 * (a("gameplanning", 70) - 70)} if role == "hc" else
             {"smooth_talker": 0.18 + 0.006 * (a("negotiation", 55) - 55), "shark": 0.18 + 0.006 * (a("trading", 55) - 55), "investigator": 0.18})
     got = [(odds[k] - _u("skill", person_id, k), k) for k in odds if _u("skill", person_id, k) < max(0.03, min(0.85, odds[k]))]
     return [k for _, k in sorted(got, reverse=True)[:2]]
@@ -674,7 +678,7 @@ def _left(save, skill):
     if skill == "shark":
         n = _peek(save, skill).get("trades", 0)
         return "Always on" if not n else f"{n} trade{'s' if n > 1 else ''} this season: " + ("the edge is fading" if shark_edge(save) > 0 else "they see you coming")
-    return "Always on" if skill in ("iron_fist", "silver_tongue") else "One talk per player"
+    return "Always on" if skill in ("iron_fist", "silver_tongue", "off_mind", "def_mind") else "One talk per player"
 
 
 def scenes(save, player_id):

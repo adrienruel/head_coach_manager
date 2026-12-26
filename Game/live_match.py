@@ -236,6 +236,8 @@ class LiveMatch:
         self.result = None
         self.final = None
         self._texts = {}
+        from Game import strategy_perks
+        strategy_perks.refresh(save)
         plans = adapter.build_plans(home, away, self.year, self.game_id)
         self.playoff = bool(game_row.get("playoff"))
         self.engine = "2d" if self.real else save.get("live_engine", "2d")              # match regardé : moteur 2D (replay de chaque action) par défaut

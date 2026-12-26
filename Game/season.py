@@ -746,6 +746,8 @@ def sim_weeks(save, weeks, progress):
     from Game import deadline_day
     deadline_day.finish(save)                         # on quitte la fenêtre : les derniers échanges de la deadline tombent maintenant
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
+    from Game import strategy_perks
+    strategy_perks.refresh(save)                       # arbres de stratégie des head coachs, lus par les plans de la semaine
     if not modes.sets_lineup(save):
         _reset_user_depth(save, keep=_kept_lineup(save))      # mode GM : le coach IA fait la composition
     sched = _schedule(year)

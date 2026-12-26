@@ -4,6 +4,7 @@ ceux qui montent aussi les notes du coach et du GM. On ne peut pas tout prendre 
 
   racine (gratuite pour la première d'un rôle, de plus en plus chère ensuite) -> deux compétences d'une autre nature -> la dernière, qui demande les deux et un exploit
 
+  Coach      Offensive Strategist   Motion Man, Film Room   Offensive Mastermind      Defensive Strategist   Disguise, Tendency Board   Defensive Mastermind  (le plan de match)
   Coach      Big Brother     Quiet Room, Open Door            Like Family            Leader of Men   Short Memory, January Voice      They Would Follow You
              Teacher         Study Hall, The Eye              Professor              Iron Fist       Clean Football, Make an Example  House Rules
   Les deux   Smooth Talker   Friends in the Press, The Owner's Ear   Master of the Microphone         (la presse, les fans, le propriétaire)
@@ -35,6 +36,12 @@ NODES = {
     "clean_game": ("iron_fist", 1, "🧼", "Clean Football", "Your Discipline goes up by 10 right away: fewer penalties, at the moments that matter.", "Once"),
     "example": ("iron_fist", 1, "⚖️", "Make an Example", "Once a season, come down hard on a player who got into trouble. He resents it, and the others behave until the summer.", "Action"),
     "house_rules": ("iron_fist", 2, "🏛️", "House Rules", "Even fewer incidents, and sensitive players stop losing morale.", "Always on"),
+    "motion_man": ("off_mind", 1, "🎬", "Motion Man", "Your reads pay more: a focus that hits what the defense concedes is worth 30% more. They cannot sit on your tells.", "Always on"),
+    "film_room": ("off_mind", 1, "🎞️", "Film Room", "A focus that aims at their strength costs you half as much: you know when to turn the page.", "Always on"),
+    "off_master": ("off_mind", 2, "🧠", "Offensive Mastermind", "A read that hits is worth another 25% on top. The plan you wrote on Monday wins on Sunday.", "Always on"),
+    "disguise": ("def_mind", 1, "🎭", "Disguise", "Your reads pay more: a focus that hits what the offense does well is worth 30% more. They guess wrong, you do not.", "Always on"),
+    "tendency_board": ("def_mind", 1, "📊", "Tendency Board", "A focus that guards the wrong thing costs you half as much: your board shows when to adjust.", "Always on"),
+    "def_master": ("def_mind", 2, "♟️", "Defensive Mastermind", "A read that hits is worth another 25% on top. They see what you want them to see.", "Always on"),
     "press_friends": ("silver_tongue", 1, "🗞️", "Friends in the Press", "Once a season, plant a story. It can calm the fans, lift your players or get under your next opponent's skin. It can also be traced back to you.", "Action"),
     "owner_ear": ("silver_tongue", 1, "🥃", "The Owner's Ear", "Once a season, a private talk with the owner: buy yourself time, or lower the bar.", "Action"),
     "microphone": ("silver_tongue", 2, "🎤", "Master of the Microphone", "The fans react to you half as much again, and nothing you say ends up on an opponent's wall.", "Always on"),
@@ -54,6 +61,8 @@ FEATS = {      # racine : (compteur ou None, seuil, texte)
     "teacher": ("graduates", 1, "A rookie you taught finished the season as a starter"),
     "iron_fist": ("clean_season", 1, "A full season without an incident on your team"),
     "silver_tongue": (None, 2, "Two journalists trust you"),
+    "off_mind": (None, 1, "Win 12 games in a season"),
+    "def_mind": (None, 1, "Win a playoff game"),
     "smooth_talker": ("kept", 3, "Keep three promises made to players"),
     "investigator": ("probes", 10, "Complete ten investigations"),
     "shark": ("trades", 10, "Close ten trades"),
@@ -110,6 +119,11 @@ def progress(save, root):
         from Game.career import PLAYOFF_STAGES
         best = max((PLAYOFF_STAGES.index(h["stage"]) for h in save.get("career") or [] if h.get("stage") in PLAYOFF_STAGES), default=0)
         return int(best >= 3), need
+    if root in ("off_mind", "def_mind"):
+        from Game.career import PLAYOFF_STAGES
+        hist = save.get("career") or []
+        done = any(int(h.get("wins") or 0) >= 12 for h in hist) if root == "off_mind" else any(h.get("stage") in PLAYOFF_STAGES and PLAYOFF_STAGES.index(h["stage"]) >= 2 for h in hist)
+        return int(done), need
     if root == "silver_tongue":
         return min(need, sum(float(v) >= 1.5 for v in ((save.get("press") or {}).get("mood") or {}).values())), need
     return min(need, ((save.get("skills") or {}).get("feats") or {}).get(name, 0)), need
@@ -192,6 +206,11 @@ def buy(save, node, role=None):
     else:
         raise ValueError("Unknown skill.")
     write_save(save)
+    try:
+        from Game import strategy_perks
+        strategy_perks.refresh(save)
+    except OSError:
+        pass
     return {"learned": info(node)["name"]}
 
 
