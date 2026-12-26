@@ -95,7 +95,7 @@ function allPlays(c,action){
   shown.forEach(x=>{const k=byB?"Beats "+(COVL[x.beats[0]]||x.beats[0]):x.concept_label||"Other";let g=groups.find(y=>y.k===k);if(!g)groups.push(g={k,list:[]});g.list.push(x)});
   const called=live(c)?LIVE.call_sheet.called:null;
   const line=x=>row(o,b,{kind:x.kind,play:x.id,personnel:x.kind==="run"?"R":"P"},{on:s.play===x.id,click:`CS.pick('${c}','${x.id}')`,called});
-  const mine=(t?own.filter(hit):s.cat==="_mine"?own:[]).map(x=>row(o,b,{custom:x.name},{on:s.custom===x.name,click:`CS.pickMine('${c}',${own.indexOf(x)})`})).join("");
+  const mine=(t?own.filter(hit):s.cat==="_mine"&&!byB?own:[]).map(x=>row(o,b,{custom:x.name},{on:s.custom===x.name,click:`CS.pickMine('${c}',${own.indexOf(x)})`})).join("");
   const cols=(mine?`<section class="csbox"><h3>My plays</h3>${mine}</section>`:"")+groups.map(g=>`<section class="csbox"><h3>${esc(g.k)}</h3>${g.list.map(line).join("")}</section>`).join("");
   const order=Object.keys(COVL).map(k=>"Beats "+COVL[k]);if(byB)groups.sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k));
   const view=`<span class="csby" role="group" aria-label="Group the plays"><button aria-pressed="${!byB}" onclick="CS.set('${c}','by','type')">By type</button><button aria-pressed="${byB}" onclick="CS.set('${c}','by','beater')" title="Passes grouped by the defense they beat best">By beater</button></span>`;

@@ -24,7 +24,7 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODES = {"gm": "GM", "coach": "Coach", "gm_coach": "GM + Coach", "career": "Career"}
+MODES = {"gm": "GM", "coach": "Coach", "gm_coach": "God Mode", "career": "Career"}
 PHASES = ["coach_hiring", "resign", "free_agency", "draft", "preseason", "season", "season_done"]
 SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".idea", ".vscode"}
 BROKEN = re.compile(r"\bundefined\b|\bNaN\b|\[object |\bnull\b|\bInfinity\b")

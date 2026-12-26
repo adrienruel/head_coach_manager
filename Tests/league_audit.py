@@ -35,9 +35,9 @@ def audit(root="."):
     bad(not pl["player_id"].duplicated().any(), f"{int(pl['player_id'].duplicated().sum())} player id(s) twice in the league file")
     ghosts = set(rt["player"]) - known
     bad(not ghosts, f"{len(ghosts)} player(s) on a roster without a ratings row: {sorted(ghosts)[:3]}")
-    twice = ct[ct.duplicated(["Player"], keep=False)]
+    live = ct[~ct["Player"].astype(str).str.startswith("DEAD_")]              # les lignes DEAD_ sont de l'argent mort, sans joueur (un joueur coupé par deux clubs en a deux)
+    twice = live[live.duplicated(["Player"], keep=False)]
     bad(twice.empty, f"{twice['Player'].nunique()} player(s) with two contracts: {[name.get(p, p) for p in twice['Player'].unique()[:3]]}")
-    live = ct[~ct["Player"].astype(str).str.startswith("DEAD_")]              # les lignes DEAD_ sont de l'argent mort, sans joueur
     pairs, deals = set(zip(rt["team"], rt["player"])), set(zip(live["Team"], live["Player"]))
     bad(not pairs - deals, f"{len(pairs - deals)} player(s) on a roster without a contract: {[(t, name.get(p, p)) for t, p in list(pairs - deals)[:3]]}")
     orphans = [(t, name.get(p, p)) for t, p in deals - pairs]
