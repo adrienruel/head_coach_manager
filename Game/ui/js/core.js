@@ -94,7 +94,7 @@ let CAREER=null;                       // mode Carrière : niveau, pouvoirs, ré
 function tabsFor(ph){const hide=(S.overview&&S.overview.hidden_tabs)||[];return tabsAll(ph).filter(t=>!hide.includes(t))}
 function tabsAll(ph){
   if(ph==="setup")return["setup","schemes"];
-  const all=["profile","roster","depth","locker","staff","resign","fa","prospects","draft","trade","playbook","customize","pbimport","season","scouting","news","honors","stats","teams"];
+  const all=["profile","roster","depth","locker","staff","resign","fa","prospects","draft","trade","playbook","customize","pbimport","season","scouting","news","stories","honors","stats","teams"];
   if(ph==="preseason")all.unshift("preseason");
   if(ph==="preseason"||ph==="season")all.splice(all.indexOf("season")+1,0,"daycal");          // calendrier jour par jour : du camp à la fin de la saison régulière
   if(modeOf()==="coach")return all.filter(t=>!["resign","fa","prospects","draft","trade"].includes(t));      // mode Coach : vous recrutez votre staff ; le GM IA tient re-signatures, free agency, draft et échanges (l'effectif reste consultable)
@@ -124,8 +124,8 @@ const roMessage=t=>(modeOf()==="career"?careerReadonly(t):(((READONLY[modeOf()]|
 function defaultTab(ph){const d=defaultTab0(ph);return tabsFor(ph).includes(d)?d:"roster"}
 function defaultTab0(ph){return {setup:"setup",coach_hiring:"staff",resign:"resign",free_agency:"fa",draft:"draft",preseason:"preseason",season:"season",season_done:"season"}[ph]||"roster"}
 /* menu latéral : les 10 écrans regroupés en 4 rubriques ; la rubrique de la phase en cours est signalée */
-const NAV_GROUPS=[["Start","🆕",["setup"]],["Team","🏈",["career","profile","roster","depth","locker","staff"]],["Market","💼",["resign","fa","trade"]],["Draft","🎓",["prospects","draft"]],["Playbook","📖",["playbook","customize","pbimport","schemes"]],["Week","📅",["preseason","season","daycal","scouting"]],["League","🏆",["news","honors","stats","teams"]]];
-const NAV_ICON={news:"📰",honors:"🏛️",preseason:"🏕️",career:"🧭",profile:"🪪",roster:"👥",depth:"📋",locker:"🤝",staff:"🧢",resign:"✍️",fa:"🔎",draft:"🎓",trade:"🔁",season:"🗓️",daycal:"📆",scouting:"🔭",stats:"📊",teams:"🏟️",playbook:"📖",customize:"✏️",pbimport:"📥",schemes:"🧠",setup:"🆕",prospects:"🔍"};
+const NAV_GROUPS=[["Start","🆕",["setup"]],["Team","🏈",["career","profile","roster","depth","locker","staff"]],["Market","💼",["resign","fa","trade"]],["Draft","🎓",["prospects","draft"]],["Playbook","📖",["playbook","customize","pbimport","schemes"]],["Week","📅",["preseason","season","daycal","scouting"]],["League","🏆",["news","stories","honors","stats","teams"]]];
+const NAV_ICON={news:"📰",stories:"🕯️",honors:"🏛️",preseason:"🏕️",career:"🧭",profile:"🪪",roster:"👥",depth:"📋",locker:"🤝",staff:"🧢",resign:"✍️",fa:"🔎",draft:"🎓",trade:"🔁",season:"🗓️",daycal:"📆",scouting:"🔭",stats:"📊",teams:"🏟️",playbook:"📖",customize:"✏️",pbimport:"📥",schemes:"🧠",setup:"🆕",prospects:"🔍"};
 const NAV_BADGE={};
 function renderNav(){
   const tabs=tabsFor(S.phase), nav=$("#nav");
@@ -137,7 +137,7 @@ function renderNav(){
 }
 /* module coupé dans cette partie (versions Light et Custom, Game/versions.py) : ses chiffres et ses écrans disparaissent */
 const modOff=k=>((S&&S.overview||{}).off||[]).includes(k);
-const TABNAME={news:"News",honors:"Halls of Fame",preseason:"Preseason",career:"Career",profile:"My Profile",setup:"Select team",roster:"Roster",depth:"Depth chart",locker:"Team Chemistry",resign:"Re-signings",fa:"Free Agents",draft:"Draft",trade:"Trades",staff:"Staff",season:"Season",daycal:"Training calendar",scouting:"Scouting",stats:"Stats",teams:"Teams",playbook:"My playbook",customize:"Customize playbook",pbimport:"Import playbook",schemes:"System previews",prospects:"Prospects"};
+const TABNAME={news:"News",stories:"Stories",honors:"Halls of Fame",preseason:"Preseason",career:"Career",profile:"My Profile",setup:"Select team",roster:"Roster",depth:"Depth chart",locker:"Team Chemistry",resign:"Re-signings",fa:"Free Agents",draft:"Draft",trade:"Trades",staff:"Staff",season:"Season",daycal:"Training calendar",scouting:"Scouting",stats:"Stats",teams:"Teams",playbook:"My playbook",customize:"Customize playbook",pbimport:"Import playbook",schemes:"System previews",prospects:"Prospects"};
 
 /* couleurs de l'équipe : l'accent de l'interface prend la couleur de l'équipe (éclaircie si elle est trop sombre pour le thème) */
 function teamAccent(colors){
@@ -180,7 +180,7 @@ function render2(){
   $("#nav").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.tab===tab);if(b.dataset.tab){if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}});
   const msg=S.phase==="setup"?"":roMessage(tab), main=$("#main");
   main.classList.toggle("ro",!!msg);main.dataset.ro=msg?"Read-only — "+msg:"";
-  ({setup:vSetup,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,daycal:vDayCal,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,customize:vCustomize,pbimport:vPbImport,schemes:vSchemes,prospects:vProspects,career:vCareer,profile:vProfile,preseason:vPreseason,news:vNews,honors:vHonors}[tab])();
+  ({setup:vSetup,stories:vStories,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,daycal:vDayCal,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,customize:vCustomize,pbimport:vPbImport,schemes:vSchemes,prospects:vProspects,career:vCareer,profile:vProfile,preseason:vPreseason,news:vNews,honors:vHonors}[tab])();
   if(typeof tutArrive==="function")tutArrive(tab);            // tutoriel de l'écran, proposé à la première visite
 }
 

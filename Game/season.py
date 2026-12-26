@@ -303,6 +303,8 @@ def start_season(save, progress):
     memories.safe(moments.expire, save, True)                     # les questions de l'intersaison n'attendent plus
     memories.safe(owner.introduce, save)                          # ce que veut votre propriétaire
     memories.safe(rituals.on_season_start, save)                  # l'équipe vote pour ses capitaines
+    from Game import stories
+    memories.safe(stories.on_season_start, save)                  # non-draftés, changements d'équipe, confiance gagnée
     write_save(save)
 
 
@@ -539,6 +541,10 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     from Game import special_skills
     memories.safe(special_skills.on_week, save, week, players)                       # main de fer, meneurs d'hommes
     memories.safe(personas.on_week, save, week, players, injuries, events, [e for e in (memories.game_events(int(save["year"]), g) for g in game_ids) if e])     # réputations : les preuves de la semaine
+    from Game import stories
+    memories.safe(stories.on_week, save, week, players, injuries, rows, playoffs)    # un chapitre de plus dans l'histoire de quelques joueurs
+    if not playoffs:
+        memories.safe(stories.talk, save, week)                                      # l'un d'eux vient vous parler
     from Game import playbook_learning
     playbook_learning.week_update(save, week, game_ids, teams=set(contexts) if playoffs else None)     # entraînement sur les jeux du meeting + snaps du match
     if playoffs:
@@ -1161,7 +1167,8 @@ def compute_awards(save):
     won = pd.read_csv(champs) if os.path.exists(champs) else pd.DataFrame(columns=["year", "champion"])
     memories.safe(special_skills.on_season_end, save, int(wins.get(save.get("team"), 0)), bool(((won["year"] == year) & (won["champion"] == save.get("team"))).any()))     # promesses, expérience
     memories.safe(memories.on_season_end, save)                      # avec le recul : contrats, steals et flops, bilan des échanges, records
-    from Game import farewell, franchise_hof
+    from Game import farewell, franchise_hof, stories
+    memories.safe(stories.on_season_end, save, result, next(iter(won[won["year"] == year]["champion"]), None))     # révélations, titres, pannes : l'année dans les histoires
     lost = dict(zip(standings["Team"], standings["Losses"]))
     memories.safe(farewell.record_coaches, save, {t: (w, lost[t]) for t, w in wins.items()}, next(iter(won[won["year"] == year]["champion"]), None))
     memories.safe(franchise_hof.on_season_end, save)                 # Hall of Fame de chaque franchise : les équipes de l'IA votent, votre scrutin s'ouvre

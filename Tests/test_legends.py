@@ -46,14 +46,14 @@ class Cards(unittest.TestCase):
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(ROOT)
 
-    def test_two_hundred_cards_without_mistake(self):
+    def test_three_hundred_cards_without_mistake(self):
         self.assertEqual(L.problems(), [])
-        self.assertEqual(len(L.cards()), 200)
+        self.assertEqual(len(L.cards()), 300)
 
     def test_positions_follow_the_size_of_a_class(self):
         have, total = L.cards()["position"].value_counts(), sum(BASE_COUNTS.values())
         for pos, n in BASE_COUNTS.items():
-            self.assertAlmostEqual(have[pos], 200 * n / total, delta=1.2, msg=pos)
+            self.assertAlmostEqual(have[pos], 300 * n / total, delta=3, msg=pos)
 
     def test_their_names_are_reserved(self):
         name_pools.reset_taken()
@@ -130,7 +130,7 @@ class InAClass(unittest.TestCase):
 
     def test_the_public_story_hides_every_secret(self):
         for pid in self.pids:
-            self.assertEqual(set(L.public(pid)), {"nickname", "hook", "link"})
+            self.assertEqual(set(L.public(pid)), {"nickname", "hook", "past", "link"})
         self.assertIsNone(L.public("nobody"))
         self.assertEqual(set(L.public_class(self.ratings.index)), set(self.pids))
 

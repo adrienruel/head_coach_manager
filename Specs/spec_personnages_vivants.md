@@ -71,7 +71,7 @@ Mesuré sur 6 saisons sans équipe humaine : 10 à 19 souvenirs par saison dans 
 
 ### 5.1 Vivier
 
-200 fiches générées une seule fois, relues, puis figées dans `Draft/legends.csv`. Elles restent modifiables à la main.
+300 fiches générées une seule fois, relues, puis figées dans `Draft/legends.csv`. Elles restent modifiables à la main.
 
 | Champ | Contenu |
 | --- | --- |
@@ -84,6 +84,7 @@ Mesuré sur 6 saisons sans équipe humaine : 10 à 19 souvenirs par saison dans 
 | Traits cachés | Fourchettes : drive, régularité, sang-froid, loyauté, caractère |
 | Lien | Rival, frère ou coéquipier de fac (facultatif) |
 | Accroche | Une phrase, faite de faits publics |
+| Histoire (section 20) | `arc`, `story`, `thread`, `witness` |
 
 - Postes répartis en proportion de la taille des positions dans une classe.
 - Noms : mélange d'origines issues de `utils/name_pools.py`, associations sonores composées à la main et réservées.
@@ -538,7 +539,7 @@ Suivre un joueur qui approche d'un palier ou d'un record, jusqu'au moment où il
 | Fin de match | Rappel dans le résumé : atteint, ou combien il manque |
 
 - Le compteur n'apparaît que si le total peut tomber dans la série en cours. Un seul à la fois, le plus important d'abord.
-- Rien ne s'affiche avant la fin de l'action montrée, comme pour le reste de l'habillage (section 17).
+- Rien ne s'affiche avant la fin de l'action montrée, comme pour le reste de l'habillage (section 20).
 - Aucun effet sur le résultat des actions.
 - À l'extérieur, un record adverse est accueilli froidement par le public.
 
@@ -561,3 +562,43 @@ Suivre un joueur qui approche d'un palier ou d'un record, jusqu'au moment où il
 - **Dernier match** : la question ne vient que si votre saison est jouée (éliminé, ou première place assurée). Trois réponses, dont une neutre. Un joueur ménagé ne joue vraiment pas.
 - **Pendant le match en 3D** : le compteur et le bandeau suivent les mêmes comptes que le moteur (vérifié joueur par joueur dans `Tests/test_record_watch.py`). Un total en yards peut redescendre sur une action perdante après le bandeau.
 - **Après un saut dans le match** : le bandeau du dernier record tombé s'affiche au retour.
+
+## 20. Histoires en chapitres
+
+Une carrière se lit comme une histoire : une question au départ, des chapitres quand il arrive quelque chose, une fin.
+
+### Qui en a une
+
+- **Les 300 prospects emblématiques.** Quatre colonnes de plus dans `Draft/legends.csv` : `arc` (le fil), `story` (son passé, deux ou trois phrases), `thread` (un objet qui le suit), `witness` (une personne qui compte).
+- **Trois joueurs ordinaires par an au plus** : un choix de fin de draft devenu star, un retour de longue blessure, le successeur d'une star retraitée, un vétéran titré après quatre équipes.
+
+### Les 15 fils (16 avec celui du successeur)
+
+Chacun pose une question et a ses propres phrases aux tournants : haut ou bas de draft, révélation, panne, titre, trois fins.
+
+| Fil | Question |
+| --- | --- |
+| `doubted` | Combien de temps joue-t-on contre des gens qui ne regardent plus ? |
+| `prodigy` | Deviendra-t-il ce que tout le monde avait décidé ? |
+| `family`, `home`, `bond` | Pour qui joue-t-il, qui laisse-t-il, que reste-t-il d'une paire séparée ? |
+| `duel` | Lequel des deux nommera-t-on en premier ? |
+| `show`, `quiet`, `fire` | Qu'y a-t-il sous le bruit, le silence, la colère ? |
+| `mind`, `late`, `grind`, `gift`, `glass`, `captain` | Jusqu'où vont l'intelligence, le départ tardif, le travail, le don, un corps fragile, un meneur ? |
+
+### Les chapitres
+
+Un chapitre = un **fait calculé** (jamais inventé) + une phrase écrite. Draft, première saison, révélation, panne, blessure de 6 semaines ou plus, retour, changement d'équipe, premier face à face avec le personnage lié (puis en playoffs seulement), équipe commune, grande soirée ou soirée ratée (journal des souvenirs), titre, trophée, déclin, fin, Hall of Fame. Deux au plus par joueur en fin de saison.
+
+La fin dépend de la carrière : `great`, `good` ou `short`.
+
+### Ses visites
+
+Un joueur de votre équipe vient vous parler, une fois toutes les 3 semaines au plus : une scène propre à son fil, et une aux tournants (blessure, panne, révélation, arrivée). Mêmes règles que la presse : chaque réponse a un prix, la dernière est sans effet. Il garde vos réponses en mémoire : confiance de -3 à +3, moral au début de la saison suivante, et rappel à la dernière page. Rien ne touche aux notes.
+
+### Où ça se voit
+
+Écran **Stories** (menu League), fiche du joueur, séquence « The story of the week » du Weekly Report, portrait dans News aux grands tournants, avis de saison pour les vôtres.
+
+- Code : `Game/stories.py` (règles), `Game/story_texts.py` (textes), `Players/stories.csv` (état, dans les sauvegardes). Réglage : My Profile > Game version > Stories.
+- Partie commencée avant : chaque emblématique déjà arrivé reçoit un premier chapitre « The story so far ».
+- Contrôle : `python -m Draft.legends`, `python -m unittest Tests.test_stories`.

@@ -3,7 +3,7 @@ Moments à vivre : conférences de presse d'après-match et d'événement (Game/
 
 Un moment attend dans save["moments"] jusqu'à ce qu'on y réponde, qu'on l'envoie à un adjoint, ou qu'il soit trop tard (`expire`). Il est fait d'une ou plusieurs étapes ; chaque étape
 propose deux à quatre réponses, écrites d'avance, avec leurs effets :
-  {"id", "kind": "press" | "ritual", "topic", "title", "place", "year", "week", "until": "week" | "phase", "phase", "delegate": bool, "i": 0,
+  {"id", "kind": "press" | "ritual" | "story", "topic", "title", "place", "year", "week", "until": "week" | "phase", "phase", "delegate": bool, "i": 0,
    "steps": [{"by": identifiant du journaliste ou "", "speaker", "outlet", "text", "options": [{"tone", "text", "fx", "line"}]}]}
 Effets (`fx`, voir Game/tradeoffs.py) : morale (toute l'équipe), owner, opp (moral de l'adversaire), players {joueur: moral}, pop, chem, rival {"team", "points", "text"}, captains [joueurs], memory {...}. Rien ne touche aux notes ni aux matchs.
 """
@@ -95,6 +95,11 @@ def apply(save, fx, scale=1.0):
             out.append((f"{rivalries.label(lv)}: it just went up a level", False))
     if fx.get("learn"):
         save["learn_factor"] = 1.0 + fx["learn"]                                 # jusqu'au samedi suivant (Game/playbook_learning.py)
+    if fx.get("story"):                                                          # il s'en souviendra (Game/stories.py)
+        from Game import stories
+        stories.heard(save, **fx["story"])
+        if fx["story"]["trust"]:
+            out.append(("He will remember it", fx["story"]["trust"] > 0))
     if fx.get("captains"):
         save["captains"] = list(fx["captains"])
     if fx.get("hold_out"):                                                       # il regarde le prochain match (Game/record_watch.py)

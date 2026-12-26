@@ -137,6 +137,7 @@ GET = {
     "/api/records": lambda s, q: engine.league_records(s),
     "/api/all_pro": lambda s, q: __import__("Game.hall_of_fame", fromlist=["x"]).season_teams((q.get("year") or [None])[0]),
     "/api/moments": lambda s, q: moments.view(s),
+    "/api/stories": lambda s, q: __import__("Game.stories", fromlist=["view"]).view(s),
     "/api/record_watch": lambda s, q: record_watch.view(s),
     "/api/report_info": lambda s, q: weekly_report.info(s),
     "/api/report": lambda s, q: weekly_report.view(s),

@@ -210,6 +210,8 @@ def player_detail(save, player_id):
     detail["said"] = memories.safe(pressroom.said_of, save, player_id) if save else None        # ce que vous avez dit de lui devant la presse
     detail["press"] = memories.safe(hype.past, player_id)                       # ce que la presse avait promis avant sa draft
     detail["story"] = legends.public(player_id)                                  # personnage emblématique : surnom, accroche, lien (faits publics)
+    from Game import stories
+    detail["life"] = memories.safe(stories.of, save, player_id)                  # son histoire, chapitre par chapitre
     if is_prospect:
         from Game import prospect_view                      # jamais scouté : seulement une lettre, pas de notes ni d'attributs
         prospect_view.mask_detail(save, player_id, detail, durability=p.get("durability"))

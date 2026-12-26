@@ -102,6 +102,35 @@ SERIES.update({
 PERSONAS.update({"rivalry": [WIRE], "coach_legend": [WIRE], "record_chase": [WIRE], "record_fallen": [WIRE], "record_missed": [WIRE]})
 
 
+# ---------------------------------------------------------------- un tournant dans une histoire (Game/stories.py)
+def story_facts(save, ctx=None, previous=None):
+    from Game.story_texts import ARCS
+    c = ctx or {}
+    d = c.get("story")
+    if not d or not d["chapters"]:
+        return None
+    ch = d["chapters"][c["chapter"]]
+    from Game.stories import _fill, when
+    return {"player": d["name"], "position": d["position"], "team": ch["team"], "what_happened": ch["fact"], "scene": ch["text"], "his_past": " ".join(x for x in (d.get("hook"), d["past"]) if x), "the_question": _fill(ARCS[d["arc"]]["ask"], d),
+            "earlier_chapters": [{"when": when(x), "what": x["fact"]} for x in d["chapters"][:c["chapter"]][-4:]], "_stage": ch["stage"], "_label": ARCS[d["arc"]]["label"], "_you": ch.get("you", ""), "_id": c.get("player_id", ""),
+            "_cite": [d["name"].split()[-1]], "_n": int(ch["year"]) + len(d["name"])}
+
+
+def story_template(f, persona):
+    last, body = f["player"].split()[-1], [f["what_happened"] + " " + f["scene"], f["his_past"]]
+    if f["earlier_chapters"]:
+        body.append("What came before:\n" + "\n".join(f"- {e['when']}. {e['what']}" for e in f["earlier_chapters"]))
+    body.append(f["_you"] or (f"{f['the_question']} We used to ask it every year." if f["_stage"] in ("end", "hall") else f"{f['the_question']} We are a little closer to knowing."))
+    title = {"title": [f"{last} has his ring", f"One night in the life of {f['player']}"], "crown": [f"Nobody above {last}", f"{f['player']}, at the top"], "end": [f"{last}, the last page", f"{f['player']} closes the book"],
+             "hall": [f"{f['player']}, for good"]}.get(f["_stage"], [f"{f['_label']}: {f['player']}", f"This is {f['player']}"])
+    return _pick(title, f["_n"]), "\n\n".join(body)
+
+
+SERIES["storyline"] = {"label": "Stories", "facts": story_facts, "prompt": _prompt("Write about 200 words, a portrait of this player at a turning point. Start from what has just happened, then go back to `his_past`. Quote nobody. Do not answer `the_question`."),
+                       "template": story_template, "min_words": 50, "max_tokens": 900, "temperature": 0.85}
+PERSONAS["storyline"] = [WIRE]
+
+
 def announce_legend(save):
     """Début d'intersaison : un coach emblématique vient d'arriver sur le marché."""
     from Game import news

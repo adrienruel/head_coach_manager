@@ -1,12 +1,13 @@
 """
-Prospects emblématiques (Specs/spec_personnages_vivants.md, section 5) : 200 fiches écrites à l'avance, qui arrivent au compte-gouttes dans les drafts.
+Prospects emblématiques (Specs/spec_personnages_vivants.md, section 5) : 300 fiches écrites à l'avance, qui arrivent au compte-gouttes dans les drafts.
 
   Draft/legends.csv            fiches figées, fichier du jeu modifiable à la main (jamais repris ni écrasé par un preset)
   Draft/legends_seen.csv       état de la partie : qui est déjà apparu, dans quelle draft, sous quel player_id
   Players/hidden_traits.csv    état de la partie : traits cachés tirés dans les fourchettes de la fiche (lu par FootballEngine/knowledge.py)
 
 Chaque draft en reçoit 2 à 5 (3 en moyenne). Chacun prend la place d'un des meilleurs prospects générés à son poste, le plus proche de son niveau : la
-classe garde sa taille et sa force. Rien n'est garanti ensuite : écart de potentiel caché, drive, coaching et chance jouent comme pour les autres.
+classe garde sa taille et sa force. Colonnes d'histoire : `arc` (fil de sa carrière, Game/story_texts.py), `story` (son passé), `thread` (l'objet qui le suit), `witness` (la personne qui compte) ; Game/stories.py en fait des chapitres.
+Rien n'est garanti ensuite : écart de potentiel caché, drive, coaching et chance jouent comme pour les autres.
 `python -m Draft.legends` contrôle les fiches après une modification à la main.
 """
 import os
@@ -45,7 +46,7 @@ def cards():
     key = (path, os.path.getmtime(path))
     if _CARDS["key"] != key:
         df = pd.read_csv(path)
-        for c in ("nickname", "link", "hook", "signature", "flaw"):
+        for c in ("nickname", "link", "hook", "signature", "flaw", "arc", "thread", "witness", "story"):
             df[c] = df[c].fillna("").astype(str)
         _CARDS.update(key=key, df=df.set_index("legend_id", drop=False))
     return _CARDS["df"]
@@ -189,11 +190,11 @@ def potential_floors(player_ids):
 
 # ----------------------------------------------------------------------------- ce que tout le monde sait (aucun chiffre, aucun trait caché)
 def public(player_id):
-    """Histoire publique du personnage : surnom, accroche et lien. None pour un joueur ordinaire."""
+    """Histoire publique du personnage : surnom, accroche, passé et lien. None pour un joueur ordinaire."""
     card = card_of(player_id)
     if card is None:
         return None
-    out = {"nickname": card["nickname"] or None, "hook": card["hook"], "link": None}
+    out = {"nickname": card["nickname"] or None, "hook": card["hook"], "past": card["story"], "link": None}
     kind, _, other = card["link"].partition(":")
     if other in cards().index:
         o = cards().loc[other]
@@ -215,6 +216,7 @@ def problems():
     """Liste des erreurs des fiches (vide = tout va bien) : à relancer après une modification à la main."""
     from Draft.colleges import REAL_COLLEGES
     from Draft.generate_prospects import pool as class_pool
+    from Game.story_texts import ARCS
     att = pd.read_csv("Players/attribute_cat.csv", sep=";")["Attribute"].tolist()
     df, out = pd.read_csv(_path()), []
     for col in ("legend_id",):
@@ -229,8 +231,11 @@ def problems():
             out.append(f"{i} : poste inconnu ({c['position']})")
         if not 90 <= float(c["potential_floor"]) <= 97:
             out.append(f"{i} : potentiel plancher hors de 90-97")
-        if not str(c["hook"]).strip():
-            out.append(f"{i} : pas d'accroche")
+        out += [f"{i} : {k} vide" for k in ("hook", "story", "thread", "witness") if not str(c[k]).strip()]
+        if c["arc"] not in ARCS or c["arc"] == "heir":
+            out.append(f"{i} : fil d'histoire inconnu ({c['arc']})")
+        if "\u2014" in "".join(map(str, c.values)):
+            out.append(f"{i} : tiret long dans un texte")
         out += [f"{i} : fourchette {t} à l'envers" for t in TRAITS if float(c[f"{t}_min"]) > float(c[f"{t}_max"])]
         out += [f"{i} : {a} hors de 10-99" for a in att if a in by_id.columns and not 10 <= float(c[a]) <= 99]
         kind, _, other = str(c["link"]).partition(":")

@@ -268,6 +268,8 @@ def finish_draft(save, progress):
     save["draft"]["finished"] = True
     from Game import memories
     memories.safe(memories.on_draft, save)                  # la classe sera jugée avec le recul (steals, flops)
+    from Game import stories
+    memories.safe(stories.on_draft, save)                   # premier chapitre des personnages emblématiques
     if not save["draft"].get("initial"):
         from Game import rookie_reveal
         rookie_reveal.snapshot(save)                       # votre niveau de connaissance des rookies (draftés ou non) : il se précise semaine après semaine

@@ -604,6 +604,23 @@ def _records_watch(save, week):
     return {"id": "records", "title": "Record watch", "line": line, **r}
 
 
+def _story(save, year, week):
+    """Une carrière qui a pris un tournant cette semaine (Game/stories.py)."""
+    from Game import stories
+    s = stories.of_the_week(save, year, week)
+    if not s:
+        return None
+    last, stage = s["name"].split()[-1], s["chapter"]["stage"]
+    lines = {"hurt": [f"This is the part of the job that I do not like. {s['name']}.", f"I called {last}'s hotel. They said that he was not taking calls, and they said it nicely."],
+             "back": [f"Turn the sound up. That is what they did in the stadium when {last} came out.", f"I had written this one three weeks ago, and kept it in a drawer. {last} is back."],
+             "night": [f"Some games are for the standings. This one was for {last}.", f"If you are going to remember one name tonight, make it {s['name']}."],
+             "bad": [f"I am told that {last} watched it again. I would not have. I have missed a kick, you know.", f"Be kind to {s['name']} this week. It was not a good one."],
+             "moved": [f"New city, new number, same man. {s['name']} has changed address.", f"I hope that somebody has shown {last} where the coffee is."]}
+    face = [f"Two men, one field, and a very long handshake. {s['name']}, everybody.", f"There was a game around it, I believe. I was watching {last}."]
+    line = _pick(lines.get(stage, face), year, week, s["player_id"])
+    return {"id": "story", "title": "The story of the week", "line": line, **s}
+
+
 def _next(save, year, what):
     from Game import modes, prime_time, rivalries, show
     from Game.core import teams_info
@@ -710,6 +727,7 @@ def edition(save):
             None if final or not late else memories.safe(_picture, save, what),
             None if final or not late else memories.safe(_races, save, what),
             memories.safe(_records_watch, save, what) if isinstance(what, int) else None,
+            None if final else memories.safe(_story, save, year, week),
             memories.safe(_season_story, year) if final else memories.safe(_next, save, year, what)]
     segs = [s for s in segs if s]
     data = {"key": key, "title": title, "special": final, "year": year, "host": HOST, "open": _open(title, what, segs), "close": SIGN_OFF, "segments": segs}

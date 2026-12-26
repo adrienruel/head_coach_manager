@@ -38,7 +38,7 @@ async function showPlayer(id){
   try{
     const d=await api("/api/player?id="+id);if(d.retired)return showCareer(id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)}${nickBlock(d,id)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    ${heroCard(d)}${repBlock(d)}${storyBlock(d)}${pressBlock(d)}${saidBlock(d)}${scenesBlock(d,id)}
+    ${heroCard(d)}${repBlock(d)}${storyBlock(d)}${lifeBlock(d)}${pressBlock(d)}${saidBlock(d)}${scenesBlock(d,id)}
     <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted fs12">Values estimated by your scouts (they may differ from reality, especially for mental).</p>`:""}
     ${scoutingBlock(d)}${predraftBlock(d)}
@@ -69,6 +69,13 @@ function storyBlock(d){
   const s=d.story; if(!s)return "";
   const l=s.link, who=l&&(l.player_id?`<a class="pl" onclick="showPlayer('${l.player_id}')">${esc(l.name)}</a>`:`<b>${esc(l.name)}</b>`);
   return `<div class="card my10 story">${s.nickname&&!d.persona?`<b class="nick">“${esc(s.nickname)}”</b>`:""}<p>${esc(s.hook)}</p>${l?`<p class="muted fs12">${esc(l.kind)}: ${who} · ${esc(l.position)}, ${esc(l.college)}</p>`:""}</div>`;
+}
+/* son histoire, chapitre par chapitre (Game/stories.py) */
+const lifeChapters=l=>`<ol class="life-c">${l.chapters.map(c=>`<li class="${esc(c.stage)}"><span class="muted fs12">${esc(c.when)}${c.team?" · "+esc(c.team):""}</span><b>${esc(c.title)}</b><p>${esc(c.fact)} <em>${esc(c.text)}</em>${c.you?` ${esc(c.you)}`:""}</p></li>`).join("")}</ol>`;
+function lifeBlock(d){
+  const l=d.life; if(!l)return d.story&&d.story.past?`<div class="card my10 life"><p>${esc(d.story.past)}</p></div>`:"";
+  return `<div class="card my10 life"><h3>${esc(l.label)}${l.ended?` <span class="chip">${esc(l.ending)}</span>`:""}</h3><p class="ask">${esc(l.ask)}</p><p>${esc(l.past)}</p>${l.more?`<p class="muted fs12">${l.more} earlier chapter${l.more>1?"s":""}</p>`:""}${lifeChapters(l)}
+    ${l.said.length?`<p class="fs12"><b>Between you two</b>${l.trust?` <span class="chip ${l.trust.includes("careful")?"bad":"good"}">${esc(l.trust)}</span>`:""}</p><ul class="life-s">${l.said.map(s=>`<li>${s.year}. ${esc(s.text)}</li>`).join("")}</ul>`:""}</div>`;
 }
 /* un record ou un palier à portée (Game/record_watch.py) */
 const recordBlock=d=>d.record?`<p class="my6 rw-one"><b>Record watch</b> ${esc(d.record.have)}, ${esc(d.record.need)}${d.record.holder?` <span class="muted">(${esc(d.record.holder)})</span>`:""}${d.record.pace?`<span class="muted">, ${esc(d.record.pace)}</span>`:""}</p>`:"";

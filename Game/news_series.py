@@ -54,7 +54,7 @@ def _story(pid):
     pub = legends.public(pid)
     if not pub:
         return {}
-    out = {"histoire": pub["hook"]}
+    out = {"histoire": pub["hook"], "passe": pub["past"]}
     if pub["nickname"]:
         out["surnom"] = pub["nickname"]
     if pub["link"]:

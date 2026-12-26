@@ -537,7 +537,8 @@ def next_year(progress):
     save["market_ref"] = pd.read_csv("Rosters/roster_table.csv")["player"].tolist()
     ensure_economy(save)
     save["resigned"] = []
-    from Game import memories, news_characters
+    from Game import memories, news_characters, stories
+    memories.safe(stories.on_offseason, save)             # la dernière page de ceux qui se retirent
     memories.safe(news_characters.announce_legend, save)  # un coach emblématique arrive sur le marché
     from Game import coach_hiring
     coach_hiring.start_market(save)                       # d'abord le marché des coachs, ensuite les re-signatures
