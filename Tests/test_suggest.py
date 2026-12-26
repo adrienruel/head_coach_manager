@@ -45,7 +45,7 @@ class Suggestions(unittest.TestCase):
     def test_offense_gets_varied_and_valid_calls(self):
         self.assertGreater(len(self.coach.off), 30)
         for s, calls in self.coach.off:
-            self.assertTrue(3 <= len(calls) <= 4, calls)
+            self.assertTrue(2 <= len(calls) <= 4, calls)           # deux seulement quand peu de concepts conviennent à la situation
             self.assertEqual(len({concepts.PLAY_CONCEPT.get(c["play"], c["play"]) for c in calls}), len(calls))
             for c in calls:
                 ai.validate_off_call(ai.OffCall(c["personnel"], c["kind"], c["play"], c["tag"] or None, c["formation"] or None, c["motion"] or None))

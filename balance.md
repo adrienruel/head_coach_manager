@@ -309,3 +309,8 @@ Mesures : 600 (avant) et 1 000 matchs en abstrait, 300 en 3D. Réglages : `ai.FG
 « Travaille beaucoup » : préparation 97, connaissance des phases 80. « Ne travaille pas » : 50 et 40. En face, une équipe moyenne (70 et 57). (*) mesuré juste avant le dernier réglage des punts, l'écart est un peu plus large depuis.
 La réussite par distance n'a pas bougé : les blocages remplacent une partie des ratés. Un field goal bloqué est ramené pour un touchdown environ une fois sur onze ; un extra point ramené vaut 2 points à la défense.
 Réglages : `special_teams.BLOCK_WEIGHT` (préparation, connaissance, talent, coordinateur) et `BLOCK_EDGE_MAX`, `punt_calls.BLOCK_BASE`, `FG_BLOCK_AT_30`, `FG_BLOCK_YARD`, `game.FG_BLOCK_TD`, `game.BAD_SNAP_BLOCK`.
+
+## À revoir : l'avantage d'un bon plan de match (26/12)
+
+Un plan simple qui lit la situation (course en yards courts, passe à la bonne profondeur en 3e essai, jeu court en zone rouge : `Tests/test_2d_exploits.GamePlan`) ne bat plus l'IA que de
+1,2 point par match (+/- 0,9 ; 500 matchs en 3D), contre 4,9 avant les équilibrages des 24 et 25/12. Les concepts ont été rapprochés et l'IA choisit mieux ses profondeurs : les choix du joueur pèsent donc moins.

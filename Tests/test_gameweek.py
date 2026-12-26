@@ -182,7 +182,7 @@ class LiveMatchFlow(unittest.TestCase):
         for _ in range(300):
             self.wait_pending(lm)
             p = lm.pending
-            if lm.finished or p is None or seen >= 3:
+            if lm.finished or p is None or seen >= 6:
                 break
             if p["kind"] == "offense":
                 lm.decide({"action": "call", "id": p["id"], "call": {"personnel": "11", "kind": "pass", "play": "short"}})
@@ -195,12 +195,12 @@ class LiveMatchFlow(unittest.TestCase):
                 lm.decide({"action": "call", "id": p["id"], "call": {"kind": "run", "play": "inside_left"}})
             else:
                 lm.decide({"action": "auto", "id": p["id"]})
-        self.assertEqual(seen, 3)
+        self.assertEqual(seen, 6)                              # une pénalité peut effacer un audible : il en faut plusieurs
         lm.decide({"action": "auto_rest"})
         self.assertIsNone(lm.error)
         aud = [e for e in lm.result.events if e.offense_call.get("audible") and "offense" not in e.offense_call.get("audible_info", {})]          # les audibles du staff (feuille) ont leur propre trace
         self.assertTrue(aud)
-        self.assertTrue(all(e.type == "run" and e.offense_call["play"] == "inside_left" and e.offense_call["personnel"] == "11" for e in aud))
+        self.assertTrue(all(e.type in ("run", "penalty") and e.offense_call["play"] == "inside_left" and e.offense_call["personnel"] == "11" for e in aud))
 
     def test_live_match_can_stay_text_only(self):
         row = {"week": 1, "game_id": "T2", "home": "Patriots", "away": "Chiefs"}
