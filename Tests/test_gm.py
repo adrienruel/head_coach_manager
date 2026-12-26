@@ -99,6 +99,9 @@ class Files(unittest.TestCase):
         gm.ensure_gms()
         os.makedirs("Games/2027")
         pd.DataFrame({"Team": ["A", "B", "C"], "Wins": [0, 0, 0], "Losses": [16, 16, 16], "Ties": [0, 0, 0]}).to_csv("Games/2027/season_standings.csv", index=False)
+        gms = gm.load()
+        gms["age"], gms["years"] = 45, 3                                 # ni retraite ni fin de contrat : seul le renvoi est testé ici (sinon le test échouait une fois sur six)
+        gms.to_csv(gm.GMS_PATH, index=False)
         before = gm.by_team()
         original = G.firing_probability
         G.firing_probability = lambda wins, games=16: 1.0                 # tous les GM sont renvoyés (sauf le vôtre)
