@@ -110,6 +110,8 @@ def highlight(ev) -> str:
         return "onside"
     if ev.type in ("kickoff", "punt") and ev.trace:
         return "td" if ev.touchdown else "turnover" if "return_fumble" in ev.flags else "big" if any(f.startswith("return_") and f[7:].isdigit() and int(f[7:]) >= 25 for f in ev.flags) else ""
+    if ev.type == "field_goal" and ev.touchdown:              # bloqué et remonté jusqu'à l'en-but
+        return "td"
     if ev.type not in ("run", "pass", "sack", "scramble"):
         return ""
     if ev.touchdown:

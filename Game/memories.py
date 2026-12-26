@@ -204,7 +204,11 @@ def playoff_game(save, week, gid, home, away, score, events, people):
         text = f"{w} win {name} on {act} {left}. {final}"
     else:
         qb = P.get("qb") or next((x["players"].get("qb") for x in reversed(events) if x["situation"]["offense"] == l and x["players"].get("qb")), None)
-        if f["how"] == "missed":
+        if f["how"] == "missed" and e["result"] == "blocked":
+            who = P.get("blocker")
+            act, bad = (f"a {e['yards']}-yard field goal" if e.get("yards") else "a field goal") + " that was blocked" + (f" by {nice(who['name'])}" if who else ""), []
+            good = [_player(who, w, "good", f"Blocked the kick that decided {name}")]
+        elif f["how"] == "missed":
             act, bad = f"a missed {e['yards']}-yard field goal" if e.get("yards") else "a missed field goal", [_player(P.get("kicker"), l, "bad", f"Missed the kick that would have changed {name}")]
         elif f["how"] == "interception":
             act = f"an interception by {nice(P['defender']['name'])}" if P.get("defender") else "an interception"

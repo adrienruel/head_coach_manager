@@ -16,7 +16,7 @@ CATEGORIES = {
     "Defense": ([("tackles", "Plaq."), ("tfl", "Losses"), ("sacks", "Sacks"), ("ints", "INT"), ("forced_fum", "FF"), ("fum_rec", "FR"), ("def_td", "TD")], "tackles", None),
     "Returns": ([("kr_att", "KR"), ("kr_yds", "KR yds"), ("kr_avg", "KR avg."), ("kr_td", "KR TD"), ("pr_att", "PR"), ("pr_yds", "PR yds"), ("pr_avg", "PR avg."), ("pr_td", "PR TD")],
                 "ret_yds", ("ret_att", 1)),
-    "Special teams": ([("st_snaps", "ST snaps"), ("st_tackles", "ST tackles")], "st_tackles", ("st_tackles", 1)),
+    "Special teams": ([("st_snaps", "ST snaps"), ("st_tackles", "ST tackles"), ("kick_blocks", "Kicks blocked")], "st_tackles", ("st_tackles", 1)),
     "Kickers": ([("fgm", "FG"), ("fga", "FG attempted"), ("fg_pct", "%"), ("punts", "Punts"), ("punt_avg", "Avg."), ("punt_in20", "In 20"), ("punt_tb", "TB")], "fgm", None),
 }
 TEAM_COLUMNS = [("W", "V"), ("L", "D"), ("pf", "Pts +"), ("pa", "Pts -"), ("pass_yds", "Pass yds"), ("rush_yds", "Rush Yds"),

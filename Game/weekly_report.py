@@ -201,6 +201,8 @@ def tell(year, gid, e):
     trick = TRICKS.get((e.get("offense_call") or {}).get("play"))
     if t == "punt" and e["result"] == "blocked":
         return f"{_p(e, 'recoverer') or 'The rush'} picks up the blocked punt" + (" and takes it in for a touchdown" if e["touchdown"] else "")
+    if t == "field_goal" and e["result"] == "blocked":
+        return f"{_p(e, 'blocker') or 'The rush'} blocks the {y}-yard field goal" + (f", and {_p(e, 'recoverer')} takes it all the way back for a touchdown" if e["touchdown"] else "")
     if "return_fumble" in e["flags"]:
         return f"{_p(e, 'recoverer')} grabs the fumble on the {t} return" + (" and scores" if e["touchdown"] else "")
     if t in ("kickoff", "punt"):
@@ -446,7 +448,7 @@ def beauty(e, g):
     if t in ("kickoff", "punt"):
         v = 62.0 if e["touchdown"] else 0.0
     elif t == "field_goal":
-        v = 0.9 * max(0, y - 40) if e["result"] == "good" else 0.0
+        v = 66.0 if e["touchdown"] else 24.0 if e["result"] == "blocked" else 0.9 * max(0, y - 40) if e["result"] == "good" else 0.0
     elif e["result"] == "interception":
         v = 46 + 0.25 * y if e["touchdown"] else 12.0
     elif e["result"] == "fumble":

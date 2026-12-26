@@ -309,7 +309,8 @@ def late_plays(events):
         P, res = e.get("players") or {}, e.get("result")
         runner = P.get("carrier") or P.get("qb")
         if e["type"] == "field_goal":
-            add(P.get("kicker"), 0 if res == "good" else 1, 2)
+            if res != "blocked":                             # bloqué : ce n'est pas le kicker qui a craqué
+                add(P.get("kicker"), 0 if res == "good" else 1, 2)
         elif res in ("interception", "fumble") and e["type"] in ("run", "pass", "sack"):
             lost, forced = ("qb", "defender") if res == "interception" else fumble_roles(e)
             add(P.get(lost) or runner, 1, 2)

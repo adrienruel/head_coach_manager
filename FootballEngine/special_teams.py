@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import math
 import os
 from typing import Dict, List, Optional
 
@@ -60,6 +61,40 @@ def st_mastery(p, phase: str) -> float:
 def exec_points(mastery: float) -> float:
     """Points d'attributs que la connaissance de la phase ajoute ou retire (environ -7 à +4,5)."""
     return max(ST_EXEC_MIN, min(ST_EXEC_MAX, (mastery - knowledge.NEUTRAL) * ST_EXEC_SLOPE))
+
+
+# Coups de pied bloqués : ce que vaut une équipe qui charge (PR, FGB) ou qui protège (PUNT, FG). Le travail pèse le plus : la préparation (temps d'entraînement
+# donné aux équipes spéciales, 50 à 100) et la connaissance de la phase par les onze, puis le talent des joueurs alignés et le coordinateur.
+BLOCK_ROLE = {"PR": "rush", "FGB": "rush", "PUNT": "protect", "FG": "protect"}
+BLOCK_AVERAGE = {"ready": 70.0, "known": 57.0, "teaching": 84.0, "PR": 43.0, "FGB": 81.0, "PUNT": 61.0, "FG": 66.0}        # moyennes de la ligue (mesurées)
+BLOCK_WEIGHT = {"ready": 0.45 / 30, "known": 0.45 / 30, "skill": 0.30 / 4, "teaching": 0.10 / 10}
+BLOCK_EDGE_MAX = 1.5                                       # au plus 4,5 fois plus (ou moins) de blocages que la moyenne
+
+
+def block_points(team, phase: str) -> float:
+    """0 : équipe moyenne ; +1 : ses adversaires sont bloqués 2,7 fois plus souvent (phase de charge), ou elle l'est 2,7 fois moins (protection)."""
+    men = [p for _, p in unit(team, phase) if p is not None and p.position not in SPECIALIST]
+    st, a, w = team.position_coaches.get("ST"), BLOCK_AVERAGE, BLOCK_WEIGHT
+    out = w["ready"] * (getattr(team, "st_ready", a["ready"]) - a["ready"]) + w["teaching"] * ((st.teaching if st else 70.0) - a["teaching"])
+    if men:
+        role = BLOCK_ROLE[phase]
+        out += w["known"] * (sum(st_mastery(p, phase) for p in men) / len(men) - a["known"]) + w["skill"] * (sum(skill(p, role) for p in men) / len(men) - a[phase])
+    return out
+
+
+def block_factor(edge: float) -> float:
+    return math.exp(max(-BLOCK_EDGE_MAX, min(BLOCK_EDGE_MAX, edge)))
+
+
+LEAGUE_BLOCKED = {"FG": 2.1, "PUNT": 0.7}                  # part des coups de pied bloqués en moyenne dans la ligue, en % (mesuré sur 2 800 matchs)
+
+
+def block_outlook(team) -> Dict[str, float]:
+    """Contre une équipe moyenne, en % : field goals et punts que cette équipe bloque, et part des siens qui sont bloqués (affiché dans l'entraînement)."""
+    rate = lambda kick, edge: round(LEAGUE_BLOCKED[kick] * block_factor(edge), 1)      # noqa: E731
+    return {"fg": rate("FG", block_points(team, "FGB")), "punt": rate("PUNT", block_points(team, "PR")),
+            "own_fg": rate("FG", -block_points(team, "FG")), "own_punt": rate("PUNT", -block_points(team, "PUNT")),
+            "league_fg": LEAGUE_BLOCKED["FG"], "league_punt": LEAGUE_BLOCKED["PUNT"]}
 
 
 def skill(p, role: str) -> float:

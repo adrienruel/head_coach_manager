@@ -37,9 +37,10 @@ from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
-               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
+               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kick_blocks", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
                "forced_fum", "fum_rec", "def_td"]
 BLOCK_TD, BLOCK_BACK_MEAN = 0.22, 4.0       # punt bloqué ramassé à ses 25 yards : part ramenée jusqu'à l'en-but (NFL : ~1 sur 4 ou 5), retour moyen sinon
+FG_BLOCK_LOOSE, FG_BLOCK_TD, FG_BLOCK_BACK_MEAN = 0.6, 0.09, 6.0      # field goal bloqué : part ramassée par la défense, part ramenée pour un touchdown, retour moyen sinon
 BLOCK_END_ZONE_TD = 0.55                    # ... bloqué dans l'en-but : part des touchdowns (le reste : safety)
 PENALTY_RATE = 0.0595          # chance de pénalité d'avant-snap par action (faux départ, hors-jeu ; 5 yards)
 LIVE_FOUL_RATE = 0.0396         # ... et de faute pendant l'action (FootballEngine/fouls2d.py) ; en tout ~6,3 par équipe et par match (NFL 2025 : 12,7 acceptées par match)
@@ -49,7 +50,7 @@ TOUCHBACK_BASE, TOUCHBACK_SPOT = 0.21, 35      # règle 2025 : touchback au 35, 
 KR_TD_RATE, PR_TD_RATE = 0.008, 0.010       # retours pour touchdown (moteur abstrait), par retour joué : ~1 pour 125 coups d'envoi, ~1 pour 100 punts retournés
 INT_TOUCHBACK = 20              # interception dans l'en-but sans retour au-delà : touchback, ballon au 20
 KICKOFF_CATCH = 5               # yard de réception moyen d'un kickoff retourné (moteur abstrait) : yards de retour = point de départ - 8
-BAD_SNAP_BLOCK = 0.3                       # part des mauvais snaps qui finissent en coup de pied bloqué (les autres sont récupérés)
+BAD_SNAP_BLOCK = 0.18                      # part des mauvais snaps qui finissent en coup de pied bloqué (les autres sont récupérés)
 ST_READY_REF = 75.0              # préparation des équipes spéciales d'une équipe IA (10 % du temps d'entraînement)
 
 
@@ -1494,11 +1495,19 @@ class Game(gameclock.RealClock):
             self._scene(ev, SCN.two_point, self.teams[team], self.teams[self.other(team)], ok, self._scene_seed(ev))
         elif not self.overtime:
             skill = kicker.mix(kick_accuracy=.7, kick_power=.3) if kicker else 75
-            ok = self.rng.random() < R.clip(0.945 + 0.004 * (skill - 80), 0.8, 0.995)
-            ev = self._new_event("extra_point", 0, result="good" if ok else "missed", points=1 if ok else 0)
+            chance = R.clip(0.945 + 0.004 * (skill - 80), 0.8, 0.995)
+            picked = self._kick_block(team, 33, 85, False)
+            ok = picked is None and self.rng.random() < self._unblocked(chance, 33)
+            ev = self._new_event("extra_point", 0, result="good" if ok else "blocked" if picked else "missed", points=1 if ok else 0)
             ev.situation.yard_line = 85
             self.score[team] += 1 if ok else 0
-            self._scene(ev, SCN.place_kick, self.teams[team], self.teams[self.other(team)], 85.0, GEO.MID, ok, False, self._scene_seed(ev))
+            self._scene(ev, SCN.place_kick, self.teams[team], self.teams[self.other(team)], 85.0, GEO.MID, ok, picked is not None, self._scene_seed(ev), picked)
+            if picked is not None:
+                self._credit_block(ev, picked, self.other(team))
+                if picked["td"]:                             # ramené dans l'autre en-but : deux points pour la défense
+                    ev.points = 2
+                    ev.flags.append("defense_two")
+                    self.score[self.other(team)] += 2
         else:
             return
         self._emit(ev, ev.situation)
@@ -1564,20 +1573,66 @@ class Game(gameclock.RealClock):
         snap_delta, bad_snap = self._snap(off_t.name)
         if bad_snap and self.rng.random() >= BAD_SNAP_BLOCK:   # le holder sauve le snap, le coup de pied part mal
             bad_snap, snap_delta = False, snap_delta - 12.0
-        ok = not bad_snap and self.rng.random() < R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01) + 0.006 * snap_delta)
-        ev = self._new_event("field_goal", 5, result="good" if ok else "missed", yards=distance, points=3 if ok else 0)
+        rushing = self.other(off_t.name)
+        picked = self._kick_block(off_t.name, distance, self.yard, bad_snap)
+        ok = picked is None and self.rng.random() < self._unblocked(R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01) + 0.006 * snap_delta), distance)
+        seconds = 5 if picked is None else 5 + int(picked["back"] / 7)
+        ev = self._new_event("field_goal", seconds, result="good" if ok else "blocked" if picked else "missed", yards=distance, points=3 if ok else 0)
         ev.players = {"kicker": self._who(kicker)}
-        self._scene(ev, SCN.place_kick, off_t, self.teams[self.other(off_t.name)], float(self.yard), self.ball_y, ok, bad_snap, self._scene_seed(ev))
-        self._tick(5)
+        self._scene(ev, SCN.place_kick, off_t, self.teams[rushing], float(self.yard), self.ball_y, ok, picked is not None, self._scene_seed(ev), picked)
+        self._tick(seconds)
         self._bump(kicker, off_t.name, fga=1, fgm=int(ok))
         if ok:
             self.score[self.offense] += 3
             self._kickoff_pending = True
             self._kicking_team = self.offense
+        elif picked is not None:
+            self._flip(int(R.clip(100 - picked["x"] + picked["back"], 1, 99)))
+            self._credit_block(ev, picked, rushing)
+            if picked["by"] is not None:
+                self._block_return(ev, picked, off_t, rushing)
         else:
             self._flip(100 - max(1, min(80, self.yard - 7)))
         self._emit(ev, ev.situation)
         self._st_snap((off_t.name, "FG"), (self.other(off_t.name), "FGB"))
+        self._after_return_td()
+
+    def _unblocked(self, chance: float, distance: float) -> float:
+        """Les réussites réglées par distance comptaient déjà les coups de pied bloqués : quand il passe la ligne, il rentre donc un peu plus souvent."""
+        return min(0.997, chance / (1.0 - PC.kick_block_chance(distance)))
+
+    def _block_edge(self, rushing: str, kicking: str, punt: bool) -> float:
+        """Charge contre protection : préparation, connaissance de la phase et joueurs alignés des deux côtés (special_teams.block_points)."""
+        return ST_.block_factor(ST_.block_points(self.teams[rushing], "PR" if punt else "FGB") - ST_.block_points(self.teams[kicking], "PUNT" if punt else "FG"))
+
+    def _blocker(self, rushing: str, punt: bool):
+        """Celui qui touche le ballon : un des rushers alignés, plus souvent les meilleurs. Sur un field goal, il vient du milieu de la ligne."""
+        men = [(n, p) for n, p in ST_.unit(self.teams[rushing], "FGB") if p is not None and (punt or n in ("R3", "R4", "R5", "R6", "R7"))]
+        return self.rng.choices([p for _, p in men], [max(1.0, ST_.skill(p, "rush") + 6.0 * ST_.exec_points(ST_.st_mastery(p, "FGB"))) ** 3 for _, p in men])[0] if men else None
+
+    def _kick_block(self, kicking: str, distance: float, yard: float, bad_snap: bool):
+        """
+        Field goal ou extra point : None s'il passe la ligne. Sinon qui l'a bloqué, où la défense le ramasse (repère de l'équipe qui botte) et son retour.
+        Il y a tout le terrain à remonter : le touchdown est rare.
+        """
+        rushing = self.other(kicking)
+        if not bad_snap and self.rng.random() >= PC.kick_block_chance(distance, self._block_edge(rushing, kicking, False)):
+            return None
+        out = {"blocker": None if bad_snap else self._blocker(rushing, False), "x": int(yard) - 7, "back": 0, "td": False, "safety": False, "by": None}
+        if self.rng.random() < FG_BLOCK_LOOSE:
+            men = [p for _, p in ST_.unit(self.teams[rushing], "FGB") if p is not None]
+            out.update(by=self.rng.choice(men) if men else None, x=max(1, int(yard) - 9))
+            out["td"] = bool(men) and self.rng.random() < FG_BLOCK_TD / FG_BLOCK_LOOSE
+            out["back"] = out["x"] if out["td"] else min(out["x"] - 1, int(self.rng.expovariate(1.0 / FG_BLOCK_BACK_MEAN)))
+        return out
+
+    def _credit_block(self, ev, picked: dict, rushing: str):
+        """Le joueur qui a touché le ballon ; aucun quand le snap était raté."""
+        if picked.get("blocker") is not None:
+            ev.players["blocker"] = self._who(picked["blocker"])
+            self._bump(picked["blocker"], rushing, kick_blocks=1)
+        if ev.type == "extra_point" and picked["td"]:
+            ev.players["recoverer"] = self._who(picked["by"])
 
     def _punt(self, off_t, calls=None):
         if not self._go_snap():
@@ -1593,10 +1648,11 @@ class Game(gameclock.RealClock):
             bad_snap, kick = False, PU.Punt(max(15, kick.gross - 14))
         land = room - kick.gross                             # point de chute, en yards depuis l'en-but de l'équipe qui reçoit
         returner = next((p for n, p in ST_.unit(self.teams[receiving], "PR") if n.startswith("R")), None)
-        blocked = bad_snap or self.rng.random() < PC.block_chance(*calls, self._st_edge(receiving, off_t.name))
+        blocked = bad_snap or self.rng.random() < PC.block_chance(*calls, self._block_edge(receiving, off_t.name, True))
         yards = kick.gross
         if blocked:                                          # snap raté ou rush gagnant : punt bloqué ou ramassé derrière la ligne
             yards, result, picked = 0, "blocked", self._block_recovery(receiving)
+            picked["blocker"] = None if bad_snap else self._blocker(receiving, True)
             net_spot = int(R.clip(100 - picked["x"] + picked["back"], 1, 99))
         elif land <= 0:
             net_spot, result, yards = 20, "touchback", int(room)
@@ -1630,6 +1686,7 @@ class Game(gameclock.RealClock):
         if not blocked and result != "touchback" and not abs_td:
             ev.flags.append(f"spot_{net_spot}")
         if blocked:
+            self._credit_block(ev, picked, receiving)
             self._scene(ev, SCN.blocked_punt, off_t, self.teams[receiving], float(self.yard), self.ball_y, self._scene_seed(ev), picked)
         elif ret is None:
             self._scene(ev, SCN.dead_punt, self.teams[receiving], off_t, punter, room, kick.gross, "touchdown" if abs_td else result, net_spot, self._scene_seed(ev),

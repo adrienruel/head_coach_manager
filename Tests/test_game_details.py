@@ -150,7 +150,7 @@ class LiveFouls(unittest.TestCase):
             for e in (e for e in r.events if e.type == "penalty" and e.result == "offense_penalty" and "wiped" in e.matchups):
                 self.assertFalse(e.touchdown or e.points or e.turnover)
                 self.assertEqual(e.next_situation.down, e.situation.down)
-                self.assertLess(e.next_situation.yard_line, e.situation.yard_line)
+                self.assertLess(e.next_situation.yard_line, max(2, e.situation.yard_line))          # sur sa propre ligne d'un yard, on ne recule plus
             gained = sum(e.yards for e in r.events if caught(e))
             self.assertEqual(gained, sum(s["pass_yds"] for s in r.stats.values()))
 
@@ -167,7 +167,9 @@ class LiveFouls(unittest.TestCase):
         self.assertGreater(tacked, 5)
 
     def test_the_number_of_penalties_stays_realistic(self):
-        n = sum(e.type == "penalty" for s in range(80) for e in game(s).play().events) / 160
+        teams = sorted(roster.load_team(A) and roster._LEAGUE["teams"])                                   # toute la ligue : le nombre dépend de la discipline des deux coachs
+        play = lambda i: Game(roster.load_team(teams[i % 32]), roster.load_team(teams[(i + 1 + i // 32) % 32]), seed=i, engine="abstract", keep_traces=False).play()      # noqa: E731
+        n = sum(e.type == "penalty" for i in range(96) for e in play(i).events) / 192
         self.assertAlmostEqual(n, 6.3, delta=0.7)
 
 

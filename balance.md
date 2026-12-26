@@ -297,3 +297,15 @@ Sans tendance nette : points, sacks, fumbles, pénalités, FG, blessures, écart
 
 Le demi-point de plus environ vient surtout des mi-temps qui se terminaient à portée de field goal sans qu'il soit tenté (0,1 par équipe, maintenant presque jamais). NFL : ~1,9 field goal tenté, ~0,5 fumble perdu.
 Mesures : 600 (avant) et 1 000 matchs en abstrait, 300 en 3D. Réglages : `ai.FG_LAST_PLAY`, `resolve.Tuning.CATCH_FUMBLE_RATE` et `RETURN_FUMBLE_RATE`, `game.BLOCK_TD`, `game.LIVE_FOUL_RATE`.
+
+## Coups de pied bloqués, liés au travail des équipes spéciales (26/12 ; 2 800 matchs, 4 ligues mûres)
+
+| Part bloquée | Avant | Ligue maintenant | Équipe qui travaille beaucoup : elle bloque / elle subit | Équipe qui ne travaille pas : elle bloque / elle subit |
+|---|---|---|---|---|
+| Punts | 1,2 % | 0,7 % | 1,2 % / 0,3 % | 0,5 % / 0,7 % (*) |
+| Field goals | 0 | 2,1 % | 3,6 % / 0,8 % | 1,1 % / 3,0 % |
+| Extra points | 0 | 1,3 % | 2,3 % / 0,5 % | 0,5 % / 2,0 % |
+
+« Travaille beaucoup » : préparation 97, connaissance des phases 80. « Ne travaille pas » : 50 et 40. En face, une équipe moyenne (70 et 57). (*) mesuré juste avant le dernier réglage des punts, l'écart est un peu plus large depuis.
+La réussite par distance n'a pas bougé : les blocages remplacent une partie des ratés. Un field goal bloqué est ramené pour un touchdown environ une fois sur onze ; un extra point ramené vaut 2 points à la défense.
+Réglages : `special_teams.BLOCK_WEIGHT` (préparation, connaissance, talent, coordinateur) et `BLOCK_EDGE_MAX`, `punt_calls.BLOCK_BASE`, `FG_BLOCK_AT_30`, `FG_BLOCK_YARD`, `game.FG_BLOCK_TD`, `game.BAD_SNAP_BLOCK`.

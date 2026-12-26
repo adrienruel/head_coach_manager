@@ -64,13 +64,13 @@ function prep(p){
     q.plant=q.kt==="punt"?[b[0],b[1]]:[b[0]-R*q.leg*.13,b[1]-F*.24];q.strike=q.kt==="ko"?[b[0],.27,b[1]]:q.kt==="punt"?[b[0]+R*.11,.50,b[1]+F*.52]:null}
   /* punt que personne n'attrape : il rebondit (hops), un couvreur l'arrête parfois devant l'en-but */
   const bn=mk("bounce"),dw=mk("downed");q.bnc=bn?{t:bn.t,hops:bn.hops.map(h=>[h[0],-(h[2]-FW/2),-h[1],h[3]]),by:who(dw),at:dw?dw.t:1e9}:null;
-  if(q.place||q.scene==="punt"){q.end=q.good?q.good.t:q.blk&&!mk("recovery")?q.blk.t:q.T;if(q.blk&&!q.place&&mk("recovery"))q.how=mk("touchdown")?"touchdown":"tackled"}
+  if(q.place||q.scene==="punt"){q.end=q.good?q.good.t:q.blk&&!mk("recovery")?q.blk.t:q.T;q.fgr=!!(q.place&&q.blk&&mk("recovery"));if(q.blk&&mk("recovery"))q.how=mk("touchdown")?"touchdown":"tackled"}
   /* porteur du ballon à chaque image : celui qui est sur le ballon, sauf pendant une passe ou un coup de pied */
-  const t0=q.th?q.th.t:q.ret?-1:q.place?-1:q.scene==="punt"?q.kick.t:1e9,t1=q.got&&!q.place?q.got.t:1e9;
+  const t0=q.th?q.th.t:q.ret?-1:q.place?-1:q.scene==="punt"?q.kick.t:1e9,t1=q.got&&(!q.place||q.fgr)?q.got.t:1e9;
   q.h=q.b.map((b,k)=>{const t=k*dt;if(t>=t0-1e-6&&t<t1-1e-6||q.loose(t))return -1;let w=-1,d=.45;for(let i=0;i<N;i++){const c=q.pos[i][k],x=Math.hypot(c[0]-b[0],c[1]-b[1]);if(x<d){d=x;w=i}}return b[2]<.6?-1:w});
   for(let k=1;k<n;k++)if(q.h[k]<0&&q.h[k-1]>=0&&!(q.th&&k*dt>=q.th.t-1e-6)&&!q.loose(k*dt)&&q.b[k][2]>.6)q.h[k]=q.h[k-1];
   /* celui qui vient d'attraper (ou de recevoir la remise) garde le ballon tant qu'il est dessus, même si un adversaire est collé à lui */
-  for(const m of[q.ho,q.place?null:q.got,F0?fr:null]){const w=who(m);if(w<0)continue;const k0=Math.ceil(m.t/dt-1e-6);for(let k=k0;k<n;k++){const c=q.pos[w][k],b=q.b[k];if((m===q.ho||k>k0+1)&&Math.hypot(c[0]-b[0],c[1]-b[1])>.95)break;if(q.h[k]>=0||k<=k0+1)q.h[k]=w}}
+  for(const m of[q.ho,q.place&&!q.fgr?null:q.got,F0?fr:null]){const w=who(m);if(w<0)continue;const k0=Math.ceil(m.t/dt-1e-6);for(let k=k0;k<n;k++){const c=q.pos[w][k],b=q.b[k];if((m===q.ho||k>k0+1)&&Math.hypot(c[0]-b[0],c[1]-b[1])>.95)break;if(q.h[k]>=0||k<=k0+1)q.h[k]=w}}
   q.holder=t=>q.h[clamp(Math.floor(t/dt+1e-6),0,n-1)];
   q.qb=tr.players.findIndex(x=>x.g==="Q");q.ce=tr.players.findIndex(x=>x.g==="O"&&x.l==="C");q.ls=tr.players.findIndex(x=>x.l==="LS");
   q.passer=q.th?q.h[Math.max(0,Math.round(q.th.t/dt)-1)]:-1;if(q.th&&q.passer<0)q.passer=q.qb;
@@ -539,8 +539,8 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
   else if(q&&q.ret){const k=clamp(Math.round(q.landT/q.dt),0,q.n-1),far=q.b[k][1]+13,z=t<q.landT?far:mix(far,b.z+13,sm(0,.8,t-q.landT)),d=Math.max(12,z-b.z);p=V(b.x*.7,7,Math.min(z,20.5));l=V(b.x*.85,Math.max(.9,b.y*.8),b.z-(t<q.landT?0:5));fov=clamp(840/d,19,42)}
   else{const d=Math.max(0,z0-b.z),lag=.28*Math.min(d,8)+.04*Math.max(0,d-8);p=V(bx*.7,6.9+Math.min(2.1,d*.11),b.z<z0?b.z+16.6+lag:z0+16.6);l=V(bx,.9,Math.min(z0-5.5,b.z-5));
     if(q&&q.fum&&t>q.fum.t){const u=sm(0,.35,t-q.fum.t)*(q.fum.pile?1:1-sm(.1,.9,t-q.fum.rec));p.lerp(V(b.x*.7,6.4,b.z+7.4),u);l.lerp(V(b.x,.4,b.z-.3),u)}                       // ballon par terre : la caméra descend près de la mêlée
-    if(q&&(q.got&&q.got.type==="interception"&&t>q.got.t||q.fum&&!q.fum.pile&&t>q.fum.rec)){const u=sm(0,1.1,t-(q.fum?q.fum.rec:q.got.t));p.z=mix(p.z,Math.min(20.5,b.z+15),u);l.z=mix(l.z,b.z-3,u)}}               // plus l'action s'éloigne, plus la caméra la rattrape
-  if(q&&q.place&&api.cam!=="ground"){const z=Math.min(z0+19.5,b.z+17);p=V(b.x*.35,6.4+Math.max(0,b.y*.25),Math.max(z,-88));l=V(b.x*.7,2.2+b.y*.35,Math.min(z0-9,b.z-10));fov=40}
+    if(q&&(q.got&&(q.got.type==="interception"||q.fgr)&&t>q.got.t||q.fum&&!q.fum.pile&&t>q.fum.rec)){const u=sm(0,1.1,t-(q.fum?q.fum.rec:q.got.t));p.z=mix(p.z,Math.min(20.5,b.z+15),u);l.z=mix(l.z,b.z-3,u)}}               // plus l'action s'éloigne, plus la caméra la rattrape
+  if(q&&q.place&&!(q.fgr&&t>q.got.t)&&api.cam!=="ground"){const z=Math.min(z0+19.5,b.z+17);p=V(b.x*.35,6.4+Math.max(0,b.y*.25),Math.max(z,-88));l=V(b.x*.7,2.2+b.y*.35,Math.min(z0-9,b.z-10));fov=40}
   else if(q&&q.how==="touchdown"&&t>q.end+.75&&q.last>=0){const o=rigs[q.last].root.position,a=tdAngle(q)+(t-q.end)*.18;p=V(o.x+Math.sin(a)*4.8,1.7,o.z+Math.cos(a)*4.8);l=V(o.x,1.25,o.z);fov=44}                      // touchdown : gros plan sur le marqueur
   if(asp<1.05)fov*=api.cam==="tv"?1.7:1.25;const o=p.sub(l).multiplyScalar(api.zoom),s=new T.Spherical().setFromVector3(o);s.theta+=api.yaw;s.phi=clamp(s.phi+api.pitch,.12,1.53);o.setFromSpherical(s).add(l);o.y=Math.max(.35,o.y);if(o.y<16){o.x=clamp(o.x,-37,37);o.z=clamp(o.z,-121,21)}
   if(!look){look=true;cp.copy(o);ct.copy(l)}else{const k=1-Math.exp(-dt*(api.cam==="ground"?7:5));cp.lerp(o,k);ct.lerp(l,k)}

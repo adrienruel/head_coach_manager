@@ -164,13 +164,21 @@ def _return(e, off_t, def_t, seed):
     return out
 
 
+def _kick_picked(e, off_t, def_t):
+    """Field goal bloqué : l'auteur du contre et le retour, relus dans le journal."""
+    if e["result"] != "blocked":
+        return None
+    who = lambda role: next((p for lst in def_t.players.values() for p in lst if str(p.id) == str(((e.get("players") or {}).get(role) or {}).get("id"))), None)      # noqa: E731
+    return {"blocker": who("blocker"), "by": who("recoverer"), "back": ((e.get("matchups") or {}).get("block") or {}).get("return", 0), "td": bool(e.get("touchdown")), "safety": False}
+
+
 def trace(e, off_t, def_t, seed, budget=BUDGET):
     """Trace 2D de cette action (dict du journal), ou None. `off_t`, `def_t` : TeamSheet de l'attaque et de la défense."""
     if not supported(e):
         return None
     with SCN._Untouched(off_t, def_t):
         if e["type"] == "field_goal":
-            return SCN.place_kick(off_t, def_t, float(e["situation"]["yard_line"]), P.G.MID, e["result"] == "good", "blocked" in e["flags"] or e["result"] == "blocked", seed)
+            return SCN.place_kick(off_t, def_t, float(e["situation"]["yard_line"]), P.G.MID, e["result"] == "good", "blocked" in e["flags"] or e["result"] == "blocked", seed, _kick_picked(e, off_t, def_t))
         if e["type"] in ("kickoff", "punt"):
             return _return(e, off_t, def_t, seed)
         return _snap(e, off_t, def_t, seed, budget)

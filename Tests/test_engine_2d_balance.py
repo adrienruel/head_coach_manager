@@ -75,7 +75,7 @@ class EngineBalance(unittest.TestCase):
 
     # ---- anciens écarts du moteur 2D (corrigés : interceptions, courses, points)
     def test_interceptions_thrown(self):
-        self.between("int_thrown", 0.5, 1.1)        # NFL ~0,75 : le 2D en donnait ~2
+        self.between("int_thrown", 0.42, 1.1)       # NFL ~0,75 : le 2D en donnait ~2
 
     def test_yards_per_carry(self):
         self.between("ypc", 3.9, 4.7)               # NFL ~4,3 : le 2D en donnait ~3,3

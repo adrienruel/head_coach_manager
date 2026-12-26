@@ -15,7 +15,7 @@ TEXT = {"punt": {"balanced": "Protect, then cover", "max_protect": "Almost no ri
         "return": {"balanced": "A little pressure, a few blockers", "block": "Eight men after the punter: a block or a rushed kick, but no help for your returner",
                    "max_return": "Two men on each gunner and a wall in front of your returner, no pressure"}}
 
-BLOCK_BASE = 0.006                                             # punt bloqué avec deux appels équilibrés (NFL : environ 0,5 % des punts)
+BLOCK_BASE = 0.0034                                            # punt bloqué par la charge, deux appels équilibrés et deux équipes moyennes (s'y ajoutent les mauvais snaps)
 BLOCK_RUSH = {"balanced": 1.0, "block": 5.0, "max_return": 0.15}
 BLOCK_PROTECT = {"balanced": 1.0, "max_protect": 0.3, "max_cover": 1.9}
 GROSS = {"balanced": 0.0, "block": -1.5, "max_return": 1.0}      # frappe précipitée, ou punter tranquille
@@ -26,9 +26,17 @@ DOWNING = {"balanced": 0.0, "max_protect": -0.12, "max_cover": 0.10}      # ball
 ABSTRACT_ROLL = {"balanced": 0.0, "max_protect": 0.8, "max_cover": -1.2, "block": -2.0, "max_return": 3.0}      # moteur abstrait : yards de retour en plus ou en moins
 
 
-def block_chance(punt: str, ret: str, edge: float = 0.0) -> float:
-    """`edge` : avantage du retour (points de contexte des coordinateurs)."""
-    return max(0.0, min(0.15, BLOCK_BASE * BLOCK_RUSH[ret] * BLOCK_PROTECT[punt] * (1.0 + 0.1 * edge)))
+FG_BLOCK_AT_30, FG_BLOCK_YARD = 0.010, 0.0006                  # field goal ou extra point bloqué par la charge : à 30 yards, puis par yard de plus (la balle part plus bas)
+
+
+def block_chance(punt: str, ret: str, factor: float = 1.0) -> float:
+    """`factor` : charge contre protection (special_teams.block_factor), 1 pour deux équipes moyennes."""
+    return max(0.0, min(0.15, BLOCK_BASE * BLOCK_RUSH[ret] * BLOCK_PROTECT[punt] * factor))
+
+
+def kick_block_chance(distance: float, factor: float = 1.0) -> float:
+    """Chance qu'un field goal (ou un extra point) de `distance` yards soit bloqué."""
+    return max(0.0, min(0.15, (FG_BLOCK_AT_30 + FG_BLOCK_YARD * (min(distance, 65.0) - 30.0)) * factor))
 
 
 def advise_punt(yard: float) -> str:

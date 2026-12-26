@@ -156,7 +156,7 @@ function stBlock(st){
   const lab={light:"Minimum (0 %)",normal:"Normal (10 %)",intense:"Intensive (20 %)"};
   const pts=st.points, eff=pts>=0?"good":"bad";
   return `<p class="muted" style="margin:10px 0 2px">Special teams: time taken from the rest (playbook and personal training). It raises the preparation
-    of your special units week after week: longer kickoffs, safer field goals, longer returns, tighter coverage, better onside kicks.</p>
+    of your special units week after week: longer kickoffs, safer field goals, longer returns, tighter coverage, better onside kicks, more kicks blocked and fewer of yours.</p>
     <p class="row">${Object.entries(st.options).map(([k,v])=>`<button class="btn ${st.share===v?"primary":""}" onclick="setSt(${v})">${lab[k]}</button>`).join("")}</p>
     <div class="bar"><span class="l">Preparation</span><div class="t"><i class="cur" style="width:${st.readiness}%"></i></div><b style="width:34px;text-align:right">${Math.round(st.readiness)}</b></div>
     <p class="muted fs12">${st.rank?`#${st.rank} of ${st.teams} · `:""}<span class="${eff}">${pts>=0?"+":""}${num(pts,1)}</span> game advantage chunk
@@ -165,7 +165,8 @@ function stBlock(st){
 function stAdvice(sg){
   if(!sg)return "";
   const t=sg.training, ub=sg.unused_backups||[], ex=sg.exposed_starters||[];
-  return `<p style="font-size:12px;margin:6px 0 2px"><b>Staff advice</b> — suggested practice: <b>${esc(t.level)}</b>. ${esc(t.why)}</p>
+  const b=sg.blocks;
+  return `${b?`<p class="muted fs12 my2">Against an average team, you block <b>${num(b.fg,1)}%</b> of field goals and <b>${num(b.punt,1)}%</b> of punts; <b>${num(b.own_fg,1)}%</b> and <b>${num(b.own_punt,1)}%</b> of yours are blocked. League average: ${num(b.league_fg,1)}% and ${num(b.league_punt,1)}%. Practice time, knowledge of the phase and the players you line up all count.</p>`:""}<p style="font-size:12px;margin:6px 0 2px"><b>Staff advice</b> — suggested practice: <b>${esc(t.level)}</b>. ${esc(t.why)}</p>
     ${ub.length?`<p class="muted fs12 my2">Backups not used on special teams: ${ub.slice(0,5).map(x=>`${esc(x.name)} (${esc(x.position)}, tackle ${x.tackle}, speed ${x.speed}${x.position==="RB"||x.position==="WR"||x.position==="TE"?" — offensive player who tackles":""})`).join(" · ")}</p>`:""}
     ${ex.length?`<p class="muted fs12 my2">Starters used on 3+ units (injury risk): ${ex.map(x=>`${esc(x.name)} (${x.phases.join("/")})`).join(" · ")}</p>`:""}`;
 }

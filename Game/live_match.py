@@ -716,6 +716,8 @@ class LiveMatch:
         title = ""
         if e.type == "field_goal" and e.result == "good" and (e.yards >= 50 or s.quarter >= 4 and abs(s.score[self.game.home.name] - s.score[self.game.away.name]) <= 3):
             me, title = P.get("kicker"), f"Good from {e.yards} yards"
+        elif e.result == "blocked":
+            me, title = (P.get("recoverer"), "Blocked and returned") if e.touchdown else (P.get("blocker"), "Kick blocked")
         elif e.result == "interception":
             me, title = P.get("defender"), "Pick six" if e.touchdown else "Interception"
         elif e.result == "fumble":
@@ -739,7 +741,7 @@ class LiveMatch:
             if sacks < 2:
                 return None
             title = f"Sack number {sacks}"
-        team = next((t for t, cats in mine.items() if any(cats.values())), s.offense)
+        team = next((t for t, cats in mine.items() if any(cats.values())), s.defense if e.result == "blocked" else s.offense)
         return {"id": me["id"], "name": me["name"], "pos": me["position"], "team": team, "title": title, "box": {"players": mine}}
 
     def last_replay(self, events):

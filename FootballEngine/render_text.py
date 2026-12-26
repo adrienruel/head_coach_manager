@@ -137,6 +137,9 @@ def describe(ev, details: bool = False) -> str:
             return f"Kickoff returned{who} all the way: TOUCHDOWN (+6)!"
         return f"Kickoff returned{who} to the {y}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
     if t == "extra_point":
+        if ev.result == "blocked":
+            by = f"Extra point BLOCKED{_by(ev, 'blocker')}"
+            return by + (f", {_name(ev, 'recoverer')} runs it all the way back (+2 for the defense)!" if "defense_two" in ev.flags else ".")
         return "Successful extra point (+1)." if ev.result == "good" else "Missed extra point."
     if t == "two_point":
         return "Successful two-point conversion (+2)." if ev.result == "good" else "Failed two-point conversion."
@@ -145,7 +148,7 @@ def describe(ev, details: bool = False) -> str:
             back = ((ev.matchups or {}).get("block") or {}).get("return", 0)
             more = " Safety (+2)!" if "safety" in ev.flags else f" {_name(ev, 'recoverer')} takes it in for a TOUCHDOWN (+6)!" if ev.touchdown else \
                 f" Picked up by {_name(ev, 'recoverer')} and returned {back} yards." if back >= 2 else ""
-            return f"Punt by {_name(ev, 'punter')}: BLOCKED!{more}"
+            return f"Punt by {_name(ev, 'punter')}: BLOCKED{_by(ev, 'blocker')}!{more}"
         base = f"{_name(ev, 'punter') if ev.players.get('punter') else 'The emergency punter'} punts {y} yards"
         at = next((int(f[5:]) for f in ev.flags if f.startswith("spot_")), None)
         let = f"{_name(ev, 'returner')} lets it go" if "let_go" in ev.flags and ev.players.get("returner") else ""
@@ -167,6 +170,10 @@ def describe(ev, details: bool = False) -> str:
                 return base + f", returned by {_name(ev, 'returner')} all the way: TOUCHDOWN (+6)!"
             return base + f", {ry}-yard return by {_name(ev, 'returner')}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
         return base + "."
+    if t == "field_goal" and ev.result == "blocked":
+        back = ((ev.matchups or {}).get("block") or {}).get("return", 0)
+        more = f" {_name(ev, 'recoverer')} takes it all the way for a TOUCHDOWN (+6)!" if ev.touchdown else f" {_name(ev, 'recoverer')} returns it {back} yard{'s' if back > 1 else ''}." if back else ""
+        return f"{y}-yard field goal{_by(ev, 'kicker')} BLOCKED{_by(ev, 'blocker')}!{more}"
     if t == "field_goal":
         return f"{y}-yard field goal{_by(ev, 'kicker')}: {'GOOD (+3)' if ev.result == 'good' else 'no good'}."
     if t == "injury":

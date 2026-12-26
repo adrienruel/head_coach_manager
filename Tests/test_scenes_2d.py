@@ -50,7 +50,7 @@ class Match(unittest.TestCase):
             m = mark(t, "good", "no_good")
             if m is None:                                             # contré
                 self.assertIsNotNone(mark(t, "block"))
-                self.assertEqual(e.result, "missed")
+                self.assertEqual(e.result, "blocked")
                 continue
             x, y, z = (v / sc for v in t["ball"][int(round(m["t"] / t["dt"]))])
             inside = abs(y - G.MID) < SC.POST_HALF and z > SC.BAR
@@ -75,7 +75,7 @@ class Match(unittest.TestCase):
             if e.type == "field_goal":
                 v = view2d.play_view(e)
                 self.assertEqual(v["trace"]["scene"], "kick")
-                self.assertEqual(sum(v["score"].values()) - sum(v["before"].values()), 3 if e.result == "good" else 0)
+                self.assertEqual(sum(v["score"].values()) - sum(v["before"].values()), 3 if e.result == "good" else 6 if e.touchdown else 0)
 
 
 class RareCases(unittest.TestCase):

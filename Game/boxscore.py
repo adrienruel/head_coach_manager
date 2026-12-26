@@ -67,7 +67,7 @@ def _score_text(e):
     if e.get("touchdown") and "return_fumble" in (e.get("flags") or ()):
         return f"{nm('recoverer')} fumble return on the {e['type']}"
     if e.get("touchdown") and e.get("result") == "blocked":
-        return f"{nm('recoverer')} blocked punt return"
+        return f"{nm('recoverer')} blocked {'field goal' if e['type'] == 'field_goal' else 'punt'} return"
     if e["type"] == "field_goal":
         return f"{nm('kicker')} {y}-yd field goal"
     return render_text.describe(recap._Ev(e))
@@ -82,7 +82,7 @@ def scoring_summary(events, home, away):
         scorer = next((t for t in (home, away) if int(sa.get(t, 0)) > prev[t]), e["situation"]["offense"])
         prev = {t: int(sa.get(t, 0)) for t in (home, away)}
         if e["type"] in ("extra_point", "two_point") and out:           # le point après touchdown complète la ligne du touchdown
-            out[-1]["text"] += " (kick good)" if e["type"] == "extra_point" else " (2-pt good)"
+            out[-1]["text"] += " (kick blocked and returned for 2)" if "defense_two" in (e.get("flags") or ()) else " (kick good)" if e["type"] == "extra_point" else " (2-pt good)"
             out[-1]["home"], out[-1]["away"] = prev[home], prev[away]
             continue
         s = e["situation"]

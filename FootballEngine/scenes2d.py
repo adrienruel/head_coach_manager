@@ -122,8 +122,11 @@ def _kick_units(off_t, def_t, phase: str, los: float, ball_y: float, spot: float
     return s
 
 
-def place_kick(off_t, def_t, los: float, ball_y: float, good: bool, blocked: bool, seed) -> dict:
-    """Field goal ou extra point : snap, ballon posé, frappe, et le ballon passe entre les poteaux, à côté, trop court, ou il est contré."""
+def place_kick(off_t, def_t, los: float, ball_y: float, good: bool, blocked: bool, seed, picked=None) -> dict:
+    """
+    Field goal ou extra point : snap, ballon posé, frappe, et le ballon passe entre les poteaux, à côté, trop court, ou il est contré.
+    `picked` (Game._kick_block) : qui le contre, qui le ramasse et jusqu'où il est ramené.
+    """
     rng = _rng("kick", *seed)
     spot = los - 7.0
     s = _kick_units(off_t, def_t, "FG", los, ball_y, spot)
@@ -138,7 +141,7 @@ def place_kick(off_t, def_t, los: float, ball_y: float, good: bool, blocked: boo
     else:
         ty, tz = G.MID + rng.choice((-1, 1)) * rng.uniform(POST_HALF + 0.7, POST_HALF + 3.6), rng.uniform(4.4, 8.0)
     vz = (tz - 0.2) / fly + GRAVITY * fly
-    paw = min(s.w.dfn, key=lambda d: abs(d.y - ball_y), default=None)
+    paw = _blocker(s, picked) or min(s.w.dfn, key=lambda d: abs(d.y - ball_y), default=None)
     t_block, end = t_kick + 0.28, (t_kick + (1.9 if blocked else fly + 0.9))
     s.w.mark("hold", player=_pid(h))
     s.frame()
@@ -148,9 +151,13 @@ def place_kick(off_t, def_t, los: float, ball_y: float, good: bool, blocked: boo
         t = s.w.t
         if t < t_kick + 0.35:
             _line(s, 4.0)
+            if blocked and paw is not None and t >= t_kick - 0.6:             # il perce entre deux bloqueurs et lève les bras sur la trajectoire
+                left = max(DT, t_block - t + DT)
+                paw.place(paw.x + (los - 0.9 - paw.x) * min(1.0, DT / left), paw.y + (ball_y - paw.y) * min(1.0, DT / left))
         elif blocked:
             for b in s.w.bodies:                                              # tout le monde court après le ballon contré
-                b.steer(s.ball[0], s.ball[1] + (b.y0 - ball_y) * 0.12, factor=0.8)
+                b.steer(s.ball[0], s.ball[1] + (b.y0 - ball_y) * 0.3, factor=0.8)
+            P._apart(s.w, set())
         else:
             for b in s.w.bodies:
                 b.hold(0.5)
@@ -184,8 +191,16 @@ def place_kick(off_t, def_t, los: float, ball_y: float, good: bool, blocked: boo
             done = True
             s.w.mark("good" if good else "no_good")
         s.frame()
-    s.w.mark("end", how="good" if good else "no_good")
+    if picked and picked.get("by") is not None and (picked["td"] or picked["back"] >= 1):
+        _block_run(s, picked)
+    s.w.mark("end", how="good" if good else "blocked" if picked else "no_good")
     return s.export()
+
+
+def _blocker(s: _Scene, picked):
+    """Le joueur que le match a désigné comme auteur du contre, s'il est sur le terrain."""
+    who = (picked or {}).get("blocker")
+    return next((d for d in s.w.dfn if who is not None and _pid(d) == who.id), None)
 
 
 def blocked_punt(off_t, def_t, los: float, ball_y: float, seed, picked=None) -> dict:
@@ -195,7 +210,7 @@ def blocked_punt(off_t, def_t, los: float, ball_y: float, seed, picked=None) -> 
     """
     s = _kick_units(off_t, def_t, "PUNT", los, ball_y, los - 14.0)
     p = s.by("P")
-    paw = min(s.w.dfn, key=lambda d: abs(d.y - ball_y - 5.0), default=None)
+    paw = _blocker(s, picked) or min(s.w.dfn, key=lambda d: abs(d.y - ball_y - 5.0), default=None)
     t_catch, t_kick, t_block = 0.7, 1.4, 1.5
     s.frame()
     while s.w.t < 3.0 - 1e-9:
@@ -245,7 +260,7 @@ def _block_run(s: _Scene, picked: dict):
     c.p = c.p or picked["by"]
     goal = -2.0 if picked["td"] else max(1.0, c.x - picked["back"])
     chase = [o for o in w.off if o.p is not None]
-    for i in range(140):
+    for i in range(140 + int(4 * max(0.0, c.x - goal - 30.0))):          # un field goal bloqué peut être remonté sur tout le terrain
         s.step()
         left = c.x - goal
         c.steer(goal - 3.0, by + (6.0 if by < G.MID else -6.0) * min(1.0, i / 25), arrive=False, factor=min(1.0, 0.5 + 0.05 * i))

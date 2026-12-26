@@ -439,7 +439,7 @@ def st_suggestions(save):
     for phase in ST.PHASES:
         vals = [ST.st_mastery(p, phase) for _, p in ST.unit(team, phase, chosen) if p.position not in ST.SPECIALIST]
         know[phase] = round(sum(vals) / len(vals)) if vals else 0
-    return {"unused_backups": unused[:8], "exposed_starters": exposed, "knowledge": know, "training": training.st_advice(save, know)}
+    return {"unused_backups": unused[:8], "exposed_starters": exposed, "knowledge": know, "training": training.st_advice(save, know), "blocks": ST.block_outlook(team)}
 
 
 def set_st_depth(save, phase, slot, player_id):

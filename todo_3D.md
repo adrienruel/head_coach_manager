@@ -182,6 +182,7 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Le holder regarde le ballon, attrape le snap et le pose ; le lancer a un armé, un pas, un fouetté et un suivi ; quelques catchs par match sortent de l'ordinaire (plongeon, une main, au-dessus du défenseur, orteils sur la ligne), avec annonce et ralenti.
 - Focus du prochain jeu au-dessus de la feuille d'appels : stop run / pass, press, joueurs doublés ; en attaque, ce que la passe vise à battre.
 - [x] Punt bloqué ramassé et ramené, parfois jusqu'au touchdown (~1 sur 5), ou safety dans l'en-but (`Game._block_recovery`, scène `scenes2d.blocked_punt`).
+- [x] Field goal et extra point bloqués (`Game._kick_block`, `scenes2d.place_kick(..., picked)`) : l'auteur du contre perce au milieu, le ballon peut être ramené, la caméra suit. La fréquence dépend du travail des équipes spéciales (`special_teams.block_points`).
 - [ ] Pas encore de faute sur le punter.
 
 ### Ballons perdus (23/12/2026)
