@@ -33,6 +33,19 @@ class MatchupFit(unittest.TestCase):
         self.assertEqual(GP.focus_factor(None, "f"), 1.0)
         self.assertGreater(GP.focus_factor({"f": GP.FIT_MAX}, "f"), 1.0)
 
+    def test_the_identity_of_the_opposing_defense_changes_what_a_read_is_worth(self):
+        if not os.path.exists(os.path.join("Rosters", "full_roster.csv")):
+            self.skipTest("no rosters")
+        me = roster.load_team("Lions").fresh()
+        fits = {}
+        for label, mz, bl in (("man", 95, 90), ("zone", 5, 10)):
+            opp = roster.load_team("Chiefs").fresh()
+            opp.dc.man_zone, opp.dc.blitz = mz, bl
+            fits[label] = GP.matchup_fit(me, opp)
+        self.assertGreater(fits["man"]["beat_man"], fits["zone"]["beat_man"])      # lire une défense individuelle vaut plus contre elle
+        self.assertGreater(fits["zone"]["beat_zone"], fits["man"]["beat_zone"])
+        self.assertGreater(fits["man"]["protection"], fits["zone"]["protection"])  # et la protection contre une défense qui blitze
+
     def test_fit_changes_with_the_opponent_and_stays_in_bounds(self):
         if not os.path.exists(os.path.join("Rosters", "full_roster.csv")):
             self.skipTest("no rosters")

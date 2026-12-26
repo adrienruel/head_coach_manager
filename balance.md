@@ -424,3 +424,19 @@ Lecture :
 - Déplacer les joueurs ne rapporte rien de mesurable (de -0,6 à +0,5 sans distinguer un bon d'un mauvais focus), même en doublant les décalages et en déplaçant les landmarks de zone. Ce que le plan IA garde (+0,8 à +1,1) vient de ses joueurs doublés et du reste du plan, pas du focus.
 - Cause probable : en 2D, les défenseurs rejoignent leur landmark après le snap, et un décalage de 2 à 4 yards au départ pèse peu devant le reste du duel (receveur contre défenseur, bloqueur contre rusher) ; en plus, un décalage n'est pas gratuit (ce qu'on gagne en profondeur, on le perd devant), donc l'effet net sur un adversaire moyen est proche de zéro. L'effet ne se verrait que si l'adversaire a une vraie faiblesse de ce côté, et ± 0,9 de bruit ne permet pas de le distinguer avec ce protocole.
 - C'est organique, mais ça ne crée pas d'impact : cette voie sans bonus ne remplace pas le levier du plan. Pour qu'elle compte il faudrait un 2D plus sensible à l'alignement avant le snap (hors de portée d'un test) ou des effets géométriques plus gros et mesurables (doubles, brackets, appariements en man : +1 à +2,4 mesurés plus haut).
+
+## Résultats : voie 2 + choix de l'IA + voie 4 (mesurés)
+
+Plan de match, points par match contre « sans plan » (6 duels ; abstrait 1 800 matchs par ligne ±0,65 ; 2D 900 matchs ±0,9) :
+
+| Condition | Avant (ancien gain) | Voie 2 | + poids de l'adversaire de l'IA | + voie 4 (identité) abstrait / 2D |
+|---|---|---|---|---|
+| Plan du staff IA | +2,5 | +0,30 | +1,53 abstrait / +2,67 2D | +2,40 / +2,13 |
+| Meilleur plan | +3,8 | +2,61 | +2,86 / +3,45 | +3,61 / +2,87 |
+| Pire plan | +1,3 | −2,49 | −1,95 / −0,93 | −2,11 / −2,81 |
+| Plan générique | +4,2 | −0,76 | −1,08 / −0,25 | −0,80 / −1,75 |
+
+- Voie 2 : un focus vaut `FIT_GAIN × (adéquation − 0,90)` fois sa base ; le plan générique n'est plus dominant.
+- Choix de l'IA : poids de l'adversaire `0,3 + 2,7 × qualité` (avant `0,3 + 0,9 × qualité`).
+- Voie 4 : l'identité réelle de la défense adverse (part d'individuelle et de blitz, d'après `man_zone` et `blitz` du coordinateur) entre dans l'adéquation (`identity_tendencies`) : lire une défense individuelle ou à blitz vaut plus contre elle.
+- Reste à faire : le staff 92 ne fait pas mieux que le 78 sur ce levier (écart dans la marge d'erreur).

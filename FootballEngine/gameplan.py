@@ -132,6 +132,15 @@ FIT_SLOPE, FIT_MIN, FIT_MAX = 0.8, 0.3, 1.9      # un focus vaut FIT_MIN (advers
 FIT_CENTER, FIT_GAIN = 0.90, 2.0       # un focus vaut FIT_GAIN × (adéquation − FIT_CENTER) fois sa valeur de base : 0 face à un adversaire moyen (0,90 est la moyenne de la ligue), négatif face à une force (effort perdu, jeu prévisible)
 
 
+IDENTITY_FIT = True
+
+
+def identity_tendencies(opponent) -> Dict[str, float]:
+    """Identité réelle d'un staff adverse (ce que le scouting finit par montrer) : part de couvertures individuelles et de blitz de sa défense."""
+    dc = opponent.dc
+    return {"man_pct": max(0.0, min(100.0, 49.0 + 1.3 * (dc.man_zone - 53.0))), "blitz_pct": max(0.0, min(100.0, 43.0 + 0.9 * (dc.blitz - 52.0)))}
+
+
 def matchup_fit(team, opponent) -> Dict[str, float]:
     """
     Multiplicateur de chaque focus de `team` face à `opponent` : un focus ne vaut que par ce que l'adversaire concède. Même lecture des unités que le staff IA
@@ -141,9 +150,10 @@ def matchup_fit(team, opponent) -> Dict[str, float]:
     if opponent is None:
         return {}
     prof = unit_profile(opponent)
+    ident = identity_tendencies(opponent) if IDENTITY_FIT else {}
     out: Dict[str, float] = {}
     for scorer in (_offense_scores, _defense_scores):
-        with_opp, neutral = scorer(team, prof, {}, 1.0), scorer(team, None, {}, 1.0)
+        with_opp, neutral = scorer(team, prof, ident, 1.0), scorer(team, None, {}, 1.0)
         for f in with_opp:
             out[f] = max(FIT_MIN, min(FIT_MAX, 1.0 + FIT_SLOPE * (with_opp[f] - neutral[f])))
     return out
