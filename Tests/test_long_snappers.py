@@ -324,8 +324,6 @@ class CoachPlanTests(unittest.TestCase):
         self.assertEqual(names["LS"].id, "TE2")
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class ArchiveWithoutTheChangedPlayers(unittest.TestCase):
@@ -341,3 +339,22 @@ class ArchiveWithoutTheChangedPlayers(unittest.TestCase):
             pd.DataFrame({"player_id": ["OLD1", "OLD2"], "tackle": [1.0, 2.0], "strength": [1.0, 2.0], "long_snapping": [1.0, 2.0]}) \
                 .to_csv(os.path.join(t, "Players", "archived_players.csv"), index=False)
             self.assertEqual(st_attributes.migrate(t), n)
+
+    def test_a_class_without_these_ratings_enters_the_league_with_them(self):
+        """La première classe de draft n'a pas la note de snap (tous les rookies finissaient à 100) et ses WR / RB / TE étaient à la valeur neutre au plaquage."""
+        import pandas as pd
+        from Players import st_attributes
+        n = 40
+        rookies = pd.DataFrame({"player_id": [f"P{i}" for i in range(n)], "position": ["WR", "CB"] * (n // 2), "speed": 80.0, "size": 60.0, "awareness": 65.0,
+                                "tackle": [10.0, 60.0] * (n // 2), "strength": [10.0, 55.0] * (n // 2)})
+        out, pot = st_attributes.fill_prospects(rookies, rookies.copy(), seed=1)
+        self.assertTrue((out["long_snapping"].between(10, 61) & (out["long_snapping"] > 10)).all())
+        self.assertTrue((out.loc[out.position == "WR", "tackle"] > 10).all())
+        self.assertTrue((out.loc[out.position == "CB", "tackle"] == 60).all())
+        self.assertEqual(out[["tackle", "strength", "long_snapping"]].values.tolist(), pot[["tackle", "strength", "long_snapping"]].values.tolist())
+        again = out.assign(long_snapping=100.0)                                          # partie déjà touchée : réparée au chargement
+        self.assertLess(st_attributes.fill(again, 1)["long_snapping"].max(), 61)
+
+
+if __name__ == "__main__":
+    unittest.main()

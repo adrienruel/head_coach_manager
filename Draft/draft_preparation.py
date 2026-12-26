@@ -40,6 +40,10 @@ def main():
 
 
 
+    if "long_snapping" in all_players.columns:
+        from Players import st_attributes
+        prospects, potential_prospects = st_attributes.fill_prospects(prospects, potential_prospects)
+
     # Photographie à l'arrivée dans la ligue : sert à repérer plus tard les busts et les gems
     prospects = prospects.copy()
     prospects["entry_grade"] = prospects["grade"]

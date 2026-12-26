@@ -6,7 +6,7 @@ Deux sortes de presets :
     Charger un template puis choisir une équipe démarre une partie sans recalculer l'intersaison.
   * "save" : sauvegarde d'une partie en cours (équipe, phase, picks de draft...), restaurée à l'identique.
 
-Un preset = un dossier Game/presets/<nom>/ contenant data/<Dossier>/*.csv, games/<année>/ (sans GameLogs),
+Un preset = un dossier Game/presets/<nom>/ contenant data/<Dossier>/*.csv, games/<année>/ (journaux de match : logs.zip),
 save.json et meta.json. Toutes les fonctions travaillent depuis la racine du projet (répertoire courant).
 """
 import gzip
@@ -16,6 +16,7 @@ import re
 import shutil
 import stat
 import time
+import zipfile
 from datetime import datetime
 
 PRESET_DIR = "Game/presets"
@@ -155,6 +156,47 @@ def _copy_games(year, dest_games):
                         dirs_exist_ok=True)
 
 
+LOGS, PAST = "logs.zip", "past.zip"
+
+
+def _pack_past(year, dest_games):
+    """Saisons plus anciennes de la partie (classements, trophées, statistiques ; sans journaux de match), en un seul fichier : l'histoire de la ligue suit la sauvegarde."""
+    old = sorted(int(d) for d in os.listdir("Games") if d.isdigit() and int(d) < int(year) - 1) if os.path.isdir("Games") else []
+    os.makedirs(dest_games, exist_ok=True)
+    with zipfile.ZipFile(os.path.join(dest_games, PAST), "w", zipfile.ZIP_DEFLATED, compresslevel=3) as z:
+        for y in old:
+            for n in os.listdir(os.path.join("Games", str(y))):
+                full = os.path.join("Games", str(y), n)
+                if os.path.isfile(full) and n != "tendencies.json":                # tendances des adversaires : elles ne servent que la saison suivante
+                    z.write(full, f"{y}/{n}")
+
+
+def _pack_logs(year, dest_games):
+    """
+    Journaux de match de la dernière saison jouée, en un seul fichier compressé : sans eux, une partie rechargée (à chaque lancement du jeu) perdait ses feuilles de match,
+    ses replays, les tendances des adversaires et le résumé de la semaine. Le détail action par action en CSV n'est gardé que pour un match joué en direct
+    (la semaine en a encore besoin). Une dizaine de Mo pour une saison complète.
+    """
+    for y in (int(year), int(year) - 1):
+        src = os.path.join("Games", str(y), "GameLogs")
+        names = os.listdir(src) if os.path.isdir(src) else []
+        if not names:
+            continue
+        live = {n[:-len("_live.flag")] for n in names if n.endswith("_live.flag")}
+        os.makedirs(os.path.join(dest_games, str(y)), exist_ok=True)
+        with zipfile.ZipFile(os.path.join(dest_games, str(y), LOGS), "w", zipfile.ZIP_DEFLATED, compresslevel=3) as z:
+            for n in names:
+                if not n.endswith("_play_log.csv") or n[:-len("_play_log.csv")] in live:
+                    z.write(os.path.join(src, n), n)
+        return
+
+
+def _unpack_logs(path, year):
+    if os.path.exists(path):
+        with zipfile.ZipFile(path) as z:
+            z.extractall(os.path.join("Games", year, "GameLogs"))
+
+
 def snapshot(name, label, save=None, kind="save", data_root=None):
     """
     Enregistre l'état courant sous `name` (écrase l'éventuel preset du même nom).
@@ -175,6 +217,9 @@ def snapshot(name, label, save=None, kind="save", data_root=None):
     if year and not data_root:
         _copy_games(year, os.path.join(dest, "games"))
         _copy_games(int(year) - 1, os.path.join(dest, "games"))
+        if kind == "save":
+            _pack_logs(year, os.path.join(dest, "games"))
+            _pack_past(year, os.path.join(dest, "games"))
     _write_json(os.path.join(dest, "save.json"), save)
     meta = {"name": name, "label": label, "kind": kind, "year": year, "phase": save.get("phase"),
             "team": save.get("team"), "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
@@ -209,16 +254,21 @@ def restore(name):
                 pass
     # les résultats de saison "du futur" par rapport au preset n'ont plus de sens
     year = meta.get("year")
+    past = os.path.join(src, "games", PAST)
     if year and os.path.isdir("Games"):
         for d in os.listdir("Games"):
-            # un template repart d'une histoire neuve (saisons du preset seulement : plus de records d'une autre ligue) ; une sauvegarde garde les saisons plus anciennes
-            if d.isdigit() and (int(d) >= int(year) or meta.get("kind") == "template"):
+            # la sauvegarde a toute son histoire : les saisons d'une autre partie jouée entre-temps s'y mélangeaient. Sinon (sauvegarde d'avant), un template repart d'une histoire neuve (saisons du preset seulement : plus de records d'une autre ligue) ; une sauvegarde garde les saisons plus anciennes
+            if d.isdigit() and (int(d) >= int(year) or meta.get("kind") == "template" or os.path.exists(past)):
                 _rmtree(os.path.join("Games", d))
     games = os.path.join(src, "games")
+    if os.path.exists(past):
+        with zipfile.ZipFile(past) as z:
+            z.extractall("Games")
     if os.path.isdir(games):
-        for d in os.listdir(games):
-            shutil.copytree(os.path.join(games, d), os.path.join("Games", d), dirs_exist_ok=True)
-            os.makedirs(os.path.join("Games", d, "GameLogs"), exist_ok=True)      # les journaux de match ne sont pas copiés
+        for d in (x for x in os.listdir(games) if x.isdigit()):
+            shutil.copytree(os.path.join(games, d), os.path.join("Games", d), ignore=shutil.ignore_patterns(LOGS), dirs_exist_ok=True)
+            os.makedirs(os.path.join("Games", d, "GameLogs"), exist_ok=True)
+            _unpack_logs(os.path.join(games, d, LOGS), d)
     if year and meta.get("kind") == "template" and meta.get("phase") in ("setup", "coach_hiring", "resign", "free_agency", "draft"):
         _rmtree(os.path.join("Games", str(year)))             # la saison du départ n'a pas commencé : des statistiques d'une ancienne partie s'y affichaient (« Season : 1,218 yards » en présaison)
     return _read_json(os.path.join(src, "save.json"))

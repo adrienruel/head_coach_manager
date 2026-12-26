@@ -21,6 +21,10 @@ def fill_snapping(df: pd.DataFrame, seed=None) -> pd.DataFrame:
     """
     if "long_snapping" not in df.columns:
         return df
+    # la première classe de draft n'avait pas cette note : vide, elle devenait 100 à la progression suivante (tous les rookies en long snappers parfaits)
+    wrong = (df["position"] != "LS") & (df["long_snapping"].isna() | (df["long_snapping"] >= 100))
+    if wrong.any():
+        df.loc[wrong, "long_snapping"] = BASE
     rng = np.random.default_rng(None if seed is None else seed + 1)
     m = df["position"].isin(SNAP_POSITIONS) & (df["long_snapping"] == BASE)
     n = int(m.sum())
@@ -56,6 +60,25 @@ def fill(df: pd.DataFrame, seed=None) -> pd.DataFrame:
     df.loc[m, "tackle"] = np.clip(tackle, 15, 92).round()
     df.loc[m, "strength"] = np.clip(strength, 20, 92).round()
     return df
+
+
+def fill_prospects(prospects, potentials, seed=None):
+    """Notes d'équipes spéciales d'une classe qui entre dans la ligue (les anciennes classes ne les ont pas) ; le potentiel de ces notes est la note elle-même."""
+    out = prospects.copy()
+    if "long_snapping" not in out.columns:
+        out["long_snapping"] = BASE
+    cols = ["tackle", "strength", "long_snapping"]
+    before = out.reindex(columns=cols)
+    out = fill(out, seed)
+    pot = potentials.copy()
+    new = out.drop_duplicates("player_id").set_index("player_id")
+    changed = pot["player_id"].isin(out.loc[(out[cols] != before).any(axis=1), "player_id"])
+    if "long_snapping" not in pot.columns:
+        pot["long_snapping"] = pot["player_id"].map(new["long_snapping"]).fillna(BASE)
+    for c in cols:
+        if c in pot.columns and changed.any():
+            pot.loc[changed, c] = pot.loc[changed, "player_id"].map(new[c])
+    return out, pot
 
 
 def migrate(root=".", seed=2027) -> int:

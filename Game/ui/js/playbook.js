@@ -68,7 +68,7 @@ function pbMotions(d){
   const rows=m.items.map(x=>`<tr><td><b>${esc(x.label)}</b>${x.in_scheme?` <span class="muted" title="Part of the coordinator's vocabulary: the staff calls it and practices it every week.">★</span>`:""}<div class="muted" style="font-size:12px;max-width:420px">${esc(x.text)}</div></td>
     <td>${esc(x.mover)}</td><td>${x.plays.map(esc).join(" · ")}</td><td>${bar(x.reveal*100)}</td><td class="mst">${bar(x.mastery)}</td></tr>`).join("");
   return `<p class="muted" style="margin:0 0 8px;font-size:12px">${m.scheme?`${esc(m.scheme)} calls a motion on about ${Math.round(m.rate*100)}% of its plays. `:""}A motion shows man or zone before the snap (clarity below).<span class="mst"> It helps when the player knows it; the shared timing skill of your receivers, tight ends and backs is <b>${Math.round(m.timing)}</b>. A motion that is not known arrives late and can draw a flag (false start, illegal motion).</span></p>
-    <table><thead><tr><th>Motion</th><th>Player</th><th>On</th><th>Clarity of the read</th><th class="mst">Your mastery</th></tr></thead><tbody>${rows}</tbody></table>`;
+    <div class="ox"><table><thead><tr><th>Motion</th><th>Player</th><th>On</th><th>Clarity of the read</th><th class="mst">Your mastery</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 const PB_TRIG={man:"Defense plays man",zone:"Defense plays zone",blitz:"Blitz seen",run:"Run look",pass:"Pass look"};
 async function pbSave(body,msg){try{Object.assign(cache.playbook,await api("/api/team_settings",body));toast(msg||"Saved");vPlaybookDraw()}catch(e){toast(e.message,true)}}
@@ -92,7 +92,7 @@ function pbAudibles(d){
   return `<p class="muted" style="margin:0 0 8px;font-size:12px">The sheet is set before the game. At the line the QB reads the defense (his awareness), must remember the audible, then the players run the new play<span class="mst"> with their own mastery of it</span>. ${a.qb?`Your QB: ${esc(a.qb.name)}, awareness ${a.qb.awareness}.`:""} Slots: ${a.slots.offense} offense / ${a.slots.defense} defense (limited by the caller's quality ${a.quality}). No defensive audibles in no huddle.</p>
     <div class="row" style="gap:8px;margin-bottom:8px"><b>Called by</b><select onchange="pbSave({audible_by:this.value})">${opts}</select>
       <span class="muted">${a.forced?"Sheet set by you":"Sheet built by the staff"}.</span>${a.forced||a.forced_by?`<button class="btn" onclick="pbSave({reset:['audible_sheet','audible_by']},'Back to the staff choice')">Back to the staff choice</button>`:""}</div>
-    <h3 style="margin:8px 0 4px;font-size:13px">Offense</h3><table><thead><tr><th>When</th><th>Switch to</th><th class="mst">Squad mastery</th><th></th></tr></thead><tbody>${off}</tbody></table>
+    <h3 style="margin:8px 0 4px;font-size:13px">Offense</h3><div class="ox"><table><thead><tr><th>When</th><th>Switch to</th><th class="mst">Squad mastery</th><th></th></tr></thead><tbody>${off}</tbody></table></div>
     <div class="row" style="gap:6px;margin:6px 0"><select id="aud_trig">${trig(["man","zone","blitz"])}</select><select id="aud_play">${plays}</select><button class="btn" onclick="pbAudAdd('offense')">Add</button></div>
     <h3 style="margin:8px 0 4px;font-size:13px">Defense</h3><table><thead><tr><th>When</th><th>Switch to</th><th></th></tr></thead><tbody>${dfn}</tbody></table>
     <div class="row" style="gap:6px;margin:6px 0"><select id="aud_dtrig">${trig(["run","pass"])}</select><select id="aud_cov">${a.coverages.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join("")}</select><button class="btn" onclick="pbAudAdd('defense')">Add</button></div>`;
@@ -108,7 +108,7 @@ function pbNoHuddle(d){
   const have=new Set(n.package.map(p=>p.id));
   const cand=n.candidates.filter(c=>!have.has(c.id)).map(c=>`<option value="${c.id}">${esc(c.label)} (${c.kind})</option>`).join("");
   return `<p class="muted" style="margin:0 0 8px;font-size:12px">In no huddle the offense calls only from a limited package (about ${n.size} plays beyond the basics, at most ${n.max})<span class="mst">, practiced in the weekly no-huddle slot. Outside the package players run a play at a floor of ${n.floor} mastery</span>. ${n.forced?"Package chosen by you.":"Package built by the offensive coordinator."}</p>
-    <table><thead><tr><th>Play</th><th class="mst">No-huddle mastery</th><th class="mst">Normal mastery</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="ox"><table><thead><tr><th>Play</th><th class="mst">No-huddle mastery</th><th class="mst">Normal mastery</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="row" style="gap:6px;margin-top:6px"><select id="nh_add">${cand}</select><button class="btn" onclick="pbNhAdd()">Add</button>${n.forced?`<button class="btn" onclick="pbSave({reset:['nh_package']},'Back to the coordinator package')">Back to the coordinator package</button>`:""}</div>`;
 }
 function pbSections(d,view,keep){

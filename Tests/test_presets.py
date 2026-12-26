@@ -3,7 +3,6 @@ Tests des presets (Game/presets.py) et du démarrage « nouvelle partie » du se
 Tout se passe dans un dossier temporaire : aucun fichier de partie réel n'est touché.
     python -m unittest Tests.test_presets -v
 """
-import json
 import os
 import sys
 import tempfile
@@ -69,7 +68,31 @@ class SnapshotRestore(InTempProject):
         presets.snapshot("p1", "x", {"phase": "season_done", "team": "A", "year": 2027})
         snap = os.path.join(presets.PRESET_DIR, "p1", "games", "2027")
         self.assertTrue(os.path.exists(os.path.join(snap, "season_standings.csv")))
-        self.assertFalse(os.path.exists(os.path.join(snap, "GameLogs")))
+        self.assertFalse(os.path.exists(os.path.join(snap, "GameLogs")))                 # un seul fichier compressé, pas des centaines
+
+    def test_a_loaded_game_finds_its_box_scores(self):
+        write("Games/2027/GameLogs/1_events.json", "[1]")
+        write("Games/2027/GameLogs/2_live.flag", "")
+        write("Games/2027/GameLogs/2_play_log.csv", "live\n")
+        presets.snapshot("mid", "x", {"phase": "season", "team": "A", "year": 2027, "week": 3})
+        presets.snapshot("start", "x", {"phase": "resign", "year": 2027}, kind="template")
+        self.assertFalse(os.path.exists(os.path.join(presets.PRESET_DIR, "start", "games", "2027", presets.LOGS)))
+        presets.restore("start")                                                         # le jeu relancé repart d'un point de départ
+        self.assertFalse(os.path.exists("Games/2027/GameLogs/1_events.json"))
+        presets.restore("mid")
+        self.assertEqual(sorted(os.listdir("Games/2027/GameLogs")), ["1_events.json", "2_live.flag", "2_play_log.csv"])
+        self.assertFalse(os.path.exists(f"Games/2027/{presets.LOGS}"))
+
+    def test_a_loaded_game_finds_its_own_past_and_nothing_else(self):
+        write("Games/2024/awards.json", "mine")
+        write("Games/2024/GameLogs/1_events.json", "[]")
+        presets.snapshot("mine", "x", {"phase": "season", "team": "A", "year": 2027})
+        write("Games/2024/awards.json", "another league")                                # une autre partie jouée entre-temps
+        write("Games/2025/awards.json", "another league")
+        presets.restore("mine")
+        self.assertEqual(read("Games/2024/awards.json"), "mine")
+        self.assertFalse(os.path.exists("Games/2025"))
+        self.assertFalse(os.path.exists("Games/2024/GameLogs"))
 
     def test_restore_removes_seasons_from_the_future_and_keeps_the_past(self):
         presets.snapshot("p1", "x", {"phase": "resign", "year": 2028})
