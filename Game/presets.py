@@ -162,6 +162,8 @@ LOGS, PAST = "logs.zip", "past.zip"
 def _pack_past(year, dest_games):
     """Saisons plus anciennes de la partie (classements, trophées, statistiques ; sans journaux de match), en un seul fichier : l'histoire de la ligue suit la sauvegarde."""
     old = sorted(int(d) for d in os.listdir("Games") if d.isdigit() and int(d) < int(year) - 1) if os.path.isdir("Games") else []
+    if not old:
+        return
     os.makedirs(dest_games, exist_ok=True)
     with zipfile.ZipFile(os.path.join(dest_games, PAST), "w", zipfile.ZIP_DEFLATED, compresslevel=3) as z:
         for y in old:
