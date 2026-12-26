@@ -35,7 +35,7 @@ class Tags(unittest.TestCase):
         two_wrong_detail = p(("run", "outside"), "run", "inside")
         wrong_family = p(("pass", None), "run", "inside")
         self.assertGreater(two_right, one_right)
-        self.assertLess(two_wrong_detail, wrong_family + 3)          # un mauvais 2e tag coûte plus qu'il n'aide
+        self.assertLess(two_wrong_detail, one_right)                 # un mauvais 2e tag fait perdre ce que le bon 1er tag gagnait
         self.assertLess(two_wrong_detail, 0)
         self.assertLess(wrong_family, 0)
         self.assertLess(p(("pass", "deep"), "run", "inside"), wrong_family)

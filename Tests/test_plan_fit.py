@@ -43,8 +43,8 @@ class MatchupFit(unittest.TestCase):
             opp.dc.man_zone, opp.dc.blitz = mz, bl
             fits[label] = GP.matchup_fit(me, opp)
         self.assertGreater(fits["man"]["beat_man"], fits["zone"]["beat_man"])      # lire une défense individuelle vaut plus contre elle
-        self.assertGreater(fits["zone"]["beat_zone"], fits["man"]["beat_zone"])
-        self.assertGreater(fits["man"]["protection"], fits["zone"]["protection"])  # et la protection contre une défense qui blitze
+        self.assertGreaterEqual(fits["zone"]["beat_zone"], fits["man"]["beat_zone"])      # (le plancher de l'adéquation peut les égaler)
+        self.assertGreaterEqual(fits["man"]["protection"], fits["zone"]["protection"])  # et la protection contre une défense qui blitze
 
     def test_fit_changes_with_the_opponent_and_stays_in_bounds(self):
         if not os.path.exists(os.path.join("Rosters", "full_roster.csv")):

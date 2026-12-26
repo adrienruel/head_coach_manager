@@ -12,10 +12,14 @@ const kindOf=(o,b,e)=>{if(!e.custom)return e.kind;const m=mineOf(b,e);return m&&
 function detail(o,e){if(e.custom)return "your play";const f=o.formations.find(x=>x.id===e.formation),m=(o.motions||[]).find(x=>x.id===e.motion);
   return [f?f.label:"",m?m.label:"",e.strength?"strong "+e.strength:"",e.tag?e.tag.replace(/_/g," "):""].filter(Boolean).join(", ")}
 const tally=n=>n?`<u title="Called ${n} time${n>1?"s":""} in this game">${"<s>||||</s> ".repeat(Math.floor(n/5))}${"|".repeat(n%5)}</u>`:"";
+const COVL={cover_1:"Cover 1",cover_2:"Cover 2",cover_3:"Cover 3",cover_4:"Cover 4",cover_6:"Cover 6",man:"Man",two_man:"Two man",blitz:"Blitz"};
+/* ce que la passe bat le mieux (rouge) : la lecture de la défense qui la rend payante, comme le tag « beater » du même nom */
+const beatsOf=(o,e)=>e.custom||e.kind!=="pass"?[]:((o.pass||[]).find(x=>x.id===e.play)||{}).beats||[];
+const beatTag=(o,e)=>{const l=beatsOf(o,e);return l.length?`<em class="beat" title="Pays most against ${esc(l.map(k=>COVL[k]||k).join(" or "))}. Call it with the matching beater tag when you expect it.">${esc(l.map(k=>COVL[k]||k).join(" · "))}</em>`:""};
 const same=(a,b)=>["custom","personnel","kind","play","formation","motion","tag","strength"].every(k=>(a[k]||"")===(b[k]||""));
 /* une ligne de la feuille */
 function row(o,b,e,x={}){const d=detail(o,e),n=x.called&&e.play&&x.called[e.play];
-  return `<div class="csr"><button class="csl${x.on?" on":""}" onclick="${x.click}" title="${esc(nameOf(o,e)+(d?" ("+d+")":""))}"><i class="${kindOf(o,b,e)==="run"?"run":""}">${esc(persOf(b,e))}</i><b>${esc(nameOf(o,e))}</b>${d?`<span>${esc(d)}</span>`:""}${tally(n&&n[0])}</button>${x.after||""}</div>`}
+  return `<div class="csr"><button class="csl${x.on?" on":""}" onclick="${x.click}" title="${esc(nameOf(o,e)+(d?" ("+d+")":""))}"><i class="${kindOf(o,b,e)==="run"?"run":""}">${esc(persOf(b,e))}</i><b>${esc(nameOf(o,e))}</b>${beatTag(o,e)}${d?`<span>${esc(d)}</span>`:""}${tally(n&&n[0])}</button>${x.after||""}</div>`}
 const draw=(b,e)=>{const d=e.custom?mineOf(b,e):b&&b.plays.find(y=>y.id===e.play);return d&&d.diagram?playSvg(d.diagram,false):`<div class="csblank"></div>`};
 const head=(c,title,sub,extra="")=>{const s=live(c)?LS:wk;return `<div class="cshd"><h2>${title}</h2>${sub?`<span>${sub}</span>`:""}${extra}</div>`};
 const sides=(c,cur)=>`<div class="cssides" role="group" aria-label="Side of the sheet">${[["plan","Game plan"],["all","All plays"]].map(([k,t])=>`<button aria-pressed="${cur===k}" onclick="CS.side('${c}','${k}')">${t}</button>`).join("")}</div>`;
@@ -87,13 +91,15 @@ function allPlays(c,action){
   const cats=[...(own.length?[{id:"_mine",label:"My plays",n:own.length}]:[]),...(o.categories||[]).map(k=>({...k,n:all.filter(x=>x.category===k.id).length})).filter(k=>k.n)];
   if(!cats.some(k=>k.id===s.cat))s.cat=(cats.find(k=>k.id==="run")||cats[0]||{}).id;
   const t=(s.q||"").trim().toLowerCase(),hit=x=>(x.label||x.name||"").toLowerCase().includes(t)||(x.concept_label||"").toLowerCase().includes(t);
-  const shown=t?all.filter(hit):all.filter(x=>x.category===s.cat),groups=[];
-  shown.forEach(x=>{const k=x.concept_label||"Other";let g=groups.find(y=>y.k===k);if(!g)groups.push(g={k,list:[]});g.list.push(x)});
+  const byB=s.by==="beater"&&!t,shown=t?all.filter(hit):byB?all.filter(x=>(x.beats||[]).length):all.filter(x=>x.category===s.cat),groups=[];
+  shown.forEach(x=>{const k=byB?"Beats "+(COVL[x.beats[0]]||x.beats[0]):x.concept_label||"Other";let g=groups.find(y=>y.k===k);if(!g)groups.push(g={k,list:[]});g.list.push(x)});
   const called=live(c)?LIVE.call_sheet.called:null;
   const line=x=>row(o,b,{kind:x.kind,play:x.id,personnel:x.kind==="run"?"R":"P"},{on:s.play===x.id,click:`CS.pick('${c}','${x.id}')`,called});
   const mine=(t?own.filter(hit):s.cat==="_mine"?own:[]).map(x=>row(o,b,{custom:x.name},{on:s.custom===x.name,click:`CS.pickMine('${c}',${own.indexOf(x)})`})).join("");
   const cols=(mine?`<section class="csbox"><h3>My plays</h3>${mine}</section>`:"")+groups.map(g=>`<section class="csbox"><h3>${esc(g.k)}</h3>${g.list.map(line).join("")}</section>`).join("");
-  return `<div class="cstabs">${cats.map(k=>`<button aria-pressed="${!t&&k.id===s.cat}" onclick="CS.cat('${c}','${k.id}')">${esc(k.label)} <small>${k.n}</small></button>`).join("")}<input type="search" id="csq" placeholder="Find a play" aria-label="Find a play" value="${esc(s.q||"")}" oninput="CS.find('${c}',this.value)"><select aria-label="Only plays from this formation" onchange="CS.set('${c}','only',this.value)"><option value="">Any formation</option>${o.formations.map(f=>`<option value="${esc(f.id)}" ${f.id===s.only?"selected":""}>${esc(f.label)}</option>`).join("")}</select></div>
+  const order=Object.keys(COVL).map(k=>"Beats "+COVL[k]);if(byB)groups.sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k));
+  const view=`<span class="csby" role="group" aria-label="Group the plays"><button aria-pressed="${!byB}" onclick="CS.set('${c}','by','type')">By type</button><button aria-pressed="${byB}" onclick="CS.set('${c}','by','beater')" title="Passes grouped by the defense they beat best">By beater</button></span>`;
+  return `<div class="cstabs">${view}${byB?"":cats.map(k=>`<button aria-pressed="${!t&&k.id===s.cat}" onclick="CS.cat('${c}','${k.id}')">${esc(k.label)} <small>${k.n}</small></button>`).join("")}<input type="search" id="csq" placeholder="Find a play" aria-label="Find a play" value="${esc(s.q||"")}" oninput="CS.find('${c}',this.value)"><select aria-label="Only plays from this formation" onchange="CS.set('${c}','only',this.value)"><option value="">Any formation</option>${o.formations.map(f=>`<option value="${esc(f.id)}" ${f.id===s.only?"selected":""}>${esc(f.label)}</option>`).join("")}</select></div>
     <div class="csback"><div class="cscols">${cols||`<p class="muted">No play matches this search.</p>`}</div><aside class="csplay">${chosen(c,all,action)}</aside></div>`}
 /* le jeu choisi : schéma et réglages */
 function chosen(c,all,action){

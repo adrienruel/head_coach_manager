@@ -440,3 +440,18 @@ Plan de match, points par match contre « sans plan » (6 duels ; abstrait 1 800
 - Choix de l'IA : poids de l'adversaire `0,3 + 2,7 × qualité` (avant `0,3 + 0,9 × qualité`).
 - Voie 4 : l'identité réelle de la défense adverse (part d'individuelle et de blitz, d'après `man_zone` et `blitz` du coordinateur) entre dans l'adéquation (`identity_tendencies`) : lire une défense individuelle ou à blitz vaut plus contre elle.
 - Reste à faire : le staff 92 ne fait pas mieux que le 78 sur ce levier (écart dans la marge d'erreur).
+
+## Tags en match symétriques, et ce que vaut le joueur (mesuré)
+
+Constantes (`playbook.py`) : 1er tag défensif ±12 (une passe lue juste ×1,6), 2e tag +12/−14, pièges (play action devinée course, écran deviné passe) 14. En 2D, deux échelles (`TAG_RUN_SCALE` 0,42, `TAG_PASS_SCALE` 1,0) car la course y réagit déjà par la géométrie.
+
+Effet propre mesuré en forçant le tag sur toutes les défenses (yards par jeu, 2D) : passe lue −1,4 / mal lue +1,6 ; course lue −1,8 / mal lue +1,8. Le seuil de rentabilité est autour de 53 à 56 % de passes : lire la situation compte (avant, taguer la course était toujours le bon pari).
+
+Expert contre IA, mêmes équipes et staffs (2D, 480 matchs par ligne, ±1,2) : leviers offensifs +0,17 ; tags défensifs +1,28 ; tout ensemble **+2,2 points par match (+6 points de victoires)**. Abstrait (1 000 matchs, sans l'audible) : attaque +0,9, tags +1,2.
+Le levier « audible » de l'expert coupe les audibles automatiques du staff : ne pas l'inclure dans l'attaque de l'expert. La variété (`mix`) ne gagne rien de mesurable (la défense IA lit à 62 %).
+
+Passage points -> victoires : 1 point par match vaut environ 0,45 victoire sur 17 matchs. Test de saison complète (abstrait, 6 équipes x 40 saisons de 17 matchs contre des adversaires IA, même calendrier ; `seasonfx.py`, ±0,45) :
+équipe telle quelle 7,51 victoires ; staff 95 seul 9,79 (+2,28) ; joueur seul (staff d'origine, plan lu, bons calls) 9,04 (+1,53) ; le joueur complet 10,75 (**+3,24 victoires**).
+Le test 2D (8 saisons par équipe) reste à lire.
+
+Health check 25 saisons avec la voie 4 : 23,8 points par équipe, complétion 65,6 %, interceptions 0,69. Alertes de parité seulement (écart-type des victoires 4,02, 1,4 équipe à 15 victoires ou plus, force réelle 0,18).

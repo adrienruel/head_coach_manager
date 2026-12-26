@@ -530,8 +530,8 @@ def blitz_of(blitz: str) -> Blitz:
 
 # ----------------------------------------------------------------------------- tags (anti-défense)
 OFFENSE_TAG_BONUS, OFFENSE_TAG_MALUS = 4.0, 3.0
-DEFENSE_TAG1_BONUS, DEFENSE_TAG1_MALUS = 5.0, 5.0
-DEFENSE_TAG2_BONUS, DEFENSE_TAG2_MALUS = 8.0, 9.0        # le 2e tag est plus risqué et plus rémunérateur
+DEFENSE_TAG1_BONUS, DEFENSE_TAG1_MALUS = 12.0, 12.0
+DEFENSE_TAG2_BONUS, DEFENSE_TAG2_MALUS = 12.0, 14.0       # le 2e tag est plus risqué et plus rémunérateur
 DEFENSE_TAGS1 = ("run", "pass")
 DEFENSE_TAGS2 = {"run": ("inside", "outside"), "pass": DEPTHS}
 
@@ -606,8 +606,9 @@ def offense_tag_points(tag: Optional[str], coverage: Coverage) -> float:
     return -OFFENSE_SPECIFIC_MALUS
 
 
-TRICK_RUN_GUESS_MALUS = 6.0      # défense qui devine « course » face à une play action : les linebackers mordent à fond
-TRICK_PASS_GUESS_MALUS = 6.0     # défense qui devine « passe » face à un écran : la ligne défensive est piégée
+PASS_READ_BOOST = 1.6
+TRICK_RUN_GUESS_MALUS = 14.0     # défense qui devine « course » face à une play action : les linebackers mordent à fond
+TRICK_PASS_GUESS_MALUS = 14.0    # défense qui devine « passe » face à un écran : la ligne défensive est piégée
 
 
 def defense_tag_points(tags: Tuple[Optional[str], Optional[str]], play_type: str, detail: str, trick: Optional[str] = None) -> float:
@@ -625,7 +626,7 @@ def defense_tag_points(tags: Tuple[Optional[str], Optional[str]], play_type: str
         return -DEFENSE_TAG1_MALUS * (2.0 if tag2 else 1.0) - extra     # un 2e tag sur la mauvaise famille aggrave l'erreur
     if trick == "screen" and tag1 == "pass":
         return -TRICK_PASS_GUESS_MALUS - (DEFENSE_TAG2_MALUS if tag2 else 0.0)
-    points = DEFENSE_TAG1_BONUS
+    points = DEFENSE_TAG1_BONUS * (PASS_READ_BOOST if play_type == "pass" else 1.0)     # une passe lue gêne moins (l'attaque a le temps de choisir) : sans ce complément, taguer la course serait toujours le bon pari
     if tag2:
         points += DEFENSE_TAG2_BONUS if tag2 == detail else -DEFENSE_TAG2_MALUS
     return points

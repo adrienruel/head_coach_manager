@@ -436,6 +436,8 @@ body.gdon{overflow:hidden}
 .csl{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;background:none;border:0;color:inherit;font-size:14px;text-align:left;padding:4px 7px 4px 4px;cursor:pointer}
 .csl:hover{background:#eef3fb}
 .csl.on{background:var(--mark)}
+.csl em.beat{flex:none;font-style:normal;font-size:11px;font-weight:700;color:#c0262d;border:1px solid #e3a6a9;border-radius:3px;padding:0 4px;white-space:nowrap}
+.csby{display:inline-flex;gap:0;margin-right:8px}.csby button{border:1px solid #b9c1cb;background:#fff;padding:2px 9px;font-size:12px;cursor:pointer}.csby button[aria-pressed=true]{background:#1b2430;color:#fff}
 .csl i{flex:none;width:23px;text-align:center;font-style:normal;font-size:12px;color:#3b434d}
 .csl i.run{background:#cfd5dc;color:#14171c}
 .csl b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

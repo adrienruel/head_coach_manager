@@ -10,6 +10,9 @@ Il sert à mesurer ce que valent les décisions : même équipe, même staff, m�
     run        course vers le côté fort de la ligne, counter quand les courses vont d'un seul côté, draw contre un blitz attendu, play-action quand la course fait peur
     fourth     4e essai : points attendus (aller chercher, field goal ou punt) au lieu de la règle du head coach
     audible    au pré-snap, il lit la coquille de la défense (1 ou 2 safeties hauts, press, boîte chargée) et change le jeu si l'autre vaut nettement mieux
+    mix        varie ses appels : après plusieurs jeux du même type (course / passe) ou du même détail (côté, profondeur), il sort l'autre, car la défense mise sur ses habitudes
+    dtag       focus en match de la défense : course ou passe (et le détail) d'après la situation et les habitudes de l'attaque, sur chaque jeu où la lecture est nette
+    dtag2      idem, avec le 2e tag (intérieur, court) quand la lecture est très nette
     matchups   man to man : le meilleur corner sur le meilleur receveur adverse (moteur 2D seulement)
 """
 import json
@@ -43,6 +46,8 @@ CONVERT = {1: .68, 2: .58, 3: .51, 4: .46, 5: .42, 6: .38, 7: .35, 8: .32, 9: .2
 FIT_WEIGHT = 2.0               # même poids que l'IA : points de « fit » d'un concept contre la couverture attendue
 THREAT_WEIGHT = 2.5            # play-action : bonus par unité de menace de la course au-dessus de 1
 AUDIBLE_YARDS = 0.5            # gain minimal (yards par jeu) pour changer de jeu à la ligne : le QB peut aussi oublier l'audible
+MIX_WINDOW, MIX_KIND, MIX_DETAIL, MIX_PROB = 6, 0.67, 0.84, 0.6      # variété : sur les 6 derniers jeux, 4 du même type ou 5 du même détail déclenchent un changement
+TAG_MARGIN = 0.07            # écart à 50 % à partir duquel la lecture course / passe est assez nette pour taguer
 COUNTER_SHARE = 0.67           # part des dernières courses du même côté à partir de laquelle on sort le counter
 SIDE_EDGE = 2.0                # écart de force entre les deux côtés de la ligne à partir duquel on court du côté fort
 
@@ -78,7 +83,7 @@ class Expert:
 
     # ------------------------------------------------------------------ attaque
     def offense_call(self, s, game):
-        if not (self.levers & {"fit", "look", "run"}):
+        if not (self.levers & {"fit", "look", "run", "mix"}):
             return None
         team = self.team
         self.engine = getattr(game, "engine", "abstract")
@@ -90,12 +95,47 @@ class Expert:
         info = self._read(game, s, tend, def_name, def_t)
         base = ai.call(s, tend, def_name, def_t.dc, side)
         best = self._improve(game, s, base, ai, info, side)
+        if "mix" in self.levers:
+            best = self._mix(game, s, best, ai, tend, def_name, def_t, side, info)
         if "look" in self.levers:
             best = self._avoid_repeat(game, s, best, ai, tend, def_name, def_t, side, info)
         try:
             ai_mod.validate_off_call(best)
         except ValueError:
             return base
+        return best
+
+    def _detail(self, call):
+        if call.kind == "run":
+            return RUN_PLAYS[call.play].gap if call.play in RUN_PLAYS else None
+        return PASS_CONCEPTS[call.play].depth if call.play in PASS_CONCEPTS else None
+
+    def _mix(self, game, s, best, ai, tend, def_name, def_t, side, info):
+        """Un joueur qui a couru trois fois de suite lance : il garde la part de chaque type et de chaque détail proche de ce qu'une défense ne peut pas miser dessus."""
+        hist = self.__dict__.setdefault("_hist", [])
+        if best.kind in ("run", "pass") and best.play not in ("qb_sneak",) and s.distance > 1 and len(hist) >= MIX_WINDOW:
+            recent = hist[-MIX_WINDOW:]
+            kind_share = sum(k == best.kind for k, _ in recent) / MIX_WINDOW
+            detail_share = sum(k == best.kind and d == self._detail(best) for k, d in recent) / MIX_WINDOW
+            if (kind_share >= MIX_KIND or detail_share >= MIX_DETAIL) and self.rng.random() < MIX_PROB:
+                want_kind_change = kind_share >= MIX_KIND
+                for _ in range(10):
+                    alt = ai.call(s, tend, def_name, def_t.dc, side)
+                    if alt.kind not in ("run", "pass") or alt.play in ("qb_sneak",):
+                        continue
+                    if want_kind_change and alt.kind == best.kind:
+                        continue
+                    if not want_kind_change and (alt.kind != best.kind or self._detail(alt) == self._detail(best)):
+                        continue
+                    alt = self._improve(game, s, alt, ai, info, side)
+                    try:
+                        ai_mod.validate_off_call(alt)
+                    except ValueError:
+                        continue
+                    best = alt
+                    break
+        if best.kind in ("run", "pass"):
+            hist.append((best.kind, self._detail(best)))
         return best
 
     def _read(self, game, s, tend, def_name, def_t):
@@ -194,7 +234,21 @@ class Expert:
             self._set_up = True
             corners, receivers = game.matchup_choices(self.team)
             game.set_matchups(self.team, list(zip([p.id for p in corners[:2]], [p.id for p in receivers[:2]])))
+        if "dtag" in self.levers or "dtag2" in self.levers:
+            return self._defense_tags(s, off_personnel, game)
         return None                                                    # le reste : l'IA (elle garde le carnet)
+
+    def _defense_tags(self, s, off_personnel, game):
+        opp = game.other(self.team)
+        call = game.ai_def[self.team].call(s, off_personnel, game.tend[self.team], opp, game.teams[opp].oc)
+        p = call.pass_est
+        tags = (None, None)
+        if p >= 0.5 + TAG_MARGIN:
+            tags = ("pass", "short" if "dtag2" in self.levers and p >= 0.72 and s.distance <= 7 else None)
+        elif p <= 0.5 - TAG_MARGIN:
+            tags = ("run", "inside" if "dtag2" in self.levers and p <= 0.30 else None)
+        call.tags = tags
+        return call
 
     # ------------------------------------------------------------------ 4e essai
     def fourth_down(self, s, info, game):
