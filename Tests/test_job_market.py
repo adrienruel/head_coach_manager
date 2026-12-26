@@ -35,6 +35,15 @@ class Market(unittest.TestCase):
         self.wins = {t: 8 for t in teams}
         self.rng = np.random.default_rng(1)
 
+    def test_without_a_job_you_are_not_asked_to_coach_the_preseason_game(self):
+        from Game import preseason
+        with mock.patch.object(preseason, "upcoming_game", lambda save: {"home": self.teams[0], "away": self.teams[1]}), \
+                mock.patch.object(preseason, "live_played", lambda save: False):
+            self.assertTrue(preseason._live_info(self.save, 1)["can"])
+            self.save["unemployed"] = True
+            info = preseason._live_info(self.save, 1)
+        self.assertFalse(info["can"] or info["watch"])
+
     def test_start_contract_is_three_years_and_pays_the_sheets(self):
         c = self.save["user_contract"]
         self.assertEqual((c["role"], c["years_left"]), ("HCGM", 3))

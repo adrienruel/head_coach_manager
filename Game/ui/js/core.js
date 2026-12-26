@@ -224,6 +224,7 @@ function nextSubLabel(ph){
 }
 /* la prochaine étape dépend du tour du marché des coachs, du calendrier de l'intersaison, ou du jour de la semaine en saison */
 async function updateNextSub(){
+  if(S.overview.unemployed&&["coach_hiring","resign","free_agency","draft"].includes(S.phase)){const el=$("#nextsub");if(el)el.textContent="Simulate the offseason";return}
   if(S.phase==="coach_hiring"||S.phase==="free_agency"){
     try{const ph=S.phase,sub=t=>{const el=$("#nextsub");if(el&&t&&S.phase===ph)el.textContent=t};
       if(ph==="free_agency"){const c=((await api("/api/calendar")).steps||[]).find(x=>x.status==="current");return sub(c&&c.label)}
@@ -241,6 +242,7 @@ async function updateNextSub(){
 async function nextStep(){
   const ph=S.phase;
   try{
+    if(S.overview.unemployed&&["coach_hiring","resign","free_agency","draft"].includes(ph))return startJob("/api/sim_to",{target:"preseason"});     // sans poste : l'IA tient le club, vous regardez passer l'intersaison
     if(ph==="coach_hiring"){const m=await api("/api/coach_market");
       if(m.firing){tab="staff";renderNav();return endFiring()}                                               // renvois d'abord : « Next » ouvre le marché
       return coachRound()}

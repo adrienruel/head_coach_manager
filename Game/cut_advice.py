@@ -40,7 +40,7 @@ def advice(save):
         for rank, r in g.iterrows():
             if rank < int(lim["for_ratings"]) or len(g) <= int(lim["minimum"]) or r.get("flag") in ("ir", "ps"):
                 continue                                                      # titulaire, poste à son minimum, ou déjà à l'IR / équipe d'entraînement
-            age, hurt = int(r["age"] or 26), int(r.get("injured_weeks") or 0)
+            age, hurt = (int(v) if pd.notna(v) else d for v, d in ((r["age"], 26), (r.get("injured_weeks"), 0)))       # case vide = NaN dès qu'un seul joueur est blessé
             keep = float(r["value"]) + (0.35 * max(0.0, float(r["potential"] or r["value"]) - float(r["value"])) if age <= YOUNG_UNTIL else 0.0)
             keep -= 0.8 * max(0, age - OLD_FROM) + (3.0 if hurt >= LONG_INJURY_WEEKS else 0.0)
             phases = st_use.get(r["player_id"], [])

@@ -66,9 +66,10 @@ class Stuck(Exception):
 
 
 class Robot:
-    def __init__(self, root, mode="gm_coach", team="Colts", version="hardcore", quick=False, log=print, live="2d", start="league"):
+    def __init__(self, root, mode="gm_coach", team="Colts", version="hardcore", quick=False, log=print, live="2d", start="league", scenario=None, fired=False):
         from playwright.sync_api import sync_playwright
-        self.root, self.start = root, start
+        self.root, self.start, self.scenario, self.fired = root, start, scenario, fired
+        self.year0, self.lost, self.hired = None, False, False
         self.mode, self.team, self.version, self.quick, self.say, self.live = mode, team, version, quick, log, live
         self.problems, self.refusals, self.slow, self.seen = [], [], [], set()
         self.where, self.open, self.pages, self.clicks, self.played_live = "", {}, 0, 0, False
@@ -160,7 +161,8 @@ class Robot:
                 break
 
     def state(self):
-        return self.js("()=>{const o=S&&S.overview||{};return {phase:S&&S.phase,tab,year:S&&S.year,week:o.week}}")
+        return self.js("""async()=>{let w=null;if(S&&S.phase==='season')try{w=(await (await fetch('/api/season')).json()).week}catch(e){}
+            return {phase:S&&S.phase,tab,year:S&&S.year,week:w}}""")
 
     def label(self):
         s = self.state()
@@ -284,9 +286,19 @@ class Robot:
         self.settle()
         if self.start == "initial":                               # effectifs vides, tout le monde se choisit à la draft
             self.click_text("Initial Draft")
-        self.p.locator("input[placeholder*=LASTNAME]").fill("Robot TESTER")
+        if self.p.locator("input[placeholder*=LASTNAME]").count():
+            self.p.locator("input[placeholder*=LASTNAME]").fill("Robot TESTER")
         self.check()
         self.click_text("Continue")
+        if self.scenario:
+            self.js("()=>{HOME.mode='scenario';HOME.preview=null;vSetup()}")
+            self.settle()
+            self.check()
+            self.js("id=>pickScenario(id)", self.scenario)
+            self.settle()
+            self.team = self.js("()=>[...document.querySelectorAll('#main button[data-team]')].map(b=>b.dataset.team)[0]||''")
+            if not self.team:
+                raise Stuck("no team for this scenario: " + self.p.inner_text("#main")[-200:])
         self.p.locator(f"#main button[data-team='{self.team}']").wait_for()
         self.js("t=>document.querySelector(`#main button[data-team='${t}']`).click()", self.team)
         self.settle()
@@ -343,11 +355,15 @@ class Robot:
             raise Stuck("no such stop in « Sim to… »: " + label)
         self.p.locator("#simToSel").select_option(value)
         self.click_text("^Simulate$", "#modal")
-        self.win_them_all()
+        self.win_them_all(lose=self.fired and not self.lost)
+        self.lost = self.fired
         self.dialogs()
 
-    def win_them_all(self):
-        """Pour que le robot voie toujours les playoffs : dans sa copie, son équipe a gagné tous ses matchs de saison régulière."""
+    def win_them_all(self, lose=False):
+        """
+        Pour que le robot voie toujours les playoffs : dans sa copie, son équipe a gagné tous ses matchs de saison régulière.
+        `lose` : elle les a tous perdus et le propriétaire est à bout, pour voir le renvoi et la période sans poste.
+        """
         import pandas as pd
         year = self.state()["year"]
         folder = os.path.join(self.root, "Games", str(year))
@@ -355,15 +371,48 @@ class Robot:
         res = pd.read_csv(path)
         for i in res.index:
             a, b = res.at[i, "Home_Score"], res.at[i, "Away_Score"]
-            if self.team == res.at[i, "Home"] and a <= b:
+            if lose:
+                if self.team == res.at[i, "Home"] and a >= b:
+                    res.loc[i, ["Home_Score", "Away_Score"]] = [b, a + 1]
+                elif self.team == res.at[i, "Away"] and b >= a:
+                    res.loc[i, ["Home_Score", "Away_Score"]] = [b + 1, a]
+            elif self.team == res.at[i, "Home"] and a <= b:
                 res.loc[i, ["Home_Score", "Away_Score"]] = [b + 1, a]
             elif self.team == res.at[i, "Away"] and b <= a:
                 res.loc[i, ["Home_Score", "Away_Score"]] = [b, a + 1]
         res.to_csv(path, index=False)
         subprocess.run([sys.executable, "-c", f"import Games.play_season as p; p.compute_standings({year}); p.compute_playoffs_seeding({year})"], cwd=self.root, check=True, stdout=subprocess.DEVNULL)
+        if lose:
+            with open(os.path.join(self.root, "Game", "save.json"), encoding="utf-8") as f:
+                save = json.load(f)
+            save["patience"] = 2.0
+            with open(os.path.join(self.root, "Game", "save.json"), "w", encoding="utf-8") as f:
+                json.dump(save, f)
         self.p.reload()
         self.open.clear()
         self.settle()
+
+    def job_state(self):
+        return self.js("async()=>{const j=await (await fetch('/api/job_market')).json();return {jobless:!!j.unemployed,offers:(j.offers||[]).length,team:j.team}}")
+
+    def take_a_job(self):
+        """Accepte la première offre du marché de l'emploi, avec le bouton de l'écran."""
+        self.where += " (job offer)"
+        self.js("()=>go('season')")
+        self.settle()
+        b = self.p.locator("#main button[onclick^='jobAccept'], #main button[onclick^='newJob']")
+        if not b.count():
+            raise Stuck("a job offer exists but the screen shows no button: " + self.p.inner_text("#main")[:300])
+        self.js("()=>document.querySelector(`#main button[onclick^='jobAccept'],#main button[onclick^='newJob']`).click()")
+        self.settle()
+        self.answer_confirm()
+        self.settle()
+        j = self.job_state()
+        self.team = j["team"]
+        self.say(f"  hired by the {j['team']}")
+        if j["jobless"]:
+            raise Stuck("still without a job after accepting an offer")
+        self.hired = True
 
     def draft(self):
         """Choisit au premier tour, puis laisse le staff finir."""
@@ -395,10 +444,49 @@ class Robot:
             self.where += f" (live {self.live})"
             self.p.locator(f".gdchoose [data-m='{self.live}']").click()
             self.settle()
-            self.play_live()
+            if self.live == "3d":
+                self.play_3d()
+            else:
+                self.play_live()
         else:
             sim.click()
             self.settle()
+
+    def play_3d(self, minutes=40):
+        """
+        Match entier en 3D : le temps est poussé (GD.step), presque aucune image n'est dessinée (R3D.blind). On appelle un jeu sur deux avec les boutons du panneau, le QB ou le staff
+        fait le reste ; quelques temps morts, pauses et replays en route.
+        """
+        t0, plays, seen = time.time(), 0, None
+        while time.time() - t0 < minutes * 60:
+            got = self.js("""async()=>{const s=GD.st;R3D.blind=1;for(let i=0;i<120&&GD.on&&!s.over;i++){
+                if(document.getElementById('confirmBox')&&getComputedStyle(document.getElementById('confirmBox')).display!=='none')break;
+                GD.step(.1);if(i%6===5)await new Promise(r=>setTimeout(r,8));
+                if(i%20===10&&s.mode==='dead'&&s.ctx&&s.ctx.decide){const b=[...document.querySelectorAll('.gdpanel button')].filter(b=>b.offsetParent&&!b.disabled);if(b.length&&Math.random()<.5)b[Math.floor(Math.random()*b.length)].click()}}
+                R3D.blind=0;await new Promise(r=>requestAnimationFrame(r));R3D.blind=1;
+                return {on:GD.on,over:s.over,el:s.ctx?Math.round(s.ctx.el*10):Math.round(s.t*10),q:LIVE&&LIVE.quarter,clock:LIVE&&LIVE.clock,score:LIVE&&LIVE.score,mode:s.mode}}""")
+            self.answer_confirm(False)
+            self.p.wait_for_timeout(30)
+            if not got["on"] or got["over"]:
+                break
+            if (got["el"], got["clock"], got["mode"]) != seen:
+                seen, still = (got["el"], got["clock"], got["mode"]), time.time()
+            elif time.time() - still > 90:
+                raise Stuck(f"the 3D game does not move any more: {got}")
+            plays += 1
+        else:
+            raise Stuck(f"the 3D game is not over after {minutes} minutes: {got}")
+        self.say(f"  3D game: Q{got['q']} {got['score']} in {time.time() - t0:.0f} s, on={got['on']} over={got['over']}")
+        self.where += " (final screen)"
+        self.check(".gd" if self.p.locator(".gd").count() else "#main")
+        self.p.screenshot(path=os.path.join(tempfile.gettempdir(), "robot_3d_end.png"))
+        for _ in range(4):
+            if not self.js("()=>GD.on"):
+                break
+            self.js("()=>{const b=[...document.querySelectorAll('.gd button')].filter(b=>b.offsetParent&&!b.disabled&&/box|result|leave|close|back|continue|finish|done|report/i.test(b.innerText));if(b.length)b[0].click();else GD.close()}")
+            self.settle()
+            self.answer_confirm()
+        self.settle()
 
     def play_live(self, calls=14):
         """Match en 2D : on appelle quelques jeux, puis le staff finit, et on ferme."""
@@ -426,9 +514,13 @@ class Robot:
             s = self.state()
             if s["phase"] != last:
                 self.say(f"[{time.time() - t0:5.0f}s] {self.label()}  ({self.pages} screens, {self.clicks} buttons, {len(self.problems)} problems)")
-                if last is not None and (s["phase"] == until or s["year"] != start):
+                over = s["year"] != start if not self.fired else self.hired and s["phase"] == "preseason"
+                if last is not None and (s["phase"] == until or over):
                     self.crawl()
                     return
+                if self.fired and s["year"] != start:
+                    self.skipped, start = False, s["year"]
+                    self.say(f"  job: {self.job_state()}")
                 self.dialogs()
                 self.crawl(poke=not self.quick)
                 last = s["phase"]
@@ -441,6 +533,8 @@ class Robot:
                     self.say(f"  playoffs, {g}")
                     self.where = f"{self.label()} playoffs"
                     self.crawl()
+            if self.fired and s["phase"] == "season_done" and not self.hired and self.job_state()["jobless"] and self.job_state()["offers"]:
+                self.take_a_job()                             # renvoyé il y a un an, une saison sans poste : de nouvelles offres
             self.next()
             self.where = self.label()
             if self.p.locator("#main").count():
@@ -467,11 +561,11 @@ class Robot:
         return self
 
 
-def run(mode="gm_coach", team="Colts", version="hardcore", until=None, quick=False, root=ROOT, log=print, shot=None, keep=None, live="2d", start="league"):
+def run(mode="gm_coach", team="Colts", version="hardcore", until=None, quick=False, root=ROOT, log=print, shot=None, keep=None, live="2d", start="league", scenario=None, fired=False):
     """Joue une partie dans une copie du projet et retourne le robot (problems, refusals, slow, finished)."""
     work = keep or tempfile.mkdtemp(prefix="season_robot_")
     copy_project(work, root)
-    r = Robot(work, mode, team, version, quick, log, live, start)
+    r = Robot(work, mode, team, version, quick or fired, log, live, start, scenario, fired)
     try:
         r.play(until)
         if shot:
@@ -496,6 +590,9 @@ def main():
     a.add_argument("--team", default="Colts")
     a.add_argument("--version", choices=["hardcore", "light"], default="hardcore")
     a.add_argument("--start", choices=["league", "initial"], default="league", help="initial: empty rosters and a 53-round draft")
+    a.add_argument("--scenario", help="start from this scenario (rebuild, qb_out, three_peat, cap_hell, playoff_race, young_qb)")
+    a.add_argument("--fired", action="store_true", help="lose every game, get fired, spend a year without a job, then accept an offer")
+    a.add_argument("--live", choices=["2d", "3d"], default="2d", help="how the first game is played")
     a.add_argument("--until", choices=PHASES, help="stop when this phase starts")
     a.add_argument("--quick", action="store_true", help="open the screens without trying their buttons")
     a.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
@@ -505,7 +602,7 @@ def main():
     done = []
     for m in (list(MODES) if o.all else [o.mode]):
         print(f"--- {MODES[m]}")
-        r = run(m, o.team, o.version, o.until, o.quick, o.root, keep=o.keep, start=o.start, shot=(o.json + ".png") if o.json else None)
+        r = run(m, o.team, o.version, o.until, o.quick, o.root, keep=o.keep, start=o.start, scenario=o.scenario, fired=o.fired, live=o.live, shot=(o.json + ".png") if o.json else None)
         done.append({"mode": m, "finished": r.finished, "problems": r.problems, "refusals": r.refusals, "slow": sorted(r.slow, reverse=True)[:40]})
         print(report(r))
     if o.json:

@@ -54,6 +54,17 @@ class SnapshotRestore(InTempProject):
         self.assertEqual(save["team"], "A")
         self.assertEqual(save["phase"], "draft")
 
+    def test_a_starting_league_does_not_bring_half_a_season_with_it(self):
+        """Un point de départ pris sur un dossier où traînait un bout de saison : ses statistiques s'affichaient dans la nouvelle partie."""
+        write("Games/2028/player_stats.csv", "player_id\nx\n")
+        presets.snapshot("start", "x", {"phase": "resign", "year": 2028}, kind="template")
+        presets.snapshot("mid", "x", {"phase": "season", "year": 2028}, kind="template")
+        presets.restore("mid")
+        self.assertTrue(os.path.exists("Games/2028/player_stats.csv"))                  # scénario en cours de saison : ses résultats restent
+        presets.restore("start")
+        self.assertFalse(os.path.exists("Games/2028"))
+        self.assertTrue(os.path.exists("Games/2027/season_standings.csv"))
+
     def test_game_logs_are_not_copied_but_results_are(self):
         presets.snapshot("p1", "x", {"phase": "season_done", "team": "A", "year": 2027})
         snap = os.path.join(presets.PRESET_DIR, "p1", "games", "2027")

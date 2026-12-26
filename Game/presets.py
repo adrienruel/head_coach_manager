@@ -219,6 +219,8 @@ def restore(name):
         for d in os.listdir(games):
             shutil.copytree(os.path.join(games, d), os.path.join("Games", d), dirs_exist_ok=True)
             os.makedirs(os.path.join("Games", d, "GameLogs"), exist_ok=True)      # les journaux de match ne sont pas copiés
+    if year and meta.get("kind") == "template" and meta.get("phase") in ("setup", "coach_hiring", "resign", "free_agency", "draft"):
+        _rmtree(os.path.join("Games", str(year)))             # la saison du départ n'a pas commencé : des statistiques d'une ancienne partie s'y affichaient (« Season : 1,218 yards » en présaison)
     return _read_json(os.path.join(src, "save.json"))
 
 

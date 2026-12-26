@@ -166,9 +166,8 @@ def view(save):
 
 def _live_info(save, done):
     """Peut-on jouer en direct le prochain match de présaison (`can` : mode Coach, ou Carrière avec les pouvoirs en match) ou le regarder (`watch` : mode GM) ?"""
-    from Game import oc_career
     g = upcoming_game(save) if 1 <= done < len(STEPS) else None
-    can = bool(g) and (modes.controls_coach(save) or (modes.mode_of(save) == "career" and oc_career.can_play_live(save)))
+    can = bool(g) and modes.runs_week(save)                    # jamais sans poste : l'IA tient le club
     return {"can": can, "watch": bool(g) and modes.can_spectate(save), "game": g, "played": live_played(save) if g else False}
 
 
