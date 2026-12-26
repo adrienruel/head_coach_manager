@@ -314,3 +314,113 @@ Réglages : `special_teams.BLOCK_WEIGHT` (préparation, connaissance, talent, co
 
 Un plan simple qui lit la situation (course en yards courts, passe à la bonne profondeur en 3e essai, jeu court en zone rouge : `Tests/test_2d_exploits.GamePlan`) ne bat plus l'IA que de
 1,2 point par match (+/- 0,9 ; 500 matchs en 3D), contre 4,9 avant les équilibrages des 24 et 25/12. Les concepts ont été rapprochés et l'IA choisit mieux ses profondeurs : les choix du joueur pèsent donc moins.
+
+## Les décisions du joueur comptent-elles ? (26/12, abstrait et 2D, 1 000 à 1 200 matchs par ligne)
+
+Objectif : que le mode coach serve à quelque chose. Si tout se joue sur le niveau des joueurs, c'est un mode GM.
+
+**Impact des coachs** (même effectif des deux côtés, seul le staff change, abstrait)
+
+| Staff | Points par match | Victoires |
+|---|---|---|
+| Complet 92 contre 78 (10e et 90e percentile réels : les coachs de la ligue sont entre 75 et 95, écart-type 6) | +6,7 | 73 % |
+| Head coach seul / OC seul / DC seul / coachs de poste seuls | +2,1 / +1,7 / +1,5 / +1,6 | 54-59 % |
+| Complet 90 contre 65 / 65 contre 45 | +14,5 / +9,8 | 90 % / 78 % |
+
+Variance de la force des équipes (8 effectifs réels croisés avec 8 staffs réels, 120 matchs par couple) : effectif 88 %, staff 8 %, interaction 4 %. Écart-type : effectif 7,8 points par match, staff 2,4. Les coachs ne sont pas anecdotiques, mais la ligue les resserre entre 75 et 95 et l'écart de talent entre effectifs est grand (certains effectifs à -19 points contre la référence). Écart de force réelle des équipes : 0,18 contre 0,145 en NFL.
+
+**Impact des décisions** : `FootballEngine/expert.py`, un contrôleur scripté qui joue à la place du joueur avec ce que l'interface montre (tendances de la défense, carnet de la défense sur nos procédures, maîtrise des jeux, force de la ligne, film du match). Même équipe, même staff, expert contre IA, aucun levier = contrôle.
+
+| Levier | Abstrait (points/match) | 2D (points/match) |
+|---|---|---|
+| Contrôle (doit valoir 0) | -0,03 | +0,49 |
+| Tous les leviers | +0,88 (± 0,7) | +0,40 (± 0,8) |
+| Choix des passes (fit + rendement par jeu) | +0,38 | -1,09 |
+| Carnet de la défense (ne pas rejouer ce qu'elle attend) | +0,07 | +0,58 |
+| Course (côté fort, counter, draw) | +0,22 | +0,45 |
+| 4e essai (points attendus) | +0,33 | +0,62 |
+| Appariements en man (meilleur CB sur le meilleur receveur, 2D) | non testé | **+1,54 (≈ +1,05 contre le contrôle)** |
+
+Lecture :
+- Les décisions rapportent à peine plus que le bruit (± 0,7). Le seul levier qui ressort est les appariements en man.
+- Un point de « fit » (couverture attendue) ne vaut que 0,14 yard par passe, alors que les jeux diffèrent de 4 à 8 yards de base (le `curl` fait 12,7 yards par jeu, un écran ~5). Choisir par « fit » sans regarder le rendement perd 2,4 points ; en 2D le choix par rendement perd encore 1,1 point : la sélection de jeux de l'IA (mélange de concepts) est difficile à battre, et le mélange compte (le moteur punit déjà la prévisibilité : carnet de la défense, ajustement de mi-temps).
+- Un tag « beater » qui tombe juste vaut ~0,5 yard par passe (8,1 contre 7,6 yards), soit 1 à 2 points par match au mieux. Le carnet de la défense (-12 points si on répète, +6 si on dévie) est le seul gros levier, mais l'IA se répète peu.
+- Limites : le gameplan de la semaine, les audibles, les temps-morts et les décisions défensives (coverage, blitz) ne sont pas dans l'expert ; l'expert est plus faible qu'un bon joueur humain ; les mesures à ± 0,7 ne séparent pas +0,4 de 0.
+
+**Ce que je recommande (par ordre)**
+1. **Faire payer les décisions visibles du joueur, pas les notes cachées** : les appariements en man (déjà +1 point) ; étendre aux safeties/linebackers et au plan de semaine ; faire payer plus fort l'anticipation juste (tag, blitz attendu), à la taille de l'effet d'un coach (~2 points par match pour un head coach) et pas à 0,5 yard.
+2. **Rendre l'IA plus lisible, donc exploitable** : une défense IA qui appelle trop souvent la même couverture dans la même situation (cover 4 sur 45 % des passes) donne au joueur quelque chose à lire. Aujourd'hui l'IA est trop uniforme pour qu'une lecture rapporte.
+3. **Réduire l'écart de talent entre effectifs vers la NFL** : force réelle 0,18 contre 0,145 ; les alertes de parité (persistance des victoires 0,48 contre 0,42 maximum, équipes à 15 victoires ou plus) disent la même chose. Plus l'écart de joueurs est resserré, plus staff et décisions pèsent dans le résultat.
+4. **Reprendre la mesure** avec un expert plus complet (gameplan, audibles, défense) pour savoir si +3 à +4 points par match d'avantage à un bon joueur sont atteignables ; cible de conception : une bonne gestion vaut à peu près un cran de staff.
+
+Piège : le contrôle 2D est à +0,49 (couple d'équipes et ordre domicile/extérieur) : toujours comparer au contrôle. Priors du rendement par jeu : `FootballEngine/expert_priors.json` (abstrait) et `expert_priors_2d.json` ; à refaire si le moteur change.
+
+**Audibles (27/12, 2D, 1 000 matchs par ligne).** Avec un contrôleur qui a la main au pré-snap, les audibles automatiques du staff sont coupés : présnap passif 0,00, contrôle (staff qui audible) +0,49, donc les audibles du staff valent ~+0,5 point par match. L'expert lit la coquille (safeties hauts, corners au press, joueurs dans la boîte) :
+- première version (change vers le jeu au meilleur rendement moyen) : audible sur 99,6 % des jeux, **-7,8 points par match** (27,7 % de victoires). Toujours les mêmes jeux, donc lisibles par le carnet de la défense. Leçon : le moteur punit bien un joueur qui audible sans raison.
+- version limitée (même profondeur, selon le « fit » de la coquille ; passe si la boîte est chargée ; course si la boîte est vide et deux safeties hauts) : **-0,12 point** ; avec tous les autres leviers +0,58.
+Conclusion : en l'état, lire la coquille ne rapporte rien de mesurable. Ni l'audible, ni le choix du jeu, ni le carnet, ni le 4e essai, ni la course ne battent l'IA de plus d'un point ; seuls les appariements en man ressortent (~+1).
+
+## Plan de match de la semaine : mesure de son impact (27/12)
+
+Mécanique (`FootballEngine/gameplan.py`) : au plus 2 focus par côté du ballon, chacun donne `FOCUS_POINTS` (2,75) × qualité du coordinateur (0,6 à 1,0) × poids de la semaine (1,0 + 0,35 par jour d'entraînement + 0,05 par séance de vidéo, plafonné à 1,6) × adéquation à l'adversaire (`matchup_fit`, de 0,3 à 1,9), quand le jeu appelé (ou la défense face à lui) relève du focus. S'y ajoutent des joueurs doublés (2 au plus par côté) et les appariements en man.
+
+Protocole : 6 duels d'équipes réelles différentes, l'équipe X avec une condition de plan, l'équipe Y avec le plan du staff IA dans tous les cas, mêmes graines ; écart de points par match de X contre la condition « sans plan » (la même paire). Les conditions « meilleur », « pire » et « générique » reçoivent la semaine complète (3 jours d'entraînement, 2 séances de vidéo). Scripts : `planfx.py` (dossier de travail), conditions décrites ci-dessous.
+
+| Plan de X | Abstrait (2 400 matchs) | 2D (900 matchs) |
+|---|---|---|
+| Sans plan | 0 | 0 |
+| Plan du staff IA | **+2,5** (± 0,6) | **+2,5** (± 0,9) |
+| Meilleur plan par adéquation à l'adversaire (2 focus offense et défense au `matchup_fit` le plus haut) | +3,8 | +3,4 |
+| Pire plan par adéquation | +1,3 | +0,1 |
+| Plan générique (run_inside + pass_short, stop_inside + cover_short) | **+4,2** | **+3,2** |
+| Plan du staff IA avec un staff à 92 contre 78 | +2,6 | +2,2 |
+
+Lecture :
+- Le plan de la semaine vaut de +1 à +4 points par match : c'est du même ordre qu'un head coach (+2,1) et plus que tout ce que l'expert a trouvé en match (≤ +1). Un joueur qui prépare sa semaine a donc un levier réel.
+- Choisir contre l'adversaire vaut peu : le meilleur plan ne bat le pire que de 2,5 points en abstrait (3,3 en 2D), et le **plan générique (les jeux les plus fréquents) bat le « meilleur » plan par adéquation** (+4,2 contre +3,8 en abstrait). La bonne décision n'est donc pas de viser la faiblesse de l'adversaire mais de couvrir le plus de jeux appelés : stratégie dominante, peu de profondeur. Le facteur d'adéquation (0,3 à 1,9) ne pèse pas assez devant la fréquence des jeux du focus.
+- Le niveau du staff ne change presque rien au plan : 92 contre 78 donne +0,1 point, la qualité du coordinateur n'intervient que de 0,6 à 1,0 sur un bonus.
+- Non mesuré : l'apport de chaque jour d'entraînement et de la vidéo (de 1,0 à 1,6), les joueurs doublés, les appariements dans le plan de semaine (aujourd'hui en match seulement).
+
+Suites pour que le plan soit une vraie décision : faire monter le poids de l'adéquation à l'adversaire (ou borner ce que rapporte un focus sur des jeux déjà très fréquents), faire payer un focus qui vise une vraie faiblesse, et rendre la qualité du coordinateur lisible dans le résultat.
+
+## Les voies pour rendre les décisions organiques : test de chacune (27/12, abstrait, 1 800 matchs par ligne)
+
+Même protocole que le plan de semaine (6 duels d'équipes réelles, points par match contre « sans plan »), chaque voie prototypée sans toucher au code du dépôt (correctif dans le banc d'essai). « Écart » = meilleur plan moins pire plan : ce que vaut de bien décider.
+
+| Variante | Plan IA | Meilleur | Pire | Générique | Écart |
+|---|---|---|---|---|---|
+| Aujourd'hui (bonus plat × adéquation 0,3-1,9) | +2,5 | +3,8 | +1,3 | **+4,2** | 2,5 |
+| **Voie 2**, adéquation centrée (K × (adéquation − 0,90)), K = 1,5 | +0,6 | +2,1 | -1,3 | -0,9 | 3,4 |
+| **Voie 2**, K = 3 | +0,7 | **+3,1** | **-3,6** | -1,6 | **6,7** |
+| **Voie 1**, le focus travaille la maîtrise (+15 sur les jeux du focus, -5 sur les autres, plus de bonus plat) | +1,1 | +1,4 | +1,2 | +0,3 | 0,2 |
+| **Voie 3**, joueurs doublés (ce qui existe : plan IA, doubles bien choisis ou mal choisis) | +2,6 | +0,1 (mes doubles « les plus dangereux ») | +0,8 (doubles sur les plus faibles) | n/a | ~2,4 entre les deux choix de doubles |
+
+**Voie 4, identité de la défense adverse** (expert fit + look + run contre l'IA, 1 200 matchs par ligne, gain = expert moins contrôle) : défense neutre +0,65 (± 1,0) ; défense très zone et peu de blitz **+2,60** ; défense très man et très blitz **-2,06**. Quand l'adversaire a une identité marquée, ce que l'expert lit, ou lit mal, change le résultat de ± 2 points sans rien toucher au moteur.
+
+Voie 5 (remplacer les tables par la géométrie du 2D) : non testée, c'est le chantier le plus lourd.
+
+Lecture :
+- La voie 2 est la plus rentable : l'écart passe de 2,5 à 6,7 points, le plan générique cesse d'être dominant (-1,6 au lieu de +4,2), le plan IA ne vaut plus que +0,7 (le staff n'ajuste pas à l'adversaire aussi bien qu'un joueur qui cible) et un plan bien visé vaut +3,1 : une vraie avance de +2,4 points sur l'IA pour un joueur qui lit son adversaire. À K = 1,5 l'écart est de 3,4 et les extrêmes plus doux.
+- La voie 4 vient ensuite : ± 2 points par lecture, sans changer les règles ; il suffit d'identités de staff plus marquées. À faire avec la voie 2 : la lecture ne rapporte que si le plan peut viser.
+- La voie 3 (doubles, appariements) vaut ~2,4 points entre un bon et un mauvais choix de doubles, et les appariements en man +1 ; levier réel mais déjà en place.
+- La voie 1 (le focus travaille la maîtrise) coûte aux plans mal choisis mais ne discrimine presque pas les bons des mauvais (écart 0,2) : utile pour que la semaine ait un budget, pas pour créer de la profondeur.
+
+À vérifier avant de modifier le moteur : le plan IA passe de +2,5 à +0,7 (tout le monde en ligue perd ce bonus moyen : le scoring moyen peut bouger) ; l'IA doit aussi apprendre à viser (`ai_plan` utilise ses propres scores, pas le `matchup_fit`) ; un health check complet derrière. Les 6 duels sont une petite base : refaire la mesure avec plus d'équipes avant de fixer K.
+
+### Voie 3 réelle : un focus défensif qui change l'alignement (27/12, 2D, 900 matchs par ligne)
+
+Prototype dans le banc d'essai (`geomfx.py`, le code du dépôt n'est pas touché) : le bonus plat défensif est supprimé, et le focus déplace les joueurs de l'équipe X quand elle défend, selon une table de décalages : `cover_deep` safeties +3 yards et corners +1,5, `cover_short` linebackers -1, corners -1,5, safeties -1,5, `cover_intermediate` linebackers +1,8 et safeties +0,8, `stop_inside` safeties -2,5 et linebackers -0,8, `stop_outside` linebackers plus larges de 35 % et safeties/corners -1, `press_man` corners -4. L'équipe Y n'a pas de plan, l'attaque de X n'en a pas non plus : seule la défense de X change. Les conditions « plan IA » comptent aussi les doubles et le plan de la semaine.
+
+| Défense de X | Bonus plat actuel | Position de départ ×1 | ×2 | Position + landmarks de zone ×1,5 |
+|---|---|---|---|---|
+| Plan défensif IA | +1,35 | +1,08 | +0,82 | +0,81 |
+| Meilleurs focus (adéquation) | +2,45 | +0,49 | -0,24 | +0,05 |
+| Pires focus | +0,96 | +0,37 | +0,23 | +0,26 |
+| Générique (stop_inside + cover_short) | **+2,78** | +0,03 | +0,14 | -0,63 |
+
+Incertitude de chaque cellule : ± 0,9 point.
+
+Lecture :
+- Déplacer les joueurs ne rapporte rien de mesurable (de -0,6 à +0,5 sans distinguer un bon d'un mauvais focus), même en doublant les décalages et en déplaçant les landmarks de zone. Ce que le plan IA garde (+0,8 à +1,1) vient de ses joueurs doublés et du reste du plan, pas du focus.
+- Cause probable : en 2D, les défenseurs rejoignent leur landmark après le snap, et un décalage de 2 à 4 yards au départ pèse peu devant le reste du duel (receveur contre défenseur, bloqueur contre rusher) ; en plus, un décalage n'est pas gratuit (ce qu'on gagne en profondeur, on le perd devant), donc l'effet net sur un adversaire moyen est proche de zéro. L'effet ne se verrait que si l'adversaire a une vraie faiblesse de ce côté, et ± 0,9 de bruit ne permet pas de le distinguer avec ce protocole.
+- C'est organique, mais ça ne crée pas d'impact : cette voie sans bonus ne remplace pas le levier du plan. Pour qu'elle compte il faudrait un 2D plus sensible à l'alignement avant le snap (hors de portée d'un test) ou des effets géométriques plus gros et mesurables (doubles, brackets, appariements en man : +1 à +2,4 mesurés plus haut).
