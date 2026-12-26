@@ -225,12 +225,21 @@ ROUTE_POWERS = {
     "/api/sit_practice": {"offense_plan", "defense_plan", "coach_all"}, "/api/nh_practice": {"offense_plan", "coach_all"},
     "/api/team_settings": {"offense_plan", "defense_plan", "coach_all"}, "/api/season_start_shift": {"coach_all"},
     "/api/week_training": {"offense_plan", "defense_plan", "coach_all"},                  # le côté que vous ne dirigez pas est ignoré (gameweek / week_days)
-    "/api/training_camp_run": {"offense_plan", "coach_all"}, "/api/st_practice": {"coach_all"},
-    "/api/training_focus": {"offense_dev", "coach_all"},
+    "/api/training_camp_run": {"offense_plan", "coach_all"}, "/api/defense_camp_run": {"defense_plan", "coach_all"}, "/api/st_practice": {"coach_all"},
+    "/api/training_focus": {"offense_dev", "defense_dev", "coach_all"},
     "/api/dev_focus_set": {"offense_dev", "defense_dev", "coach_all"}, "/api/dev_focus_many": {"offense_dev", "defense_dev", "coach_all"},
     "/api/captains_set": {"coach_all"}, "/api/locker_request": {"coach_all"}, "/api/team_building": {"coach_all"},
     "/api/staff_hire": {"staff_offense", "staff_defense", "staff_all"}, "/api/staff_fire": {"staff_offense", "staff_defense", "staff_all"},
+    "/api/depth_youth": {"offense_lineup", "defense_lineup", "coach_all"}, "/api/team_speech": {"coach_all"},
+    "/api/st_depth_set": {"coach_all"}, "/api/st_depth_reset": {"coach_all"},
+    "/api/playbook_import": {"offense_plan", "defense_plan", "coach_all"}, "/api/playbook_check": {"offense_plan", "defense_plan", "coach_all"},
 }
+for _r in ("designer_save", "designer_delete", "designer_test", "designer_concept_save", "designer_concept_delete", "designer_formation_save", "designer_formation_delete"):
+    ROUTE_POWERS[f"/api/{_r}"] = {"offense_plan", "coach_all"}               # les jeux, concepts et formations se dessinent côté attaque
+for _r in ("front", "coverage", "pressure"):
+    for _s in ("save", "delete", "test"):
+        ROUTE_POWERS[f"/api/{_r}_{_s}"] = {"defense_plan", "coach_all"}      # fronts, couvertures et pressions côté défense
+ROUTE_POWERS["/api/press_answer"] = {"defense_live", "offense_live", "coach_all"}
 
 
 def route_allowed(save, path, body=None):

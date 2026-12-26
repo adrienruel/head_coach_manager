@@ -63,6 +63,29 @@ class FirstChoice(unittest.TestCase):
         self.assertEqual(len(tc), 2)                                       # personne n'a été déplacé ni remplacé
 
 
+class Purview(unittest.TestCase):
+    """Un coordinateur dirige son côté du ballon : camp, focus d'entraînement et création de jeux ; pas l'autre côté."""
+
+    def save(self, level):
+        return {"team": "Colts", "year": 2026, "career_mode": {"level": level, "side": "offense" if level.startswith("oc") else "defense"}}
+
+    def test_an_offensive_coordinator(self):
+        s = self.save("oc1")
+        self.assertTrue(oc_career.route_allowed(s, "/api/training_camp_run")[0])
+        self.assertTrue(oc_career.route_allowed(s, "/api/training_focus")[0])
+        self.assertTrue(oc_career.route_allowed(s, "/api/designer_save")[0])
+        self.assertFalse(oc_career.route_allowed(s, "/api/defense_camp_run")[0])
+        self.assertFalse(oc_career.route_allowed(s, "/api/front_save")[0])
+
+    def test_a_defensive_coordinator(self):
+        s = self.save("dc1")
+        self.assertTrue(oc_career.route_allowed(s, "/api/defense_camp_run")[0])
+        self.assertTrue(oc_career.route_allowed(s, "/api/training_focus")[0])
+        self.assertTrue(oc_career.route_allowed(s, "/api/coverage_save")[0])
+        self.assertFalse(oc_career.route_allowed(s, "/api/training_camp_run")[0])
+        self.assertFalse(oc_career.route_allowed(s, "/api/designer_save")[0])
+
+
 class Naming(unittest.TestCase):
     def test_the_full_mode_is_called_god_mode(self):
         self.assertEqual(modes.MODES["gm_coach"]["label"], "God Mode")

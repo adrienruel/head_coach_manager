@@ -96,7 +96,9 @@ async function runCamp(){
 }
 /* ---------- training camp, défense : base défensive (fronts, couvertures, blitzes) et défenseurs qui la travaillent ---------- */
 let DCAMP=null;
-async function campCard(){return modOff("playbook_learning")?"":(await offenseCampCard())+(await defenseCampCard())}
+/* carrière : un coordinateur ne voit que le camp de son côté du ballon */
+const campSide=()=>CAREER&&CAREER.enabled&&!CAREER.powers.some(p=>p.id==="coach_all")?CAREER.side:"";
+async function campCard(){const side=campSide();return modOff("playbook_learning")?"":(side==="defense"?"":await offenseCampCard())+(side==="offense"?"":await defenseCampCard())}
 async function defenseCampCard(){
   let c; try{c=DCAMP=await api("/api/defense_camp")}catch(e){return ""}
   if(c.done){
@@ -209,17 +211,17 @@ function nhBlock(nh){
       ${nh.package.map(x=>`${esc(x.label)} <b>${Math.round(x.nh)}</b>${x.nh<x.play-8?` <span class="muted">(${Math.round(x.play)} in the huddle)</span>`:""}`).join(" · ")}</p>`:""}
     <p class="muted fs12">An AI team trains at 10%.</p>`;
 }
-async function setNh(v){try{await api("/api/nh_practice",{share:v});toast(`No huddle: ${v} % of time`);vSeason()}catch(e){toast(e.message,true)}}
+async function setNh(v){try{await api("/api/nh_practice",{share:v});toast(`No huddle: ${v} % of time`);go(tab,true)}catch(e){toast(e.message,true)}}
 function sitAdvice(a,labels){
   if(!a)return "";
   const is=a.issues||[];
   return `<p style="font-size:12px;margin:6px 0 2px"><b>Staff advice</b>${a.level?` — suggested practice: <b>${esc(a.level)}</b>`:""}${a.focus?`, priority: <b>${esc(labels[a.focus])}</b>`:""}. ${esc(a.why)}</p>
     ${is.length?`<p class="muted fs12 my2">${is.map(x=>`${esc(x.label)} (${x.side}): ${Math.round(x.rate*100)} % vs ${Math.round(x.league*100)} % on ${x.plays} plays`).join(" · ")}</p>`:""}`;
 }
-async function setSitFocus(v){try{await api("/api/sit_focus",{situation:v});toast(v?"Priority set for this week":"All situations equally");vSeason()}catch(e){toast(e.message,true)}}
-async function setSit(v){try{await api("/api/sit_practice",{share:v});toast(`Situational football: ${v} % of time`);vSeason()}catch(e){toast(e.message,true)}}
-async function setSt(v){try{await api("/api/st_practice",{share:v});toast(`Special Teams: ${v} % of time`);vSeason()}catch(e){toast(e.message,true)}}
-async function setTraining(v){try{await api("/api/training_focus",{playbook:v});toast(`Drills: ${v} % playbook`);vSeason()}catch(e){toast(e.message,true)}}
+async function setSitFocus(v){try{await api("/api/sit_focus",{situation:v});toast(v?"Priority set for this week":"All situations equally");go(tab,true)}catch(e){toast(e.message,true)}}
+async function setSit(v){try{await api("/api/sit_practice",{share:v});toast(`Situational football: ${v} % of time`);go(tab,true)}catch(e){toast(e.message,true)}}
+async function setSt(v){try{await api("/api/st_practice",{share:v});toast(`Special Teams: ${v} % of time`);go(tab,true)}catch(e){toast(e.message,true)}}
+async function setTraining(v){try{await api("/api/training_focus",{playbook:v});toast(`Drills: ${v} % playbook`);go(tab,true)}catch(e){toast(e.message,true)}}
 function playbookBlock(pb){
   if(!pb)return "";
   const skills=pb.filter(r=>r.skill).sort((a,b)=>b.mastery-a.mastery);
