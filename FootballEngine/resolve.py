@@ -222,6 +222,7 @@ class OffUnit:
     wrs: List[Player]
     tes: List[Player]
     ol: List[Player]
+    fb: Optional[Player] = None      # le joueur de l'emplacement fullback (dernier de `rbs`) : un FB, ou Ã  dÃ©faut un RB ou un TE, sans pÃ©nalitÃ© de poste
 
     def everyone(self):
         return [self.qb] + self.rbs + self.wrs + self.tes + self.ol
@@ -257,25 +258,29 @@ def _swing_tackle(team: TeamSheet, used: set) -> List[Player]:
     return [pick]
 
 
-def _arrange_backs(team: TeamSheet, rbs: List[Player], n: int, used: set) -> List[Player]:
-    """Un seul back : un vrai running back ; deux backs ou plus : le fullback (s'il est frais) en deuxième, le porteur de balle d'abord."""
-    if not rbs:
-        return rbs
-    pool = [p for p in rotation.candidates(team, "RB", used) if not p.resting]
-    fbs = [p for p in rbs if p.role == "FB"]
-    if n == 1 and fbs:
-        alt = next((p for p in pool if p.role != "FB"), None)
-        if alt:
-            used.discard(fbs[0].id)
-            used.add(alt.id)
-            rbs = [alt]
-    elif n >= 2 and not fbs:
-        fb = next((p for p in pool if p.role == "FB"), None)
-        if fb:
-            used.discard(rbs[-1].id)
-            used.add(fb.id)
-            rbs = rbs[:-1] + [fb]
-    return sorted(rbs, key=lambda p: p.role == "FB")
+def lead_block(p: Player) -> float:
+    """Ce que vaut un joueur à l'emplacement fullback : blocage de tête sur la course, masse et hargne (un RB lent ou un TE costaud s'y défendent, sans pénalité de poste)."""
+    return p.mix(run_block_strength=.4, run_block_footwork=.25, trucking=.2, size=.15)
+
+
+def _pick_fullback(team: TeamSheet, used: set, spare_tes: int = 1) -> Optional[Player]:
+    """L'emplacement fullback : le fullback de la composition (s'il est frais), sinon le meilleur bloqueur de tête parmi les autres backs et les tight ends de réserve."""
+    chosen = []
+    if team.fb_order:                                                 # la composition du joueur : un FB, ou un RB / TE qu'il y a placÃ©
+        by_id = {p.id: p for pos in ("FB", "RB", "TE") for p in team.players.get(pos, [])}
+        chosen = [by_id[i] for i in team.fb_order if i in by_id and not by_id[i].out and not by_id[i].resting and i not in used]
+    fresh = chosen or [p for p in rotation.candidates(team, "FB", used) if not p.resting]
+    if fresh:
+        pick = fresh[0]
+    else:
+        pool = [p for p in rotation.candidates(team, "RB", used) if not p.resting] + [p for p in rotation.candidates(team, "TE", used) if not p.resting][spare_tes - 1:]
+        pick = max(pool, key=lead_block, default=None)
+        if pick is None:
+            tired = rotation.candidates(team, "FB", used) or rotation.candidates(team, "RB", used)
+            pick = tired[0] if tired else None
+    if pick is not None:
+        used.add(pick.id)
+    return pick
 
 
 RB_COMMITTEE = 0.40           # part des actions à un seul back où le deuxième back entre (la charge de travail d'un titulaire reste réaliste)
@@ -294,9 +299,9 @@ def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str]
         back_key = lambda p: p.mix(catching=.4, route__running=.3, pass_block_footwork=.3)          # noqa: E731
     elif kind == "run" and distance <= 2:
         back_key = lambda p: p.mix(trucking=.5, strength=.2, carrying=.3)                           # noqa: E731
-    rbs = _arrange_backs(team, rotation.select(team, "RB", personnel.rb, used, ("WR", "TE"), back_key), personnel.rb, used)
+    rbs = rotation.select(team, "RB", personnel.rb - 1 if personnel.rb >= 2 else 1, used, ("WR", "TE"), back_key)          # les porteurs ; l'emplacement fullback se tire plus bas
     if rng is not None and personnel.rb == 1 and rbs and rng.random() < RB_COMMITTEE and not (kind == "run" and distance <= 2):
-        spare = next((p for p in rotation.candidates(team, "RB", used) if not p.resting and p.role != "FB"), None)       # le back suivant prend la série
+        spare = next((p for p in rotation.candidates(team, "RB", used) if not p.resting), None)       # le back suivant prend la série
         if spare is not None:
             used.discard(rbs[0].id)
             used.add(spare.id)
@@ -309,10 +314,13 @@ def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str]
     tes = rotation.select(team, "TE", personnel.te - personnel.tackle, used, ("OL", "WR"))
     if personnel.tackle:                                                          # le tackle éligible : le meilleur OL qui reste (il ne court presque jamais de route, mais peut recevoir)
         tes = tes + _swing_tackle(team, used)
+    fb = _pick_fullback(team, used, 1) if personnel.rb >= 2 else None
+    if fb is not None:
+        rbs = rbs + [fb]
     wrs = rotation.select(team, "WR", personnel.wr, used, ("TE", "RB"))
     if not qb:                                                                    # équipe décimée : le meilleur joueur blessé reste en jeu
         qb = [next(iter(team.players.get("QB") or team.players.get("WR") or team.players[next(iter(team.players))]))]
-    return OffUnit(personnel, qb[0], rbs, wrs, tes, ol)
+    return OffUnit(personnel, qb[0], rbs, wrs, tes, ol, fb)
 
 
 def build_def_unit(team: TeamSheet, personnel: DefPersonnel, p_pass: float = 0.5) -> DefUnit:
@@ -477,7 +485,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     tackling = _avg(p.mix(tackle=.6, awareness=.2, speed=.2) for p in dfn.lb + dfn.s)
     box = len(dfn.dl) + len(dfn.lb) + sum(1 for _ in dfn.s) * cov.run_support
     personnel_bonus = 1.5 * (off.personnel.te + off.personnel.rb - 2)
-    for fb in (p for p in off.rbs[1:] if p.role == "FB"):                   # le fullback ouvre la voie : surtout sur les courses inside
+    for fb in ([off.fb] if off.fb is not None else []):                      # le fullback ouvre la voie : surtout sur les courses inside
         lead = fb.mix(run_block_strength=.5, run_block_footwork=.3, trucking=.2)
         personnel_bonus += clip(0.05 * (lead - 60.0), -0.5, 1.5) * (1.0 if inside else 0.5)
     fit = play.fit.get(dfn.personnel.fit_as or dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz else 0.0) + run_bonus(play, len(off.rbs))

@@ -101,6 +101,8 @@ def team_offers(p, teams, week, rng, user_team=None, signed=None):
         if team == user_team or signed.get(team, 0) >= limit or st["size"] >= AI_ROSTER_LIMIT:
             continue
         g = st["grades"].get(pid)
+        if pos in st.get("skip", ()):                      # poste que l'équipe ne joue pas (fullback d'une attaque spread) ou qu'elle a déjà au complet
+            continue
         if g is None or rng.random() > min(1.0, (STAR_ATTENTION if p["market"] >= STAR_MARKET else ATTENTION) * (1.0 + 0.5 * st.get("spend", 0.0))):
             continue
         bid = team_valuation(p["market"], g, p["true_grade"], st["thresholds"].get(pos, -1e9),

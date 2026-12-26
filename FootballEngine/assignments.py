@@ -17,9 +17,9 @@ from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 PREFIX = "skill:"
 
 # poids de la partie « assignations » dans la maîtrise d'un jeu, par poste
-WEIGHTS: Dict[str, float] = {"OL": 0.85, "DL": 0.80, "QB": 0.65, "WR": 0.75, "TE": 0.75, "RB": 0.75, "LB": 0.5, "CB": 0.5, "S": 0.5}
+WEIGHTS: Dict[str, float] = {"OL": 0.85, "DL": 0.80, "QB": 0.65, "WR": 0.75, "TE": 0.75, "RB": 0.75, "FB": 0.75, "LB": 0.5, "CB": 0.5, "S": 0.5}
 MOTION_SKILL = PREFIX + "motion:timing"
-MOTION_POSITIONS = ("WR", "TE", "RB")
+MOTION_POSITIONS = ("WR", "TE", "RB", "FB")
 
 RUN_BLOCKS = ("inside_zone", "outside_zone", "gap_power", "counter_pull", "gap_lead", "draw", "dive_sneak", "option_read", "rpo_zone", "reverse_crack")
 PASS_PROTECTIONS = ("dropback", "quick_game", "play_action", "moving_pocket", "screen")
@@ -110,7 +110,7 @@ def pass_protection(concept_id: str) -> str:
 
 # concepts créés par le joueur : clé de maîtrise -> (tracés, play action). Rempli par custom_concept.concept_id.
 _CONCEPTS: Dict[str, tuple] = {}
-_POSITION_LABELS = {"WR": ("X", "Z", "SL", "SR", "SL2"), "TE": ("Y", "Y2", "H"), "RB": ("RB", "FB")}
+_POSITION_LABELS = {"WR": ("X", "Z", "SL", "SR", "SL2"), "TE": ("Y", "Y2", "H"), "RB": ("RB",), "FB": ("FB",)}
 
 
 def register_concept(key: str, routes, play_action: bool, run: str = "", qb: str = "", protection: str = ""):
@@ -235,7 +235,7 @@ def skills_for(position: str, key: str) -> List[str]:
     if run:
         if position == "RB":
             return [f"{PREFIX}run:{run}"]
-        return [f"{PREFIX}block:{run}" if position == "TE" else f"{PREFIX}block:stalk"]
+        return [f"{PREFIX}block:{run}" if position in ("TE", "FB") else f"{PREFIX}block:stalk"]
     return _play_routes(position, key)
 
 
@@ -262,7 +262,7 @@ def all_skills(position: str) -> List[str]:
     routes = sorted({s for k in PASS_CONCEPTS for s in _play_routes(position, k) if ":route:" in s})
     if position == "WR":
         return routes + [f"{PREFIX}block:stalk", f"{PREFIX}block:pass", MOTION_SKILL]
-    kind = "run" if position == "RB" else "block"
+    kind = "run" if position == "RB" else "block"                    # le fullback bloque : sa technique est celle de la course qu'il ouvre
     return routes + [f"{PREFIX}{kind}:{b}" for b in RUN_BLOCKS] + [f"{PREFIX}block:pass", MOTION_SKILL]
 
 

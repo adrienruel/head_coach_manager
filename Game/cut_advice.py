@@ -6,6 +6,7 @@ note (évaluation de vos scouts) + marge de progression des jeunes - âge avanc�
 S'ajoutent le surplus au poste (au-delà du maximum), l'économie réelle (salaire moins masse salariale morte) et les contrats longs à éviter.
 """
 import pandas as pd
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 
 from Game import views
 from Game.core import OFFSEASON_ROSTER_LIMIT, ROSTER_LIMIT
@@ -25,7 +26,7 @@ def advice(save):
     rows = pd.DataFrame(views.roster_view(save))
     if rows.empty:
         return {"size": 0, "limit": limit_for(save), "over": 0, "suggestions": []}
-    limits = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+    limits = _roster_minimum().set_index("position")
     rows["value"] = rows["final"].fillna(rows["grade"]).fillna(0.0)
     try:
         from FootballEngine import roster as R

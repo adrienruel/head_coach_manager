@@ -17,7 +17,7 @@ import numpy as np
 from Game import team_mode
 
 # poids des postes (un QB change beaucoup plus un match qu'un punter) ; nombre de titulaires = roster_minimum.for_ratings
-POSITION_IMPORTANCE = {"QB": 3.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.2, "DL": 1.4, "LB": 1.1, "CB": 1.3,
+POSITION_IMPORTANCE = {"QB": 3.0, "WR": 1.3, "RB": 0.9, "FB": 0.3, "TE": 1.0, "OL": 1.2, "DL": 1.4, "LB": 1.1, "CB": 1.3,
                        "S": 1.0, "K": 0.4, "P": 0.3}
 STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1}
 BACKUP_WEIGHT = 0.25

@@ -14,7 +14,7 @@ import pandas as pd
 
 from Game.core import load_status, teams_info
 
-POSITION = {"QB": 3.0, "WR": 1.3, "RB": 0.9, "TE": 1.0, "OL": 1.2, "DL": 1.4, "LB": 1.1, "CB": 1.3, "S": 1.0, "K": 0.4, "P": 0.3}      # même poids que l'objectif du propriétaire
+POSITION = {"QB": 3.0, "WR": 1.3, "RB": 0.9, "FB": 0.3, "TE": 1.0, "OL": 1.2, "DL": 1.4, "LB": 1.1, "CB": 1.3, "S": 1.0, "K": 0.4, "P": 0.3}      # même poids que l'objectif du propriétaire
 ROSTER_PTS = 4.5                  # points par écart-type d'effectif
 LAST_YEAR = 5.0                   # points entre une saison à 0 et une saison à 50 % de victoires
 PRESEASON_W = 0.25                # poids d'un match de présaison

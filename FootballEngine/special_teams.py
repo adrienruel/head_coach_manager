@@ -43,7 +43,7 @@ ROLE_WEIGHTS = {
     "returner": {"speed": .3, "agility": .3, "catching": .2, "vision": .1, "carrying": .1},
 }
 # les postes qui jouent beaucoup en attaque / défense jouent moins les équipes spéciales : malus selon leur rang dans l'effectif
-LOAD_PENALTY = {"QB": 40.0, "OL": 14.0, "DL": 12.0, "WR": 12.0, "RB": 12.0, "CB": 10.0, "S": 9.0, "LB": 8.0, "TE": 9.0}
+LOAD_PENALTY = {"QB": 40.0, "OL": 14.0, "DL": 12.0, "WR": 12.0, "RB": 12.0, "FB": 9.0, "CB": 10.0, "S": 9.0, "LB": 8.0, "TE": 9.0}
 # ... sauf là où le titulaire est dans son métier : les OL protègent le punt et le field goal, les DL et LB attaquent le field goal
 NATURAL = {("OL", "PUNT"): 0.3, ("OL", "FG"): 0.3, ("DL", "FGB"): 0.35, ("LB", "FGB"): 0.6, ("TE", "FG"): 0.5, ("TE", "PUNT"): 0.6}
 STARTERS = {"QB": 1, "OL": 5, "DL": 4, "WR": 3, "RB": 1, "CB": 3, "S": 2, "LB": 3, "TE": 1}

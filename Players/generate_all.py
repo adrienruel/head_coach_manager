@@ -6,6 +6,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 # Imports positionnels
 import Players.generate_players.qb_generation as qb
 import Players.generate_players.rb_generation as rb
+import Players.generate_players.fb_generation as fb
 import Players.generate_players.wr_generation as wr
 import Players.generate_players.te_generation as te
 import Players.generate_players.ol_generation as ol
@@ -22,7 +23,7 @@ import Players.generate_players.p_generation as p
 def write_csvs():
     """Exécute les fonctions main() de chaque générateur de poste en parallèle."""
     generators = [
-        qb.main, rb.main, wr.main, te.main, ol.main,
+        qb.main, rb.main, fb.main, wr.main, te.main, ol.main,
         dl.main, lb.main, cb.main, saf.main, k.main, p.main
     ]
 
@@ -49,6 +50,7 @@ def big_df():
     files = {
         "QB": "Players/generate_players/qb.csv",
         "RB": "Players/generate_players/rb.csv",
+        "FB": "Players/generate_players/fb.csv",
         "WR": "Players/generate_players/wr.csv",
         "TE": "Players/generate_players/TE.csv",
         "OL": "Players/generate_players/ol.csv",
@@ -87,6 +89,7 @@ def ratings_df():
     files = {
         "QB": "Players/generate_players/qb_real.csv",
         "RB": "Players/generate_players/rb_real.csv",
+        "FB": "Players/generate_players/fb_real.csv",
         "WR": "Players/generate_players/wr_real.csv",
         "TE": "Players/generate_players/te_real.csv",
         "OL": "Players/generate_players/ol_real.csv",

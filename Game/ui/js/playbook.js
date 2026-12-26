@@ -1,5 +1,5 @@
 /* ---------- Playbook : le book de votre équipe, avec le schéma de chaque jeu (Game/playbook_view.py) ---------- */
-const GRP_COLOR={OL:"#8793a6",QB:"#f2b84b",RB:"#3ddc97",WR:"#2f81ff",TE:"#c586ff",DL:"#ff5c5c",LB:"#ff9f43",CB:"#18c5d9",S:"#e8e8ff"};
+const GRP_COLOR={OL:"#8793a6",QB:"#f2b84b",RB:"#3ddc97",FB:"#3ddc97",WR:"#2f81ff",TE:"#c586ff",DL:"#ff5c5c",LB:"#ff9f43",CB:"#18c5d9",S:"#e8e8ff"};
 const ROUTE_COLOR={route:"#fff",run:"#3ddc97",block:"#8793a6",rush:"#ff5c5c",man:"#18c5d9",zone:"#e8e8ff"};
 
 /* schéma SVG : x = largeur du terrain (0-53,3), y = profondeur en yards (vers le haut = vers l'en-but adverse) */

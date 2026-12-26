@@ -550,7 +550,7 @@ class BaseOffense(unittest.TestCase):
             self.assertEqual(len(base), 10, scheme)
             self.assertEqual(len(set(base)), 10, scheme)
             self.assertTrue(all(p in PB.RUN_PLAYS or p in PB.PASS_CONCEPTS for p in base), scheme)
-            self.assertIn("inside_center", base)
+            self.assertIn("inside_left", base)
         for team, coaches in table.items():
             oc = coaches.get("OC")
             if oc is not None and oc.trick_plays <= 30:

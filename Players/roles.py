@@ -4,9 +4,9 @@ Rôles précis à l'intérieur d'un poste, déduits des attributs (aucune donné
   DL : DE (bout de ligne : pression, vitesse) / DT (tackle défensif : masse, force)
   LB : ILB (linebacker intérieur : plaquages, lecture) / OLB (extérieur : vitesse, rush)
   S : FS (free safety : vitesse, couverture de zone, profondeur) / SS (strong safety : plaquage, force, près de la ligne ; un « Run Support » l'est d'office)
-  RB : RB / FB (fullback : masse, blocage, peu rapide ; un joueur de type « Fullback » l'est d'office)
-Les seuils sont calés sur la ligue de départ (environ 20 % de C, 40 % de OT, 40 % de G, à tous les niveaux de note ; 50 % de DE ; 40 % de ILB ; 12 % de FB).
-La composition automatique place chaque rôle à son poste : OL = LT, LG, C, RG, RT ; DL = LE, DT, DT, RE ; LB = SLB, MLB, WLB ; S = FS, SS ; RB = RB puis FB.
+  FB est un poste à part entière (fullback : masse, blocage, peu rapide) : la ligue d'avant lui en a tiré ses 12 % de RB les plus massifs (Players/add_fullbacks.py)
+Les seuils sont calés sur la ligue de départ (environ 20 % de C, 40 % de OT, 40 % de G, à tous les niveaux de note ; 50 % de DE ; 40 % de ILB).
+La composition automatique place chaque rôle à son poste : OL = LT, LG, C, RG, RT ; DL = LE, DT, DT, RE ; LB = SLB, MLB, WLB ; S = FS, SS.
 """
 from statistics import pstdev
 from typing import Dict, List
@@ -24,12 +24,12 @@ REF = {
 SS_THRESHOLD = 0.07
 CENTER_THRESHOLD, TACKLE_THRESHOLD, DT_THRESHOLD, ILB_THRESHOLD, FB_THRESHOLD = 0.127, 0.434, -0.02, 0.54, 3.75
 ROLE_TOLERANCE_SD = 0.7       # écarts-types de note (de l'effectif du poste) qu'on accepte de perdre pour mettre un joueur à son rôle
-ROLES = {"OL": ("OT", "G", "C"), "DL": ("DE", "DT"), "LB": ("ILB", "OLB"), "S": ("FS", "SS"), "RB": ("RB", "FB")}
+ROLES = {"OL": ("OT", "G", "C"), "DL": ("DE", "DT"), "LB": ("ILB", "OLB"), "S": ("FS", "SS")}
 LABELS = {"OT": "Offensive tackle", "G": "Guard", "C": "Center", "DE": "Defensive end", "DT": "Defensive tackle", "ILB": "Inside Linebacker",
           "OLB": "Outside Linebacker", "FS": "Free safety", "SS": "Strong safety", "RB": "Running back", "FB": "Fullback"}
 # poste -> emplacements dans l'ordre de la composition (les premiers rangs sont titulaires)
-SLOTS = {"OL": ["LT", "LG", "C", "RG", "RT"], "DL": ["LE", "DT-G", "DT-D", "RE"], "LB": ["SLB", "MLB", "WLB"], "S": ["FS", "SS"], "RB": ["RB", "FB"]}
-SLOT_ROLE = {"LT": "OT", "RT": "OT", "LG": "G", "RG": "G", "C": "C", "LE": "DE", "RE": "DE", "DT-G": "DT", "DT-D": "DT", "SLB": "OLB", "MLB": "ILB", "WLB": "OLB", "FS": "FS", "SS": "SS", "RB": "RB", "FB": "FB"}
+SLOTS = {"OL": ["LT", "LG", "C", "RG", "RT"], "DL": ["LE", "DT-G", "DT-D", "RE"], "LB": ["SLB", "MLB", "WLB"], "S": ["FS", "SS"]}
+SLOT_ROLE = {"LT": "OT", "RT": "OT", "LG": "G", "RG": "G", "C": "C", "LE": "DE", "RE": "DE", "DT-G": "DT", "DT-D": "DT", "SLB": "OLB", "MLB": "ILB", "WLB": "OLB", "FS": "FS", "SS": "SS"}
 
 
 MISFIT = 3.0                  # points d'attributs perdus par un joueur placé à un emplacement qui n'est pas son rôle
@@ -39,7 +39,7 @@ MISFIT_OT_INSIDE = 1.5        # un tackle s'en sort mieux à l'intérieur que l'
 def misfit(position: str, index: int, role: str) -> float:
     """Pénalité d'un joueur de rôle `role` placé à l'emplacement `index` de la composition de son poste (0 si bien placé / sans rôle)."""
     slots = SLOTS.get(position)
-    if not slots or not role or index >= len(slots) or position == "RB":
+    if not slots or not role or index >= len(slots):
         return 0.0
     wanted = SLOT_ROLE[slots[index]]
     if wanted == role:
@@ -84,17 +84,26 @@ def classify(df: pd.DataFrame) -> pd.Series:
         ss = (_z(d, "S", "tackle") + _z(d, "S", "strength") + 0.5 * _z(d, "S", "size") - _z(d, "S", "speed") - 0.5 * _z(d, "S", "zone_coverage"))
         typ = d["type"] if "type" in d.columns else pd.Series("", index=d.index)
         out[m] = ["SS" if (v >= SS_THRESHOLD or t == "Run Support") and t != "Centerfielder" else "FS" for v, t in zip(ss, typ)]
+    out[pos == "RB"] = "RB"                                # running back et fullback : un seul rôle chacun (le fullback est un poste, Players/add_fullbacks.py)
+    out[pos == "FB"] = "FB"
+    if "role_forced" in df.columns:                        # conversion de poste (Game/position_change.py) : le rôle choisi l'emporte sur les attributs
+        forced = df["role_forced"].astype(object).fillna("").astype(str)
+        keep = pd.Series([f in ROLES.get(p, ()) for f, p in zip(forced, pos)], index=df.index)
+        out[keep] = forced[keep]
+    return out
+
+
+def fullback_mask(df: pd.DataFrame) -> pd.Series:
+    """Les running backs d'une base d'avant le poste FB qui jouaient le rôle de fullback (masse, blocage, peu de vitesse) : sert à la migration (Players/add_fullbacks.py)."""
+    pos = df["position"]
+    out = pd.Series(False, index=df.index)
     m = pos == "RB"
     if m.any():
         d = df[m]
         fb = (_z(d, "RB", "size") + _z(d, "RB", "trucking") + _z(d, "RB", "run_block_strength") + 0.7 * _z(d, "RB", "run_block_footwork")
               - 1.2 * _z(d, "RB", "speed") - _z(d, "RB", "agility") - 0.5 * _z(d, "RB", "catching"))
         forced = d["type"].eq("Fullback") if "type" in d.columns else pd.Series(False, index=d.index)
-        out[m] = ["FB" if (v >= FB_THRESHOLD or f) else "RB" for v, f in zip(fb, forced)]
-    if "role_forced" in df.columns:                        # conversion de poste (Game/position_change.py) : le rôle choisi l'emporte sur les attributs
-        forced = df["role_forced"].astype(object).fillna("").astype(str)
-        keep = pd.Series([f in ROLES.get(p, ()) for f, p in zip(forced, pos)], index=df.index)
-        out[keep] = forced[keep]
+        out[m] = [(v >= FB_THRESHOLD) or f for v, f in zip(fb, forced)]
     return out
 
 
@@ -106,10 +115,7 @@ def add_roles(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _slot_cost(position: str, slot_index: int, role: str) -> float:
-    """Points de note perdus par un joueur de rôle `role` à l'emplacement `slot_index` (la pénalité de match ; pour RB/FB, MISFIT aussi)."""
-    if position == "RB":
-        slots = SLOTS["RB"]
-        return 0.0 if not role or SLOT_ROLE[slots[slot_index]] == role else MISFIT
+    """Points de note perdus par un joueur de rôle `role` à l'emplacement `slot_index` (la pénalité de match)."""
     return misfit(position, slot_index, role)
 
 

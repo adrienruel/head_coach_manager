@@ -7,7 +7,7 @@ plus l'erreur d'évaluation des joueurs est faible) : le niveau d'un poste vient
 """
 import numpy as np
 
-POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P", "LS"]
+POSITIONS = ["QB", "RB", "FB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P", "LS"]
 EVAL_COLUMNS = ["eval_" + p for p in POSITIONS]
 ALL_EVAL = EVAL_COLUMNS + ["eval_potential"]
 SCOUTS_PATH = "Coaches/scouts.csv"
@@ -92,9 +92,10 @@ def generate_scout(rng, name, scout_id, motivations=("money", "winning", "fit", 
     age = int(rng.integers(28, 70))
     general = float(rng.normal(58, 12)) + 0.1 * (age - 45)
     out = {"coach_id": scout_id, "name": name, "age": age, "position": "SCOUT", "secondary position": "", "scheme": "Scout"}
-    favorite = str(rng.choice(POSITIONS))
+    favorite = str(rng.choice([p for p in POSITIONS if p != "FB"]))          # le fullback n'est la spÃ©cialitÃ© de personne : on le juge comme un running back
     for pos in POSITIONS:
         out["eval_" + pos] = int(np.clip(round(general + rng.normal(0, 8) + (FAVORITE_BONUS if pos == favorite else 0)), 25, ATTRIBUTE_CEILING))
+    out["eval_FB"] = out["eval_RB"]
     out["eval_potential"] = int(np.clip(round(0.6 * general + 0.4 * 55 + rng.normal(0, 13)), 25, ATTRIBUTE_CEILING))
     out["motivation"] = str(rng.choice(list(motivations), p=[0.30, 0.30, 0.20, 0.20]))
     out["played_pro"] = bool(rng.random() < 0.3)

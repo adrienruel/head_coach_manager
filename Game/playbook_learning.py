@@ -198,7 +198,7 @@ def _teaching_def(team):
     return _teaching_scale((coaches["DC"] if "DC" in coaches else roster.Coach()).teaching)
 
 
-POSITION_COACH = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE", "OL": "OL", "DL": "DL", "LB": "LB", "CB": "DB", "S": "DB"}
+POSITION_COACH = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE", "OL": "OL", "DL": "DL", "LB": "LB", "CB": "DB", "S": "DB"}
 
 
 def _skill_teaching(team, position):

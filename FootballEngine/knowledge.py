@@ -23,7 +23,7 @@ from FootballEngine import assignments as AS
 
 MASTERY_PATH = "Players/playbook_mastery.csv"
 TRAITS_PATH = "Players/hidden_traits.csv"
-OFFENSE_POSITIONS = ("QB", "RB", "WR", "TE", "OL")
+OFFENSE_POSITIONS = ("QB", "RB", "FB", "WR", "TE", "OL")
 DEFENSE_POSITIONS = ("DL", "LB", "CB", "S")
 
 # --- modules coupés dans cette partie (versions Light et Custom, Game/versions.py) : écrits par le jeu, lus par le moteur ; sans fichier, tout est actif

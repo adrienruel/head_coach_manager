@@ -9,6 +9,7 @@ from contextlib import contextmanager
 
 import numpy as np
 import pandas as pd
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 
 from Draft import clock, trading
 from Game import economy
@@ -149,7 +150,7 @@ class DraftSession:
         minimums ; et elle laisse aux autres les postes rares (sinon des équipes finissaient avec 2 linebackers et sans botteur, sans agent libre pour les dépanner).
         """
         if not hasattr(self, "_limits"):
-            self._limits = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+            self._limits = _roster_minimum().set_index("position")
             self._have = {t: {} for t in self.teams}
             self._counted = 0
         for p in self.picks[self._counted:]:

@@ -8,6 +8,7 @@ import zlib
 
 import numpy as np
 import pandas as pd
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 
 from Game import economy, gm
 from Game import player_trading as PT
@@ -405,7 +406,7 @@ def _season_roster_issues(ctx, team_idx, outgoing, incoming):
     pl = ctx.players
     mine = pl[(pl["team"] == team_idx) & ~pl["player_id"].isin(outgoing) & ~pl["player_id"].isin(_inactive())]
     positions = list(mine["position"]) + [pl.loc[i, "position"] for i in incoming]
-    minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+    minimum = _roster_minimum().set_index("position")
     issues = []
     if len(positions) > ROSTER_LIMIT and len(incoming) > len(outgoing):
         issues.append(f"Your roster would {len(positions)} players (maximum {ROSTER_LIMIT}) : cut or release a player.")
@@ -863,7 +864,7 @@ def _poor_teams(ctx, candidates):
 
 
 def _position_minimum(position):
-    df = pd.read_csv("Rosters/roster_minimum.csv", sep=";")
+    df = _roster_minimum()
     return int(df["minimum"].to_numpy()[df["position"].to_numpy() == position][0])
 
 

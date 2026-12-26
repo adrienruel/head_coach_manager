@@ -1,7 +1,8 @@
 import pandas
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 import numpy
 import Teams.generate_rosters_sheet 
-POSITIONS = ["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P","LS"]
+POSITIONS = ["QB","RB","FB","WR","TE","OL","DL","LB","CB","S","K","P","LS"]
 
 
 def position_need(pos, position_roster, team_evaluations, minmax):
@@ -51,7 +52,7 @@ def _need(pos, grades, position_avg, position_best, position_min, position_max, 
 def main(initial_draft = False):
     Teams.generate_rosters_sheet.create_full_table()
     roster = pandas.read_csv("Rosters/full_roster.csv")
-    minmax = pandas.read_csv("Rosters/roster_minimum.csv", sep = ";")
+    minmax = _roster_minimum()
     teams_df = pandas.read_csv("Teams/team_info.csv", sep = ";")
     evaluations = pandas.read_csv("Teams/team_players_evaluation.csv")
     teams = list(teams_df.Team)
@@ -61,6 +62,8 @@ def main(initial_draft = False):
     grades = {k: g.tolist() for k, g in roster.groupby(['Team', 'position'])['grade']}
     limits = {r.position: (r.minimum, r.maximum, r.for_ratings) for r in minmax.itertuples()}
     for team in teams:
-        df.loc[team, POSITIONS] = [_need(pos, grades.get((team, pos), []), *evals.get((team, pos), (numpy.nan, numpy.nan)), *limits[pos]) for pos in POSITIONS]
+        from Game import fullback
+        mine = {**limits, "FB": fullback.limits(team)}                  # le fullback dépend de la philosophie offensive de l'équipe
+        df.loc[team, POSITIONS] = [_need(pos, grades.get((team, pos), []), *evals.get((team, pos), (numpy.nan, numpy.nan)), *mine[pos]) for pos in POSITIONS]
     df['Team'] = df.index
     df.to_csv("Teams/team_needs.csv")

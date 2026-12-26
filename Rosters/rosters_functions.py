@@ -1,4 +1,5 @@
 import pandas
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 import numpy as np
 import Teams.team_needs_generate as team_needs_generate
 import os
@@ -130,7 +131,7 @@ def _character_filter(team, players_id):
 
 
 def fill_roster(team):
-    roster_minimum = pandas.read_csv("Rosters/roster_minimum.csv", sep=";")
+    roster_minimum = _roster_minimum()
     full_roster = full_table()
     players_df = pandas.read_csv("Teams/team_players_evaluation.csv")
     players_id = pandas.read_csv("Players/all_players_ratings.csv")
@@ -205,7 +206,7 @@ def roster_cuts(n_players, team, exclude=()):
     """Ramène l'équipe à n_players. `exclude` : joueurs qui ne comptent pas et ne sont jamais coupés (liste des blessés, équipe d'entraînement)."""
     full_roster = full_table()
     team_roster = full_roster[(full_roster['Team'] == team) & ~full_roster['player'].isin(exclude)]
-    roster_minimum = pandas.read_csv("Rosters/roster_minimum.csv", sep=";")
+    roster_minimum = _roster_minimum()
     players_eval = pandas.read_csv("Teams/team_players_evaluation.csv")
     players_df = pandas.read_csv("Players/all_players_ratings.csv")
     team_players_eval = players_eval[players_eval['Team'] == team]

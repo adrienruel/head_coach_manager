@@ -11,7 +11,7 @@ from Players.players_progression import _weights_by_position, compute_grades
 
 RATINGS, POTENTIALS = "Players/all_players_ratings.csv", "Players/all_players_potentials.csv"
 PHASES = ("coach_hiring", "resign", "free_agency", "draft", "preseason")
-NEIGHBOURS = {"CB": ("S",), "S": ("CB",), "DL": ("LB",), "LB": ("DL",), "WR": ("TE", "RB"), "TE": ("WR", "OL"), "OL": ("TE",), "RB": ("WR",)}
+NEIGHBOURS = {"CB": ("S",), "S": ("CB",), "DL": ("LB",), "LB": ("DL",), "WR": ("TE", "RB"), "TE": ("WR", "OL", "FB"), "OL": ("TE",), "RB": ("WR", "FB"), "FB": ("RB", "TE")}
 # ce que coûte la conversion : (learning, attributs techniques, awareness)
 ROLE_COST = (6.0, 3.0, 0.0)            # autre rôle au même poste
 POSITION_COST = (14.0, 8.0, 4.0)       # autre poste

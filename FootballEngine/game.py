@@ -72,7 +72,7 @@ RUN_PRIOR = 0.42                     # part de courses d'une attaque normale (la
 RUN_YPC_PRIOR, RUN_YPC_K, RUN_HIST_CAP, RUN_SUCCESS_POW = 4.4, 12.0, 60.0, 1.5      # menace de la course : yards par course de la ligue, poids de ce prior (en courses), plafond du film de la saison, pente
 COUNTER_FLOW_POINTS, COUNTER_WINDOW = 8.0, 6      # counter : points d'attaque quand les dernières courses sont toutes parties de l'autre côté (~2 yards), nombre de courses regardées
 PRESEASON_STARTER_QUARTERS = {1: 1, 2: 2, 3: 1}      # quarts joués par les titulaires aux matchs de présaison 1, 2 et 3 (le reste : seconde puis troisième garde)
-PRESEASON_STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
+PRESEASON_STARTERS = {"QB": 1, "RB": 2, "FB": 1, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
 
 
 class Game(gameclock.RealClock):

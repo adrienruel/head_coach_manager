@@ -79,7 +79,7 @@ async function setFlag(id,flag){
   const rows=cache.roster||[], me=rows.find(r=>r.player_id===id);
   if(me&&flag){                                           // un titulaire à l'équipe d'entraînement ou sur l'IR ne joue plus: on demande confirmation
     const same=rows.filter(r=>r.position===me.position&&!r.flag).sort((x,y)=>y.grade-x.grade);
-    const starters={QB:1,RB:2,WR:3,TE:2,OL:5,DL:4,LB:3,CB:3,S:2,K:1,P:1}[me.position]||1;
+    const starters={QB:1,RB:2,FB:1,WR:3,TE:2,OL:5,DL:4,LB:3,CB:3,S:2,K:1,P:1}[me.position]||1;
     if(same.findIndex(r=>r.player_id===id)>=0&&same.findIndex(r=>r.player_id===id)<starters&&
        !await uiConfirm(`${me.name} is starter at (${me.position}). ${flag==="PS"?"To the practice squad":"On the injury list"} will not play. Continue?`))return;
   }
@@ -126,8 +126,8 @@ function drawDepth(){
       <button class="btn" ${DEPTH_YOUTH==null?"disabled":""} onclick="setDepthYouth(50,true)">Head coach's choice</button></div>
     <p class="muted">Placement: <b>OL</b> = LT, LG, C, RG, RT (OT = tackle, G = guard, C = center; your best blockers on the left help runs to the left); <b>DL</b> = LE, DT-L, DT-R, RE (DE / DT); <b>RB</b>: a running back then a fullback (FB) for two-back formations. A player out of position (in red) loses some attribute points.</p></div>
     <div class="grid2">${Object.entries(DEPTH).map(([pos,d])=>`<div class="card"><div class="row"><h2 class="m0">${pos}</h2><span class="muted">${d.starters} starter${d.starters>1?"s":""} · ${d.custom?"set by hand":"automatic"}</span>${d.custom?`<button class="btn" style="margin-left:auto" onclick="resetDepth('${pos}')">Reset</button>`:""}</div>
-      <table class="scores">${d.players.map((p,i)=>`<tr ${i<d.starters?'style="font-weight:700"':""}><td title="${SLOT_TIP[pos]||""}">${(d.slots||[])[i]&&i<d.starters?`<b>${SLOT_LABEL[d.slots[i]]||d.slots[i]}</b>`:i+1}</td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a>${p.role?` <span class="chip" style="font-size:11px;${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"color:var(--bad,#c33)":""}" title="${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"Out of role: attribute penalty":"Role"}">${p.role}</span>`:""}${p.injured_weeks>0?` <span class="bad" title="Injured">🩹${p.injured_weeks}</span>`:""}</td><td class="num">${num(p.grade)}</td><td class="num">${p.age} yrs</td>
-        <td class="arrows"><button class="btn" ${i===0?"disabled":""} onclick="moveDepth('${pos}',${i},-1)">↑</button> <button class="btn" ${i===d.players.length-1?"disabled":""} onclick="moveDepth('${pos}',${i},1)">↓</button></td></tr>`).join("")}</table></div>`).join("")}</div>
+      <table class="scores">${d.players.map((p,i)=>`<tr ${i<d.starters?'style="font-weight:700"':""}><td title="${SLOT_TIP[pos]||""}">${(d.slots||[])[i]&&i<d.starters?`<b>${SLOT_LABEL[d.slots[i]]||d.slots[i]}</b>`:i+1}</td><td><a class="pl" onclick="showPlayer('${p.player_id}')">${esc(p.name)}</a>${p.position&&p.position!==pos?` <span class="chip" style="font-size:11px" title="Plays ${pos} without leaving his own position group: no out-of-position penalty">${p.position}</span> <button class="btn" onclick="dropDepth('${pos}','${p.player_id}')" title="Take him off this list">✕</button>`:""}${p.role?` <span class="chip" style="font-size:11px;${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"color:var(--bad,#c33)":""}" title="${d.slots&&d.slots[i]&&i<d.starters&&ROLE_OF_SLOT[d.slots[i]]!==p.role?"Out of role: attribute penalty":"Role"}">${p.role}</span>`:""}${p.injured_weeks>0?` <span class="bad" title="Injured">🩹${p.injured_weeks}</span>`:""}</td><td class="num">${num(p.grade)}</td><td class="num">${p.age} yrs</td>
+        <td class="arrows"><button class="btn" ${i===0?"disabled":""} onclick="moveDepth('${pos}',${i},-1)">↑</button> <button class="btn" ${i===d.players.length-1?"disabled":""} onclick="moveDepth('${pos}',${i},1)">↓</button></td></tr>`).join("")}</table>${(d.eligible||[]).length?`<p class="muted my6">A running back or a tight end can also play ${pos}, without any position penalty:</p><select onchange="addDepth('${pos}',this.value)"><option value="">Add a player…</option>${d.eligible.map(c=>`<option value="${c.player_id}">${esc(c.name)} · ${c.position}</option>`).join("")}</select>`:""}</div>`).join("")}</div>
     <div class="card" style="margin-top:12px"><h2 class="mb6 mt0">Substitutions by formation</h2><p class="muted">Pick a formation (yours included) or a personnel, then say who plays each spot in it. The rest of the time your depth chart applies.</p><div id="luPack"></div></div>${drawStDepth()}`;
   LU.load(false,()=>document.getElementById("luPack"));
 }
@@ -135,6 +135,10 @@ async function moveDepth(pos,i,dir){
   const ids=DEPTH[pos].players.map(p=>p.player_id);[ids[i],ids[i+dir]]=[ids[i+dir],ids[i]];
   try{await api("/api/depth_set",{position:pos,order:ids});DEPTH=await api("/api/depth");drawDepth()}catch(e){toast(e.message,true)}
 }
+async function addDepth(pos,id){if(!id)return;const ids=DEPTH[pos].players.map(p=>p.player_id).concat([id]);
+  try{await api("/api/depth_set",{position:pos,order:ids});DEPTH=await api("/api/depth");drawDepth()}catch(e){toast(e.message,true)}}
+async function dropDepth(pos,id){const ids=DEPTH[pos].players.map(p=>p.player_id).filter(x=>x!==id);
+  try{await api("/api/depth_set",{position:pos,order:ids});DEPTH=await api("/api/depth");drawDepth()}catch(e){toast(e.message,true)}}
 async function resetDepth(pos){try{await api("/api/depth_reset",{position:pos});DEPTH=await api("/api/depth");drawDepth()}catch(e){toast(e.message,true)}}
 
 

@@ -10,6 +10,7 @@ from Players.development import generate_drive
 
 import Draft.generate_prospects.qb_generation as qb
 import Draft.generate_prospects.rb_generation as rb
+import Draft.generate_prospects.fb_generation as fb
 import Draft.generate_prospects.wr_generation as wr
 import Draft.generate_prospects.te_generation as te
 import Draft.generate_prospects.ol_generation as ol
@@ -25,6 +26,7 @@ import Draft.generate_prospects.p_generation as p
 def write_csvs():
     qb.main()
     rb.main()
+    fb.main()
     wr.main()
     te.main()
     ol.main()
@@ -44,6 +46,7 @@ def big_df():
 
     qb_df = pd.read_csv("Draft/generate_prospects/qb.csv")
     rb_df = pd.read_csv("Draft/generate_prospects/rb.csv")
+    fb_df = pd.read_csv("Draft/generate_prospects/fb.csv")
     wr_df = pd.read_csv("Draft/generate_prospects/wr.csv")
     te_df = pd.read_csv("Draft/generate_prospects/TE.csv")
     ol_df = pd.read_csv("Draft/generate_prospects/ol.csv")
@@ -57,7 +60,7 @@ def big_df():
 
 
 
-    final_df = pd.concat([qb_df,wr_df,rb_df,te_df,ol_df,dl_df,lb_df,cb_df,s_df,k_df,p_df])
+    final_df = pd.concat([qb_df,wr_df,rb_df,fb_df,te_df,ol_df,dl_df,lb_df,cb_df,s_df,k_df,p_df])
     
     final_df = final_df.reset_index()
     final_df = final_df.drop(columns = ["Unnamed: 0","index"])
@@ -114,6 +117,7 @@ def ratings_df(draft_year=None, legends=False):
     # --- Chargement des fichiers individuels
     qb_df = pd.read_csv("Draft/generate_prospects/qb_real.csv")
     rb_df = pd.read_csv("Draft/generate_prospects/rb_real.csv")
+    fb_df = pd.read_csv("Draft/generate_prospects/fb_real.csv")
     wr_df = pd.read_csv("Draft/generate_prospects/wr_real.csv")
     te_df = pd.read_csv("Draft/generate_prospects/te_real.csv")
     ol_df = pd.read_csv("Draft/generate_prospects/ol_real.csv")
@@ -126,7 +130,7 @@ def ratings_df(draft_year=None, legends=False):
 
     # --- Fusion de tous les prospects
     final_df = pd.concat([
-        qb_df, wr_df, rb_df, te_df, ol_df, dl_df, lb_df, cb_df, s_df, k_df, p_df
+        qb_df, wr_df, rb_df, fb_df, te_df, ol_df, dl_df, lb_df, cb_df, s_df, k_df, p_df
     ], ignore_index=True)
     final_df = final_df.reset_index(drop=True).fillna(10)
     from Players import st_attributes
@@ -134,7 +138,8 @@ def ratings_df(draft_year=None, legends=False):
         final_df["long_snapping"] = 10.0                      # aucun prospect n'est long snapper (poste jamais drafté)
     final_df = st_attributes.fill(final_df)                # RB / WR / TE : plaquage et force pour les équipes spéciales
     # grade calculé avec les pondérations officielles (Players_weights.csv)
-    weights_df = pd.read_csv("Players/Players_weights.csv", sep=";")
+    from Players import add_fullbacks
+    weights_df = add_fullbacks._ensure_weights(".")           # un fichier de poids d'avant le poste FB n'a pas ses lignes : sans elles les fullbacks n'auraient aucune note
     wbp = _weights_by_position(weights_df)
     final_df = apply_talent(final_df, pd.read_csv("Players/attribute_cat.csv", sep=";")["Attribute"].tolist())
     final_df["grade"] = compute_grades(final_df, wbp)

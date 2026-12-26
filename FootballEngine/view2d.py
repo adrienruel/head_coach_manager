@@ -13,7 +13,7 @@ from itertools import accumulate
 
 from FootballEngine.render_text import describe, headline, setup_text
 
-GROUP_LETTER = {"QB": "Q", "RB": "R", "WR": "W", "TE": "T", "OL": "O", "DL": "D", "LB": "L", "CB": "C", "S": "S", "K": "K", "P": "K", "LS": "O"}
+GROUP_LETTER = {"QB": "Q", "RB": "R", "FB": "R", "WR": "W", "TE": "T", "OL": "O", "DL": "D", "LB": "L", "CB": "C", "S": "S", "K": "K", "P": "K", "LS": "O"}
 
 
 def _rgb(h):

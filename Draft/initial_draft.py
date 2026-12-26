@@ -1,4 +1,5 @@
 import pandas as pd
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 import numpy as np
 import time
 import random
@@ -13,7 +14,7 @@ def main():
     draftboards = pd.read_csv("Teams/team_players_evaluation.csv")
     best_players = pd.read_csv("Players/all_players_espn.csv").sort_values("grade", ascending=False)
     order_draft = pd.read_csv("Draft/draft_order.csv")
-    minmax = pd.read_csv("Rosters/roster_minimum.csv", sep=";")
+    minmax = _roster_minimum()
     team_info = pd.read_csv("Teams/team_info.csv", sep=";")
     all_ratings = pd.read_csv("Players/all_players_ratings.csv")
 
@@ -42,7 +43,7 @@ def main():
         db = db.sort_values("Final Grade", ascending=False)
 
         # Ajustements selon besoins de roster
-        for pos in ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'CB', 'S', 'K', 'P']:
+        for pos in ['QB', 'RB', 'FB', 'WR', 'TE', 'OL', 'DL', 'LB', 'CB', 'S', 'K', 'P']:
             if needs.iloc[0][pos] == 'No Room':
                 db = db[db['Position'] != pos]
                 continue

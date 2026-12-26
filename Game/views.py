@@ -6,6 +6,7 @@ Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce 
 import os
 import numpy as np
 import pandas as pd
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 from Game import chemistry, economy
 from Players import roles
 from Game import stats as game_stats
@@ -23,7 +24,7 @@ def team_needs(save):
     ratings = pd.read_csv("Players/all_players_ratings.csv")[["player_id", "position", "grade"]]
     rt = pd.read_csv("Rosters/roster_table.csv")
     mine = rt[rt["team"] == ti].merge(ratings, left_on="player", right_on="player_id")
-    minmax = pd.read_csv("Rosters/roster_minimum.csv", sep=";")
+    minmax = _roster_minimum()
     ev = pd.read_csv("Teams/team_players_evaluation.csv")
     ev = ev[ev["Team"] == team]
     out = {}
@@ -293,6 +294,7 @@ def _waiver_claim(save, player_id):
 
 
 DEPTH_PATH = "Rosters/depth_chart.csv"
+DEPTH_ELIGIBLE = {"FB": ("FB", "RB", "TE")}          # postes qui peuvent figurer Ã  la composition d'un poste : le fullback peut Ãªtre un RB ou un TE (sans pÃ©nalitÃ© de poste), sans quitter leur groupe
 
 
 def _depth_table():
@@ -319,8 +321,11 @@ def depth_chart(save):
     youth_pref = save.get("depth_youth")                              # votre préférence jeunes / vétérans pour la composition automatique (None : celle du head coach)
     out = {}
     for pos in [p for p in POSITIONS if p not in ("K", "P", "LS")]:          # un seul K, P et LS : composition gérée par le depth chart des équipes spéciales
-        group = mine[mine["position"] == pos].copy()
         order = depth[depth["position"] == pos].sort_values("rank")["player_id"].tolist()
+        allowed = DEPTH_ELIGIBLE.get(pos, (pos,))
+        group = mine[mine["position"] == pos].copy()
+        if len(allowed) > 1:                                          # les joueurs d'un autre poste que vous y avez placÃ©s
+            group = mine[(mine["position"] == pos) | (mine["player_id"].isin(order) & mine["position"].isin(allowed))].copy()
         custom = bool(order)
         rank = {pid: i for i, pid in enumerate(order)}
         group["_rank"] = group["player_id"].map(rank).fillna(10_000)
@@ -330,7 +335,8 @@ def depth_chart(save):
             rows = group.fillna({"grade": 0}).to_dict("records")
             group = pd.DataFrame(roles.auto_order(pos, rows))
         out[pos] = {"custom": custom, "starters": economy.STARTERS.get(pos, 1), "slots": roles.SLOTS.get(pos),
-                    "players": [{"player_id": r.player_id, "name": r.name, "age": int(r.age), "role": r.role or None,
+                    "eligible": [{"player_id": r.player_id, "name": r.name, "position": r.position} for r in mine[mine["position"].isin(allowed) & (mine["position"] != pos) & ~mine["player_id"].isin(group["player_id"])].itertuples()] if len(allowed) > 1 else [],
+                    "players": [{"player_id": r.player_id, "name": r.name, "age": int(r.age), "role": r.role or None, "position": r.position,
                                  "grade": None if pd.isna(r.grade) else round(float(r.grade), 1),
                                  "injured_weeks": int(injured.get(r.player_id, 0))} for r in group.itertuples()]}
     return out
@@ -343,7 +349,7 @@ def set_depth(save, position, order):
     mine = set(rt[rt["team"] == save["team_index"]]["player"])
     if position not in POSITIONS:
         raise ValueError("Unknown position.")
-    if len(set(order)) != len(order) or not all(p in mine and ratings.loc[p, "position"] == position for p in order):
+    if len(set(order)) != len(order) or not all(p in mine and ratings.loc[p, "position"] in DEPTH_ELIGIBLE.get(position, (position,)) for p in order):
         raise ValueError("This list contains a player who is not on your roster at this position.")
     depth = _depth_table()
     depth = depth[~((depth["team"] == save["team"]) & (depth["position"] == position))]

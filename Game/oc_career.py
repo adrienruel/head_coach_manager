@@ -20,7 +20,7 @@ import pandas as pd
 from Coaches import coach_model as M
 
 USER_COACH_ID = "COACH-USER"
-OFFENSE_POSITIONS = {"QB", "RB", "WR", "TE", "OL"}
+OFFENSE_POSITIONS = {"QB", "RB", "FB", "WR", "TE", "OL"}
 OFFENSE_STAFF_ROLES = {"QB", "RB", "WR", "TE", "OL"}
 DEFENSE_POSITIONS = {"DL", "LB", "CB", "S", "DB"}
 DEFENSE_STAFF_ROLES = {"DL", "LB", "DB"}

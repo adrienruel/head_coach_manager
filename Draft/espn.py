@@ -11,7 +11,7 @@ import zlib
 import numpy as np
 
 NOISE_SD = 2.5
-POSITION_ADJUST = {"QB": 3.0, "K": -14.0, "P": -14.0, "RB": -2.0, "TE": -1.0, "OL": 0.5, "DL": 1.0, "CB": 0.5}
+POSITION_ADJUST = {"QB": 3.0, "K": -14.0, "P": -14.0, "RB": -2.0, "FB": -4.0, "TE": -1.0, "OL": 0.5, "DL": 1.0, "CB": 0.5}
 NEED_BONUS = {"Heavy Need": 4.0, "Need": 2.0, "No Need": 0.0, "Filled": -3.0, "No Room": -6.0}
 REPEAT_PENALTY = 4.0           # une équipe qui vient de prendre un poste le prend moins volontiers ensuite
 MOCK_PICKS = 64

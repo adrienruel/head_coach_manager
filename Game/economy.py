@@ -27,6 +27,7 @@ Q_POINTS = [0.0, 0.25, 0.5, 0.75, 1.0]
 SALARY_CURVE = {
     "QB": [60.0, 46.0, 26.0, 10.0, 3.0],
     "RB": [21.0, 8.0, 5.0, 2.5, 1.1],
+    "FB": [5.5, 3.2, 2.2, 1.6, 1.0],
     "WR": [40.0, 22.0, 13.0, 5.0, 1.3],
     "TE": [19.0, 10.0, 6.5, 3.0, 1.2],
     "OL": [27.0, 17.0, 12.0, 6.0, 1.4],
@@ -93,7 +94,7 @@ def position_factor(position):
         _POSITION_FACTOR.clear()
         _POSITION_FACTOR.update({"key": key, **{p: raw[p] / norm for p in raw}})
     return _POSITION_FACTOR.get(position, 1.0)
-STARTERS = {"QB": 1, "RB": 2, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
+STARTERS = {"QB": 1, "RB": 2, "FB": 1, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
 
 # prix d'un rookie selon son numéro de pick (2025, $M par an)
 ROOKIE_POINTS = [(1, 12.2), (5, 9.7), (10, 7.5), (32, 3.6), (64, 2.2), (100, 1.5), (150, 1.2), (224, 1.0)]

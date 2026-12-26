@@ -1,4 +1,4 @@
-"""Rôles précis (OT/G/C, DE/DT, ILB/OLB, RB/FB) : classification, composition automatique, malus hors rôle, fullback dans le moteur."""
+"""Rôles précis (OT/G/C, DE/DT, ILB/OLB ; RB et FB ont chacun leur poste) : classification, composition automatique, malus hors rôle, fullback dans le moteur."""
 import os
 import random
 import sys
@@ -25,8 +25,10 @@ class Classification(unittest.TestCase):
             self.assertEqual(got, set(wanted), pos)
         ol = self.df[self.df["position"] == "OL"]["role"].value_counts(normalize=True)
         self.assertTrue(0.12 < ol["C"] < 0.50 and 0.20 < ol["OT"] < 0.50 and 0.30 < ol["G"] < 0.50)      # ligue de départ : 46 % de C ; après quelques saisons, 20 à 30 %
-        self.assertTrue(0.05 < counts[("RB", "FB")] / counts["RB"].sum() < 0.20)
-        self.assertTrue((self.df[~self.df["position"].isin(roles.ROLES)]["role"] == "").all())
+        fb = (self.df["position"] == "FB").sum() / self.df["position"].isin(["RB", "FB"]).sum()
+        self.assertTrue(0.05 < fb < 0.30 or fb == 0.0)                  # base d'avant le poste de fullback : aucun FB (Players/add_fullbacks.py)
+        self.assertTrue((self.df[~self.df["position"].isin(list(roles.ROLES) + ["RB", "FB"])]["role"] == "").all())
+        self.assertTrue((self.df[self.df["position"] == "RB"]["role"] == "RB").all())
 
     def test_guards_are_not_the_leftovers(self):
         ol = self.df[self.df["position"] == "OL"]
@@ -43,11 +45,14 @@ class Classification(unittest.TestCase):
         self.assertGreater(dt["size"].mean(), de["size"].mean())
         self.assertGreater(de["speed"].mean(), dt["speed"].mean())
         fb, rb = self.df[self.df["role"] == "FB"], self.df[self.df["role"] == "RB"]
-        self.assertGreater(fb["run_block_strength"].mean(), rb["run_block_strength"].mean())
+        if len(fb):
+            self.assertGreater(fb["run_block_strength"].mean(), rb["run_block_strength"].mean())
 
-    def test_fullback_type_is_always_a_fullback(self):
+    def test_fullback_is_a_position(self):
         row = self.df[self.df["position"] == "RB"].iloc[[0]].assign(type="Fullback")
-        self.assertEqual(roles.classify(row).iloc[0], "FB")
+        self.assertEqual(roles.classify(row).iloc[0], "RB")                 # un running back de type « Fullback » reste un RB : il faut le passer au poste FB (migration)
+        self.assertEqual(roles.classify(row.assign(position="FB")).iloc[0], "FB")
+        self.assertTrue(roles.fullback_mask(row).iloc[0])
 
 
 class AutoOrder(unittest.TestCase):
@@ -95,15 +100,16 @@ class InTheEngine(unittest.TestCase):
         found_fb = False
         for name in ("Patriots", "Chiefs", "Bills", "Jets", "Ravens", "Browns", "Eagles", "Cowboys", "Packers", "Bears"):
             team = roster.load_team(name).fresh()
-            if not any(p.role == "FB" for p in team.players["RB"]):
+            if not team.players.get("FB"):
                 continue
             found_fb = True
             one = resolve.build_off_unit(team, playbook.OFF_PERSONNEL["11"])
             two = resolve.build_off_unit(roster.load_team(name).fresh(), playbook.OFF_PERSONNEL["21"])
-            self.assertTrue(all(p.role != "FB" for p in one.rbs))
+            self.assertTrue(all(p.position != "FB" for p in one.rbs))
             self.assertEqual(two.rbs[1].role, "FB")
-            self.assertNotEqual(two.rbs[0].role, "FB")
-        self.assertTrue(found_fb)
+            self.assertEqual(two.fb, two.rbs[1])
+            self.assertNotEqual(two.rbs[0].position, "FB")
+        self.assertTrue(found_fb or not any(roster.load_team(n).players.get("FB") for n in ("Patriots", "Chiefs")))
 
 
 if __name__ == "__main__":

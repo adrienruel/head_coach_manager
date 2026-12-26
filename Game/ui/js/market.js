@@ -23,7 +23,7 @@ async function vResign(){
 }
 /* évolution de l'effectif: tous les joueurs, filtrables poste par poste, avec la moyenne du poste */
 const PROG={pg:null,pos:"ALL"};
-const PROG_POS=["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"];
+const PROG_POS=["QB","RB","FB","WR","TE","OL","DL","LB","CB","S","K","P"];
 function progHtml(){
   const pg=PROG.pg, all=pg.players, arrow=v=>v==null?"":(v>=1?`<span class="good">▲ ${num(v)}</span>`:v<=-1?`<span class="bad">▼ ${num(-v)}</span>`:`<span class="muted">≈</span>`);
   const rows=PROG.pos==="ALL"?all:all.filter(r=>r.position===PROG.pos);

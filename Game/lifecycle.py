@@ -175,6 +175,18 @@ def ensure_long_snappers():
     return bool(added or touched)
 
 
+def ensure_fullbacks():
+    """Données d'avant le poste de fullback (parties sauvegardées, presets anciens) : les running backs massifs deviennent des FB, les tables par poste reçoivent la colonne. True si modifié."""
+    from Players import add_fullbacks
+    if not os.path.exists(os.path.join("Players", "all_players_ratings.csv")):      # rien à migrer (données incomplètes, projet de test)
+        return False
+    added = add_fullbacks.migrate(".")
+    if added and os.path.exists("Teams/team_needs.csv"):
+        import Teams.team_needs_generate as needs
+        needs.main()                                                                 # le besoin en fullback dépend de la philosophie de chaque équipe
+    return bool(added)
+
+
 def ensure_coaches(year=None, save=None):
     """Passe les coachs au modèle complet (gameplanning, philosophies, schémas, physios, un scout par équipe). True si modifié."""
     import Coaches.create_coaches as create_coaches
@@ -222,6 +234,7 @@ def _upgrade_template(name, tmpl, progress=lambda m: None):
     changed = ensure_coaches(tmpl.get("year"), tmpl) or changed
     changed = ensure_gms() or changed
     changed = ensure_long_snappers() or changed
+    changed = ensure_fullbacks() or changed
     if changed:
         presets.snapshot(name, presets.get_meta(name)["label"], tmpl, kind="template")
 
@@ -264,6 +277,7 @@ def preset_load(name):
     ensure_coaches(save.get("year"), save)
     ensure_gms()
     ensure_long_snappers()
+    ensure_fullbacks()
     write_save(save)
     return {"ok": True, "phase": save.get("phase")}
 

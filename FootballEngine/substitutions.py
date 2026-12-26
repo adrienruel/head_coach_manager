@@ -15,7 +15,7 @@ OL = ("LT", "LG", "C", "RG", "RT")
 OFFENSE = ("QB", "RB", "RB2", "WR1", "WR2", "WR3", "WR4", "TE1", "TE2", "TE3") + OL
 DEFENSE = tuple(f"DL{i}" for i in range(1, 5)) + tuple(f"LB{i}" for i in range(1, 5)) + tuple(f"CB{i}" for i in range(1, 5)) + ("S1", "S2")
 # postes proposés d'abord pour chaque place ; n'importe quel autre joueur du groupe offensif ou défensif peut aussi s'y placer (« Other »)
-ALLOWED = {"QB": ("QB", "WR", "RB", "TE"), "RB": ("RB", "WR", "TE"), "RB2": ("RB", "TE", "OL", "DL", "LB", "WR"), "WR": ("WR", "TE", "RB", "CB"), "TE": ("TE", "OL", "WR", "DL", "RB", "LB"),
+ALLOWED = {"QB": ("QB", "WR", "RB", "TE"), "RB": ("RB", "FB", "WR", "TE"), "RB2": ("FB", "RB", "TE", "OL", "DL", "LB", "WR"), "WR": ("WR", "TE", "RB", "CB"), "TE": ("TE", "FB", "OL", "WR", "DL", "RB", "LB"),
            "OL": ("OL", "TE", "DL"), "DL": ("DL", "LB", "OL"), "LB": ("LB", "S", "DL"), "CB": ("CB", "S", "WR"), "S": ("S", "CB", "LB")}
 
 
@@ -157,7 +157,7 @@ def apply(team, unit, side: str, personnel: str, formation: Optional[str] = None
 def view(team, side_open=("offense", "defense"), numbers=None) -> dict:
     """Ce que l'écran des compositions montre : l'ordre de chaque poste (énergie, blessure) et les packages réglables."""
     numbers = numbers or {}
-    pos_of = {"offense": ("QB", "RB", "WR", "TE", "OL"), "defense": ("DL", "LB", "CB", "S")}
+    pos_of = {"offense": ("QB", "RB", "FB", "WR", "TE", "OL"), "defense": ("DL", "LB", "CB", "S")}
     names = lambda p: {"id": p.id, "name": p.name, "pos": p.position, "role": p.role or "", "num": numbers.get(p.id), "grade": round(p.grade), "energy": round(getattr(p, "energy", 100.0)),       # noqa: E731
                        "resting": bool(getattr(p, "resting", False)), "out": bool(getattr(p, "out", False))}
     own = own_formations(team.name) if "offense" in side_open else {}

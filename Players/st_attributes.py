@@ -1,17 +1,17 @@
 """
-Plaquage et force des postes offensifs (RB, WR, TE) : jusqu'ici à 10 (« sans rapport avec le poste »), si bien que les équipes spéciales n'auraient été jouées que par des
+Plaquage et force des postes offensifs (RB, FB, WR, TE) : jusqu'ici à 10 (« sans rapport avec le poste »), si bien que les équipes spéciales n'auraient été jouées que par des
 défenseurs. Ces attributs ne comptent pas dans la note du poste (poids 0) : ils servent aux équipes spéciales (couverture, blocs, retours), où un WR rapide qui plaque
 bien vaut un LB. Les « joueurs d'équipes spéciales » (environ un sur quatre) y excellent ; les autres plaquent comme on peut le faire quand ce n'est pas son métier.
 """
 import numpy as np
 import pandas as pd
 
-POSITIONS = ("RB", "WR", "TE")
+POSITIONS = ("RB", "FB", "WR", "TE")
 SPECIALIST_SHARE = 0.25
 BASE = 10.0
 
 
-SNAP_POSITIONS = ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S")
+SNAP_POSITIONS = ("QB", "RB", "FB", "WR", "TE", "OL", "DL", "LB", "CB", "S")
 
 
 def fill_snapping(df: pd.DataFrame, seed=None) -> pd.DataFrame:

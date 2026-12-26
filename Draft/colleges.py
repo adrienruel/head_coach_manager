@@ -82,6 +82,7 @@ def assign_college_and_production(prospects):
     colleges = load_colleges()
     n = len(prospects)
     grade = prospects["grade"].astype(float)
+    grade = grade.fillna(grade.groupby(prospects["position"]).transform("mean")).fillna(grade.mean())      # un prospect sans note (poste sans poids) reste dans la moyenne de son poste
 
     # niveau du prospect dans son poste (z-score)
     g_mean = grade.groupby(prospects["position"]).transform("mean")

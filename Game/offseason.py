@@ -6,6 +6,7 @@ Ce module fait partie de Game/engine.py (façade qui réexporte tout) : voir ce 
 import zlib
 import numpy as np
 import pandas as pd
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 from Game import economy, team_mode
 from Game import bidding_war as BW
 from Game import signing as SG
@@ -203,7 +204,7 @@ def finish_resign(save):
     ask = market(save, ratings)
     risks = _injury_risks(ratings)
     tag_prices = _tag_prices(save, ratings, ask)
-    minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+    minimum = _roster_minimum().set_index("position")
     pos = ratings.set_index("player_id")["position"]
     rng = np.random.default_rng()
     new_rows, new_ct, kept_expiring, new_guar = [], [], set(), {}
@@ -574,7 +575,7 @@ def roster_fill_round(save):
             if c["pid"] in gone or c["pid"] not in st["grades"]:
                 continue
             g, pos = st["grades"][c["pid"]], c["pos"]
-            if c["ask"] > st["cap_room"] - st.get("reserve", 0):
+            if c["ask"] > st["cap_room"] - st.get("reserve", 0) or pos in st.get("skip", ()):
                 continue
             bid = FA.team_valuation(c["market"], g, c["true"], st["thresholds"].get(pos, -1e9), st["counts"].get(pos, 0),
                                     st["minimum"].get(pos, 0), st["starters"].get(pos, 1), rng)
@@ -657,7 +658,7 @@ def _pick_wealth():
 def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     """État de chaque équipe IA pour les enchères : marge salariale, effectif, effectif par poste, seuils de titulaire, notes."""
     teams = teams_info()["Team"].tolist()
-    minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+    minimum = _roster_minimum().set_index("position")
     pos = ratings.set_index("player_id")["position"]
     payroll = ct.groupby("Team")["Offer"].sum().to_dict()
     rt_pos = rt.assign(position=rt["player"].map(pos))
@@ -694,9 +695,11 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
             g = sorted((v for v in map(known.get, ids) if v is not None and v == v), reverse=True)
             k = rated[p]
             thresholds[p] = g[k - 1] if len(g) >= k else -1e9
+        from Game import fullback
+        fb_min, fb_max, fb_start = fullback.limits(team)                       # le fullback dépend de la philosophie offensive de l'équipe
         states[team] = {"cap_room": caps[team] - float(payroll.get(ti, 0.0)), "size": size, "counts": counts,
-                        "thresholds": thresholds, "minimum": dict(least),
-                        "starters": dict(rated),
+                        "thresholds": thresholds, "minimum": {**least, "FB": fb_min},
+                        "starters": {**rated, "FB": fb_start}, "skip": {"FB"} if counts.get("FB", 0) >= fb_max else set(),
                         "reserve": max(0, ROSTER_LIMIT - size) * FA.MIN_SALARY + rookies.get(team, 0.0), "neg_factor": neg_factors.get(team, 1.0), "gm": gms.get(team),
                         "spend": team_mode.spend_pressure(wealth.get(team, 1.0), (caps[team] - float(payroll.get(ti, 0.0))) / max(1.0, caps[team])),
                         "grades": {pid: float(known[pid]) - bad for pid, bad in penalty.items()},

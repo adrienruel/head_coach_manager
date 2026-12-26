@@ -459,7 +459,7 @@ class LiveMatch:
         side = payload.get("side")
         if kind == "depth":
             pos, order = payload.get("position"), payload.get("order") or []
-            side = "offense" if pos in ("QB", "RB", "WR", "TE", "OL") else "defense" if pos in ("DL", "LB", "CB", "S") else None
+            side = "offense" if pos in ("QB", "RB", "FB", "WR", "TE", "OL") else "defense" if pos in ("DL", "LB", "CB", "S") else None
         if side not in self._open_sides():
             raise ValueError("Your staff picks these players.")
         if kind == "depth":

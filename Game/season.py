@@ -9,6 +9,7 @@ import zlib
 from contextlib import contextmanager
 import numpy as np
 import pandas as pd
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 from Game import career, economy
 from Game import stats as game_stats
 from Game import player_status as PS
@@ -25,7 +26,7 @@ def roster_issues(save):
     flags = load_flags()
     mine = rt[rt["team"] == ti].merge(ratings, left_on="player", right_on="player_id")
     mine = mine[~mine["player"].isin([p for p, f in flags.items() if f in roster_flags.FLAGS])]        # IR et équipe d'entraînement exclus des 53
-    minimum = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+    minimum = _roster_minimum().set_index("position")
     issues = []
     payroll = float(pd.read_csv("Rosters/contracts.csv").query("Team == @ti")["Offer"].sum())
     if payroll > team_cap(save, ti):

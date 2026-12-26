@@ -16,11 +16,11 @@ import pandas as pd
 STATUS_PATH = "Players/player_status.csv"
 COLUMNS = ["player_id", "production", "games", "injured_weeks", "injury_total", "refuses_extension", "ask_prev", "wear"]
 
-OFFENSE = {"QB", "RB", "WR", "TE", "OL"}
+OFFENSE = {"QB", "RB", "FB", "WR", "TE", "OL"}
 DEFENSE = {"DL", "LB", "CB", "S"}
 
 # probabilité de blessure par semaine pour un titulaire de durabilité 60 (x(1,6 - durabilité/100) ; remplaçants x0,35)
-BASE_INJURY = {"QB": 0.030, "RB": 0.060, "WR": 0.050, "TE": 0.050, "OL": 0.045, "DL": 0.055, "LB": 0.060,
+BASE_INJURY = {"QB": 0.030, "RB": 0.060, "FB": 0.055, "WR": 0.050, "TE": 0.050, "OL": 0.045, "DL": 0.055, "LB": 0.060,
                "CB": 0.055, "S": 0.050, "K": 0.008, "P": 0.008}
 BENCH_EXPOSURE = 0.35
 SEASON_ENDING_WEEKS = 17
@@ -39,7 +39,7 @@ WEAR_BYE_RECOVERY = 0.55           # semaine de repos ou blessé : l'usure fond
 WEAR_AGE_START, WEAR_AGE_SLOPE = 25, 0.10      # après 25 ans, +10 % de charge par an : les vieux s'usent vite et sont plus souvent out
 WEAR_OFFSEASON_KEEP = 0.15         # il en reste 15 % après l'intersaison
 WEAR_INJURY = 0.0045               # blessure d'usure par semaine pour un titulaire à 50 d'usure (croît au carré)
-WEAR_RISK = {"RB": 1.5, "TE": 1.15, "LB": 1.1, "DL": 1.1, "CB": 1.05, "QB": 0.6, "K": 0.2, "P": 0.2, "LS": 0.2}   # un RB encaisse plus de contacts : une blessure d'usure plus probable à usure égale (1,0 par défaut)
+WEAR_RISK = {"RB": 1.5, "FB": 1.35, "TE": 1.15, "LB": 1.1, "DL": 1.1, "CB": 1.05, "QB": 0.6, "K": 0.2, "P": 0.2, "LS": 0.2}   # un RB encaisse plus de contacts : une blessure d'usure plus probable à usure égale (1,0 par défaut)
 WEAR_INJURY_AGE_SLOPE = 0.08      # après 26 ans, +8 % de risque de blessure d'usure par an
 WEAR_MAX = 100.0
 WEAR_ST_SNAP = 0.14               # usure ajoutée par action d'équipes spéciales (une vingtaine par match : un titulaire qui y joue s'use nettement plus)

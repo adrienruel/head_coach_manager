@@ -14,7 +14,7 @@ ATTRIBUTES = ["awareness", "accuracy", "arm_talent", "speed", "learning", "size"
               "stamina", "vision", "catching", "route running", "pass_block_footwork", "pass_block_strenght", "run_block_footwork",
               "run_block_strength", "tackle", "pass_rush_technique", "pass_rush_strength", "strength", "block_shedding",
               "man_coverage", "zone_coverage", "kick_accuracy", "kick_power", "long_snapping"]
-OFFENSE_POS = ("QB", "RB", "WR", "TE", "OL")
+OFFENSE_POS = ("QB", "RB", "FB", "WR", "TE", "OL")
 DEFENSE_POS = ("DL", "LB", "CB", "S")
 
 
@@ -101,6 +101,7 @@ class TeamSheet:
     lead: float = 50.0                               # leadership des capitaines : amortit le momentum adverse
     sit_ready: Dict[str, float] = field(default_factory=dict)      # préparation au football de situation par côté {offense, defense} (Game/training.py)
     sit_focus: Optional[str] = None                  # situation travaillée en priorité cette semaine (FootballEngine/situations.py)
+    fb_order: List[str] = field(default_factory=list)      # composition de l'emplacement fullback choisie par le joueur : identifiants dans l'ordre, FB mais aussi RB ou TE sans pénalité de poste
 
     def at(self, position: str, n: int) -> List[Player]:
         return self.players.get(position, [])[:n]
@@ -112,7 +113,7 @@ class TeamSheet:
     def staff_bonus(self, position: str) -> float:
         """Points d'attributs apportés par l'encadrement et la cohésion à un poste (avant moral et plafond)."""
         chem = HC_CHEM_SLOPE * (self.hc.team_chemistry - 70.0) / 10.0 + self.chem_pts
-        c = self.position_coaches.get({"CB": "DB", "S": "DB"}.get(position, position))
+        c = self.position_coaches.get({"CB": "DB", "S": "DB", "FB": "RB"}.get(position, position))
         return chem + (POSITION_COACH_TEACHING * (c.teaching - 70.0) / 10.0 + 0.10 * (c.team_chemistry - 70.0) / 10.0 if c else 0.0)
 
     def fresh(self) -> "TeamSheet":
@@ -126,7 +127,7 @@ class TeamSheet:
                 q.boost = max(-HIDDEN_BONUS_CAP, min(HIDDEN_BONUS_CAP, boost + p.morale_pts)) - knowledge.wear_penalty(p.wear) - p.body_pen      # usure et corps : physiques, hors plafond
                 q.energy = 100.0 - knowledge.endurance_loss(p.wear)                                                                              # usé : moins d'endurance dès le coup d'envoi
                 players[pos].append(q)
-        return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches, self.st_ready, self.chem_pts, self.lead, dict(self.sit_ready), self.sit_focus)
+        return TeamSheet(self.name, players, self.hc, self.oc, self.dc, self.position_coaches, self.st_ready, self.chem_pts, self.lead, dict(self.sit_ready), self.sit_focus, list(self.fb_order))
 
     def rating(self) -> float:
         """Note moyenne des titulaires (indicateur pour les tests d'équilibrage)."""
@@ -278,7 +279,7 @@ def _philosophy_weights(path, weights_path):
     out = {}
     for r in philo.itertuples(index=False):
         team = {}
-        for pos in ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S"):
+        for pos in ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S"):          # le fullback n'a pas de profil d'Ã©quipe : ses poids sont ceux du poste
             mine, balanced = row(pos, getattr(r, pos)), row(pos, "Balanced")
             if mine is not None and balanced is not None and getattr(r, pos) != "Balanced":
                 team[pos] = (mine, balanced)
@@ -391,7 +392,7 @@ def _build_team(name, groups, depth, coaches, mastery, traits, wear, body, moral
         players[pos] = [_player(r, mastery, traits, wear, body, morale) for r in rows]
     coaches = coaches or {}
     extra = {k: v for k, v in coaches.items() if k not in ("HC", "OC", "DC")}
-    return TeamSheet(name, players, coaches.get("HC", Coach()), coaches.get("OC", Coach()), coaches.get("DC", Coach()), extra)
+    return TeamSheet(name, players, coaches.get("HC", Coach()), coaches.get("OC", Coach()), coaches.get("DC", Coach()), extra, fb_order=list(order.get("FB", {})))
 
 
 class _LazyTeams(dict):

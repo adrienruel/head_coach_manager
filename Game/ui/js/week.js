@@ -73,7 +73,7 @@ function campPlaysHtml(){
     <div class="row" style="gap:4px;flex-wrap:wrap">${x.items.map(campChip).join("")}</div></div>`).join("")+(hidden?`<p class="muted fs12">${hidden} plays outside your coordinator's playbook are hidden (untick the filter to see them).</p>`:"");
 }
 function campPlayersHtml(){
-  const c=CAMP, st=window._camp, order=["QB","RB","WR","TE","OL"];
+  const c=CAMP, st=window._camp, order=["QB","RB","FB","WR","TE","OL"];
   return `<div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-start">`+order.map(pos=>{
     const g=c.players.filter(p=>p.position===pos); if(!g.length)return "";
     const all=g.every(p=>st.players.has(p.player_id));

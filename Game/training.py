@@ -33,7 +33,7 @@ TRAINABLE = {"awareness": 1.0, "vision": 1.0, "zone_coverage": 1.0, "accuracy": 
              "block_shedding": 1.0, "man_coverage": 1.0, "kick_accuracy": 1.0,
              "strength": 0.5, "stamina": 0.5, "trucking": 0.5, "pass_block_strenght": 0.5, "run_block_strength": 0.5, "pass_rush_strength": 0.5,
              "kick_power": 0.3}
-POSITION_COACH = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE", "OL": "OL", "DL": "DL", "LB": "LB", "CB": "DB", "S": "DB", "K": "ST", "P": "ST"}
+POSITION_COACH = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE", "OL": "OL", "DL": "DL", "LB": "LB", "CB": "DB", "S": "DB", "K": "ST", "P": "ST"}
 
 
 ST_LEVELS = {"light": 0, "normal": 10, "intense": 20}

@@ -682,6 +682,11 @@ def main():
         PORT = int(sys.argv[sys.argv.index("--port") + 1])
     if "--resume" in sys.argv:
         print("Resume the ongoing game (--resume).")
+        try:
+            from Game import lifecycle
+            lifecycle.ensure_fullbacks()                           # partie commencée avant le poste de fullback : ses données passent au nouveau modèle
+        except Exception:  # noqa: BLE001 - une migration ratée ne doit pas empêcher d'ouvrir le jeu
+            traceback.print_exc()
     else:
         try:
             name = engine.fresh_start()

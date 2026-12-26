@@ -1,5 +1,5 @@
 const PHASES=[["coach_hiring","Coach(es)"],["resign","Re-signings"],["free_agency","Free agency"],["draft","Draft"],["camps","Camps"],["preseason","Preseason"],["season","Season"],["season_done","Results"]];
-const POS=["QB","RB","WR","TE","OL","DL","LB","CB","S","K","P"];
+const POS=["QB","RB","FB","WR","TE","OL","DL","LB","CB","S","K","P"];
 let S=null, tab=null, lastPhase=null, cache={}, sortKey={}, jobTimer=null;
 
 const $=s=>document.querySelector(s);

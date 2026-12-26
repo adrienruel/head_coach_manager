@@ -10,6 +10,7 @@ Ces joueurs se battent ensuite pour une place dans les 53 / l'équipe d'entraîn
 import random
 
 import pandas as pd
+from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 
 from Game import economy
 from Game.core import OFFSEASON_ROSTER_LIMIT, _commit, teams_info, write_save
@@ -56,7 +57,7 @@ def _ai_round(save, rng):
     if free.empty:
         return []
     names = teams_info()["Team"].tolist()
-    mins = pd.read_csv("Rosters/roster_minimum.csv", sep=";").set_index("position")
+    mins = _roster_minimum().set_index("position")
     ev = pd.read_csv("Teams/team_players_evaluation.csv")
     ev = ev[ev["player_id"].isin(set(free["player_id"]))]
     by_team = {t: g for t, g in ev.groupby("Team")}
@@ -80,7 +81,11 @@ def _ai_round(save, rng):
         have = cand["Position"].map(lambda p: by_pos.get((ti, p), 0))
         need = cand["Position"].map(lambda p: mins["minimum"].get(p, 0))
         cand["_score"] = cand["Final Grade"] + NEED_BONUS * (have < need)
-        cand = cand[have < cand["Position"].map(lambda p: mins["maximum"].get(p, 99))]
+        from Game import fullback
+        fb_min, fb_max, _ = fullback.limits(team)                              # le fullback dépend de la philosophie offensive de l'équipe
+        need = need.where(cand["Position"] != "FB", fb_min)
+        cand["_score"] = cand["Final Grade"] + NEED_BONUS * (have < need)
+        cand = cand[have < cand["Position"].map(lambda p: fb_max if p == "FB" else mins["maximum"].get(p, 99))]
         for _, r in cand.sort_values("_score", ascending=False).head(BATCH).iterrows():
             if sizes.get(ti, 0) >= OFFSEASON_ROSTER_LIMIT:
                 break
