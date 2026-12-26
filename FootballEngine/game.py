@@ -1209,6 +1209,7 @@ class Game(gameclock.RealClock):
         else:
             if ev.offense_call.get("motion"):
                 pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
+            pd_ += R.Tuning.MATCH_RUN_DEF
             res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                                 ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard)
         ball_y = self.ball_y

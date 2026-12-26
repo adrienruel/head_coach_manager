@@ -77,7 +77,8 @@ class Tuning:
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.093, 0.0394, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
-    MATCH_YAC = {"short": 1.6, "intermediate": 1.4, "deep": 0.75, "screen": 0.70}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_YAC = {"short": 2.0, "intermediate": 1.4, "deep": 0.6, "screen": 0.70}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_RUN_DEF = 4.0          # points de défense en match pour l'abstrait : fronts, côté fort suivi par les linebackers... que le 2D joue et pas lui (+0,45 yard par course sans cela)
     BEATER_SCALE = 0.85          # les beaters offensifs valent plus en abstrait qu'en 2D (la référence) à points égaux : +2,3 contre +1,7 yard par passe lue (0,65 donnait trop peu : +1,3)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
