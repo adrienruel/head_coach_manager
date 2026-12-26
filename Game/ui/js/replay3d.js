@@ -523,7 +523,9 @@ function deadBall(c,dt){
   return dead.ready=ready&&!!q}
 /* mi-temps : la fanfare de l'équipe à domicile, au centre du terrain */
 let bandT=0;function showBand(dt){const k={...(api.kits[api.home]||{fill:"#888",trim:"#fff",text:"#fff"}),name:api.home},key=[k.name,k.fill,k.trim].join("|");if(!band||bandKey!==key){if(band)band.dispose();band=S.band(scene,k);bandKey=key;bandT=0}bandT+=dt;band.show(bandT,true)}
-let flyT=0;function camDead(c,dt){const z0=-c.p.yard,bx=dead.bx||0;let p,l,fov=42;
+const SET=typeof RSCENE==="undefined"?[]:RSCENE.KINDS;let scn=null;                 // petites scènes entre deux actions (replay_scenes.js)
+let flyT=0;function camDead(c,dt,set){const z0=-c.p.yard,bx=dead.bx||0;let p,l,fov=42;
+  if(set)({p,l,fov}=set);else
   if(c.show){const a=Math.sin(bandT*.11)*.85,h=10.5+Math.sin(bandT*.17)*4,d=25;p=V(Math.sin(a)*d,h,-50+Math.cos(a)*d);l=V(0,.6,-50);fov=40}else
   if(c.shot==="fly"){const a=flyT*.085-.5;flyT+=dt;p=V(Math.sin(a)*46,27-5*Math.sin(flyT*.09),-50+Math.cos(a)*66);l=V(0,6,-50-Math.cos(a)*16);fov=46}                      // survol du stade : avant-match, fins de quart
   else if(c.shot==="coach"){const k=coaches.find(k=>k.team===(c.coach||api.home))||coaches[0],o=k.root.position;p=V(o.x-k.side*4.0,1.8,o.z+1.7);l=V(o.x,1.72,o.z);fov=36}
@@ -532,7 +534,7 @@ let flyT=0;function camDead(c,dt){const z0=-c.p.yard,bx=dead.bx||0;let p,l,fov=4
   else if(api.cam==="ground"){p=V(bx+2.6,1.55,z0+10.3);l=V(bx-.3,1.15,z0-4);fov=50}
   else{p=V(bx*.4,6.9,z0+16.6);l=V(bx*.55,.9,z0-5.5)}
   if(W/H<1.05)fov*=1.25;const o=p.sub(l).multiplyScalar(api.zoom),s=new T.Spherical().setFromVector3(o);s.theta+=api.yaw;s.phi=clamp(s.phi+api.pitch,.12,1.53);o.setFromSpherical(s).add(l);o.y=Math.max(.35,o.y);if(o.y<16){o.x=clamp(o.x,-37,37);o.z=clamp(o.z,-121,21)}
-  if(!look||dead.shot!==c.shot&&["coach","show","fly"].some(k=>k===c.shot||k===dead.shot)||c.shot==="coach"&&dead.who!==c.coach){look=true;cp=cp||V();ct=ct||V();cp.copy(o);ct.copy(l)}else{const k=1-Math.exp(-dt*2.6);cp.lerp(o,k);ct.lerp(l,k)}dead.shot=c.shot;dead.who=c.coach;
+  if(!look||dead.shot!==c.shot&&["coach","show","fly",...SET].some(k=>k===c.shot||k===dead.shot)||SET.includes(c.shot)&&dead.sk!==c.sceneKey||c.shot==="coach"&&dead.who!==c.coach){look=true;cp=cp||V();ct=ct||V();cp.copy(o);ct.copy(l)}else{const k=1-Math.exp(-dt*2.6);cp.lerp(o,k);ct.lerp(l,k)}dead.shot=c.shot;dead.who=c.coach;dead.sk=c.sceneKey;
   camera.position.copy(cp);camera.fov=fov;camera.aspect=W/H;camera.updateProjectionMatrix();camera.lookAt(ct)}
 
 /* ---------- caméra ---------- */
@@ -603,6 +605,7 @@ const humor=(p,now)=>typeof RCROWD==="undefined"?null:RCROWD.mood(p,api.home,joy
 function ola(p,now){if(now<waveOn)return true;const s=p&&(p.score||p.before);if(!s||!api.home||joy&&now<joy.until||now<waveAt||(p.q!==2&&p.q!==3))return false;const a=p.offense===api.home?p.defense:p.offense;if((s[api.home]||0)-(s[a]||0)<4){waveAt=now+20;return false}waveAt=now+240;waveOn=now+RCROWD.WAVE*1.5;return true}
 api.crowd=()=>St&&St.crowd&&St.crowd()?St.crowd().state():null;
 api.draw=(box,p,kitO,kitD,t,dt,bump)=>{api.mount(box);const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false)}
+  if(scn&&scn.on){scn.stop();coaches.forEach(k=>k.root.visible=true)}
   if(cur!==p)load(p,kitO,kitD);note.style.display=Q?"none":"block";if(!Q&&note.textContent!==p.text)note.textContent=p.text;
   if(Q){const e=Q.end,put=(m,k)=>{if(m&&bump(m.t))RSND.play(k)};const tense=(humor(p,performance.now()/1000)||{}).noise||0;RSND.live(Q.still?.05:(t<0?api.loud||.09:t>e&&Q.cheer?.22:.13)+.06*tense);
     if(!Q.still){if(!Q.ret&&Q.scene!=="penalty"&&bump(0))RSND.play("snap");put(Q.kick,"kick");put(Q.blk,"hit");put(Q.got,"catch");put(Q.flag,"flag");if(Q.final>=0)put(Q.contact||{t:e},"hit");if(Q.fum){put(Q.fum,"hit");put({t:Q.fum.rec},"catch");if(Q.contact)put({t:e},"hit")}if(!Q.flag&&bump(e+.22))RSND.play("whistle");
@@ -616,11 +619,12 @@ api.draw=(box,p,kitO,kitD,t,dt,bump)=>{api.mount(box);const w=box.clientWidth,h=
 /* les poteaux les plus proches de l'objectif sont cachés : ils barreraient l'écran sur les retours et près de l'en-but */
 /* une image entre deux actions ; retourne true quand les 22 joueurs sont en place */
 api.dead=(box,c,dt)=>{api.mount(box);const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return false;if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false)}
-  RSND.live(c.quiet?.05:c.loud||.10);if(c.show)RSND.band(bandT);if(tagKey)nameTag(box,null,0);const first=!look,shot0=dead&&dead.shot,ok=deadBall(c,dt);if(first||shot0!==c.shot&&(c.shot==="coach"||shot0==="coach"||c.shot==="show"||shot0==="show")&&shot0!==undefined)fade(box);RHUD.draw(box,c.p,api.home,api.away,api.kits,0,1e9);sideline(null,0,dt,first);{const now=performance.now()/1000;St.tick(now,0,{...humor(c.p,now),wave:ola(c.p,now)})}camDead(c,dt);posts[0].visible=camera.position.z<7;posts[1].visible=camera.position.z>-107;
-  if(c.shot==="coach"){for(const o of[...crew,...gang])o.root.visible=false;for(const o of[ch.box,ch.rear,ch.front,ch.line])o.visible=false}
-  for(const a of dead.ag)a.r.root.visible=a.r.root.position.distanceTo(camera.position)>1.6;
-  const f=c.shot==="coach"||c.show?ct:V(dead.bx||0,0,-c.p.yard);sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);if(!api.blind){R.render(scene,camera);meter()}return ok};
-api.reset=()=>{joy=null;api.shot=null;if(dead){dead.ag.forEach(a=>scene.remove(a.r.root));dead=null}if(band)band.show(0,false);rigs.forEach(r=>scene.remove(r.root));rigs=[];cur=Q=null;look=seen=false};
+  RSND.live(c.quiet?.05:c.loud||.10);if(c.show)RSND.band(bandT);if(tagKey)nameTag(box,null,0);const first=!look,shot0=dead&&dead.shot,ok=deadBall(c,dt);if(first||c.sceneKey&&dead&&dead.sk!==undefined&&dead.sk!==c.sceneKey||shot0!==c.shot&&(["coach","show",...SET].some(k=>k===c.shot||k===shot0))&&shot0!==undefined)fade(box);RHUD.draw(box,c.p,api.home,api.away,api.kits,0,1e9);sideline(null,0,dt,first);{const now=performance.now()/1000;St.tick(now,0,{...humor(c.p,now),wave:ola(c.p,now)})}
+  const act=SET.includes(c.shot);if(act&&!scn)scn=RSCENE.make(T,S,scene,{rig,limbs,mix,sm,V,coaches:()=>coaches,kit:t=>api.kits[t]||{fill:"#888",trim:"#fff",text:"#fff"}});const set=scn?scn.step({...c,key:c.sceneKey},dt):null;camDead(c,dt,set);posts[0].visible=camera.position.z<7;posts[1].visible=camera.position.z>-107;
+  if(c.shot==="coach"||act){for(const o of[...crew,...gang])o.root.visible=false;for(const o of[ch.box,ch.rear,ch.front,ch.line])o.visible=false}
+  for(const a of dead.ag)a.r.root.visible=!act&&a.r.root.position.distanceTo(camera.position)>1.6;if(act){ball.visible=losL.visible=fdL.visible=false}coaches.forEach(k=>k.root.visible=!act||c.shot==="react"&&k.team===c.coach||c.shot==="shake"||c.shot==="title"&&k.team===c.coach);
+  const f=c.shot==="coach"||act||c.show?ct:V(dead.bx||0,0,-c.p.yard);sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);if(!api.blind){R.render(scene,camera);meter()}return ok};
+api.reset=()=>{if(scn)scn.stop();joy=null;api.shot=null;if(dead){dead.ag.forEach(a=>scene.remove(a.r.root));dead=null}if(band)band.show(0,false);rigs.forEach(r=>scene.remove(r.root));rigs=[];cur=Q=null;look=seen=false};
 api.endOf=p=>{const n=p.trace?p.trace.frames.length*p.trace.dt:0;return cur===p&&Q?Q.end:n};
 api.phase=()=>dead&&dead.sp?dead.sp.k:"";                                        // où en est le ballon entre deux actions (tests)
 api.world=()=>({scene,camera,R,stage:St});                                         // contrôles automatiques

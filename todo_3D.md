@@ -230,4 +230,15 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Porteur : épaule et bras tendu pour un power, crochet, tour sur lui-même et saut pour un shifty ; crochets montrés là où sa course casse près d'un défenseur.
 - Réglage : « Line battles and running styles ».
 
-À faire. Lot 3 : histoires des joueurs dans le match, banc, fin de match.
+### Présentation, lot 3 : petites scènes (26/12/2026)
+
+- `replay_scenes.js` : des figurines posées le temps d'un plan, entre deux actions. Faits : `Game/show.scenes`, tirés des histoires (`Game/stories.py`).
+- Avant le coup d'envoi : deux rivaux face à face (sinon les deux joueurs à suivre), le joueur qui revient de blessure.
+- Pendant le match : le banc et le coach après un gros moment (joie ou grimace, au plus une fois toutes les 5 actions) ; la personne qui compte pour un joueur, au premier rang avec sa pancarte (un match sur trois).
+- Fin : poignée de main des coachs, joueur du match avec ses coéquipiers ; au Super Bowl, trophée et confettis.
+- Réglage : « Stories and sideline ». Tests : `Tests/test_show_scenes.py`.
+
+### Pro Bowl (26/12/2026)
+
+- `Game/pro_bowl.py` : AFC contre NFC, entre les finales de conférence et le Super Bowl. Vous dirigez votre conférence (2D ou 3D), sauf si votre équipe joue le Super Bowl ; en mode GM vous regardez ; sinon il est simulé.
+- Exhibition : ni blessure, ni usure, ni statistique. Chacun garde le casque de son club (`kits.hats`). « Next » s'arrête cette semaine-là. Réglage : My Profile > Game version.

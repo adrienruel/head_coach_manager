@@ -147,6 +147,46 @@ def _stakes(save, gid, home, away, week, kind, rec, info, playoff):
     return ""
 
 
+FAMILY_EVERY = 3                                               # la famille d'un joueur est en tribune un match sur trois
+
+
+def scenes(save, live, teams, players):
+    """
+    Les histoires (Game/stories.py) montrées pendant ce match : deux rivaux face à face avant le coup d'envoi (sinon les deux joueurs à suivre), un joueur qui revient de blessure,
+    et la personne qui compte pour l'un d'eux au premier rang.
+    """
+    import zlib
+
+    from Game import stories
+    home, away = live.game.home, live.game.away
+    here = {str(p.id): (t.name, p) for t in (home, away) for grp in t.players.values() for p in grp}
+    S = {p: d for p, d in stories.load().items() if p in here and not d.get("end")} if stories.enabled(save) else {}
+    who = lambda pid: {"id": here[pid][1].id, "name": memories.nice(here[pid][1].name), "pos": here[pid][1].position, "team": here[pid][0]}      # noqa: E731
+    out, year, week = {}, int(save["year"]), int(save.get("week") or 0)
+    for pid, d in S.items():
+        o = str(d.get("other_id") or "")
+        if d.get("kind") == "rival" and o in here and here[o][0] != here[pid][0]:
+            a, h = (pid, o) if here[pid][0] == away.name else (o, pid)
+            out["duo"] = {"cast": [who(a), who(h)], "title": "The rivalry", "text": f"{who(a)['name']} and {who(h)['name']}, on the same field again."}
+            break
+    if "duo" not in out:
+        a, h = (next(iter(teams[t.name]["watch"]), None) for t in (away, home))
+        if a is not None and h is not None:
+            out["duo"] = {"cast": [who(str(a)), who(str(h))], "title": "Players to watch", "text": ""}
+    if live.preseason:
+        return out
+    mine = sorted(S, key=lambda p: here[p][0] != live.user)
+    for pid in mine:
+        c = next((c for c in reversed(S[pid]["chapters"]) if c["stage"] == "back"), None)
+        if c and int(c["year"]) == year and 0 <= week - int(c["week"]) <= 1:
+            out["back"] = {**who(pid), "text": c["fact"]}
+            break
+    loved = [p for p in mine if S[p].get("witness") and zlib.crc32(f"{year}|{live.game_id}|{p}".encode()) % FAMILY_EVERY == 0]
+    if loved:
+        out["family"] = {**who(loved[0]), "who": stories._short(S[loved[0]]["witness"])}
+    return out
+
+
 def build(save, live):
     """Tout ce que l'habillage montrera pendant ce match (`live` : LiveMatch)."""
     from Coaches import coach_legends
@@ -216,7 +256,7 @@ def build(save, live):
     wall = (memories.safe(franchise_hof.names_of, home) or [])[:4] if fame else []
     if wall and not honor and week and week < franchise_hof.CEREMONY_WEEK:                                              # son nom est dévoilé le jour de la cérémonie
         wall = memories.safe(franchise_hof.names_of, home, year - 1) or []
-    return {"rival": rival, "honor": honor, "wall": wall[:4], "title": title or "", "prime": slot.get("label", ""), "when": f"{slot['day']}, {slot['date']}, {slot['time']}" if slot else "", "mood": mood, "year": year, "stat_year": stat_year, "stakes": "" if pre else _stakes(save, gid, home, away, week, kind, rec, info, live.playoff),
+    return {"scenes": memories.safe(scenes, save, live, teams, players) or {}, "rival": rival, "honor": honor, "wall": wall[:4], "title": title or "", "prime": slot.get("label", ""), "when": f"{slot['day']}, {slot['date']}, {slot['time']}" if slot else "", "mood": mood, "year": year, "stat_year": stat_year, "stakes": "" if pre else _stakes(save, gid, home, away, week, kind, rec, info, live.playoff),
             "last": "" if pre else _last_meeting(year, home, away), "shared": memories.view(both[0]) if both else None, "teams": teams, "players": players}
 
 
