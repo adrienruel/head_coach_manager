@@ -10,7 +10,7 @@ import dataclasses
 import threading
 from typing import Optional
 
-from FootballEngine import adapter, callsheet, concepts, gameclock, punt_calls, recap, render_text, roster, season_tendencies, substitutions, team_settings, view2d
+from FootballEngine import adapter, ai, callsheet, concepts, gameclock, kickoff_calls, punt_calls, recap, render_text, roster, season_tendencies, substitutions, team_settings, view2d
 from FootballEngine.ai import DefCall, OffCall, validate_def_call, validate_off_call
 from FootballEngine.game import Game
 from FootballEngine.events import caught, fumble_roles
@@ -151,9 +151,25 @@ class LiveController:
         diff = game.score[kicking] - game.score[game.other(kicking)]
         if game.overtime or game.quarter < 3 or diff >= 0:
             return None
-        ans = self.live.ask("onside", {"diff": diff, "clock": game.clock, "quarter": game.quarter,
+        ans = self.live.ask("onside", {"diff": diff, "clock": game.clock, "quarter": game.quarter, "options": self._kicks(), "kick": kickoff_calls.advise(diff, game.quarter, game.clock),
                                        "expected": game._onside_wanted(kicking), "suggested": game._onside_wanted(kicking)})
+        self._kick = (ans or {}).get("kick")                              # « pas d'onside » se répond en choisissant la frappe : on ne la redemande pas
         return None if ans is None else bool(ans["choice"])
+
+    _kick = None
+
+    @staticmethod
+    def _kicks():
+        return [{"id": k, "label": kickoff_calls.LABELS[k], "text": kickoff_calls.TEXT[k]} for k in kickoff_calls.CALLS]
+
+    def kickoff_call(self, advice, game):
+        """Coup d'envoi : full power ou placement kick. Rien à choisir quand la feuille joue toute seule, ni quand la réponse est venue avec l'onside."""
+        kick, self._kick = self._kick, None
+        if kick or not (self.live.real or self.live.script):
+            return kick
+        me = self.live.user
+        ans = self.live.ask("kickoff", {"diff": game.score[me] - game.score[game.other(me)], "clock": game.clock, "quarter": game.quarter, "suggested": advice, "options": self._kicks()})
+        return None if ans is None else ans["choice"]
 
     def halftime(self, game, team, diff):
         """Discours de mi-temps : calme, motivant ou dur (vous choisissez)."""
@@ -180,11 +196,17 @@ class LiveController:
                                           "options": [{"id": k, "label": punt_calls.LABELS[k], "text": punt_calls.TEXT[side][k]} for k in (punt_calls.PUNT if side == "punt" else punt_calls.RETURN)]})
         return None if ans is None else ans["choice"]
 
+    def staff_timeouts(self):
+        """Les temps morts ne sont pas à vous (coordinateur, délégation) ou vous laissez le staff finir : le head coach les demande."""
+        return "timeout" in self.live.delegated or self.live.auto or self.live.skip_to is not None
+
     def timeout(self, s, game):
+        if self.staff_timeouts():
+            return ai.staff_timeout(game, self.live.user) or None      # None : la règle habituelle de l'IA
         if not ((s.quarter == 4 and s.clock <= 420) or (s.quarter == 2 and s.clock <= 130)):
             return False                                    # pas de question hors fin de mi-temps / de match
         ans = self.live.ask("timeout", {"clock": s.clock})
-        return False if ans is None else bool(ans["choice"])
+        return None if ans is None else bool(ans["choice"])
 
 
 class Abandoned(Exception):
@@ -350,7 +372,7 @@ class LiveMatch:
             if payload.get("action") in ("presnap_on", "presnap_off"):    # mode pré-snap (pris en compte à l'action suivante)
                 self.presnap = payload["action"] == "presnap_on"
                 return self.state()
-            if payload.get("action") in ("lineup", "depth", "package", "st"):          # composition en plein match : prise en compte au snap suivant
+            if payload.get("action") in ("lineup", "depth", "package", "st", "unit"):          # composition en plein match : prise en compte au snap suivant
                 self._lineup(payload)
                 return {**self.state(), "lineup": self.lineup()}
             if payload.get("action") == "auto_rest":                 # le staff IA finit le match
@@ -438,6 +460,8 @@ class LiveMatch:
     def lineup(self):
         team = self.game.teams[self.user]
         out = substitutions.view(team, self._open_sides(), (self.kits.get(self.user) or {}).get("num"))
+        if len(self._open_sides()) == 2:
+            out["unit"] = {"now": self.game.tiers[self.user], "choice": self.game.tier_choice.get(self.user, "auto")}
         if len(self._open_sides()) == 2 and not self.exhibition:                      # les équipes spéciales mélangent les deux côtés : au head coach et au GM seulement
             from FootballEngine import special_teams
             from Game import views
@@ -449,6 +473,18 @@ class LiveMatch:
         from Game import packages
         kind, team = payload["action"], self.game.teams[self.user]
         if kind == "lineup":
+            return
+        if kind == "unit":                                    # qui joue : titulaires, seconde ou troisième garde ; "auto" : le staff décide (présaison, match plié)
+            if len(self._open_sides()) != 2:
+                raise ValueError("Your head coach decides who plays.")
+            pick = payload.get("unit")
+            if pick not in ("auto", 0, 1, 2) or isinstance(pick, bool):
+                raise ValueError("Unknown unit.")
+            if pick == "auto":
+                self.game.tier_choice.pop(self.user, None)
+            else:
+                self.game.tier_choice[self.user] = pick
+            self.game.who_plays()
             return
         if kind == "st":                                      # équipes spéciales : gardé aussi pour les matchs suivants, pris en compte au prochain coup de pied
             if len(self._open_sides()) != 2 or self.exhibition:
@@ -471,10 +507,7 @@ class LiveMatch:
             if sorted(order) != sorted(p.id for p in lst):
                 raise ValueError("This list does not match your players at this position.")
             by = {p.id: p for p in lst}
-            team.players[pos] = [by[i] for i in order]
-            base = self.game._base_depth.get(team.name)                   # présaison : la rotation repart de cet ordre
-            if base:
-                base[pos] = list(team.players[pos])
+            self.game.set_order(team.name, pos, [by[i] for i in order])
             return
         team.packages = packages.change(getattr(team, "packages", None), side, payload.get("key"), payload.get("slot"), payload.get("player_id"))
         if not self.exhibition:
@@ -580,6 +613,12 @@ class LiveMatch:
             if payload.get("choice") not in ("calm", "motivate", "harsh"):
                 raise ValueError("Unknown speech.")
             return {"choice": payload["choice"]}
+        if kind == "kickoff":
+            if payload.get("choice") not in kickoff_calls.CALLS:
+                raise ValueError("Invalid selection.")
+            return {"choice": payload["choice"]}
+        if kind == "onside" and payload.get("choice") in kickoff_calls.CALLS:
+            return {"choice": False, "kick": payload["choice"]}
         if kind in ("timeout", "onside"):
             return {"choice": bool(payload.get("choice"))}
         raise ValueError("Unknown decision.")

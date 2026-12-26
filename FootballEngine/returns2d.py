@@ -459,10 +459,10 @@ def _shown_end(w, c, res, land_x: float, land_y: float, how: str, spot: float) -
 
 
 # ----------------------------------------------------------------------------- appels depuis la partie
-def kickoff_return(ret_team, cov_team, kicker, rng, ctx: float = 0.0, record: bool = True) -> ReturnResult:
-    """Kickoff retourné (le touchback est décidé avant, comme dans le moteur abstrait)."""
+def kickoff_return(ret_team, cov_team, kicker, rng, ctx: float = 0.0, record: bool = True, deeper: float = 0.0) -> ReturnResult:
+    """Kickoff retourné (le touchback est décidé avant, comme dans le moteur abstrait). `deeper` : écart du point de réception selon la frappe choisie (kickoff_calls.LAND)."""
     power = kicker.mix(kick_power=.7, kick_accuracy=.3) if kicker else 70.0
-    land_x = max(-3.0, min(14.0, rng.gauss(ST.KO_LAND[0] - 0.08 * (power - 80), ST.KO_LAND[1])))
+    land_x = max(-3.0, min(14.0, rng.gauss(ST.KO_LAND[0] + deeper - 0.08 * (power - 80), ST.KO_LAND[1])))
     land_y = G.MID + max(-14.0, min(14.0, rng.gauss(0.0, 6.0)))
     hang = ST.KO_HANG + 0.01 * (power - 80)
     return return_2d(ret_team, cov_team, "kickoff", 65.0, land_x, land_y, hang, rng, ctx, record, kicker)

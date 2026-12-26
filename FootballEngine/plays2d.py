@@ -145,6 +145,7 @@ class T2:
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur le moteur de ligue : ~0,73 par équipe et par match
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
     SCRAMBLE_BASE, SCRAMBLE_SPEED = 0.12, 0.012     # le QB sort de la poche et court quand un couloir s'ouvre (NFL : ~5 % des dropbacks)
+    SCRAMBLE_CLEAR = 3.2                     # pas de défenseur libre à moins de cette distance pour sortir de la poche en courant
     SCRAMBLE_WIN = 0.0                       # sans pression : il ne court que si sa meilleure fenêtre est négative
     SACK_FUMBLE = 0.065                      # ballon perdu sur un sack (NFL : ~6 %)
     THROWAWAY = 0.12
@@ -266,7 +267,7 @@ def _escape_lane(w: "World", qb: Body) -> Optional[int]:
                 continue
             ahead = (d.x - qb.x) * ux + (d.y - qb.y) * uy
             off = abs(-(d.x - qb.x) * uy + (d.y - qb.y) * ux)
-            if 0.0 < ahead < 6.0 and off < (0.9 if d.pair is not None else 2.0):
+            if 0.0 < ahead < 6.0 and off < (0.9 if d.pair is not None else 2.0) or d.pair is None and qb.dist(d) < T2.SCRAMBLE_CLEAR:      # un homme libre à portée : il serait plaqué avant d'avoir démarré
                 closed = True
                 break
         if not closed:
@@ -730,7 +731,7 @@ def _carry(w: World, c: Body, ctx: float, flags: List[str], max_t: float, slide_
             return None, "touchdown"
         if c.y <= 0.0 or c.y >= G.FIELD_W:
             return None, "out_of_bounds"
-        if slide_after is not None and c.x - start_x >= slide_after and any(d.pair is None and c.dist(d) < 2.2 for d in w.dfn):
+        if slide_after is not None and c.x - start_x >= slide_after and c.x >= w.los + 1.0 and any(d.pair is None and c.dist(d) < 2.2 for d in w.dfn):
             return None, "slide"
         edge = min(c.y, G.FIELD_W - c.y)
         if edge < T2.SIDELINE and c.x < 95.0 and any(d.pair is None and d.stun <= 0 and c.dist(d) < 3.0 for d in w.dfn):
@@ -1912,7 +1913,12 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         qb.state = "carrier"
         tackler, how = _carry(w, qb, 0.0, flags, w.t + 8.0, slide_after=4.0)
         yards = int(round(min(qb.x, 100.0) - los)) if how != "touchdown" else int(100 - los)
-        res = R.PassResult("scramble", max(0, yards), qbp, flags=flags + (["out_of_bounds"] if how == "out_of_bounds" else []), reads=reads,
+        if yards < 0:                                                 # rattrapé derrière la ligne : c'est un sack, comme en NFL (sorti en touche : au défenseur le plus proche)
+            by = tackler or min(w.dfn, key=lambda d: d.dist(qb))
+            w.mark("sack", player=by.p.id)
+            res = R.PassResult("sack", yards, qbp, defender=by.p, flags=flags, matchups=matchups, reads=reads)
+            return _finish(res, w, qb, qb.y)
+        res = R.PassResult("scramble", yards, qbp, flags=flags + (["out_of_bounds"] if how == "out_of_bounds" else []), reads=reads,
                            matchups=matchups)
         res.tackler = tackler.p if tackler is not None else None
         return _finish(res, w, qb)

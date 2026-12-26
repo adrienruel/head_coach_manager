@@ -15,6 +15,7 @@ from FootballEngine import fouls2d as FOUL
 from FootballEngine import substitutions as SUBS
 from FootballEngine import gameplan as GP
 from FootballEngine import gameclock
+from FootballEngine import kickoff_calls as KO
 from FootballEngine import knowledge as KN
 from FootballEngine import motions as MO
 from FootballEngine import looks as LK
@@ -118,6 +119,9 @@ class Game(gameclock.RealClock):
         self.playoff = playoff
         self.preseason = int(preseason or 0)
         self._base_depth: Dict[str, Dict[str, List]] = {}
+        self.tiers = {home.name: 0, away.name: 0}          # garde sur le terrain : 0 titulaires, 1 deuxième, 2 troisième (présaison, match plié, ou choix du coach)
+        self.tier_choice: Dict[str, int] = {}               # garde imposée par le joueur ({équipe: 0 à 2}) ; absente : le staff décide
+        self._tier_notes: List[str] = []                    # changements de garde à raconter sur la prochaine action
         self.score = {home.name: 0, away.name: 0}
         self.quarter, self.clock = 1, 900
         self.offense = self.rng.choice([home.name, away.name])           # équipe qui reçoit le coup d'envoi
@@ -222,6 +226,9 @@ class Game(gameclock.RealClock):
     def _emit(self, ev: PlayEvent, before: Situation):
         ev.score_after = dict(self.score)
         ev.next_situation = self.situation()
+        if self._tier_notes and ev.type in ("run", "pass", "sack"):
+            ev.flags = list(ev.flags) + self._tier_notes
+            self._tier_notes = []
         if self.real:
             self._stamp(ev)
         elif ev.situation.quarter == self.quarter:             # fin de quart, avertissement des deux minutes : l'action n'a pris que le temps qui restait (temps de possession)
@@ -297,20 +304,22 @@ class Game(gameclock.RealClock):
         if not from_safety and self._onside_choice(kicking):
             return self._onside(kicking, kicker)
         power = kicker.mix(kick_power=.7, kick_accuracy=.3) if kicker else 70.0
-        touchback = rng.random() < R.clip(TOUCHBACK_BASE + 0.004 * (power - 80) + self._st_bonus(kicking, 0.004), 0.05, 0.55)
+        base = R.clip(TOUCHBACK_BASE + 0.004 * (power - 80) + self._st_bonus(kicking, 0.004), 0.05, 0.55)
+        kick = self._kickoff_call(kicking, base)
+        touchback = rng.random() < KO.touchback_chance(kick, base)
         receiving = self.other(kicking)
         ret = dropped = None
         abs_td = False
         if touchback:
             start = TOUCHBACK_SPOT
         elif self.engine == "2d" and RT.ENABLED:        # retour joué dans l'espace (FootballEngine/returns2d.py)
-            ret = RT.kickoff_return(self.teams[receiving], self.teams[kicking], kicker, rng, self._st_edge(receiving, kicking), self.keep_traces)
+            ret = RT.kickoff_return(self.teams[receiving], self.teams[kicking], kicker, rng, self._st_edge(receiving, kicking), self.keep_traces, KO.LAND[kick])
             start = TOUCHBACK_SPOT if ret.end_x < 1.0 else int(round(R.clip(ret.end_x, 1, 99)))
         else:
-            start = int(R.clip(rng.gauss(29 + 0.6 * self._st_edge(receiving, kicking), 6), 12, 55))
+            start = int(R.clip(rng.gauss(29 + KO.ABSTRACT_START[kick] + 0.6 * self._st_edge(receiving, kicking), 6), 12, 55))
             abs_td = rng.random() < max(0.0, KR_TD_RATE + 0.001 * self._st_edge(receiving, kicking))
             dropped = self._credit_return("kickoff", receiving, kicking, rng.randint(85, 99) if abs_td else max(0, start - KICKOFF_CATCH), abs_td)
-        ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start)
+        ev = self._new_event("kickoff", 0, result="touchback" if touchback else "return", yards=start, flags=[f"kick_{kick}"])
         ev.players = {"kicker": self._who(kicker)}
         if self.real and not touchback:
             ev.seconds = min(self.clock, gameclock.KICK_RETURN)
@@ -329,6 +338,12 @@ class Game(gameclock.RealClock):
         self._emit(ev, ev.situation)
         self._st_snap((kicking, "KO"), (receiving, "KR"))
         self._after_return_td()
+
+    def _kickoff_call(self, kicking: str, base: float) -> str:
+        """Full power ou placement kick (FootballEngine/kickoff_calls.py) : votre choix, sinon celui du coach IA."""
+        fn = getattr(self.controllers.get(kicking), "kickoff_call", None)
+        picked = fn(KO.advise(self.score[kicking] - self.score[self.other(kicking)], self.quarter, self.clock), self) if fn else None
+        return picked if picked in KO.CALLS else KO.ai_call(base, self.rng)
 
     # --- onside kick
     def _onside_wanted(self, kicking: str) -> bool:
@@ -812,9 +827,9 @@ class Game(gameclock.RealClock):
                 continue
             s = self.state()
             diff = self.score[team] - self.score[self.other(team)]
-            if self.real and self._human(team):                     # horloge réelle : vous arrêtez l'horloge quand vous voulez (bouton)
-                continue
             ctrl = self.controllers.get(team)
+            if self.real and self._human(team) and not getattr(ctrl, "staff_timeouts", lambda: False)():      # horloge réelle : vous arrêtez l'horloge quand vous voulez (bouton), sauf si c'est le head coach qui les demande
+                continue
             wants = ctrl.timeout(s, game=self) if ctrl and hasattr(ctrl, "timeout") else None
             if wants is None:
                 wants = ai_mod.timeout_choice(self.quarter, self.clock, diff, on_offense, self.yard if on_offense else 100 - self.yard,
@@ -1899,19 +1914,45 @@ class Game(gameclock.RealClock):
             self._emit(t, t.situation)
 
     # ------------------------------------------------------------------ boucle
-    def _preseason_rotation(self) -> None:
-        """Match de présaison : titulaires pendant PRESEASON_STARTER_QUARTERS quarts, puis la seconde garde, puis la troisième (les blessés restent écartés)."""
+    def _staff_tier(self, team: str) -> int:
+        """Garde que le staff veut sur le terrain : le programme de la présaison, sinon la règle des matchs pliés (ai.garbage_tier)."""
+        blowout = ai_mod.garbage_tier(self.quarter, self.clock, self.score[team] - self.score[self.other(team)], self.tiers[team])
         if not self.preseason or self.quarter > 4:
-            return
+            return blowout
         starter_q = PRESEASON_STARTER_QUARTERS.get(self.preseason, 1)
         second = -(-(4 - starter_q) // 2)
-        tier = 0 if self.quarter <= starter_q else 1 if self.quarter <= starter_q + second else 2
-        for team in self.teams.values():
-            base = self._base_depth.setdefault(team.name, {pos: list(lst) for pos, lst in team.players.items()})
-            for pos, lst in base.items():
-                n = PRESEASON_STARTERS.get(pos, 1)
-                k = min(tier * n, max(0, len(lst) - n))
-                team.players[pos] = lst[k:] + lst[:k]
+        return max(blowout, 0 if self.quarter <= starter_q else 1 if self.quarter <= starter_q + second else 2)
+
+    def who_plays(self) -> None:
+        """Titulaires, seconde garde ou troisième garde, équipe par équipe (les blessés restent écartés). Regardé avant chaque action."""
+        for name in self.teams:
+            self.set_tier(name, self.tier_choice[name] if name in self.tier_choice else self._staff_tier(name))
+
+    def set_tier(self, name: str, tier: int) -> None:
+        if tier == self.tiers[name]:
+            return
+        team = self.teams[name]
+        base = self._base_depth.pop(name, None) or {pos: list(lst) for pos, lst in team.players.items()}
+        self.tiers[name] = tier
+        for pos, lst in base.items():
+            k = self._tier_shift(pos, len(lst), tier)
+            team.players[pos] = lst[k:] + lst[:k]
+        if tier:
+            self._base_depth[name] = base
+        self._tier_notes = [n for n in self._tier_notes if not n.endswith("_" + name)] + [f"unit{tier}_{name}"]
+
+    @staticmethod
+    def _tier_shift(pos: str, size: int, tier: int) -> int:
+        n = PRESEASON_STARTERS.get(pos, 1)
+        return min(tier * n, max(0, size - n))
+
+    def set_order(self, name: str, pos: str, players: List[Player]) -> None:
+        """Nouvel ordre d'un poste en plein match (`players` : tel qu'on le voit maintenant) ; l'ordre des titulaires suit, même quand une autre garde est sur le terrain."""
+        self.teams[name].players[pos] = list(players)
+        base = self._base_depth.get(name)
+        if base:
+            k = self._tier_shift(pos, len(players), self.tiers[name])
+            base[pos] = players[len(players) - k:] + players[:len(players) - k]
 
     def _end_period(self) -> bool:
         """Fin d'un quart (temps écoulé). Retourne True si le match est terminé."""
@@ -1920,14 +1961,12 @@ class Game(gameclock.RealClock):
             if self.quarter == 3:
                 self._replan_ai()                                          # le score a pu changer : les staffs IA reprennent leur plan pour le 4e quart
             self.quarter, self.clock = self.quarter + 1, 900
-            self._preseason_rotation()
             return False
         if self.quarter == 2:                                              # mi-temps : l'autre équipe reçoit
             self._halftime_adjustments()
             self._halftime_replan()
             self._halftime_speech()
             self.quarter, self.clock = 3, 900
-            self._preseason_rotation()
             self.timeouts = {t: 3 for t in self.timeouts}
             self._kicking_team, self._kickoff_pending = self.first_receiver, True
             return False
@@ -1943,7 +1982,6 @@ class Game(gameclock.RealClock):
     def play(self) -> GameResult:
         guard = 0
         self._kicking_team, self._kickoff_pending = self.other(self.first_receiver), True
-        self._preseason_rotation()
         while guard < 4000:
             guard += 1
             if self._kickoff_pending:
@@ -1960,6 +1998,7 @@ class Game(gameclock.RealClock):
                     break
                 continue
             before_off = self.offense
+            self.who_plays()
             self._play()
             if self.overtime:
                 ended = self.offense != before_off or self._kickoff_pending

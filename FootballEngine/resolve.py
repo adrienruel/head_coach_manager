@@ -758,7 +758,10 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             return res
         if rng.random() < clip((Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75)) * concept.scramble_mult, 0.0, 0.4):
             flags.append("scramble")
-            return PassResult("scramble", max(0, int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))), qb, flags=flags, matchups=matchups)
+            run = int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))
+            if run < 0:                                       # rattrapé derrière la ligne : c'est un sack, comme en NFL
+                return PassResult("sack", run, qb, defender=sacker, flags=flags, matchups=matchups)
+            return PassResult("scramble", run, qb, flags=flags, matchups=matchups)
     # 2. lecture de la défense par le QB
     p_read = read_probability(aware, dc_quality, oc_quality, read_bonus)
     read_ok = rng.random() < p_read

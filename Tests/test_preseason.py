@@ -126,23 +126,24 @@ class PreseasonGames(unittest.TestCase):
         team = NS(name="A", players={k: list(v) for k, v in players.items()})
         g = Game.__new__(Game)
         g.teams, g._base_depth, g.preseason = {"A": team}, {}, 2          # match 2 : titulaires 2 quarts
+        g.tiers, g.tier_choice, g._tier_notes, g.clock, g.score, g.other = {"A": 0}, {}, [], 900, {"A": 0, "B": 0}, lambda t: "B"
         g.quarter = 1
-        g._preseason_rotation()
+        g.who_plays()
         self.assertEqual(team.players["QB"][0].id, "QB0")                 # Q1 : titulaires
         g.quarter = 2
-        g._preseason_rotation()
+        g.who_plays()
         self.assertEqual(team.players["QB"][0].id, "QB0")                 # Q2 : encore les titulaires
         g.quarter = 3
-        g._preseason_rotation()
+        g.who_plays()
         self.assertEqual(team.players["QB"][0].id, "QB1")                 # Q3 : seconde garde
         self.assertEqual([p.id for p in team.players["OL"][:4]], ["OL4", "OL5", "OL6", "OL7"])     # 9 OL : la rotation est limitée par la profondeur (un titulaire reste)
         g.quarter = 4
-        g._preseason_rotation()
+        g.who_plays()
         self.assertEqual(team.players["QB"][0].id, "QB2")                 # Q4 : troisième garde
         g.preseason = 0
         g.quarter = 1
-        g._preseason_rotation()                                           # saison régulière : jamais de rotation forcée
-        self.assertEqual(team.players["QB"][0].id, "QB2")
+        g.who_plays()                                                     # saison régulière : jamais de rotation forcée
+        self.assertEqual({k: [p.id for p in v] for k, v in team.players.items()}, {k: [p.id for p in v] for k, v in players.items()})
 
     def test_pairings_play_every_team_once_without_rematch(self):
         from unittest import mock

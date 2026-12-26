@@ -872,6 +872,43 @@ def two_point_choice(diff_after_td: int, quarter: int, clock: int, hc: Coach) ->
     return diff_after_td in (-2, -5, -10, 5) or (diff_after_td == -1 and hc.aggressiveness > 60) or (diff_after_td == 1 and quarter == 4 and clock < 360)
 
 
+RUNAWAY_YARDS, RUNAWAY_FIRSTS = 40, 3
+
+
+def staff_timeout(game, team: str) -> bool:
+    """
+    Head coach de l'équipe du joueur (coordinateur, délégation) : un temps mort pour casser une série adverse qui s'emballe. Une fois par mi-temps, avec trois temps morts
+    en main, quand l'adversaire vient d'enchaîner au moins RUNAWAY_FIRSTS premiers essais et RUNAWAY_YARDS yards et entre dans votre moitié de terrain.
+    """
+    if game.offense == team or game.timeouts.get(team, 0) < 3 or game.quarter > 4 or game.yard < 50:
+        return False
+    yards = firsts = 0
+    for e in reversed(game.events):
+        if e.type in ("timeout", "injury"):
+            continue
+        if e.type not in ("run", "pass", "sack") or e.situation.offense == team or e.turnover:
+            break
+        yards, firsts = yards + (e.yards or 0), firsts + bool(e.first_down)
+    return yards >= RUNAWAY_YARDS and firsts >= RUNAWAY_FIRSTS and game.rng.random() < 0.4
+
+
+def garbage_tier(quarter: int, clock: int, diff: int, now: int = 0) -> int:
+    """
+    Match plié : quelle garde faire jouer (0 titulaires, 1 deuxième, 2 troisième) selon l'écart et le temps restant ? `diff` : score de l'équipe moins celui de l'adversaire,
+    `now` : garde déjà sur le terrain. L'équipe devant repose ses titulaires plus tôt que celle qui court après le score ; ils reviennent si l'écart fond d'un touchdown.
+    """
+    if quarter not in (3, 4):
+        return 0
+    left, lead = clock + 900 * (4 - quarter), abs(diff)
+    steps = ((240, 17), (480, 22), (900, 28), (1200, 35)) if diff > 0 else ((120, 17), (300, 24), (600, 29), (900, 36))
+    need = next((n for limit, n in steps if left <= limit), None)
+    if need is None:
+        return 0
+    if lead < (need - 7 if now else need):
+        return 0
+    return 2 if lead >= (30 if now == 2 else 35) and left <= 420 else 1
+
+
 def timeout_choice(quarter: int, clock: int, diff: int, on_offense: bool, yard_line: int, timeouts: int, runoff: int, aggressiveness: float, rng) -> bool:
     """
     Faut-il appeler un temps mort juste après une action qui a fait tourner l'horloge ? `diff` : score de l'équipe qui décide moins celui

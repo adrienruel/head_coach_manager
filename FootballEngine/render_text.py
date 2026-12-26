@@ -96,6 +96,7 @@ def _by(ev, key) -> str:
 
 
 from FootballEngine.punt_calls import LABELS as PUNT_NAMES  # noqa: E402
+from FootballEngine.kickoff_calls import LABELS as KICK_NAMES  # noqa: E402
 
 
 def setup_text(ev) -> str:
@@ -103,6 +104,8 @@ def setup_text(ev) -> str:
     if ev.type == "punt":
         mine, theirs = (next((f[len(k):] for f in ev.flags if f.startswith(k)), "balanced") for k in ("punt_", "pr_"))
         return "" if mine == theirs == "balanced" else f"{PUNT_NAMES[mine]} vs {PUNT_NAMES[theirs].lower()}"
+    if ev.type == "kickoff":
+        return next((KICK_NAMES[f[5:]] for f in ev.flags or () if f.startswith("kick_")), "")
     if ev.type not in ("run", "pass", "sack"):
         return ""
     d = ev.defense_call
@@ -119,8 +122,16 @@ def setup_text(ev) -> str:
             + (f", defense expecting {'/'.join(dtags)}" if dtags else ""))
 
 
+UNIT_NOTES = {"unit0": "{} put their starters back in.", "unit1": "{} send in the second team.", "unit2": "{} send in the third team."}
+
+
 def describe(ev, details: bool = False) -> str:
-    """Une phrase décrivant l'action (en anglais, comme l'interface). details : ajoute le détail tactique entre parenthèses."""
+    """Une phrase décrivant l'action (en anglais, comme l'interface), avec les changements de garde. details : ajoute le détail tactique entre parenthèses."""
+    notes = [UNIT_NOTES[f[:5]].format("The " + f[6:]) for f in ev.flags or () if f[:5] in UNIT_NOTES and f[5:6] == "_"]
+    return " ".join([_describe(ev, details)] + notes)
+
+
+def _describe(ev, details: bool = False) -> str:
     t, y = ev.type, ev.yards
     if t == "kickoff" and "onside" in ev.flags:
         who = f" by {_name(ev, 'recoverer')}" if (ev.players or {}).get("recoverer") else ""
