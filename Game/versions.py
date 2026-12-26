@@ -31,6 +31,7 @@ FEATURES = {
     "special_skills": ("Skill trees", "For you and for the coaches and GMs of the league"), "personas": ("Reputations", "Tags, nicknames, players who turn the page"), "rivalries": ("Coach rivalries", "They remember"),
     "memories": ("Memories", "The league remembers its rare moments"), "legends": ("Star prospects", "From the next draft class"), "stories": ("Stories", "Careers told in chapters, and players who come to talk"), "prime_time": ("Prime time", "From the next season"),
     "pro_bowl": ("Pro Bowl", "Coach your conference before the Super Bowl"),
+    "rankings": ("Power rankings", "All 32 teams, ranked every week"),
     "record_watch": ("Record watch", "Records and milestones in sight"), "weekly_report": ("The Weekly Report", "The Tuesday show"), "ceremonies": ("Farewells and honors", "Retirements, Hall of Fame"),
 }
 

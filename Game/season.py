@@ -305,6 +305,8 @@ def start_season(save, progress):
     memories.safe(rituals.on_season_start, save)                  # l'équipe vote pour ses capitaines
     from Game import stories
     memories.safe(stories.on_season_start, save)                  # non-draftés, changements d'équipe, confiance gagnée
+    from Game import power_rankings
+    memories.safe(power_rankings.update, save)                    # premier classement de la presse, la présaison finie
     write_save(save)
 
 
@@ -545,6 +547,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     memories.safe(stories.on_week, save, week, players, injuries, rows, playoffs)    # un chapitre de plus dans l'histoire de quelques joueurs
     if not playoffs:
         memories.safe(stories.talk, save, week)                                      # l'un d'eux vient vous parler
+    from Game import power_rankings
+    memories.safe(power_rankings.update, save)                                       # classement de la presse, avec les blessés de la semaine
     from Game import playbook_learning
     playbook_learning.week_update(save, week, game_ids, teams=set(contexts) if playoffs else None)     # entraînement sur les jeux du meeting + snaps du match
     if playoffs:

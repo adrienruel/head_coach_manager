@@ -86,6 +86,7 @@ GET = {
     "/api/saturday": lambda s, q: saturday.view(s),
     "/api/call_sheet": lambda s, q: week_days.sheet_view(s),
     "/api/live": lambda s, q: live_match.state(s),
+    "/api/power_rankings": lambda s, q: __import__("Game.power_rankings", fromlist=["view"]).view(s),
     "/api/pro_bowl": lambda s, q: __import__("Game.pro_bowl", fromlist=["view"]).view(s),
     "/api/live_show": lambda s, q: __import__("Game.show", fromlist=["view"]).view(s, live_match.CURRENT),
     "/api/training_camp": lambda s, q: playbook_learning.camp_view(s),

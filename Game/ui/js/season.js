@@ -186,7 +186,7 @@ async function setEngine(e){try{await api("/api/match_engine",{engine:e});toast(
 async function vSeason(){
   await vSeasonBody();
   if(["preseason","season"].includes(S.phase)&&!LIVE){const slot=document.getElementById("engSlot"),h=await engineCard();
-    if(slot)slot.innerHTML=h;else $("#main").insertAdjacentHTML("beforeend",h)}
+    if(slot)slot.innerHTML=h;else if(!tab||tab==="season")$("#main").insertAdjacentHTML("beforeend",h)}
 }
 async function vSeasonBody(){
   if(S.phase==="preseason"){
@@ -207,7 +207,7 @@ async function vSeasonBody(){
     window._sat=(wd&&wd.day==="sat"&&!wd.bye)?await api("/api/saturday"):null;
     const left=s.weeks-s.week, goals=await goalsCard();
     const win=S.overview.trade_window;
-    $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Season ${S.year} — ${s.week<s.weeks?`week ${s.week+1} of ${s.weeks}`:`regular season over (${s.weeks} weeks)`}</h2>
+    const page=`<div class="card"><div class="row"><h2 class="m0">Season ${S.year} — ${s.week<s.weeks?`week ${s.week+1} of ${s.weeks}`:`regular season over (${s.weeks} weeks)`}</h2>
       <span class="chip ${win.open?"good":"muted"}">${esc(win.label)}</span>${win.open?`<button class="btn" onclick="go('trade')">Open Trades</button>`:""}
       ${s.owner_expected&&!goals?`<span class="muted ml-auto">Owner's goal: ${num(s.owner_expected,1)} wins</span>`:""}</div>
       <p class="muted">${esc(win.detail)}. Multi-week simulations stop before the final trade week.</p>
@@ -217,11 +217,12 @@ async function vSeasonBody(){
         <button class="btn" onclick="simSeason()">Simulate all</button></p>
       ${(s.until||[]).length?`<p class="row g8"><b>Simulate until…</b><select id="simUntil">${s.until.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("")}</select><button class="btn primary" onclick="simUntil()">Simulate ▶</button><span class="muted fs12">Stops before the last trade window if the target is beyond it.</span></p>`:""}</div>
       ${subNav("season",[["week","📅 Week"],["league","📊 Games & League"],["settings","⚙️ Settings"]])}
-      <div class="sub" data-sub="week">${goals}<div id="momentsSlot">${momentsCard()}</div><div id="reportSlot">${await reportCard()}</div>${await recordCard()}${await proBowlCard(s)}${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
+      <div class="sub" data-sub="week">${goals}<div id="momentsSlot">${momentsCard()}</div><div id="reportSlot">${await reportCard()}</div>${await recordCard()}${await proBowlCard(s)}${await rankingsCard()}${meet?weekCard(meet,wd):""}${scenarioCard(s)}${noticeCard(s)}</div>
       <div class="sub" data-sub="league">${primeCard(s,me)}<div class="grid2"><div class="card"><h2>Your Games</h2><table class="scores">${s.my_games.map(g=>gameRow(g,me)).join("")}</table></div>${seasonCommon(s,me)}</div>
       ${await scoreboardCard()}${leadersCard(s)}</div>
       <div class="sub" data-sub="settings">${planCard(s)}<div id="engSlot"></div></div>`;
-    setSub("season",SUBS.season||"week");
+    if(tab&&tab!=="season")return;                                    // on a changé d'écran pendant le chargement
+    $("#main").innerHTML=page;setSub("season",SUBS.season||"week");
     if(document.getElementById("sheetCard"))loadSheet();
     if(document.getElementById("collegeCard"))loadCollege();
     return;

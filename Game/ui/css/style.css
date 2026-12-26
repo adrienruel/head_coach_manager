@@ -694,3 +694,7 @@ body.no-mastery .mst{display:none!important}
 .sto{columns:400px;column-gap:12px}.sto .card{break-inside:avoid;margin:0 0 12px}
 .rp-story .nm{font-size:19px;margin:0 0 10px}.rp-story h3{font-size:22px;margin:0 0 6px}.rp-story p{max-width:64ch;margin:0 0 12px}.rp-story blockquote{margin:0 0 16px;padding:0 0 0 14px;border-left:3px solid #6f86ad;font-size:19px;font-style:italic}.rp-story .ask{font-style:italic}
 #moment.story .mom h1{font-size:26px}
+/* power rankings */
+.pw td,.pw th{vertical-align:middle}.pw th{text-align:left}.pw th.num{text-align:right}.pw tr.mine td{background:color-mix(in srgb,var(--accent,#ffc72c) 14%,transparent);font-weight:600}.pw .why{max-width:460px;white-space:normal;font-weight:400}
+.pwp polyline{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.65}.pwp circle{fill:currentColor}
+@media(max-width:760px){.pw th:last-child,.pw thead~tbody td:last-child{display:none}}

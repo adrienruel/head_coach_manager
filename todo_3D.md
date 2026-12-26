@@ -242,3 +242,7 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 
 - `Game/pro_bowl.py` : AFC contre NFC, entre les finales de conférence et le Super Bowl. Vous dirigez votre conférence (2D ou 3D), sauf si votre équipe joue le Super Bowl ; en mode GM vous regardez ; sinon il est simulé.
 - Exhibition : ni blessure, ni usure, ni statistique. Chacun garde le casque de son club (`kits.hats`). « Next » s'arrête cette semaine-là. Réglage : My Profile > Game version.
+
+### Power rankings (26/12/2026, hors 3D)
+
+- `Game/power_rankings.py` : les 32 équipes après la présaison, chaque semaine et chaque ronde. Effectif valide et saison passée, puis résultats corrigés de l'adversaire. Aucun effet sur le jeu ; réglage : My Profile > Game version. Sur une saison simulée, corrélation avec les victoires finales : 0,74 avant la saison, 0,87 en semaine 5.
