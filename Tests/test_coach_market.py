@@ -1,4 +1,5 @@
 """Marché des coachs de l'intersaison : règles pures (Coaches/coach_market.py) et déroulé d'une partie (Game/coach_hiring.py)."""
+import json
 import os
 import sys
 import tempfile
@@ -237,6 +238,13 @@ class Poaching(FullMarket):
         with self.assertRaises(ValueError):
             coach_hiring.end_firing(self.save)                                  # il faut répondre d'abord
         o = offers[0]
+        fired = pd.read_csv("Coaches/team_coaches.csv")
+        fired[fired.Coach != o["coach_id"]].to_csv("Coaches/team_coaches.csv", index=False)      # renvoyé au lieu de répondre : l'offre tombe, on n'est pas bloqué
+        market = json.loads(json.dumps(self.save))
+        market["coach_market"]["poach"] = [dict(o)]
+        coach_hiring.end_firing(market)
+        self.assertFalse(market["coach_market"]["firing"])
+        fired.to_csv("Coaches/team_coaches.csv", index=False)
         coach_hiring.answer_poach(self.save, o["coach_id"], False)
         self.assertFalse(((pd.read_csv("Coaches/team_coaches.csv").Team == "A") & (pd.read_csv("Coaches/team_coaches.csv").Coach == o["coach_id"])).any())
 

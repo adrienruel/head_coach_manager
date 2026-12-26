@@ -373,11 +373,21 @@ def firing_open(save):
     return market_open(save) and bool(_market(save).get("firing"))
 
 
+def _poach(save):
+    """Offres reçues par vos coachs. Celle d'un coach que vous avez renvoyé entre-temps (ou parti pour une autre offre) tombe : il n'y a plus rien à répondre."""
+    m = _market(save)
+    if any(o["answer"] is None for o in m.get("poach", [])):
+        tc = pd.read_csv(TEAM_COACHES)
+        staff = set(tc[tc["Team"] == save["team"]]["Coach"])
+        m["poach"] = [o for o in m["poach"] if o["answer"] is not None or o["coach_id"] in staff]
+    return m.get("poach", [])
+
+
 def end_firing(save):
     """Clôt l'étape des licenciements : le marché s'ouvre."""
     if not market_open(save):
         raise ValueError("The coach market is closed.")
-    if any(o["answer"] is None for o in _market(save).get("poach", [])):
+    if any(o["answer"] is None for o in _poach(save)):
         raise ValueError("First respond to the offers received by your coaches (keep them or let them go).")
     _market(save)["firing"] = False
     write_save(save)
@@ -461,7 +471,7 @@ def state(save):
     if m.get("firing") and market_open(save):
         from Game import staff as staff_module            # (pas « staff » : le nom écraserait le dictionnaire du staff juste au-dessus)
         review = staff_module.firing_review(save)
-    return {"open": market_open(save), "firing": bool(m.get("firing")) and market_open(save), "review": review, "poach": m.get("poach", []), "round": m["round"], "rounds": m["rounds"], "over": m["over"],
+    return {"open": market_open(save), "firing": bool(m.get("firing")) and market_open(save), "review": review, "poach": _poach(save), "round": m["round"], "rounds": m["rounds"], "over": m["over"],
             "round_roles": _round_roles(save), "vacant": [r for r in CM.ALL_ROLES if r not in staff],
             "payroll": float(payrolls_of(tc).get(team, 0.0)), "budget": budget_of(save),
             "bids": m["bids"], "log": m["log"][-6:]}
