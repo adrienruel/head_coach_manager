@@ -10,7 +10,7 @@ document.addEventListener("mouseout",e=>{const a=e.target.closest&&e.target.clos
 async function showTip(id,anchor){
   try{
     const d=tipCache[S.phase+id]??=await api("/api/player?id="+id);
-    if(tipId!==id)return;
+    if(tipId!==id||d.retired)return;
     const i=d.info,ev=d.eval,c=d.contract;
     $("#tip").innerHTML=`<h3>${esc(i.name)}</h3><div class="muted">${esc(i.position)}${i.role?" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} yr(s) exp.${i.type?" · "+esc(i.type):""}${i.college?" · "+esc(i.college):""}</div>
       ${ev?`<div style="margin:5px 0"><b>Grade ${gr(ev.grade)}</b> · pot. ${gr(ev.potential)} · total ${gr(ev.final)}</div>`:""}
@@ -36,7 +36,7 @@ function heroCard(d){
 }
 async function showPlayer(id){
   try{
-    const d=await api("/api/player?id="+id);const i=d.info;
+    const d=await api("/api/player?id="+id);if(d.retired)return showCareer(id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)}${nickBlock(d,id)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     ${heroCard(d)}${repBlock(d)}${storyBlock(d)}${pressBlock(d)}${saidBlock(d)}${scenesBlock(d,id)}
     <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>

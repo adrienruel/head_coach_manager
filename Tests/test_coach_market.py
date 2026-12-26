@@ -240,6 +240,36 @@ class Poaching(FullMarket):
         coach_hiring.answer_poach(self.save, o["coach_id"], False)
         self.assertFalse(((pd.read_csv("Coaches/team_coaches.csv").Team == "A") & (pd.read_csv("Coaches/team_coaches.csv").Coach == o["coach_id"])).any())
 
+    def test_a_head_coach_calling_plays_is_not_hired_twice(self):
+        self.build_staffs()
+        tc = pd.read_csv("Coaches/team_coaches.csv")
+        boss = tc[(tc.Team == "A") & (tc.Position == "HC")]["Coach"].iloc[0]
+        tc.loc[(tc.Team == "A") & tc.Position.isin(["OC", "DC"]), "Coach"] = boss                # il cumule
+        tc = tc[(tc.Team == "A") | ~tc.Position.isin(["OC", "DC"])]                              # seuls ses postes de coordinateur sont éligibles
+        tc = tc[~((tc.Team == "B") & (tc.Position == "HC"))]
+        tc.to_csv("Coaches/team_coaches.csv", index=False)
+        from unittest import mock
+        with mock.patch.object(coach_hiring, "PROMOTION_MIN_RATING", 0.0), mock.patch.object(coach_hiring, "PROMOTION_MARGIN", -100.0), \
+                mock.patch.object(coach_hiring, "PROMOTION_CHANCE", 1.1):
+            for seed in range(10):
+                coach_hiring.poaching(YEAR, rng=np.random.default_rng(seed))
+        after = pd.read_csv("Coaches/team_coaches.csv")
+        self.assertEqual(set(after[after.Coach == boss]["Team"]), {"A"})
+
+    def test_a_coach_with_two_teams_keeps_one(self):
+        self.build_staffs()
+        tc = pd.read_csv("Coaches/team_coaches.csv")
+        self.assertFalse(coach_hiring.one_team_each(YEAR))                                       # rien à réparer
+        boss = tc[(tc.Team == "A") & (tc.Position == "HC")]["Coach"].iloc[0]
+        tc.loc[tc.Position == "HC", "Coach"] = boss
+        tc.loc[(tc.Team == "A") & (tc.Position == "OC"), "Coach"] = boss                         # le cumul dans la même équipe reste
+        tc.to_csv("Coaches/team_coaches.csv", index=False)
+        self.assertTrue(coach_hiring.one_team_each(YEAR, "season", "A"))
+        after = pd.read_csv("Coaches/team_coaches.csv")
+        self.assertEqual(after[after.Coach == boss][["Team", "Position"]].values.tolist(), [["A", "HC"], ["A", "OC"]])
+        self.assertEqual(sorted(after[after.Position == "HC"]["Team"]), sorted(tc[tc.Position == "HC"]["Team"]))
+        self.assertEqual(len(after), len(tc))
+
 
 class StaffFirings(unittest.TestCase):
     def test_ai_fires_coordinators_of_bad_units_never_the_users_staff(self):

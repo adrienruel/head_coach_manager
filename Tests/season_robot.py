@@ -545,6 +545,15 @@ class Robot:
         self.settle()
         self.answer_confirm()
 
+    def audit(self):
+        """Les fichiers de la ligue tiennent debout (voir Tests/league_audit.py)."""
+        try:
+            from Tests import league_audit
+            for text in league_audit.audit(self.root):
+                self.note("data", text)
+        except (OSError, KeyError, ValueError) as e:
+            self.note("data", f"audit impossible: {type(e).__name__}: {e}")
+
     def season(self, until=None, max_steps=1500):
         """D'étape en étape jusqu'à l'intersaison suivante (ou au début de la phase `until`)."""
         start, last, steps, t0 = self.state()["year"], None, 0, time.time()
@@ -559,6 +568,7 @@ class Robot:
                 if self.fired and s["year"] != start:
                     self.skipped, start = False, s["year"]
                     self.say(f"  job: {self.job_state()}")
+                self.audit()
                 self.dialogs()
                 self.crawl(poke=not self.quick)
                 if self.monkey:

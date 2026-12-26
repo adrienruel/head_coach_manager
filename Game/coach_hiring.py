@@ -249,7 +249,7 @@ def poaching(year, user_team=None, rng=None):
     vacant = [(t, role) for role in ("HC", "OC", "DC") for t in teams if t != user_team and role not in staffs.get(t, {})]
     rng.shuffle(vacant)
     vacant.sort(key=lambda tr: ("HC", "OC", "DC").index(tr[1]))                # on pourvoit d'abord les postes les plus hauts
-    used, offers, moves = set(), [], []
+    used, offers, moves = set(tc.loc[tc["Position"] == "HC", "Coach"]), [], []      # un head coach qui cumule n'est pas débauché par son second poste
     tc = tc.copy()
     for team, role in vacant:
         if rng.random() >= PROMOTION_CHANCE:
@@ -321,6 +321,32 @@ def answer_poach(save, coach_id, keep):
     tc.to_csv(TEAM_COACHES, index=False)
     write_save(save)
     return {"accepted": True, "answer": offer["answer"]}
+
+
+def one_team_each(year, phase=None, user_team=None):
+    """
+    Répare un staff où le même coach travaille dans deux équipes (anciennes données, débauchage d'un coach qui cumulait) : il garde un seul employeur
+    (votre équipe d'abord, sinon le contrat le plus long), l'autre poste est pourvu par un coach libre, ou reste vacant si le marché des coachs est ouvert.
+    Un coach qui cumule deux postes dans la même équipe n'est pas concerné. True si modifié.
+    """
+    if not (os.path.exists(TEAM_COACHES) and os.path.exists(COACHES)):
+        return False
+    tc = pd.read_csv(TEAM_COACHES)
+    several = tc.groupby("Coach")["Team"].transform("nunique") > 1
+    if not several.any():
+        return False
+    lost = []
+    for cid, g in tc[several].groupby("Coach"):
+        mine = g[g["Team"] == user_team]
+        keep = (mine if len(mine) else g.sort_values("contract", ascending=False, kind="stable")).iloc[0]["Team"]
+        lost += g.index[g["Team"] != keep].tolist()
+    jobs = tc.loc[lost, ["Team", "Position"]].values.tolist()
+    tc.drop(index=lost).to_csv(TEAM_COACHES, index=False)
+    if phase != "coach_hiring":
+        rng = np.random.default_rng(int(year))
+        for team, role in jobs:
+            fill_vacancies(year, [team], rng, [role])
+    return True
 
 
 def run_ai_market(year, user_team=None):

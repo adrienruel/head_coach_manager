@@ -243,6 +243,7 @@ async function nextStep(){
   const ph=S.phase;
   try{
     if(S.overview.unemployed&&["coach_hiring","resign","free_agency","draft"].includes(ph))return startJob("/api/sim_to",{target:"preseason"});     // sans poste : l'IA tient le club, vous regardez passer l'intersaison
+    if((ph==="coach_hiring"&&isOut("staff_recruiting"))||(ph==="draft"&&isOut("draft")))return startJob("/api/delegated_run",{});     // étape confiée alors qu'elle était déjà ouverte
     if(ph==="coach_hiring"){const m=await api("/api/coach_market");
       if(m.firing){tab="staff";renderNav();return endFiring()}                                               // renvois d'abord : « Next » ouvre le marché
       return coachRound()}

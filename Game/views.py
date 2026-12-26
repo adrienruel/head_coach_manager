@@ -117,7 +117,9 @@ def player_detail(save, player_id):
         # (palier de scouting, notes masquées), sinon sa fiche montrerait ses vraies valeurs
         is_prospect = bool((pd.read_csv("Draft/all_prospects_ratings.csv", usecols=["player_id"])["player_id"] == player_id).any())
     if is_prospect:
-        ratings = pd.read_csv("Draft/all_prospects_ratings.csv")
+        ratings = pd.read_csv("Draft/all_prospects_ratings.csv") if os.path.exists("Draft/all_prospects_ratings.csv") else ratings
+    if not (ratings["player_id"] == player_id).any():
+        return {"retired": True, "id": player_id}                                     # il a quitté la ligue : il ne reste que sa carrière
     p = ratings[ratings["player_id"] == player_id].iloc[0]
     attrs = pd.read_csv("Players/attribute_cat.csv", sep=";")
     weights = pd.read_csv("Players/Players_weights.csv", sep=";")

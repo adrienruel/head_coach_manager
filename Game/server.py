@@ -333,6 +333,13 @@ def post_fa_finish(s, b):
     return _job("Free agency", run)
 
 
+def post_delegated_run(s, b):
+    """Vous venez de confier l'étape en cours : votre staff la joue, puis la suite confiée, jusqu'à votre prochaine décision."""
+    if versions._next_step(s) is None:
+        raise ValueError("Nothing to play for you here: this step is yours.")
+    return _job("Your staff takes over", versions.run)
+
+
 def post_draft_finish(s, b):
     return _job("Draft end", lambda p: (engine.finish_draft(engine.load_save(), p), versions.run(p)))
 
@@ -458,6 +465,7 @@ POST = {
     "/api/draft_speed": lambda s, b: engine.set_draft_speed(s, b["seconds"]) or {"ok": True},
     "/api/draft_sim_rest": lambda s, b: engine.sim_draft_rest(s) or {"ok": True},
     "/api/draft_finish": post_draft_finish,
+    "/api/delegated_run": post_delegated_run,
     "/api/auto_fix_roster": lambda s, b: engine.auto_fix_roster(s) or {"ok": True},
     "/api/sim_season": post_sim_season,
     "/api/season_start": post_season_start,

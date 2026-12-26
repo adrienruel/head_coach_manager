@@ -1257,15 +1257,27 @@ def _coach_changes(save, week):
 WEEK_HOOKS[:] = [h for h in WEEK_HOOKS if getattr(h, "__name__", "") != "_coach_changes"] + [_coach_changes]
 
 
+def _sheet_without_stats(player_id):
+    """Fiche de carrière d'un joueur qui n'a aucune ligne de statistiques (remplaçant, long snapper) : son nom et ses distinctions. None s'il est inconnu."""
+    for path in ("Players/all_players_ratings.csv", "Players/retired_players.csv", "Players/archived_players.csv"):
+        if not os.path.exists(path):
+            continue
+        df = pd.read_csv(path)
+        if "player_id" in df.columns and (df["player_id"] == player_id).any():
+            p = df[df["player_id"] == player_id].iloc[-1]
+            return {"name": p["name"], "position": p["position"], "seasons": 0, "score": 0, "columns": [], "years": [], "totals": {}}
+    return None
+
+
 def player_career_sheet(save, player_id):
     """Fiche de carrière d'un joueur (même retraité) : saisons, totaux, trophées, entrée au Hall of Fame."""
     import json
     from Game import career_stats, records
     table = career_stats.season_table()
     years = sorted(table["year"].unique().tolist()) if len(table) else []
-    sheet = records.player_career(table, player_id)
+    sheet = records.player_career(table, player_id) or _sheet_without_stats(player_id)
     if sheet is None:
-        raise ValueError("No statistics for this player.")
+        raise ValueError("This player is not in the league's books anymore.")
     awards = []
     for y in years:
         path = f"Games/{y}/awards.json"

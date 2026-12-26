@@ -153,7 +153,7 @@ function showDefKey(key){
   $("#modal").style.display="flex";
 }
 function dfCard(f){
-  return `<div class="pbcard" style="min-width:300px;cursor:pointer" onclick="showDefKey('${f.key}')">${playSvg(f.diagram,false)}<div class="pbt"><b>${esc(f.name)}</b>${f.base?` <span class="chip fs10">BASE</span>`:""} <span class="chip fs10">${esc(f.personnel.join(" / "))}</span></div>
+  return `<div class="pbcard" style="cursor:pointer" onclick="showDefKey('${f.key}')">${playSvg(f.diagram,false)}<div class="pbt"><b>${esc(f.name)}</b>${f.base?` <span class="chip fs10">BASE</span>`:""} <span class="chip fs10">${esc(f.personnel.join(" / "))}</span></div>
     <p class="muted" style="margin:4px 0;font-size:12px">${esc(f.note||"")}</p>${dfBar(f)}
     <div style="margin-top:6px;font-size:12px"><span class="muted">Coverages</span><div class="row" style="gap:4px;flex-wrap:wrap">${dfChips(f.coverages)}</div></div>
     <div style="margin-top:6px;font-size:12px"><span class="muted">Pressure</span><div class="row" style="gap:4px;flex-wrap:wrap">${dfChips(f.blitzes)}</div></div></div>`;

@@ -22,7 +22,7 @@ async function showCareer(pid){
       <p class="muted">${esc(d.position)} · ${d.seasons} season(s) · career record ${d.score}${d.retired?" · retired":""}</p>
       ${d.awards.length?`<p>${d.awards.map(a=>`<span class="chip">${a.year} · ${esc(a.title)}</span>`).join(" ")}</p>`:""}
       ${(d.all_pro_years&&d.all_pro_years.length)||(d.pro_bowl_years&&d.pro_bowl_years.length)?`<p>${(d.all_pro_years||[]).length?`<span class="chip good" title="${d.all_pro_years.join(", ")}">${d.all_pro_years.length}x All-Pro</span> `:""}${(d.pro_bowl_years||[]).length?`<span class="chip" title="${d.pro_bowl_years.join(", ")}">${d.pro_bowl_years.length}x Pro Bowl</span>`:""}</p>`:""}
-      <div class="ox"><table class="scores"><tr><th>Year</th><th>Team</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
+      ${d.years.length?"":`<p class="muted">No statistics in the league's books.</p>`}<div class="ox"${d.years.length?"":" hidden"}><table class="scores"><tr><th>Year</th><th>Team</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
       ${d.years.map(y=>`<tr><td>${y.year}</td><td>${esc(y.team)}</td>${d.columns.map(c=>`<td class="num">${y[c]}</td>`).join("")}</tr>`).join("")}
       <tr class="fw7"><td colspan="2">Career</td>${d.columns.map(c=>`<td class="num">${d.totals[c]}</td>`).join("")}</tr></table></div>
       ${careerCurves(d.curves)}`;

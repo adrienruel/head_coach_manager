@@ -175,14 +175,16 @@ def ensure_long_snappers():
     return bool(added or touched)
 
 
-def ensure_coaches(year=None):
+def ensure_coaches(year=None, save=None):
     """Passe les coachs au modèle complet (gameplanning, philosophies, schémas, physios, un scout par équipe). True si modifié."""
     import Coaches.create_coaches as create_coaches
     changed = create_coaches.upgrade_existing()
     if os.path.exists("Coaches/team_coaches.csv"):
         from Game import coach_hiring
-        year = int(year or load_save().get("year") or last_played_season() + 1)
+        save = save if save is not None else load_save()
+        year = int(year or save.get("year") or last_played_season() + 1)
         changed = coach_hiring.ensure_scouts(year) or changed
+        changed = coach_hiring.one_team_each(year, save.get("phase"), save.get("team")) or changed
     return changed
 
 
@@ -217,7 +219,7 @@ def _upgrade_template(name, tmpl, progress=lambda m: None):
     changed = ensure_prospects_out_of_league(tmpl.get("year"), "setup")
     changed = ensure_spread(progress) or changed
     changed = ensure_draftboards(progress) or changed
-    changed = ensure_coaches(tmpl.get("year")) or changed
+    changed = ensure_coaches(tmpl.get("year"), tmpl) or changed
     changed = ensure_gms() or changed
     changed = ensure_long_snappers() or changed
     if changed:
@@ -259,7 +261,7 @@ def preset_load(name):
     save = presets.restore(name)
     ensure_prospects_out_of_league(save.get("year"), save.get("phase"))
     ensure_spread()
-    ensure_coaches(save.get("year"))
+    ensure_coaches(save.get("year"), save)
     ensure_gms()
     ensure_long_snappers()
     write_save(save)

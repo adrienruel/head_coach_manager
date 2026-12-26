@@ -197,6 +197,18 @@ class Offseason(Base):
                 V.run()
             self.assertEqual(s["phase"], last, version)
 
+    def test_a_step_can_be_handed_over_while_it_is_open(self):
+        """Marché des coachs confié alors qu'il est ouvert : « Next » le fait jouer par le GM au lieu d'être refusé."""
+        from Game import server
+        s = game(phase="coach_hiring")
+        with self.assertRaises(ValueError):
+            server.POST["/api/delegated_run"](s, {})
+        V.apply(s, "light")
+        with mock.patch.object(server, "_job", side_effect=lambda name, fn: fn) as job:
+            self.assertIs(server.POST["/api/delegated_run"](s, {}), V.run)
+        job.assert_called_once()
+        self.assertIsNone(D.route_blocked(s, "/api/delegated_run"))
+
 
 if __name__ == "__main__":
     unittest.main()
