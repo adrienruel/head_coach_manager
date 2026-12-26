@@ -186,6 +186,10 @@ class LiveController:
         return False if ans is None else bool(ans["choice"])
 
 
+class Abandoned(Exception):
+    """La partie a été quittée pendant ce match : il s'arrête là, sans rien écrire."""
+
+
 class SpectatorController:
     """Mode GM : ne décide rien, marque seulement une pause avant chaque action (seule méthode définie, le reste reste à l'IA)."""
 
@@ -215,6 +219,7 @@ class LiveMatch:
         self.answer = None
         self.seq = 0
         self.auto = False
+        self.dropped = False                                 # partie quittée en plein match (voir abandon)
         self.finished = False
         self.spectate = modes.can_spectate(save)
         self.skip_to = None                                  # « Skip to » en cours : {"kind", et la situation au départ}
@@ -254,12 +259,16 @@ class LiveMatch:
     def _run(self):
         try:
             self.result = self.game.play()
+            if self.dropped:
+                return
             adapter.write_game_files(self.result, self.year, self.game_id)
             with open(f"Games/{self.year}/GameLogs/{self.game_id}_live.flag", "w", encoding="utf-8") as f:
                 f.write("1")
             opp = self.game.other(self.user)
             self.final = recap.game_recap([e.to_dict() for e in self.result.events], self.user, opp,
                                           {self.user: self.result.score[self.user], opp: self.result.score[opp]})
+        except Abandoned:
+            pass
         except Exception as e:  # noqa: BLE001
             import traceback
             traceback.print_exc()
@@ -291,6 +300,8 @@ class LiveMatch:
 
     def ask(self, kind, info):
         """Appelé par le fil du match : publie la décision et attend la réponse. Retourne le dict de réponse, ou None (IA)."""
+        if self.dropped:
+            raise Abandoned
         if kind in self.delegated:
             return None
         with self.cond:
@@ -306,9 +317,11 @@ class LiveMatch:
                 self.pending["clk"] = self._clocks()
             self.answer = None
             self.cond.notify_all()
-            while self.answer is None and not self.auto:
+            while self.answer is None and not self.auto and not self.dropped:
                 self.cond.wait(timeout=0.5)
             self.pending = None
+            if self.dropped:
+                raise Abandoned
             ans, self.answer = self.answer, None
             return None if ans is None or ans.get("auto") else ans
 
@@ -818,7 +831,7 @@ def start(save, mode=None):
         game = gameweek.upcoming_game(save)
     if not game:
         raise ValueError("No game to play: bye week, or your team is not / no longer in the playoffs.")
-    if CURRENT is not None and CURRENT.game_id == game["game_id"]:
+    if CURRENT is not None and (CURRENT.year, CURRENT.user, CURRENT.game_id) == (save["year"], save["team"], game["game_id"]):
         return CURRENT.state()
     if CURRENT is not None and not CURRENT.finished:
         raise ValueError("Another live game is in progress.")
@@ -873,6 +886,20 @@ def close(save):
         CURRENT.thread.join(timeout=WAIT_SECONDS)
     CURRENT = None
     return {"ok": True}
+
+
+def abandon():
+    """
+    On change de partie (accueil, nouvelle partie, sauvegarde chargée) : le match en cours n'est pas joué et n'écrit rien. Il restait ouvert, bloquait les simulations
+    de l'autre partie et, fini par le staff, y déposait son résultat.
+    """
+    global CURRENT
+    lv, CURRENT = CURRENT, None
+    if lv is not None and not lv.finished:
+        with lv.cond:
+            lv.dropped = True
+            lv.cond.notify_all()
+        lv.thread.join(timeout=WAIT_SECONDS)
 
 
 def guard():

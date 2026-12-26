@@ -86,7 +86,7 @@ let START='league';
 let TPL=null, MODE='gm_coach', MODES=[];
 async function goHome(){
   if(!await uiConfirm("Return to the main menu and start a new game?\n\nThe current game is saved in \"Last Game (auto-save)\": you can load it from the main menu (or with the Presets button)."))return;
-  try{HOME.step="menu";stopDraftTimer();draftRunning=false;await api("/api/home",{});cache={};tab=null;lastPhase=null;await refresh();toast("Back to Home")}catch(e){toast(e.message,true)}
+  try{HOME.step="menu";stopDraftTimer();draftRunning=false;await api("/api/home",{});LIVE=null;document.body.classList.remove("live");cache={};tab=null;lastPhase=null;await refresh();toast("Back to Home")}catch(e){toast(e.message,true)}
 }
 /* création du personnage : coach et / ou GM selon le mode, un seul pool de points */
 const CHAR={name:"",age:36,side:"offense",scheme:"West Coast",boosts:{},gm_boosts:{},skills:{hc:"big_brother",gm:"smooth_talker"}};

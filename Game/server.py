@@ -204,6 +204,7 @@ def _after_coach_market(result):
 
 
 def post_new_game(s, b):
+    live_match.abandon()
     return _job("New Game", lambda p: engine.new_game(b["team"], p, b.get("preset"), b.get("mode"), b.get("start"), b.get("character"), staff_step=True, setup=b.get("setup")))
 
 
@@ -387,6 +388,7 @@ def post_next_year(s, b):
 
 def post_reset(s, b):
     _need_idle()
+    live_match.abandon()
     if os.path.exists(engine.SAVE_PATH):
         os.remove(engine.SAVE_PATH)
     return {"ok": True}
@@ -394,10 +396,10 @@ def post_reset(s, b):
 
 POST = {
     "/api/new_game": post_new_game,
-    "/api/scenario_start": lambda s, b: _job("Scenario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"), b.get("team"), b.get("character"), b.get("setup"))),
-    "/api/home": lambda s, b: engine.go_home(),
+    "/api/scenario_start": lambda s, b: live_match.abandon() or _job("Scenario", lambda p: engine.start_scenario(b["id"], p, b.get("mode"), b.get("team"), b.get("character"), b.get("setup"))),
+    "/api/home": lambda s, b: live_match.abandon() or engine.go_home(),
     "/api/preset_save": lambda s, b: engine.preset_save(s, b.get("label", "")),
-    "/api/preset_load": lambda s, b: engine.preset_load(b["name"]),
+    "/api/preset_load": lambda s, b: live_match.abandon() or engine.preset_load(b["name"]),
     "/api/preset_delete": lambda s, b: engine.presets.delete(b["name"]) or {"ok": True},
     "/api/preset_regen": lambda s, b: engine.presets.delete(engine.presets.READY) or {"ok": True},
     "/api/release": lambda s, b: engine.release_player(s, b["player_id"]),

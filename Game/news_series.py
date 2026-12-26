@@ -229,7 +229,7 @@ def prospects_template(facts, persona):
     title = f"Draft big board {facts['annee_draft']} : the top update {n}" if update else f"Draft {facts['annee_draft']} : the top {n} prospects"
     lines = [f"Here are the current standings, as of week {facts['semaine_universitaire']} of the college season."]
     for e in facts["prospects"]:
-        s = f"{e['rang']}. {e['nom']} ({e['poste']}, {e['universite']}, {e['age']} years) — profile {str(e['profil']).lower()}, {e['rang_au_poste']}"
+        s = f"{e['rang']}. {e['nom']} ({e['poste']}, {e['universite']}, {e['age']} years): profile {str(e['profil']).lower()}, {e['rang_au_poste']}"
         if e.get("points_forts"):
             s += " ; strengths: " + ", ".join(e["points_forts"])
         if e.get("reserves"):
@@ -302,7 +302,7 @@ def fa_prompt(facts, previous):
 def fa_template(facts, persona):
     lines = [f"Free agency {facts['annee']} opens. Here are the names on the market."]
     for e in facts["agents_libres"]:
-        s = f"{e['rang']}. {e['nom']} ({e['poste']}, {e['age']} year, {e['annees_experience']} year(s) of experience) — estimated value {e['valeur_marchande_millions']} M$"
+        s = f"{e['rang']}. {e['nom']} ({e['poste']}, {e['age']} years old, {e['annees_experience']} year(s) of experience): estimated value {e['valeur_marchande_millions']} M$"
         if e["equipes_a_l_affut"]:
             s += " ; looking for : " + ", ".join(e["equipes_a_l_affut"])
         lines.append(s + ".")
@@ -547,7 +547,7 @@ def preview_prompt(facts, previous):
 def preview_template(facts, persona):
     lines = [f"The draft {facts['annee']} Approach. Here is the final media mock draft."]
     for e in facts["mock_draft_final"]:
-        s = f"Round{e['choix']} : {e['equipe']} — {e['nom']} ({e['poste']}" + (f", {e['universite']}" if e["universite"] else "") + ")"
+        s = f"Pick {e['choix']}, {e['equipe']}: {e['nom']} ({e['poste']}" + (f", {e['universite']}" if e["universite"] else "") + ")"
         if e["besoin_de_l_equipe_au_poste"]:
             s += f" ; {e['besoin_de_l_equipe_au_poste']} at position"
         lines.append(s + ".")
@@ -988,7 +988,7 @@ def press_facts(save, ctx=None, previous=None):
 
 
 def press_template(facts, persona):
-    return "", f"Press conference, {facts.get('when') or 'week ' + str(facts['week'])} — asked: “{facts['question']}” The {facts['team']} head coach: “{facts['quote']}”"
+    return "", f"Press conference, {facts.get('when') or 'week ' + str(facts['week'])}. Asked: “{facts['question']}” The {facts['team']} head coach: “{facts['quote']}”"
 
 
 def press_tag(facts):

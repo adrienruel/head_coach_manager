@@ -259,6 +259,24 @@ def _set_owner_objective(save):
         oc_career.start_season(save, save["owner_expected"])
 
 
+def _fill_staff(save):
+    """Postes laissés vacants dans votre staff au début de la saison : le club les pourvoit (le staff ne change plus en saison, et l'équipe la jouait sans head coach)."""
+    if not save.get("team") or not os.path.exists("Coaches/team_coaches.csv") or not os.path.exists("Coaches/coaches.csv"):
+        return
+    from Coaches import coach_market
+    from Game import coach_hiring, staff
+    tc = pd.read_csv("Coaches/team_coaches.csv")
+    if not set(coach_market.ALL_ROLES) - set(tc[tc["Team"] == save["team"]]["Position"]):
+        return
+    hires = coach_hiring.fill_vacancies(int(save["year"]), [save["team"]], np.random.default_rng(int(save["year"])))
+    if not hires:
+        return
+    names = coach_hiring.load_all(int(save["year"]))[0].drop_duplicates("coach_id").set_index("coach_id")["name"]
+    who = ", ".join(f"{names.get(h['coach_id'], 'a coach')} ({staff.ROLE_LABELS.get(h['role'], h['role'])})" for h in hires)
+    save.setdefault("notices", []).append({"year": int(save["year"]), "week": 0, "text": f"Your staff had open jobs when the season started. The club filled them: {who}."})
+    coach_hiring.refresh_scouting(int(save["year"]), reevaluate=os.path.exists("Teams/team_players_evaluation.csv"))
+
+
 def start_season(save, progress):
     if not modes.handles(save, "roster"):
         auto_fix_roster(save)                         # mode Coach : le GM IA met l'effectif en règle
@@ -268,6 +286,7 @@ def start_season(save, progress):
     from Game import preseason
     preseason.finish(save, progress)                              # étapes de pré-saison restantes (matchs compris), jouées automatiquement
     _prepare_season(save, progress)
+    _fill_staff(save)
     from Game import scouting_api
     scouting_api.log_staff(save)                                  # staff of every team this season (history shown in scouting)
     from Game import playbook_learning

@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 import numpy as np
 import pandas as pd
@@ -161,6 +162,18 @@ class FullMarket(unittest.TestCase):
         budget = M.staff_budget(YEAR)
         self.assertLess((tc.groupby("Team")["salary"].sum() / budget).max(), 1.15)
         self.assertEqual(int(tc.duplicated(["Team", "Position"]).sum()), 0)
+
+    def test_a_season_does_not_start_with_vacant_jobs(self):
+        from Game import season
+        coach_hiring.run_ai_market(YEAR)
+        full = pd.read_csv("Coaches/team_coaches.csv")
+        with unittest.mock.patch.object(coach_hiring, "refresh_scouting"):
+            season._fill_staff(self.save)
+            self.assertNotIn("notices", self.save)                                             # staff complet : rien ne bouge
+            full[~((full.Team == "A") & full.Position.isin(["HC", "QB"]))].to_csv("Coaches/team_coaches.csv", index=False)
+            season._fill_staff(self.save)
+        self.assertTrue({"HC", "QB"} <= set(self.staff("A")))
+        self.assertIn("Head coach", self.save["notices"][0]["text"])
 
     def test_user_offers_play_out_round_by_round_and_finish_fills_vacancies(self):
         coach_hiring.start_market(self.save)

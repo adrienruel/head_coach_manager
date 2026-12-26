@@ -71,5 +71,25 @@ class Headset(unittest.TestCase):
         self.assertFalse(self.m.headset_off)
 
 
+class LeavingTheGame(unittest.TestCase):
+    def test_a_live_game_left_for_another_save_writes_nothing(self):
+        """Partie quittée en plein match : ni résultat déposé dans l'autre partie, ni simulation bloquée."""
+        from unittest import mock
+        with mock.patch.object(LM.adapter, "write_game_files") as written:
+            LM.CURRENT = m = LM.LiveMatch({"year": 2026, "team": "Bears", "mode": "hc", "phase": "season", "week": 1},
+                                          {"week": 1, "game_id": "LEFT", "home": "Bears", "away": "Chiefs"})
+            with m.cond:
+                m.cond.wait_for(lambda: m.pending is not None, timeout=60)
+            with self.assertRaises(ValueError):
+                LM.guard()
+            LM.abandon()
+            self.assertIsNone(LM.CURRENT)
+            self.assertFalse(m.thread.is_alive())
+            self.assertIsNone(m.error)
+            LM.guard()
+            LM.abandon()                                                     # rien en cours : rien à faire
+            written.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

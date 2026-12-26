@@ -107,7 +107,7 @@ def validate_def_call(call: DefCall):
     if call.front is not None:
         from FootballEngine.playbook import front_allowed
         if not front_allowed(call.front, call.personnel):
-            raise ValueError(f"Front {call.front} Impossible with the personnel {call.personnel}")
+            raise ValueError(f"The {call.front.replace(chr(95), chr(32))} front does not exist with {call.personnel} personnel.")
     tag1, tag2 = call.tags or (None, None)
     if tag1 and tag1 not in DEFENSE_TAGS1:
         raise ValueError(f"Invalid defensive tag: {tag1}")
