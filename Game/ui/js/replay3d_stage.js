@@ -25,9 +25,9 @@ function crest(g,w,h,name,kit){const X=w/2,Y=h/2,s=h/2*.94;const shield=k=>{g.be
 function crowdTex(kit){const cols=[kit.fill,kit.fill,kit.fill,kit.trim,kit.trim,"#f4f4f4","#2b2f3c","#c9ced8","#7d3b36","#38507e"],skins=["#e0b090","#8a5a3c","#c78f6a","#5f3b27"];
   return canvasTex(1024,704,g=>{g.fillStyle="#232a44";g.fillRect(0,0,1024,704);for(let r=0;r<22;r++){const y=r*32;g.fillStyle="#30395a";g.fillRect(0,y+26,1024,6);for(let i=0;i<32;i++){if(Math.random()<.07)continue;const x=i*32+16+Math.random()*6-3,up=Math.random()<.13;g.fillStyle=cols[Math.random()*cols.length|0];g.beginPath();g.roundRect(x-11,y+13,22,17,6);g.fill();if(up)g.fillRect(x-12,y-2,5,18),g.fillRect(x+7,y-2,5,18);g.fillStyle=skins[Math.random()*4|0];g.beginPath();g.arc(x,y+9,7.5,0,7);g.fill();g.fillStyle=Math.random()<.35?cols[0]:["#2a1c14","#4b3524","#8d6a3c","#1b1b1f"][Math.random()*4|0];g.beginPath();g.arc(x,y+7.5,7.8,PI,0);g.fill()}}},true)}
 /* tribune en anneau : rectangle arrondi autour du terrain, entre deux écarts (d0, d1) et deux hauteurs */
-function ring(d0,y0,d1,y1,mat,uw){const A=39,B=74,Rr=20,P=[],U=[],I=[];let s=0,last=null;const pts=[];
-  for(const[sx,sz,a0]of[[1,1,0],[-1,1,PI/2],[-1,-1,PI],[1,-1,PI*1.5]])for(let k=0;k<=8;k++){const a=a0+k/8*PI/2;pts.push([sx*(A-Rr),sz*(B-Rr),Math.cos(a),Math.sin(a)])}
-  pts.push(pts[0]);pts.forEach(([cx,cz,c,n],i)=>{const m=[cx+c*(Rr+d0),cz+n*(Rr+d0)];if(last)s+=Math.hypot(m[0]-last[0],m[1]-last[1]);last=m;P.push(m[0],y0,m[1]+CZ,cx+c*(Rr+d1),y1,cz+n*(Rr+d1)+CZ);U.push(s/uw,0,s/uw,1);if(i)I.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)});
+const Rr=20,bowl=(()=>{const A=39,B=74,pts=[];for(const[sx,sz,a0]of[[1,1,0],[-1,1,PI/2],[-1,-1,PI],[1,-1,PI*1.5]])for(let k=0;k<=8;k++){const a=a0+k/8*PI/2;pts.push([sx*(A-Rr),sz*(B-Rr),Math.cos(a),Math.sin(a)])}pts.push(pts[0]);return pts})();
+function ring(d0,y0,d1,y1,mat,uw){const P=[],U=[],I=[];let s=0,last=null;
+  bowl.forEach(([cx,cz,c,n],i)=>{const m=[cx+c*(Rr+d0),cz+n*(Rr+d0)];if(last)s+=Math.hypot(m[0]-last[0],m[1]-last[1]);last=m;P.push(m[0],y0,m[1]+CZ,cx+c*(Rr+d1),y1,cz+n*(Rr+d1)+CZ);U.push(s/uw,0,s/uw,1);if(i)I.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)});
   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("uv",new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return new T.Mesh(g,mat)}
 function world(scene){
   const o={ends:[]},flat=(w,h,m,y,z=CZ)=>{const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.rotation.x=-PI/2;q.position.set(0,y,z);scene.add(q);return q};
@@ -72,11 +72,15 @@ function world(scene){
     bt.needsUpdate=true};
   /* habillage aux couleurs de l'équipe à domicile */
   o.dress=(home,kit,away,akit,fame=[])=>{for(const m of[o.crest.material,crowd,led,wall])if(m.map)m.map.dispose();
-    o.crest.material.map=canvasTex(1024,1024,(g,w,h)=>crest(g,w,h,home,kit));o.crest.material.needsUpdate=true;crowd.map=crowdTex(kit);crowd.needsUpdate=true;
+    o.crest.material.map=canvasTex(1024,1024,(g,w,h)=>crest(g,w,h,home,kit));o.crest.material.needsUpdate=true;kits=[kit,akit||kit];stands();
     const band=(names)=>canvasTex(2048,96,(g,w,h)=>{const n=names.length;names.forEach(([s,k],i)=>{g.fillStyle=k.fill;g.fillRect(i*w/n,0,w/n+1,h);g.fillStyle=lum(k.trim)-lum(k.fill)>.2||lum(k.fill)-lum(k.trim)>.2?k.trim:k.text;g.fillRect(i*w/n,0,w/n+1,7);g.fillRect(i*w/n,h-7,w/n+1,7);g.fillStyle=k.text;g.font=`800 60px ${FONT}`;g.textAlign="center";g.textBaseline="middle";g.fillText(s,(i+.5)*w/n,h/2+4,w/n*.9)})},true);
     const H=(home||"").toUpperCase(),A=(away||"").toUpperCase();led.map=band([[`GO ${H}`,kit],["MAKE SOME NOISE",kit],[`${H} vs ${A}`,kit],["DEFENSE!",kit]]);led.needsUpdate=true;wall.map=band(fame.length?[[H,kit],["★ HALL OF FAME ★",kit],...fame.slice(0,4).map(n=>[n.toUpperCase(),kit])]:[[H,kit],["★ ★ ★",kit],[H,kit],["FOOTBALL",kit],[A,akit]]);wall.needsUpdate=true};
-  let mood="dusk";o.mood=k=>{k=SKY[k]?k:"dusk";if(k===mood)return;mood=k;const m=SKY[k];sky.material.map.dispose();sky.material.map=skyTex(k);sky.material.needsUpdate=true;scene.fog.color.setHex(m.fog);hemi.color.setHex(m.hemi[0]);hemi.intensity=m.hemi[1];sun.color.setHex(m.sun[0]);sun.intensity=m.sun[1];rim.intensity=m.rim;crowd.color.setHex(m.crowd);haloM.opacity=Math.min(1,m.halo);haloM.visible=m.halo>0};
-  o.tick=(now,cheer)=>{if(led.map)led.map.offset.x=(now*.012)%1;if(crowd.map)crowd.map.offset.y=cheer?Math.abs(Math.sin(now*7.5))*.012*cheer:0};
+  /* le public : silhouettes animées (replay_crowd.js) devant des sièges vides, ou la tribune peinte d'avant */
+  let kits=null,live=null,alive=false;const stands=()=>{if(!kits)return;if(crowd.map)crowd.map.dispose();crowd.map=alive?canvasTex(1024,704,(g,w,h)=>RCROWD.seats(g,w,h,kits[0]),true):crowdTex(kits[0]);crowd.needsUpdate=true;
+    if(alive){if(live.mat.map)live.mat.map.dispose();live.mat.map=canvasTex(1024,256,g=>RCROWD.sheet(g,kits[0],kits[1]));live.mat.needsUpdate=true}};
+  o.people=on=>{on=on&&typeof RCROWD!=="undefined";if(on===alive)return;alive=on;if(on&&!live){live=RCROWD.make(T,scene,bowl,CZ,Rr);live.mat.color.copy(crowd.color)}if(live)live.mesh.visible=on;stands()};o.crowd=()=>alive?live:null;
+  let mood="dusk";o.mood=k=>{k=SKY[k]?k:"dusk";if(k===mood)return;mood=k;const m=SKY[k];sky.material.map.dispose();sky.material.map=skyTex(k);sky.material.needsUpdate=true;scene.fog.color.setHex(m.fog);hemi.color.setHex(m.hemi[0]);hemi.intensity=m.hemi[1];sun.color.setHex(m.sun[0]);sun.intensity=m.sun[1];rim.intensity=m.rim;crowd.color.setHex(m.crowd);if(live)live.mat.color.setHex(m.crowd);haloM.opacity=Math.min(1,m.halo);haloM.visible=m.halo>0};
+  o.tick=(now,cheer,m)=>{if(led.map)led.map.offset.x=(now*.012)%1;if(alive&&m)live.tick(now,m);if(crowd.map)crowd.map.offset.y=cheer&&!alive?Math.abs(Math.sin(now*7.5))*.012*cheer:0};
   return o}
 
 /* ---------- figurines : une géométrie fusionnée par os (couleur par sommet), mate ou brillante ---------- */

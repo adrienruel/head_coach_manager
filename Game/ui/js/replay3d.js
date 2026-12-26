@@ -161,7 +161,9 @@ let ring,posts=[],S,St,ch,gang=[],band=null,bandKey="",mates=null,crew=[],coache
 const QUAL=[{n:"High",pr:1.75,sh:2048},{n:"Medium",pr:1.25,sh:1024},{n:"Low",pr:1,sh:1024},{n:"Very low",pr:.75,sh:0}];
 const G={level:0,auto:true,fps:0,n:0,sum:0,last:0,skip:60};
 try{const v=localStorage.getItem("r3dQuality");if(v){G.auto=v[0]==="a";G.level=clamp(+v.slice(1)||0,0,QUAL.length-1)}}catch(e){}
-function applyQuality(){if(!R)return;const q=QUAL[G.level];R.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));W=0;if(sun){sun.castShadow=q.sh>0;if(q.sh&&sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}G.n=G.sum=0;G.skip=30}
+function applyQuality(){if(!R)return;const q=QUAL[G.level];people();R.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));W=0;if(sun){sun.castShadow=q.sh>0;if(q.sh&&sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}G.n=G.sum=0;G.skip=30}
+/* le public animé : coupé par le joueur, ou en qualité très basse */
+const people=()=>{if(St&&St.people)St.people(api.people!==false&&G.level<QUAL.length-1)};api.setPeople=v=>{api.people=!!v;people()};
 function setQuality(level,auto){G.level=clamp(level,0,QUAL.length-1);G.auto=auto;try{localStorage.setItem("r3dQuality",(auto?"a":"m")+G.level)}catch(e){}applyQuality()}
 /* appelé une fois par image dessinée : durée réelle entre deux images, pauses et onglet caché exclus */
 function meter(){const n=performance.now(),d=n-G.last;G.last=n;if(d>250||d<=0)return;if(G.skip>0){G.skip--;return}G.sum+=d;if(++G.n<90)return;G.fps=Math.round(1000*G.n/G.sum);if(G.auto&&G.fps<34&&G.level<QUAL.length-1)setQuality(G.level+1,true);G.n=G.sum=0}
@@ -530,9 +532,22 @@ let flyT=0;function camDead(c,dt){const z0=-c.p.yard,bx=dead.bx||0;let p,l,fov=4
 /* ---------- caméra ---------- */
 /* angle du gros plan sur le marqueur : de face, du côté où personne ne le cache */
 function tdAngle(q){if(q.tda===undefined){const m=rigs[q.last].root,o=m.position;let best=-1;for(const d of[-.6,.6,-1.2,1.2,0]){const a=m.rotation.y+d+.35,dx=Math.sin(a),dz=Math.cos(a);let free=9;rigs.forEach((r,i)=>{if(i===q.last)return;const x=r.root.position.x-o.x,z=r.root.position.z-o.z,f=x*dx+z*dz;if(f>-.4&&f<5.5)free=Math.min(free,Math.abs(x*dz-z*dx))});if(free>best+.15){best=free;q.tda=a-.2}}}return q.tda}
+/* ---------- caméras des ralentis (replay_director.js) ---------- : posées près du moment clé, là où personne ne bouche la vue */
+const shotAt=(q,i,t)=>{const k=clamp(t/q.dt,0,q.n-1),a=Math.floor(k),b=Math.min(q.n-1,a+1),u=k-a,A=q.pos[i][a],B=q.pos[i][b];return[mix(A[0],B[0],u),mix(A[1],B[1],u)]};
+function spot(q,s,dist,list,face){const[x,z]=shotAt(q,s.who,s.key);let best=null,top=-9;for(const d of list){const a=face+d,sx=Math.sin(a),cz=Math.cos(a),X=x+sx*dist,Z=z+cz*dist;if(Math.abs(X)>35||Z>19||Z<-119)continue;let free=3;
+    for(const tt of[s.key-.35,s.key,s.key+.4])for(let i=0;i<q.pl.length;i++){if(i===s.who)continue;const[px,pz]=shotAt(q,i,tt),dx=px-x,dz=pz-z,f=dx*sx+dz*cz;if(f>.5&&f<dist+1.5)free=Math.min(free,Math.abs(dx*cz-dz*sx))}
+    if(free>top+.12){top=free;best=[X,Z]}}return best||[x+Math.sin(face)*dist,z+Math.cos(face)*dist]}
+function shotCam(q,s,t){const b=ball.position,me=s.who>=0?rigs[s.who].root.position:b,G0=q.how==="touchdown"?Math.sign(shotAt(q,q.last>=0?q.last:s.who,q.end)[1]+50)*50-50:-100;                    // ligne de but visée
+  if(s.k==="qb"){if(!s.at){const[x,z]=shotAt(q,s.who,q.th?q.th.t:0);s.at=[x,z+(q.ret?-1:1)*4.6]}return{p:V(s.at[0]+.9,2.45,s.at[1]),l:V(b.x,Math.min(b.y,4)*.7+.4,b.z),fov:46}}
+  if(s.k==="low"){if(!s.at){const k=clamp(Math.round(s.key/q.dt),0,q.n-1);s.at=spot(q,s,4.5,[.5,-.5,1.1,-1.1,1.9,-1.9,0,2.7],q.head[s.who][k])}return{p:V(s.at[0],.75,s.at[1]),l:V(mix(me.x,b.x,.25),clamp(mix(1.25,b.y,.3),.7,2.2),mix(me.z,b.z,.25)),fov:45}}
+  if(s.k==="goal"){if(!s.at){const[x,z]=shotAt(q,s.who,q.end),sd=x>0?1:-1,out=G0>-50?1:-1;s.at=[clamp(x+sd*5.5,-FW/2-2.5,FW/2+2.5),clamp(Math.abs(z-G0)<9?z+out*3.6:G0+out*3.6,-117,17)]}return{p:V(s.at[0],1.15,s.at[1]),l:V(me.x,1.2,me.z),fov:42}}
+  if(s.k==="sky"){const d=q.ret?-1:1;return{p:V(b.x*.8,15.5,b.z+9*d),l:V(b.x,.8,b.z-2.5*d),fov:44}}
+  if(s.k==="post")return{p:V(0,4.5,-119),l:V(b.x*.6,2+b.y*.42,Math.max(b.z,-104)),fov:46};
+  const sd=me.x>0?1:-1;return{p:V(clamp(me.x+sd*7.5,-FW/2-3,FW/2+3),1.7,me.z-1.6),l:V(me.x,1.2,me.z-.6),fov:41}}
 let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0,1,-cur.yard),z0=-(q?q.los:cur.yard),asp=W/H,ax=Math.abs(b.x),bx=Math.sign(b.x)*(asp<1.05?.96*ax:.55*Math.min(ax,10)+.95*Math.max(0,ax-10));let p,l,fov=42;                     // écran en hauteur : on reste dans l'axe du ballon, sinon il sort du cadre
  
-  if(api.foul&&q&&q.fl&&rigs[q.fl.p]){const u=rigs[q.fl.p].root.position,w=(rigs[q.fl.on]||rigs[q.fl.p]).root.position,mx=(u.x+w.x)/2,mz=(u.z+w.z)/2,dx=w.x-u.x,dz=w.z-u.z,dd=Math.hypot(dx,dz)||1,sd=mx>0?-1:1,nx=-dz/dd,nz=dx/dd,s=(nx*sd+nz*.9)>=0?1:-1;           // ralenti d'une faute : de profil, tout près des deux joueurs
+  if(api.shot&&q)({p,l,fov}=shotCam(q,api.shot,t));
+  else if(api.foul&&q&&q.fl&&rigs[q.fl.p]){const u=rigs[q.fl.p].root.position,w=(rigs[q.fl.on]||rigs[q.fl.p]).root.position,mx=(u.x+w.x)/2,mz=(u.z+w.z)/2,dx=w.x-u.x,dz=w.z-u.z,dd=Math.hypot(dx,dz)||1,sd=mx>0?-1:1,nx=-dz/dd,nz=dx/dd,s=(nx*sd+nz*.9)>=0?1:-1;           // ralenti d'une faute : de profil, tout près des deux joueurs
     p=V(mx+nx*s*4.6,2.1,mz+nz*s*4.6);l=V(mx,1.0,mz);fov=38}
   else if(api.cam==="tv"){p=V(31,14,b.z+1.5);l=V(b.x*.75,.4,b.z-3);fov=27}
   else if(api.cam==="ground"&&q){const h=q.holder(Math.max(t,0)),i=api.focus!==undefined?api.focus:t<0&&q.qb>=0?q.qb:h>=0?h:q.reach.length?q.reach[0]:q.last>=0?q.last:0,o=rigs[i].root.position;p=V(o.x+2.6,1.55,o.z+5.3);l=V(o.x-.3,1.15,o.z-4);fov=50;if(api.focus!==undefined){p=V(o.x+3.9,2.3,o.z+2.4);l=V(o.x,.95,o.z);fov=34}}
@@ -540,7 +555,7 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
   else{const d=Math.max(0,z0-b.z),lag=.28*Math.min(d,8)+.04*Math.max(0,d-8);p=V(bx*.7,6.9+Math.min(2.1,d*.11),b.z<z0?b.z+16.6+lag:z0+16.6);l=V(bx,.9,Math.min(z0-5.5,b.z-5));
     if(q&&q.fum&&t>q.fum.t){const u=sm(0,.35,t-q.fum.t)*(q.fum.pile?1:1-sm(.1,.9,t-q.fum.rec));p.lerp(V(b.x*.7,6.4,b.z+7.4),u);l.lerp(V(b.x,.4,b.z-.3),u)}                       // ballon par terre : la caméra descend près de la mêlée
     if(q&&(q.got&&(q.got.type==="interception"||q.fgr)&&t>q.got.t||q.fum&&!q.fum.pile&&t>q.fum.rec)){const u=sm(0,1.1,t-(q.fum?q.fum.rec:q.got.t));p.z=mix(p.z,Math.min(20.5,b.z+15),u);l.z=mix(l.z,b.z-3,u)}}               // plus l'action s'éloigne, plus la caméra la rattrape
-  if(q&&q.place&&!(q.fgr&&t>q.got.t)&&api.cam!=="ground"){const z=Math.min(z0+19.5,b.z+17);p=V(b.x*.35,6.4+Math.max(0,b.y*.25),Math.max(z,-88));l=V(b.x*.7,2.2+b.y*.35,Math.min(z0-9,b.z-10));fov=40}
+  if(api.shot);else if(q&&q.place&&!(q.fgr&&t>q.got.t)&&api.cam!=="ground"){const z=Math.min(z0+19.5,b.z+17);p=V(b.x*.35,6.4+Math.max(0,b.y*.25),Math.max(z,-88));l=V(b.x*.7,2.2+b.y*.35,Math.min(z0-9,b.z-10));fov=40}
   else if(q&&q.how==="touchdown"&&t>q.end+.75&&q.last>=0){const o=rigs[q.last].root.position,a=tdAngle(q)+(t-q.end)*.18;p=V(o.x+Math.sin(a)*4.8,1.7,o.z+Math.cos(a)*4.8);l=V(o.x,1.25,o.z);fov=44}                      // touchdown : gros plan sur le marqueur
   if(asp<1.05)fov*=api.cam==="tv"?1.7:1.25;const o=p.sub(l).multiplyScalar(api.zoom),s=new T.Spherical().setFromVector3(o);s.theta+=api.yaw;s.phi=clamp(s.phi+api.pitch,.12,1.53);o.setFromSpherical(s).add(l);o.y=Math.max(.35,o.y);if(o.y<16){o.x=clamp(o.x,-37,37);o.z=clamp(o.z,-121,21)}
   if(!look){look=true;cp.copy(o);ct.copy(l)}else{const k=1-Math.exp(-dt*(api.cam==="ground"?7:5));cp.lerp(o,k);ct.lerp(l,k)}
@@ -573,26 +588,35 @@ let fadeEl=null,seen=false;function fade(box){if(!seen){seen=true;return}if(!fad
 api.mount=box=>{if(canvas.parentNode!==box){box.append(canvas,note);W=0}};
 api.view=k=>{api.cam=k;api.yaw=api.pitch=0;api.zoom=1;look=false};
 api.restart=()=>{look=false};
+/* ce que le public fête : l'équipe, la force et la durée ; un arrêt sur 3e ou 4e essai compte aussi */
+let joy=null,waveAt=0,waveOn=0;
+function joyOf(q,p){const o=p.offense,d=p.defense;if(q.good)return p.type==="extra_point"?q.good.type==="good"?[o,.5,1.5]:[d,.8,2]:[q.good.type==="good"?o:d,1,4];if(p.hl==="td"||p.hl==="turnover")return[q.cheer==="O"?o:d,1,7];if(p.hl==="sack"||p.hl==="big"||p.spec)return[p.hl==="sack"?d:o,.8,3.5];
+  if(p.down>=3&&!p.first&&["run","pass","sack","scramble"].includes(p.type))return[d,.65,2.5];return p.first&&["run","pass","scramble"].includes(p.type)?[o,.35,1.5]:null}
+const humor=(p,now)=>typeof RCROWD==="undefined"?null:RCROWD.mood(p,api.home,joy&&now<joy.until?joy.team:"",joy?joy.big:1);
+/* la ola : entre deux actions, en 2e ou 3e quart-temps, quand la maison mène ; quelques fois par match */
+function ola(p,now){if(now<waveOn)return true;const s=p&&(p.score||p.before);if(!s||!api.home||joy&&now<joy.until||now<waveAt||(p.q!==2&&p.q!==3))return false;const a=p.offense===api.home?p.defense:p.offense;if((s[api.home]||0)-(s[a]||0)<4){waveAt=now+20;return false}waveAt=now+240;waveOn=now+RCROWD.WAVE*1.5;return true}
+api.crowd=()=>St&&St.crowd&&St.crowd()?St.crowd().state():null;
 api.draw=(box,p,kitO,kitD,t,dt,bump)=>{api.mount(box);const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false)}
   if(cur!==p)load(p,kitO,kitD);note.style.display=Q?"none":"block";if(!Q&&note.textContent!==p.text)note.textContent=p.text;
-  if(Q){const e=Q.end,put=(m,k)=>{if(m&&bump(m.t))RSND.play(k)};RSND.live(Q.still?.05:t<0?api.loud||.09:t>e&&Q.cheer?.22:.13);
+  if(Q){const e=Q.end,put=(m,k)=>{if(m&&bump(m.t))RSND.play(k)};const tense=(humor(p,performance.now()/1000)||{}).noise||0;RSND.live(Q.still?.05:(t<0?api.loud||.09:t>e&&Q.cheer?.22:.13)+.06*tense);
     if(!Q.still){if(!Q.ret&&Q.scene!=="penalty"&&bump(0))RSND.play("snap");put(Q.kick,"kick");put(Q.blk,"hit");put(Q.got,"catch");put(Q.flag,"flag");if(Q.final>=0)put(Q.contact||{t:e},"hit");if(Q.fum){put(Q.fum,"hit");put({t:Q.fum.rec},"catch");if(Q.contact)put({t:e},"hit")}if(!Q.flag&&bump(e+.22))RSND.play("whistle");
       const good=Q.good&&Q.good.type==="good";if(bump(e+.12)&&(Q.cheer||Q.good)){const h=(Q.cheer?Q.cheer==="O":good)?p.offense:p.defense;RSND.play(!api.home||h===api.home?"cheer":"groan")}}}
   if(Q&&Q.fum&&bump(Q.fum.t)){shake=.3;RHUD.announce("FUMBLE!",kitD.fill,kitD.text,1.5)}
   RHUD.draw(box,p,api.home,api.away,api.kits,Q?t:0,Q?Q.end:1e9);
   const first=!look;if(first)fade(box);if(Q){if(bump(Q.contact?Q.contact.t:Q.end)&&Q.final>=0)shake=.22;if(Q.still)t=Q.pre?Math.min(0,performance.now()/1000%(Q.pT+1.8)-Q.pT-.4)-1e-3:-.5;rigs.forEach((r,i)=>pose(r,Q,i,t,dt));placeBall(Q,t)}
-  sideline(Q,t,dt,first);St.tick(performance.now()/1000,Q&&Q.cheer?sm(Q.end,Q.end+.4,t):0);
-  cam(Q,t,dt);posts[0].visible=camera.position.z<7;posts[1].visible=camera.position.z>-107;if(Q){fx(Q,t);rigs.forEach(r=>r.root.visible=r.root.position.distanceTo(camera.position)>3.4)}                 // une tête collée à l'objectif cacherait l'action
+  sideline(Q,t,dt,first);{const now=performance.now()/1000,won=Q&&!Q.still&&t>Q.end+.1?joyOf(Q,p):null;if(won)joy={team:won[0],big:won[1],until:now+won[2]};St.tick(now,Q&&Q.cheer?sm(Q.end,Q.end+.4,t):0,humor(p,now))}
+  cam(Q,t,dt);posts[0].visible=camera.position.z<7;posts[1].visible=camera.position.z>-107||!!api.shot&&api.shot.k==="post";if(Q){fx(Q,t);rigs.forEach(r=>r.root.visible=r.root.position.distanceTo(camera.position)>3.4)}                 // une tête collée à l'objectif cacherait l'action
   const f=Q?ball.position:ct;sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);nameTag(box,Q,t);if(!api.blind){R.render(scene,camera);meter()}};
 /* les poteaux les plus proches de l'objectif sont cachés : ils barreraient l'écran sur les retours et près de l'en-but */
 /* une image entre deux actions ; retourne true quand les 22 joueurs sont en place */
 api.dead=(box,c,dt)=>{api.mount(box);const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return false;if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false)}
-  RSND.live(c.quiet?.05:c.loud||.10);if(c.show)RSND.band(bandT);if(tagKey)nameTag(box,null,0);const first=!look,shot0=dead&&dead.shot,ok=deadBall(c,dt);if(first||shot0!==c.shot&&(c.shot==="coach"||shot0==="coach"||c.shot==="show"||shot0==="show")&&shot0!==undefined)fade(box);RHUD.draw(box,c.p,api.home,api.away,api.kits,0,1e9);sideline(null,0,dt,first);St.tick(performance.now()/1000,0);camDead(c,dt);posts[0].visible=camera.position.z<7;posts[1].visible=camera.position.z>-107;
+  RSND.live(c.quiet?.05:c.loud||.10);if(c.show)RSND.band(bandT);if(tagKey)nameTag(box,null,0);const first=!look,shot0=dead&&dead.shot,ok=deadBall(c,dt);if(first||shot0!==c.shot&&(c.shot==="coach"||shot0==="coach"||c.shot==="show"||shot0==="show")&&shot0!==undefined)fade(box);RHUD.draw(box,c.p,api.home,api.away,api.kits,0,1e9);sideline(null,0,dt,first);{const now=performance.now()/1000;St.tick(now,0,{...humor(c.p,now),wave:ola(c.p,now)})}camDead(c,dt);posts[0].visible=camera.position.z<7;posts[1].visible=camera.position.z>-107;
   if(c.shot==="coach"){for(const o of[...crew,...gang])o.root.visible=false;for(const o of[ch.box,ch.rear,ch.front,ch.line])o.visible=false}
   for(const a of dead.ag)a.r.root.visible=a.r.root.position.distanceTo(camera.position)>1.6;
   const f=c.shot==="coach"||c.show?ct:V(dead.bx||0,0,-c.p.yard);sun.target.position.set(f.x,0,f.z);sun.position.set(f.x-12,34,f.z+14);if(!api.blind){R.render(scene,camera);meter()}return ok};
-api.reset=()=>{if(dead){dead.ag.forEach(a=>scene.remove(a.r.root));dead=null}if(band)band.show(0,false);rigs.forEach(r=>scene.remove(r.root));rigs=[];cur=Q=null;look=seen=false};
+api.reset=()=>{joy=null;api.shot=null;if(dead){dead.ag.forEach(a=>scene.remove(a.r.root));dead=null}if(band)band.show(0,false);rigs.forEach(r=>scene.remove(r.root));rigs=[];cur=Q=null;look=seen=false};
 api.endOf=p=>{const n=p.trace?p.trace.frames.length*p.trace.dt:0;return cur===p&&Q?Q.end:n};
 api.phase=()=>dead&&dead.sp?dead.sp.k:"";                                        // où en est le ballon entre deux actions (tests)
+api.world=()=>({scene,camera,R,stage:St});                                         // contrôles automatiques
 api.stats=()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,tex:R.info.memory.textures,Q,rigs,ball,dead,camera});
 return api})();

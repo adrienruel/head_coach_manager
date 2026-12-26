@@ -215,3 +215,12 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - 3D : le porteur baisse les épaules et pousse sur ses jambes, saute sur un pied quand l'autre est pris, traîne celui qui est pendu à son dos ; il tombe en avant s'il a poussé, à la renverse s'il est stoppé net. Plaquage manqué : bras tendu, tour sur lui-même, épaule qui renverse le défenseur (truck) ou saut par-dessus (hurdle).
 - Commentaires : yards gagnés après contact, gros coup, défenseur renversé.
 - Tests : `Tests/test_tackles_shown.py`.
+
+### Présentation, lot 1 : ralentis et public (26/12/2026)
+
+- **Ralentis** (`replay_director.js`, caméras dans `replay3d.js`, `shotCam`) : deux plans de 5 à 7 secondes en tout, choisis selon l'action (derrière le QB, au ras du sol, ligne de but, bord de touche, caméra suspendue, derrière les poteaux). La caméra basse cherche un côté où personne ne bouche la vue. Toujours pour un touchdown, un ballon perdu, une faute, une réception spectaculaire, un field goal des deux dernières minutes ; un gros gain ou un sack sur 3e tentative au plus toutes les 10 actions. Touche R : la dernière action.
+- **Public** (`replay_crowd.js`) : environ 12 000 silhouettes, un seul appel de dessin. Debout sur 3e tentative adverse, silencieux pour son attaque, fête, fin de match serrée, ola quand la maison mène, départs quand c'est plié, coin des visiteurs. Le son suit la tension.
+- Réglages (pause > Controls) : « Several angles », « Living crowd » ; tribune peinte en qualité très basse. Aucun effet sur les résultats.
+- Tests : `Tests/test_presentation_3d.py`.
+
+À faire. Lot 2 : duels de ligne, gestes du porteur. Lot 3 : histoires des joueurs dans le match, banc, fin de match.

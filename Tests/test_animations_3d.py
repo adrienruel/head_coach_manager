@@ -92,7 +92,7 @@ class Browser(unittest.TestCase):
         with open("Tests/animation_audit.js", "rb") as f:
             audit = f.read()
         page = ("<!DOCTYPE html><meta charset=utf-8><body><div id=bx style='position:fixed;inset:0'></div><script>const esc=x=>String(x);</script>"
-                "<script src=/static/js/replay_extras.js></script><script src=/static/js/replay3d_stage.js></script><script src=/static/js/replay3d.js></script><script src=/audit.js></script>"
+                "<script src=/static/js/replay_extras.js></script><script src=/static/js/replay_crowd.js></script><script src=/static/js/replay_director.js></script><script src=/static/js/replay3d_stage.js></script><script src=/static/js/replay3d.js></script><script src=/audit.js></script>"
                 "<script>fetch('/data').then(r=>r.json()).then(async D=>{const o=document.createElement('pre');o.id='out';try{const ok=await R3D.load();R3D.kits=D.kits;R3D.quality.set(3);"
                 "o.textContent=ok?'AUDIT'+JSON.stringify(D.plays.flatMap(p=>{R3D.home=p.offense;R3D.away=p.defense;return AUD(p,D.kits).map(e=>[e.k,p.text,e.t,e.who,e.v])}))+'END':'NOGL'}"
                 "catch(e){o.textContent='ERROR '+e.stack}document.body.append(o)})</script>")
