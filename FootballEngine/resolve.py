@@ -383,13 +383,14 @@ def favorite_of(off) -> Optional[Player]:
 
 
 # effets des traits (Game/traits.py), communs aux deux moteurs
-PEANUT_FUMBLE, PEANUT_SLIP, PEANUT_YARDS = 1.8, 0.25, 2
+PEANUT_FUMBLE, PEANUT_SLIP, PEANUT_YARDS = 1.8, 0.15, 2
 GUN_THRESHOLD, GUN_INT = 1.3, 1.25
 CHECK_SACK, CHECK_INT, CHECK_AIR = 0.7, 0.75, 0.75
 HAPPY_SCRAMBLE, SPIN_SCRAMBLE = 0.16, 0.05
 FAV_READ, FAV_COMP, FAV_FORCED_INT = 2.0, 0.04, 1.35
-GAMBLE_INT, GAMBLE_BEATEN, GAMBLE_YARDS = 1.5, 0.2, 14
+GAMBLE_INT, GAMBLE_BEATEN, GAMBLE_YARDS = 1.6, 0.12, 12
 OOB_RATE = 0.3
+HIT_BREAK, HIT_BREAK_2D = 0.07, 0.15          # passes lâchées sous le choc (Big hitter)
 
 
 def lost_fumble(rng, by: Player, spot: float) -> Fumble:
@@ -869,6 +870,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                   - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + concept.comp_adj, 0.04, 0.95)
     if chosen is fav:
         p_comp = clip(p_comp + FAV_COMP, 0.04, 0.95)
+    if chosen_d is not None and "big_hitter" in chosen_d.traits:
+        p_comp = clip(p_comp - HIT_BREAK, 0.04, 0.95)
     profile = 1.0 if concept.air_scale < 1.0 else air_profile(chosen)                # un écran reste un écran, quel que soit le receveur
     p_comp = clip(p_comp - Tuning.WR_AIR_CATCH * max(0.0, profile - 1.0), 0.04, 0.95)
     matchups.update(open=round(chosen_o, 1), p_complete=round(p_comp, 3))

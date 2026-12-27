@@ -57,6 +57,16 @@ def test_discovery_and_off_field_effects(monkeypatch):
     assert traits.plays_hurt("a", "WR", 6, rng, save) == 6 and traits.plays_hurt("b", "WR", 1, rng, save) == 1
 
 
+def test_revenge_and_contract_apply_only_in_their_situation(monkeypatch):
+    home, away = roster.load_team("Patriots"), roster.load_team("Chiefs")
+    star = home.players["WR"][0].id
+    monkeypatch.setattr(traits, "of", lambda pid, position: ("revenge",) if pid == star else ())
+    assert "revenge_on" not in traits.for_match((home, away), save={})[0][star]
+    save = {}
+    traits.remember_teams(save, [(star, "WR", "Chiefs")])
+    assert "revenge_on" in traits.for_match((home, away), save=save)[0][star]
+
+
 def test_punch_only_for_peanut_punchers():
     player = roster.load_team("Patriots").players["LB"][0]
     assert R.punch(player) == 1.0 and R.punch(None) == 1.0

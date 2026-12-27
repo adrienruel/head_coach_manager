@@ -525,6 +525,7 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     from Game import chemistry, memories, rivalries
     stakes = memories.safe(rivalries.stakes, save, rows)                 # contre un rival, le résultat pèse plus lourd sur le moral
     from Game import traits
+    traits.remember_teams(save, zip(players["player_id"], players["position"], players["team_name"]))
     mine = [g for g, h, a in zip(game_ids, rows["Home"], rows["Away"]) if save.get("team") in (h, a)]
     if mine:                                                             # vus sous vos yeux : votre effectif et l'adversaire
         where = dict(zip(players["player_id"], players["position"]))

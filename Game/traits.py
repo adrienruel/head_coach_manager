@@ -27,9 +27,14 @@ TRAITS = {
     "extra_yard": ("Extra yard", "Fights for the first down", "More fumbles and injuries", SKILL),
     "out_of_bounds": ("Out of bounds", "Steps out: stops the clock, avoids hits", "Gives up yards after contact", SKILL),
     "diva": ("Diva", "Morale climbs when he is fed", "Morale drops when he is not", ("RB", "WR", "TE")),
+    "hard_count": ("Hard count", "Draws the defense offside, mostly the less aware", "His own line jumps too at times", ("QB",)),
+    "big_hitter": ("Big hitter", "Knocks passes loose with his hits", "Risks a 15-yard flag", ("LB", "S")),
     "spin": ("Spin move enthusiast", "Quicker pressure with his spin", "Loses contain against the run", ("DL",)),
     "gambler": ("Gambler", "Jumps routes: more interceptions", "Beaten: big gain", DB),
     "peanut": ("Peanut Punch", "Punches the ball out when tackling", "A missed punch gives extra yards", DB + ("LB",)),
+    "revenge": ("Revenge game", "Better against a former team", "More flags that day", None),
+    "contract_year": ("Contract year", "Better in the last year of his deal", "Eases off after a big new contract", None),
+    "film_rat": ("Film rat", "With him on the field, a well-aimed game plan focus is worth more", "A badly aimed one costs more", None),
     "taunter": ("Taunter", "His big plays lift his unit", "May draw a 15-yard flag after a big play", None),
     "prime_time": ("Prime time player", "Better on national TV and in the playoffs", "A bit flat in ordinary games", None),
     "stage_fright": ("Stage fright", "A bit better in ordinary games", "Worse under the lights", None),
@@ -99,6 +104,56 @@ def _save(save):
         return {}
 
 
+BIG_DEAL_YEARS, VETERAN_EXP = 4, 4
+
+
+def former_teams(save, ids) -> dict:
+    """{player_id: équipes connues} : ce que la partie a retenu (remember_teams) et l'historique des statistiques."""
+    out = {p: set((save.get("trait_teams") or {}).get(p, ())) for p in ids}
+    from Game import career_stats
+    past = career_stats.load_archive()
+    for pid, team in zip(past["player_id"], past["team"]):
+        if pid in out:
+            out[pid].add(team)
+    return out
+
+
+def remember_teams(save, players):
+    """`players` = [(player_id, position, équipe)] : retient où sont passés les joueurs « Revenge game »."""
+    if not enabled(save):
+        return
+    for pid, position, team in players:
+        if isinstance(team, str) and "revenge" in of(pid, position):
+            seen = save.setdefault("trait_teams", {}).setdefault(pid, [])
+            if team not in seen:
+                seen.append(team)
+
+
+def _situations(found, sheets, save):
+    """Revenge game et Contract year ne valent que dans certaines situations : on les marque pour ce match."""
+    sheets = list(sheets)
+    revenge = {p: (sheet.name, sheets[1 - i].name) for i, sheet in enumerate(sheets) for players in sheet.players.values()
+               for p in (x.id for x in players) if "revenge" in found.get(p, ())}
+    if revenge:
+        past = former_teams(save, revenge)
+        for pid, (_, other) in revenge.items():
+            if other in past[pid]:
+                found[pid] += ("revenge_on",)
+    walk = [p for p, codes in found.items() if "contract_year" in codes]
+    if walk:
+        try:
+            deals = pd.read_csv("Rosters/full_roster.csv", usecols=["player_id", "contract", "exp"], dtype={"player_id": str}).set_index("player_id")
+        except (OSError, ValueError):
+            return
+        for pid in walk:
+            if pid in deals.index:
+                row = deals.loc[[pid]].iloc[0]
+                if row["contract"] == 1:
+                    found[pid] += ("contract_hot",)
+                elif row["contract"] >= BIG_DEAL_YEARS and row["exp"] >= VETERAN_EXP:
+                    found[pid] += ("contract_slack",)
+
+
 def for_match(sheets, game_id=None, playoff=False, save=None):
     """(traits {player_id: codes} ou None si coupés, grand match ?) pour les deux équipes d'un match."""
     save = _save(save)
@@ -111,6 +166,7 @@ def for_match(sheets, game_id=None, playoff=False, save=None):
                 codes = of(p.id, p.position)
                 if codes:
                     found[p.id] = codes
+    _situations(found, sheets, save)
     big = bool(playoff)
     if not big and game_id is not None:
         try:

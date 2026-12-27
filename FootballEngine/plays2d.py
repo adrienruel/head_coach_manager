@@ -2416,6 +2416,8 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         p_c *= 0.88
     if rp is fav:
         p_c += R.FAV_COMP
+    if contested and "big_hitter" in best_d.p.traits:
+        p_c -= R.HIT_BREAK_2D
     if rng.random() >= p_c:
         w.mark("drop", player=rp.id)
         res = R.PassResult("incomplete", 0, qbp, rp, defender, flags, reads, matchups, air_yards=air)

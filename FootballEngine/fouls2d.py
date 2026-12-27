@@ -11,7 +11,7 @@ import random
 from typing import Optional
 
 NAMES = {"holding": "Holding", "opi": "Offensive pass interference", "false_start": "False start", "illegal_motion": "Illegal motion", "offside": "Offside", "encroachment": "Encroachment",
-         "tripping": "Tripping", "roughing": "Roughing the passer", "facemask": "Facemask", "taunting": "Taunting"}
+         "tripping": "Tripping", "roughing": "Roughing the passer", "facemask": "Facemask", "taunting": "Taunting", "unnecessary_roughness": "Unnecessary roughness", "unsportsmanlike": "Unsportsmanlike conduct"}
 LIVE = ("holding", "opi", "tripping", "roughing", "facemask")        # fautes commises pendant l'action ; les autres arrêtent le jeu avant le snap
 YARDS = {"holding": -10, "opi": -10, "tripping": 10, "roughing": 15, "facemask": 15}
 BEATEN = 0.05                     # part de holdings en plus par point d'avantage du défenseur sur le bloqueur le plus en difficulté
