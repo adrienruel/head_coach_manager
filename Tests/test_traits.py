@@ -83,3 +83,16 @@ def test_mentor_shows_and_costs_only_when_he_teaches(monkeypatch):
     ratings = pd.DataFrame({"position": ["WR", "WR"], "age": [31, 23]}, index=["old", "kid"])
     assert traits.mentoring(ratings, {"old": "A", "kid": "A"}, {}) == {"kid": traits.MENTOR_BOOST, "old": traits.MENTOR_COST}
     assert traits.mentoring(ratings, {"old": "A", "kid": "B"}, {}) == {}
+
+
+def test_trait_fouls_throw_a_flag(monkeypatch):
+    from FootballEngine.game import Game
+    monkeypatch.setattr(traits, "of", lambda pid, position: ("taunter",))
+    monkeypatch.setattr(Game, "TAUNT_RATE", 1.0)
+    home, away = roster.load_team("Patriots"), roster.load_team("Chiefs")
+    found, big = traits.for_match((home, away), save={})
+    events = simulate_game(home, away, seed=3, engine="2d", traits=found, big_game=big).events
+    pairs = [(events[i - 1], e) for i, e in enumerate(events) if "foul_taunting" in e.flags]
+    assert pairs
+    for play, _ in pairs:
+        assert any(m["type"] == "flag" for m in play.trace["marks"])

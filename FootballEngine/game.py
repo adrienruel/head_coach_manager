@@ -2119,6 +2119,15 @@ class Game(gameclock.RealClock):
                             p.slip, p.frag = p.slip * 0.8, p.frag * 0.9
                     p.day_form += pts
 
+    @staticmethod
+    def _late_flag(ev, player, on_offense: bool):
+        """Faute sifflée après l'action (traits) : le mouchoir tombe à la fin de sa trace, sinon rien ne le montre à l'écran."""
+        t = ev.trace
+        if not t or not t.get("frames") or any(m["type"] == "flag" for m in t["marks"]):
+            return
+        t["marks"].append({"t": round(max(0, len(t["frames"]) - 3) * t["dt"], 1), "type": "flag", "player": player.id, "side": "offense" if on_offense else "defense"})
+        t["marks"].sort(key=lambda m: m["t"])
+
     TAUNT_RATE = 0.05            # par joueur « taunter » sur le terrain, après un gros jeu
 
     def _taunt(self, ev, off: str, dfn: str):
@@ -2140,6 +2149,7 @@ class Game(gameclock.RealClock):
                 if self._taunt_rng.random() < self.TAUNT_RATE:
                     pen = self._new_event("penalty", 0, flags=["foul_taunting", "tacked_on"])
                     pen.players = {"fouler": self._who(p)}
+                    self._late_flag(ev, p, team == off)
                     self._enforce(pen, -15 if team == off else 15)
                     self._emit(pen, pen.situation)
                     return
@@ -2159,6 +2169,7 @@ class Game(gameclock.RealClock):
                     foul = "unnecessary_roughness" if "big_hitter" in p.traits and p.id in involved else "unsportsmanlike"
                     pen = self._new_event("penalty", 0, flags=[f"foul_{foul}", "tacked_on"])
                     pen.players = {"fouler": self._who(p)}
+                    self._late_flag(ev, p, team == ev.situation.offense)
                     self._enforce(pen, -15 if team == ev.situation.offense else 15)
                     self._emit(pen, pen.situation)
                     return

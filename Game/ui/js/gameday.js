@@ -106,7 +106,7 @@ function timeouts(p){const f=(p.text.match(/\((\d)/)||[])[1];if(f!=null&&RHUD.li
 function decide(){const c=st.ctx,k=st.pend.kind,clk=st.pend.clk;c.kind=k;c.decide=true;c.hold=clk?clk.hold||0:0;
   if(k==="offense"){c.snap=null;c.hurry=c.hurry||LS.nh===true||st.pend.clock_mode==="hurry"}
   else if(k==="defense"){c.snap=clk?clk.snap_in:30;c.hurry=c.snap<13}
-  else if(k==="presnap"){c.target=st.pend.look;c.look=true;c.cut=c.pc-c.el<=HEADSET}
+  else if(k==="presnap"){if(!(c.huddle>0))c.target=st.pend.look;c.look=true;c.cut=c.pc-c.el<=HEADSET}
   else if(k==="fourth"){c.snap=null}
   else if(k==="punt_call"){c.snap=st.pend.side==="punt"||!clk?null:Math.max(clk.snap_in,c.el+7)}
   else if(k==="set"){const p=st.pend,mine=clk&&clk.user_offense;c.look=false;c.kick=p.what!=="defense";c.snap=mine?Math.min(c.pc-.6,c.el+lead(c)+1):Math.max(c.el+.2,clk?clk.snap_in:c.el+5);
@@ -235,8 +235,10 @@ function showRes(){if(!resEl)return;const c=st.ctx,chip=st.mode==="dead"&&c&&c.g
   resEl.classList.toggle("called",!!chip);resEl.classList.toggle("on",!st.rp&&!st.over&&!!(chip||st.res&&(st.mode==="play"||c&&(c.decide?["offense","defense","fourth","punt_call"].includes(c.kind):!c.go&&!c.wait))))}
 /* ---------- pause ---------- : tout s'arrête, on lit les statistiques ou le fil du match */
 function pause(v){if(!st.on||st.over||tourId)return;st.paused=v===undefined?!st.paused:v;if(st.paused){RSND.live(0);COMM.hush()}last=performance.now();drawPause()}
-function drawPause(){tipId=null;clearTimeout(tipTimer);$("#tip").style.display="none";pauseEl.classList.toggle("on",!!st.paused);if(!st.paused){pauseEl.innerHTML="";return}const l=LIVE,t=st.tab,tabs=[["lineup","Lineup"],["team","Team stats"],["players","Player stats"],["log","Play by play"],["keys","Controls"]];
-  const box=t==="lineup"?`<div id="gdlu" class="my10"><p class="muted">Loading…</p></div>`:t==="team"?teamStatsTable(l):t==="players"?playerStatsTables(l):t==="log"?`<div class="log">${l.events.map(e=>`<div><span class="muted fs12">${esc(e.headline)}</span><br><b>${esc(e.text)}</b>${e.detail?`<br><span class="muted fs12">${esc(e.detail)}</span>`:""}</div>`).join("")||`<p class="muted">Nothing yet.</p>`}</div>`
+/* le serveur a de l'avance sur l'écran : la première action pas encore montrée (null : tout est vu), pour que la pause ne dévoile rien */
+const unseen=()=>{const c=st.ctx;return st.mode==="play"&&st.play?st.play:c&&c.go&&c.go!==st.play?c.go:st.q[0]||null};
+function drawPause(){tipId=null;clearTimeout(tipTimer);$("#tip").style.display="none";pauseEl.classList.toggle("on",!!st.paused);if(!st.paused){pauseEl.innerHTML="";return}const l=LIVE,t=st.tab,u=unseen(),score=u&&u.before||l.score,events=u?l.events.filter(e=>e.id<u.id):l.events,later=`<p class="muted">The stats catch up once the plays on screen are over.</p>`,tabs=[["lineup","Lineup"],["team","Team stats"],["players","Player stats"],["log","Play by play"],["keys","Controls"]];
+  const box=t==="lineup"?`<div id="gdlu" class="my10"><p class="muted">Loading…</p></div>`:t==="team"?(u?later:teamStatsTable(l)):t==="players"?(u?later:playerStatsTables(l)):t==="log"?`<div class="log">${events.map(e=>`<div><span class="muted fs12">${esc(e.headline)}</span><br><b>${esc(e.text)}</b>${e.detail?`<br><span class="muted fs12">${esc(e.detail)}</span>`:""}</div>`).join("")||`<p class="muted">Nothing yet.</p>`}</div>`
     :`<div class="keys">${[["Space","Snap the ball, or skip the wait"],["1 to 6","Call one of the plays with a diagram"],["R","Replay the last play"],["T","Timeout"],["L","Lineup, substitutions, special teams"],["S","Skip to the end of the drive, the quarter..."],["P or Esc","Pause"],["C","Change camera: field, defense, TV, end zone, press box"],["Drag, wheel","Turn the camera, zoom"]].map(([k,d])=>`<div><kbd>${k}</kbd>${d}</div>`).join("")}</div>
       <p><label><input type="checkbox" ${st.auto?"checked":""} onchange="GD.autoSkip()"> Fast clock: once your play is called, the clocks run down while your team lines up (never in a two-minute drill)</label></p>
       <p><label><input type="checkbox" ${pref("replays",true)?"checked":""} onchange="GD.setReplays(this.checked)"> Replay touchdowns, turnovers, fouls and great catches</label></p>
@@ -251,7 +253,7 @@ function drawPause(){tipId=null;clearTimeout(tipTimer);$("#tip").style.display="
       <p class="row"><b>Graphics</b><button class="btn ${R3D.quality.auto?"primary":""}" aria-pressed="${R3D.quality.auto}" onclick="R3D.quality.set('auto');GD.tab('keys')">Automatic${R3D.quality.auto?` (${R3D.quality.names[R3D.quality.level].toLowerCase()})`:""}</button>${R3D.quality.names.map((n,i)=>`<button class="btn ${!R3D.quality.auto&&R3D.quality.level===i?"primary":""}" aria-pressed="${!R3D.quality.auto&&R3D.quality.level===i}" onclick="R3D.quality.set(${i});GD.tab('keys')">${n}</button>`).join("")}
         <span class="muted">${R3D.quality.fps?`${R3D.quality.fps} images per second just before the pause.`:""} Automatic lowers the detail by itself when the game is not smooth.</span></p>
       <p class="mb0"><button class="btn" onclick="GD.pause(false);GD.tour(true)">Take the tour of this screen</button></p>`;
-  pauseEl.innerHTML=`<div class="box"><div class="row jsb"><h2 class="m0">Paused · ${esc(l.away)} ${l.score[l.away]} – ${l.score[l.home]} ${esc(l.home)}</h2><button class="btn primary" id="gdresume" onclick="GD.pause(false)">Resume</button></div>
+  pauseEl.innerHTML=`<div class="box"><div class="row jsb"><h2 class="m0">Paused · ${esc(l.away)} ${score[l.away]} – ${score[l.home]} ${esc(l.home)}</h2><button class="btn primary" id="gdresume" onclick="GD.pause(false)">Resume</button></div>
     <div class="pbtabs">${tabs.map(([k,n])=>`<button class="pbtab ${t===k?"on":""}" aria-pressed="${t===k}" onclick="GD.tab('${k}')">${n}</button>`).join("")}</div>${box}
     <p class="row mb0"><button class="btn" onclick="GD.pause(false);liveAutoRest()">Let the staff finish the game</button></p></div>`;const b=document.getElementById("gdresume");if(b)b.focus();if(t==="lineup")LU.load(true,()=>document.getElementById("gdlu"))}
 /* ouvre la pause directement sur la composition */

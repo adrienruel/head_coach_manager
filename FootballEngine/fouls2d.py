@@ -62,8 +62,10 @@ def live(res, kind: str, rng, p_offense: float, p_defense: float, to_goal: float
     p_def = p_defense * DEFENSE_REF * (1.6 if kind == "pass" and hurried else 1.0 if tackled else 0.4)
     if u >= p_off + p_def:
         return None
-    if kind == "pass" and how != "scramble" and (hurried or not tackled or rng.random() < 0.5):
+    if kind == "pass" and how != "scramble" and hurried:        # le QB n'est brutalisé que si le rush est arrivé jusqu'à lui
         foul = "roughing"
+    elif not tackled:                                           # ni QB touché ni porteur plaqué : pas de faute de contact à siffler
+        return None
     else:
         foul = "tripping" if rng.random() < 0.4 else "facemask"
     return foul, YARDS[foul]
@@ -74,7 +76,7 @@ def show(res, foul: str, kind: str) -> Optional[str]:
     t = getattr(res, "trace", None)
     if t is not None and t.get("frames"):
         if not BUILD[foul](t):
-            _plain_mark(t, foul)
+            (_on_passer if foul == "roughing" else _plain_mark)(t, foul)
         t["scene"] = "foul"
         m = next((m for m in t["marks"] if m["type"] == "foul"), None)
         who = next((p for p in t["players"] if m and p["id"] == m["player"]), None)
@@ -86,6 +88,17 @@ def show(res, foul: str, kind: str) -> Optional[str]:
         return res.target.name if res.target is not None else None
     who = getattr(res, "tackler", None) or getattr(res, "defender", None)
     return who.name if who is not None else beaten(res, kind)[1]
+
+
+def _on_passer(t, foul: str):
+    """Coup sur le QB impossible à mettre en scène (sack, rusher trop loin) : le mouchoir va quand même au défenseur le plus proche de lui."""
+    pl, n = t["players"], len(t["frames"])
+    th = next((m for m in t["marks"] if m["type"] in ("throw", "sack")), None)
+    k = max(1, min(n - 2, int(round(th["t"] / t["dt"])) + 3 if th else n - 3))
+    q = next((i for i, p in enumerate(pl) if p["group"] == "QB" and p["team"] == "O"), None)
+    rush = [i for i, p in enumerate(pl) if p["team"] == "D"]
+    if q is not None and rush:
+        _mark(t, foul, min(rush, key=lambda i: _dist(_xy(t, k, i), _xy(t, k, q))), q, k)
 
 
 def _plain_mark(t, foul: str):
