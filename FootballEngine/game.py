@@ -8,6 +8,7 @@ import random
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
+from Game import weather as WX
 from FootballEngine import ai as ai_mod
 from FootballEngine import audibles as AU
 from FootballEngine import team_settings as TSET
@@ -78,7 +79,8 @@ PRESEASON_STARTERS = {"QB": 1, "RB": 2, "FB": 1, "WR": 3, "TE": 2, "OL": 5, "DL"
 
 class Game(gameclock.RealClock):
     def __init__(self, home: TeamSheet, away: TeamSheet, seed=None, playoff: bool = False, controllers=None, plans=None, history=None,
-                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False):
+                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None):
+        # weather : météo du match (Game/weather.py) ; None : temps calme, rien ne change
         # real_clock : play clock et horloge réelles (FootballEngine/gameclock.py), pour le match en 3D
         # preseason : numéro du match de présaison (1 à 3) ; les titulaires ne jouent qu'une partie du match, puis la rotation fait jouer les remplaçants (voir PRESEASON_*)
         # engine : « abstract » (moteur de référence, simulation de la ligue) ou « 2d » (les jeux de FootballEngine.plays2d sont joués dans
@@ -118,6 +120,12 @@ class Game(gameclock.RealClock):
                         p.day_form += edge
         self.playoff = playoff
         self.preseason = int(preseason or 0)
+        self.weather = weather
+        penalties, self._wx = WX.effects(weather)
+        for sheet in (home, away):
+            for lst in sheet.players.values():
+                for p in lst:
+                    WX.apply(p, penalties, self._wx["slip"])
         self._base_depth: Dict[str, Dict[str, List]] = {}
         self.tiers = {home.name: 0, away.name: 0}          # garde sur le terrain : 0 titulaires, 1 deuxième, 2 troisième (présaison, match plié, ou choix du coach)
         self.tier_choice: Dict[str, int] = {}               # garde imposée par le joueur ({équipe: 0 à 2}) ; absente : le staff décide
@@ -141,6 +149,8 @@ class Game(gameclock.RealClock):
         _prof = {n: GP.unit_profile(t) for n, t in self.teams.items()}
         self.scheme_pts = {n: {"off": SCH.scheme_fit(t.oc.scheme, _prof[n]), "def": SCH.scheme_fit(t.dc.scheme, _prof[n])} for n, t in self.teams.items()}     # le schéma ne vaut que par l'effectif qui le joue
         self.ai_off = {t.name: ai_mod.OffenseAI(t.oc, t.hc, self.rng) for t in self.teams.values()}
+        for caller in self.ai_off.values():
+            caller.weather_passing = self._wx["passing"]
         for _t in self.teams.values():
             self.ai_off[_t.name].motion_rng = random.Random(f"{seed}|motion-call|{_t.name}") if seed is not None else random.Random()
         for _name, _ai in self.ai_off.items():
@@ -518,7 +528,7 @@ class Game(gameclock.RealClock):
         if self.down == 4:
             kicker = off_t.best("K")
             fg_dist = 100 - self.yard + 17
-            p_fg = R.field_goal_probability(fg_dist, kicker, self._st_bonus(off_t.name, 0.01))
+            p_fg = R.field_goal_probability(fg_dist, kicker, self._st_bonus(off_t.name, 0.01) - self._wx["fg"])
             choice = ai_mod.fourth_down_choice(s, off_t.hc, p_fg, fg_dist)
             ctrl = self.controllers.get(off_t.name)
             picked = ctrl.fourth_down(s, {"fg_distance": fg_dist, "fg_probability": p_fg, "suggested": choice}, self) if ctrl and hasattr(ctrl, "fourth_down") else None
@@ -1568,7 +1578,7 @@ class Game(gameclock.RealClock):
     def field_goal_odds(self, team: str) -> dict:
         """Le field goal d'ici : distance et chances de réussite du kicker de `team`."""
         dist = 100 - self.yard + 17
-        return {"distance": dist, "probability": round(R.field_goal_probability(dist, self.teams[team].best("K"), self._st_bonus(team, 0.01)), 3)}
+        return {"distance": dist, "probability": round(R.field_goal_probability(dist, self.teams[team].best("K"), self._st_bonus(team, 0.01) - self._wx["fg"]), 3)}
 
     def _special(self, off_t, kind: str):
         """Field goal ou punt, à n'importe quelle tentative. En horloge réelle, un temps mort reste possible jusqu'au coup de pied."""
@@ -1618,7 +1628,7 @@ class Game(gameclock.RealClock):
             bad_snap, snap_delta = False, snap_delta - 12.0
         rushing = self.other(off_t.name)
         picked = self._kick_block(off_t.name, distance, self.yard, bad_snap)
-        ok = picked is None and self.rng.random() < self._unblocked(R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01) + 0.006 * snap_delta), distance)
+        ok = picked is None and self.rng.random() < self._unblocked(R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01) - self._wx["fg"] + 0.006 * snap_delta), distance)
         seconds = 5 if picked is None else 5 + int(picked["back"] / 7)
         ev = self._new_event("field_goal", seconds, result="good" if ok else "blocked" if picked else "missed", yards=distance, points=3 if ok else 0)
         ev.players = {"kicker": self._who(kicker)}
@@ -1684,7 +1694,7 @@ class Game(gameclock.RealClock):
         punter = off_t.best("P")
         snap_delta, bad_snap = self._snap(off_t.name)
         room = 100.0 - self.yard
-        kick = PU.kick(punter, room, R.punt_leg(punter, self._st_bonus(off_t.name, 1.5) + 0.5 * snap_delta + PC.GROSS[calls[1]]), self.rng)
+        kick = PU.kick(punter, room, R.punt_leg(punter, self._st_bonus(off_t.name, 1.5) - self._wx["punt"] + 0.5 * snap_delta + PC.GROSS[calls[1]]), self.rng)
         ret, let, abs_td, dropped, picked = None, False, False, None, None
         receiving = self.other(off_t.name)
         if bad_snap and self.rng.random() >= BAD_SNAP_BLOCK:  # snap raté mais récupéré : le punter dégage en catastrophe, plus court
@@ -1859,7 +1869,7 @@ class Game(gameclock.RealClock):
         if ctrl is not None and hasattr(ctrl, "halftime_plan"):
             return False
         distance = 100 - self.yard + 17
-        return ai_mod.kick_before_fourth(s, self.timeouts.get(self.offense, 0), R.field_goal_probability(distance, off_t.best("K"), self._st_bonus(off_t.name, 0.01)), distance)
+        return ai_mod.kick_before_fourth(s, self.timeouts.get(self.offense, 0), R.field_goal_probability(distance, off_t.best("K"), self._st_bonus(off_t.name, 0.01) - self._wx["fg"]), distance)
 
     def _wants_spike(self, off_t) -> bool:
         """2-minute drill sans temps mort : après un jeu qui a laissé tourner l'horloge, on jette le ballon au sol pour l'arrêter (IA ; le joueur appelle ses jeux)."""
@@ -2018,5 +2028,5 @@ class Game(gameclock.RealClock):
 
 
 def simulate_game(home: TeamSheet, away: TeamSheet, seed=None, playoff=False, controllers=None, plans=None, history=None,
-                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False) -> GameResult:
-    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason, neutral, real_clock).play()
+                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None) -> GameResult:
+    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason, neutral, real_clock, weather).play()

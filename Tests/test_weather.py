@@ -1,36 +1,54 @@
 """
-Météo du match (Game/ui/js/replay_weather.js) : visuelle seulement, tirée du lieu et de la date. Règles pures, lues avec node.
+Météo du match (Game/weather.py) : tirée du lieu et de la date, avec des effets sur le jeu.
     python -m unittest Tests.test_weather -v
 """
-import json
-import os
-import shutil
-import subprocess
 import unittest
+from collections import Counter
 
-FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Game", "ui", "js", "replay_weather.js")
+from FootballEngine import resolve, roster
+from Game import weather as WX
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+def player(**attrs):
+    return roster.Player("p", "P", "QB", 80, attrs)
+
+
 class Weather(unittest.TestCase):
-    def run_js(self, expr):
-        with open(FILE, encoding="utf-8") as f:
-            code = f.read()
-        r = subprocess.run(["node", "-e", f"{code}\nconsole.log(JSON.stringify((()=>{{{expr}}})()))"], capture_output=True, text=True, encoding="utf-8")
-        self.assertEqual(r.returncode, 0, r.stderr)
-        return json.loads(r.stdout)
+    def sample(self, home, week):
+        return [WX.forecast(home, 2000 + y, 1, week=week) for y in range(600)]
 
     def test_the_same_game_always_has_the_same_weather(self):
-        got = self.run_js("const g={home:'Packers',year:2026,week:15,game_id:'x'};return[0,1,2,3].map(()=>RWEATHER.pick(g))")
-        self.assertEqual(len(set(got)), 1)
+        self.assertEqual(WX.forecast("Packers", 2026, 40, week=15), WX.forecast("Packers", 2026, 40, week=15))
 
-    def test_domes_stay_dry_and_snow_needs_a_cold_city_in_winter(self):
-        count = "const C=(home,week)=>{const n={};for(let y=2000;y<2600;y++){const k=RWEATHER.pick({home,year:y,week,game_id:'g'});n[k]=(n[k]||0)+1}return n};"
-        got = self.run_js(count + "return{dome:C('Lions',16),winter:C('Packers',16),summer:C('Packers',2),miami:C('Dolphins',16)}")
-        self.assertEqual(list(got["dome"]), ["clear"])
-        self.assertGreater(got["winter"].get("snow", 0), 100)
-        self.assertNotIn("snow", got["summer"])
-        self.assertLess(got["miami"].get("snow", 0), 30)
+    def test_domes_and_neutral_fields_are_calm_and_snow_needs_a_cold_city_in_winter(self):
+        self.assertTrue(all(w["sky"] == "clear" and not w["wind"] and not w["cold"] for w in self.sample("Lions", 16)))
+        self.assertEqual(WX.forecast("Packers", 2026, "SB", neutral=True), WX.CALM)
+        self.assertGreater(Counter(w["sky"] for w in self.sample("Packers", 16))["snow"], 100)
+        self.assertNotIn("snow", {w["sky"] for w in self.sample("Packers", 2)})
+
+    def test_wind_is_usually_light(self):
+        winds = [w["wind"] for w in self.sample("Dolphins", 8)]
+        self.assertGreater(sum(w < 10 for w in winds), 330)
+        self.assertGreater(sum(w >= 15 for w in winds), 30)
+
+    def test_calm_weather_changes_nothing(self):
+        for calm in (None, WX.CALM):
+            attrs, direct = WX.effects(calm)
+            self.assertEqual(attrs, {})
+            self.assertFalse(any(direct.values()))
+
+    def test_bad_weather_hurts_for_this_match_only(self):
+        ratings = {"accuracy": 90, "catching": 80, "carrying": 80}
+        original = player(**ratings)
+        match = original.copy()
+        attrs, direct = WX.effects({"sky": "rain", "wind": 17, "cold": False})
+        WX.apply(match, attrs, direct["slip"])
+        self.assertLess(match["accuracy"], 90)
+        self.assertEqual(original["accuracy"], 90)
+        self.assertEqual(original.a, ratings)
+        self.assertGreater(resolve.fumble_chance(0.01, match), resolve.fumble_chance(0.01, original))
+        self.assertGreater(direct["fg"], 0)
+        self.assertGreater(direct["passing"], 0)
 
 
 if __name__ == "__main__":

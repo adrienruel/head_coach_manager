@@ -48,6 +48,8 @@ class Player:
     play_adj: float = 0.0         # points de l'action en cours : maîtrise du jeu appelé + clutch
     job: str = ""                 # technique de l'action en cours (son tracé) : remplace la moyenne du jeu (knowledge.mastery_of)
 
+    slip = 1.0                    # ballon glissant (météo, Game/weather.py) : multiplie les chances de fumble
+
     def __getitem__(self, attr):
         return self.a.get(attr, 40.0) + self.boost - self.tired - self.misfit + self.day_form + self.play_adj + self.mom
 

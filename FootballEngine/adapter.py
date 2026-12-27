@@ -12,6 +12,7 @@ import pandas as pd
 
 from FootballEngine import callsheet, gameplan, roster, season_tendencies
 from FootballEngine.game import STAT_FIELDS, simulate_game
+from Game import weather as WX
 
 
 def format_time(seconds: int) -> str:
@@ -202,7 +203,8 @@ def simulate_match(team1_name, team2_name, year, game_id, is_playoff=False, pres
     history = season_tendencies.load(year)
     result = simulate_game(home, away, playoff=is_playoff, plans=build_plans(home, away, year, game_id, history), history=history,
                            controllers=build_controllers(home, away, year), preseason=preseason,
-                           neutral=str(game_id) == "SB")
+                           neutral=str(game_id) == "SB",
+                           weather=WX.forecast(team1_name, year, game_id, preseason=preseason, playoff=is_playoff, neutral=str(game_id) == "SB"))
     log, stats = write_game_files(result, year, game_id)
     return {"Home": result.score[team1_name], "Away": result.score[team2_name], "winner": result.winner, "overtime": result.overtime,
             "final_quarter": 5 if result.overtime else 4, "play_log": log, "player_stats": stats}
