@@ -22,9 +22,10 @@ function dcSelect(day,slot,kind,d){
   opts.forEach(o=>(groups[o.group]=groups[o.group]||[]).push(o));
   const extra=(known?"":`<option value="${esc(cur)}" selected>${esc(dcActLabel(cur,d.options))}${cur===rec?" ★":""}</option>`)+(rec&&rec!==cur&&!opts.some(o=>o.id===rec)?`<option value="${esc(rec)}">${esc(dcActLabel(rec,d.options))} ★</option>`:"");
   const body=Object.entries(groups).map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(o=>`<option value="${esc(o.id)}" ${o.id===cur?"selected":""}>${esc(o.label)}${o.id===rec?" ★":""}</option>`).join("")}</optgroup>`).join("");
+  const pick=kind==="field"&&(d.plays||[]).length?`<optgroup label="Your plays"><option value="__pick">Pick the plays (up to ${d.max_plays})…</option></optgroup>`:"";
   const locked=!!(day.locked&&day.locked[slot]), off=!d.can_plan||day.status==="past"||locked;
   const tip=locked&&d.role&&d.role!=="coach"?` title="${d.role==="oc"?"The head coach decides this slot (rest, special teams, fitness or film)":"The head coach decides this slot"}"`:"";
-  return `<select${tip} data-date="${day.date}" data-slot="${slot}" onchange="dcChange('${day.date}')" ${off?"disabled":""} aria-label="${esc(slot)} ${esc(day.date)}">${extra}${body}</select>`;
+  return `<select${tip} data-date="${day.date}" data-slot="${slot}" data-cur="${esc(cur||"")}" onchange="dcChange('${day.date}','${slot}')" ${off?"disabled":""} aria-label="${esc(slot)} ${esc(day.date)}">${extra}${pick}${body}</select>`;
 }
 function dcRow(day,d){
   const fixed=DAYCAL_FIXED[day.kind], g=day.game;
@@ -59,11 +60,24 @@ async function vDayCal(){
     <div class="card" style="overflow-x:auto"><table><thead><tr><th>Day</th><th>What</th><th>Morning</th><th>Afternoon</th><th>Evening</th><th>Plan</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${log?`<div class="card"><h3 class="m0">Recently played</h3><table><thead><tr><th>Day</th><th>Morning</th><th>Afternoon</th><th>Evening</th><th></th></tr></thead><tbody>${log}</tbody></table></div>`:""}`;
 }
-async function dcChange(date){
+async function dcChange(date,slot){
   const get=s=>document.querySelector(`select[data-date="${date}"][data-slot="${s}"]`).value;
+  const sel=document.querySelector(`select[data-date="${date}"][data-slot="${slot}"]`);
+  if(sel.value==="__pick"){sel.value=sel.dataset.cur;return dcPick(date,slot,sel.dataset.cur)}
   try{await api("/api/day_plan_set",{date,am:get("am"),pm:get("pm"),eve:get("eve")});toast("Plan saved")}catch(e){toast(e.message,true)}
   vDayCal();
 }
+/* les jeux précis d'une séance : moins il y en a, plus chacun progresse */
+async function dcPick(date,slot,cur){const d=await api("/api/day_calendar");
+  window._dcpick={date,slot,max:d.max_plays,plays:d.plays,chosen:new Set(cur.startsWith("plays:")?cur.slice(6).split(",").map(x=>x.replace(/_right$/,"_left")):[])};dcPickDraw();$("#modal").style.display="flex"}
+function dcPickDraw(){const s=window._dcpick,chip=p=>`<button class="campchip ${s.chosen.has(p.id)?"on":""}" onclick="dcPickToggle('${p.id}')" title="Team mastery ${p.mastery}${p.sheet?" · on your play calling sheet":""}">${p.base?"★ ":""}${esc(p.label)} <b class="${masteryClass(p.mastery)}">${p.mastery}</b></button>`;
+  $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">Plays for this session</h2><button class="btn" onclick="closeModal()">Close</button></div>
+    <p class="muted">Up to ${s.max} plays (${s.chosen.size} chosen). The fewer you pick, the more each one improves. ★ base offense.</p>
+    <p>${s.plays.map(chip).join(" ")}</p><p><button class="btn primary" ${s.chosen.size?"":"disabled"} onclick="dcPickSave()">Practice these plays</button></p>`}
+function dcPickToggle(id){const s=window._dcpick;if(s.chosen.has(id))s.chosen.delete(id);else if(s.chosen.size<s.max)s.chosen.add(id);else return toast(`At most ${s.max} plays in a session`,true);dcPickDraw()}
+async function dcPickSave(){const s=window._dcpick,get=x=>x===s.slot?"plays:"+[...s.chosen].join(","):document.querySelector(`select[data-date="${s.date}"][data-slot="${x}"]`).value;
+  try{await api("/api/day_plan_set",{date:s.date,am:get("am"),pm:get("pm"),eve:get("eve")});closeModal();toast("Plan saved")}catch(e){toast(e.message,true)}
+  vDayCal()}
 async function dcClear(date){try{await api("/api/day_plan_clear",{date});toast("Back to the staff plan")}catch(e){toast(e.message,true)}vDayCal()}
 async function dcNext(){
   try{const r=await api("/api/day_next",{});cache={};toast("Played "+dcWeekday(r.played.date))}catch(e){toast(e.message,true)}

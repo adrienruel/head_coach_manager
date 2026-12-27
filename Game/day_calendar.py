@@ -532,6 +532,30 @@ def options(role: Optional[str] = "coach") -> Dict[str, List[Dict[str, str]]]:
     return {"field": field, "evening": evening}
 
 
+def _pickable_plays(save) -> List[Dict]:
+    """Jeux qu'on peut mettre dans une séance « plays » : playbook du coordinateur, base offense et play calling sheet (la base d'abord)."""
+    from FootballEngine import knowledge, roster
+    from Game import playbook_learning as PL
+    team = save.get("team")
+    if not team or role_of(save) == "dc" or not _can_plan(save):
+        return []
+    key = knowledge.concept_key
+    base = {key(p) for p in PL.load_base().get(team, [])}
+    sheet = {key(p) for p in PL.sheet_plays(save)}
+    book_of = {key(p) for p in PL.offense_playbook((roster.coach_table().get(team) or {}).get("OC"))}
+    players = PL.offense_players()
+    mine = list(players.loc[players["team"] == team, "player_id"])
+    book = PL.Book(players)
+    out = [{"id": p, "label": PL.concept_label(p), "base": p in base, "sheet": p in sheet,
+            "mastery": round(sum(book.effective(i, p) for i in mine) / max(1, len(mine)))} for p in PL.OFF_PLAYS if key(p) == p and p in base | sheet | book_of]
+    return sorted(out, key=lambda x: (not x["base"], not x["sheet"], x["label"]))
+
+
+def _safe_plays(save):
+    from Game import memories
+    return memories.safe(_pickable_plays, save) or []          # le calendrier s'ouvre même sans la liste
+
+
 def view(save, games=None, byes=None, days: int = 14):
     """Vue de l'onglet Calendrier : le jour courant et les `days` jours suivants (plan, recommandation du staff, nature du jour), le journal récent, les dates clés."""
     games = build_games(save) if games is None else games
@@ -545,7 +569,7 @@ def view(save, games=None, byes=None, days: int = 14):
             "key_dates": {"camp_open": _iso(CAL.camp_open(year)), "end_camp": _iso(target_date(save, "end_camp", games)), "cutdown": _iso(cutdown_day(save)),
                           "week1": _iso(CAL.week1(year, _shift(save)))},
             "bye_weeks": byes, "log": [e for e in (save.get("day_log") or []) if e.get("year") == save.get("year")][-14:],
-            "can_plan": _can_plan(save), "role": role_of(save), "applies_effects": True, "available": True, "options": options(role_of(save)), "slots": list(DP.SLOTS), "film": save.get("film") if (save.get("film") or {}).get("year") == save.get("year") else None, "pending": len((save.get("day_training") or {}).get("pending") or [])}
+            "can_plan": _can_plan(save), "role": role_of(save), "applies_effects": True, "available": True, "options": options(role_of(save)), "slots": list(DP.SLOTS), "plays": _safe_plays(save), "max_plays": DP.MAX_PLAYS, "film": save.get("film") if (save.get("film") or {}).get("year") == save.get("year") else None, "pending": len((save.get("day_training") or {}).get("pending") or [])}
 
 
 def _can_plan(save) -> bool:

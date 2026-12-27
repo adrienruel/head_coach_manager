@@ -257,7 +257,7 @@ def _practice(save):
     players = PL.offense_players()
     mine = list(players.loc[players["team"] == save["team"], "player_id"])
     book = PL.Book(players)
-    return [{"play": p, "label": PL.play_label(p), "mastery": round(sum(book.get(pid, p) for pid in mine) / max(1, len(mine)), 1)} for p in plays]
+    return [{"play": p, "label": PL.play_label(p), "mastery": round(sum(book.effective(pid, p) for pid in mine) / max(1, len(mine)), 1)} for p in plays]
 
 
 def _compact(side):

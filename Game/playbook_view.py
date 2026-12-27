@@ -385,7 +385,7 @@ def view(save):
     for pid in PL.OFF_PLAYS:
         is_run = pid in RUN_PLAYS
         item = {"id": pid, "label": PL.play_label(pid), "kind": "run" if is_run else "pass", "category": category(pid), "base": pid in base, "signature": pid in signature,
-                "mastery": round(sum(book.get(p, pid) for p in mine["player_id"]) / max(1, len(mine)), 1), "note": NOTES.get(pid, ""),
+                "mastery": round(sum(book.effective(p, pid) for p in mine["player_id"]) / max(1, len(mine)), 1), "note": NOTES.get(pid, ""),
                 "diagram": diagram(pid)}
         if is_run:
             r = RUN_PLAYS[pid]
