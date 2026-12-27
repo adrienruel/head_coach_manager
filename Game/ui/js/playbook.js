@@ -1,6 +1,6 @@
 /* ---------- Playbook : le book de votre équipe, avec le schéma de chaque jeu (Game/playbook_view.py) ---------- */
 const GRP_COLOR={OL:"#8793a6",QB:"#f2b84b",RB:"#3ddc97",FB:"#3ddc97",WR:"#2f81ff",TE:"#c586ff",DL:"#ff5c5c",LB:"#ff9f43",CB:"#18c5d9",S:"#e8e8ff"};
-const ROUTE_COLOR={route:"#fff",run:"#3ddc97",block:"#8793a6",pull:"#c58bff",kick:"#ffb84d",rush:"#ff5c5c",man:"#18c5d9",zone:"#e8e8ff"};
+const ROUTE_COLOR={route:"#fff",run:"#3ddc97",block:"#8793a6",pull:"#c58bff",kick:"#ffb84d",lead:"#7fe3ff",read:"#ff5c5c",rush:"#ff5c5c",man:"#18c5d9",zone:"#e8e8ff"};
 
 /* schéma SVG : x = largeur du terrain (0-53,3), y = profondeur en yards (vers le haut = vers l'en-but adverse) */
 function playSvg(d,big){
@@ -17,12 +17,13 @@ function playSvg(d,big){
   for(const r of d.routes){
     const pts=[r.start,...r.pts], col=ROUTE_COLOR[r.kind]||"#fff";
     if(r.kind==="man"){const e=r.pts[0];o+=`<line x1="${r.start[0]}" y1="${sy(r.start[1])}" x2="${e[0]}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".35" stroke-dasharray="1 .7" stroke-opacity=".9"/>`;continue}
+    if(r.kind==="read"){const e=r.pts[0];o+=`<circle cx="${e[0]}" cy="${sy(e[1])}" r="1.3" fill="none" stroke="${col}" stroke-width=".35" stroke-dasharray=".8 .5"/>`+(big?`<text x="${e[0]}" y="${sy(e[1])+.5}" font-size="1.4" text-anchor="middle" font-weight="700" fill="${col}">R</text>`:"");continue}     /* le défenseur que le QB lit */
     if(r.kind==="zone"){const e=r.pts[0];o+=`<ellipse cx="${e[0]}" cy="${sy(e[1])}" rx="${r.deep?9:5}" ry="${r.deep?4.2:3.2}" fill="${col}" fill-opacity=".10" stroke="${col}" stroke-opacity=".55" stroke-width=".25" stroke-dasharray="1.2 .8"/>`;
       o+=`<line x1="${r.start[0]}" y1="${sy(r.start[1])}" x2="${e[0]}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".25" stroke-opacity=".5"/>`;continue}
     if(r.kind==="block"&&r.pts.length===1){const e=r.pts[0];o+=`<line x1="${r.start[0]}" y1="${sy(r.start[1])}" x2="${e[0]}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".35" stroke-opacity=".7"/>`;
       o+=`<line x1="${e[0]-1}" y1="${sy(e[1])}" x2="${e[0]+1}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".6" stroke-opacity=".8"/>`;continue}
     const path=pts.map((p,i)=>(i?"L":"M")+p[0]+" "+sy(p[1])).join("");
-    o+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="${r.kind==="run"||r.kind==="pull"||r.kind==="kick"?.55:.4}" stroke-linejoin="round" stroke-opacity="${r.kind==="run"?1:.85}" ${r.kind==="run"?"stroke-dasharray=\"1.6 .9\"":""} marker-end="${r.settle?"":`url(#ar${big?"b":"s"})`}"/>`;
+    o+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="${["run","pull","kick","lead"].includes(r.kind)?.55:.4}" stroke-linejoin="round" stroke-opacity="${r.kind==="run"?1:.85}" ${r.kind==="run"?"stroke-dasharray=\"1.6 .9\"":""} marker-end="${r.settle?"":`url(#ar${big?"b":"s"})`}"/>`;
     if(r.settle){const e=r.pts[r.pts.length-1];o+=`<line x1="${e[0]-1.2}" y1="${sy(e[1])}" x2="${e[0]+1.2}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".7"/>`}
   }
   for(const p of d.players){
@@ -33,6 +34,9 @@ function playSvg(d,big){
   return o+"</svg>";
 }
 
+/* légende d'un schéma de course : seulement ce qui y est dessiné */
+const RUN_LEGEND=[["run","Ball carrier"],["pull","Puller, through the hole"],["kick","Kick-out block"],["lead","Lead block"],["read","Defender read by the QB, unblocked"],["block","Block"]];
+function runLegend(d){const on=new Set(d.routes.map(r=>r.kind));return on.has("run")?`<div class="muted fs12">${RUN_LEGEND.filter(([k])=>on.has(k)).map(([k,n])=>`<span style="white-space:nowrap;margin-right:10px"><span style="color:${ROUTE_COLOR[k]}">━</span> ${n}</span>`).join("")}</div>`:""}
 /* aperçu d'un jeu (schéma) dans la feuille d'appels et au choix en match ; le playbook est chargé une fois */
 let _pbLoading=false;
 function playPreview(id,after){
@@ -230,7 +234,7 @@ function showPlay(id){
   const info=Object.entries(p.info||{}).map(([k,v])=>`<tr><td class="muted">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
   const cov=p.covers&&Object.keys(p.covers).length?`<h3 style="margin:12px 0 4px;font-size:13px">Matchup against coverages</h3><div class="row g6">`+Object.entries(p.covers).map(([k,v])=>`<span class="nd ${v>=4?"filled":v<=-3?"heavy":""}" title="Offensive advantage points">${esc(k)} <b>${v>0?"+":""}${v}</b></span>`).join("")+`</div>`:"";
   $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0 fs16">${esc(p.label)}${p.base?` <span class="chip">base offense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}</div><div style="min-width:180px">
+    <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}${runLegend(p.diagram)}</div><div style="min-width:180px">
     <table class="infotab"><tbody><tr><td class="muted">Concept</td><td>${esc(((cache.playbook.concepts||[]).find(c=>c.id===p.concept)||{}).label||"")}</td></tr><tr><td class="muted">Scheme formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)} <span class="muted">(${esc((p.diagram.snap_label||"").toLowerCase())})</span></td></tr><tr><td class="muted">Beats</td><td>${p.beats.length?p.beats.map(k=>esc(((cache.playbook.defenses||[]).find(x=>x.id===k)||{}).label||k)).join(", "):"no particular defense"}</td></tr>${info}${p.assignment?`<tr><td class="muted">Offensive line</td><td>${esc(p.assignment.label)} <span class="muted">· shared with other plays<span class="mst"> · team ${Math.round(p.assignment.mastery||0)}</span></span></td></tr>`:""}<tr class="mst"><td class="muted">Mastery</td><td class="${masteryClass(p.mastery)}"><b>${p.mastery}</b> / 100</td></tr></tbody></table>
     ${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}${cov}</div></div>`;
   $("#modal").style.display="flex";
@@ -277,7 +281,7 @@ function showSchemePlay(id){
   const all=[...(cache.schemePrev.signature||[]),...(cache.schemePrev.passes||[]),...(cache.schemePrev.runs||[])];
   const p=all.find(x=>x.id===id); if(!p)return;
   $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0 fs16">${esc(p.label)}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}</div><div style="min-width:180px">
+    <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}${runLegend(p.diagram)}</div><div style="min-width:180px">
     <table class="infotab"><tbody><tr><td class="muted">Formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)}</td></tr></tbody></table>${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}</div></div>`;
   $("#modal").style.display="flex";
 }

@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from FootballEngine import geometry as G, plays2d, route_spacing as RS
 from FootballEngine import concepts as CPT
+from FootballEngine import run_schemes as RSC
 from FootballEngine import schemes as SCH
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, canonical_formation, formation_allowed
 from Game import playbook_learning as PL
@@ -161,41 +162,136 @@ def _formation(play_id, is_run):
     return code, canonical_formation(form, code)
 
 
-def _power_routes(slots, carrier, aim_y, by, los, flip):
-    """Power : down blocks vers l'intérieur, kick-out par le fullback (à défaut le TE), guard opposé qui tire et entre dans le trou."""
+def _run_routes(play_id, slots, by, los, flip):
+    """
+    Schéma d'une course : tous les bloqueurs, dans les mêmes rôles que le moteur 2D (FootballEngine/run_schemes). Couleurs : porteur (run), lineman qui tire (pull),
+    kick-out (kick), bloqueur de tête (lead), les autres (block) ; « read » : le défenseur que le QB lit, laissé libre. Défense supposée : quatre hommes sur la ligne.
+    """
+    run = RUN_PLAYS[play_id]
+    sch = RSC.scheme(play_id) or RSC.Scheme()
+    aim_y, _ = G.run_aim(play_id, by)
     s = 1.0 if aim_y >= by else -1.0
+    option = run.option and sch.keep_aim is not None
+    keep_y = by + s * sch.keep_aim if option else aim_y
+    give_y = by + s * sch.give_aim if option else aim_y
+    hole = keep_y if option else aim_y
     man = {p.label: p for p in slots}
-    pg, pt = man["LG" if s > 0 else "RG"], man["LT" if s > 0 else "RT"]
-    bg, bt = man["RG" if s > 0 else "LG"], man["RT" if s > 0 else "LT"]
-    tes = sorted((p for p in slots if p.group == "TE" and s * (p.y - by) > 0), key=lambda p: -s * p.y)
-    fb = man.get("FB")
-    kicker = fb or (tes[0] if tes else pt)
-    edge = s * (tes[0].y if tes else pt.y)                               # bord extérieur de la ligne, côté du jeu
+    qb, rb = man["QB"], man.get("RB")
+    if run.carrier == "WR":                                               # il vient de l'autre côté du jeu, en motion derrière le QB
+        carrier = max((p for p in slots if p.group == "WR"), key=lambda p: -s * (p.y - by))
+    else:
+        carrier = qb if run.carrier == "QB" and not option else rb or qb
+    routes, busy = [], set()
+    side = lambda p: s * (p.y - by)                                       # noqa: E731
 
-    def line(p, kind, pts):
-        return {"label": p.label, "kind": kind, "pts": [[flip(y), round(x, 1)] for y, x in pts], "settle": kind != "run",
-                "start": [flip(p.y), round(p.x - los, 1)]}
+    def line(p, kind, pts, settle=None):
+        busy.add(p.label)
+        routes.append({"label": p.label, "kind": kind, "pts": [[flip(y), round(x, 1)] for y, x in pts], "settle": kind != "run" if settle is None else settle,
+                       "start": [flip(p.y), round(p.x - los, 1)]})
 
-    hole = aim_y
-    routes = []
-    # down blocks : chacun vers l'intérieur
-    for p in [pg, pt] + tes:
-        if p is not None and p is not kicker:
-            routes.append(line(p, "block", [(p.y - s * 1.7, 2.3)]))
-    routes.append(line(man["C"], "block", [(man["C"].y - s * 1.9, 1.8)]))                       # le centre reprend la place du guard
-    routes.append(line(bt, "block", [(bt.y - s * 1.0, -2.2)]))                                  # le tackle opposé ferme
-    for p in slots:
-        if p.group == "TE" and p not in tes and p is not kicker:
-            routes.append(line(p, "block", [(p.y, 1.8)]))
-    # kick-out : arrive par l'intérieur et chasse l'ailier vers la touche
-    end_y = s * max(edge, s * pt.y) + s * 1.3
+    who = RSC.cast(sch, [p for p in slots if p is not carrier], s, by, los)
+    te, line_edge = who["te"], max([side(p) for p in slots if p.group in ("OL", "TE")])
+    spot = {"emol": by + s * max(6.2, line_edge + 0.6), "dt": by + s * 1.4, "back_emol": by - s * 6.2, "corner": by + s * 13.5}
+    if run.rpo:                                                           # la passe de l'option : seuls les receveurs qui sortent la courent
+        for p in slots:
+            name = G.concept_routes(run.rpo, slots, default="").get(p.label)
+            if name and name != "block" and p.group in ("WR", "TE"):
+                pts, settle = G.route_points(name, p.x, p.y, p.side)
+                busy.add(p.label)
+                routes.append({"label": p.label, "kind": "route", "route": name, "pts": [[flip(q[1]), round(q[0] - los, 1)] for q in pts], "settle": settle,
+                               "start": [flip(p.y), round(p.x - los, 1)]})
+    # --- hommes à mission : kick-out, linemen qui tirent, bloqueur de tête, crack
+    kicker = who.get(sch.kick) if sch.kick else None
     if kicker is not None:
-        routes.append(line(kicker, "kick", [(hole + s * 0.8, -1.8), (end_y + s * 0.8, 1.6)] if kicker is fb else [(end_y + s * 0.8, 1.8)]))
-    # le guard tire : un pas en arrière, court derrière la ligne, remonte dans le trou vers le linebacker
-    routes.append(line(bg, "pull", [(bg.y + s * 0.8, -3.4), (hole - s * 2.6, -3.4), (hole - s * 0.9, 0.2), (hole - s * 1.4, 5.0)]))
-    if carrier:
-        jab = carrier.y - s * 0.9                                        # pas d'appel à l'opposé : il attend son guard
-        routes.append(line(carrier, "run", [(jab, carrier.x - los + 0.8), (hole + s * 0.3, -1.0), (hole + s * 0.3, 2.5), (hole + s * 0.6, 8.0)]))
+        end, up = spot[sch.on], 5.0 if sch.on == "corner" else 1.6
+        out = 1.0 if end >= kicker.y else -1.0
+        if kicker.group == "OL" or sch.on == "back_emol":                 # derrière la ligne, puis vers son homme
+            line(kicker, "kick", [(kicker.y + out * 0.8, -3.0), (end - out * 1.8, -3.0), (end, up)])
+        elif kicker.group == "TE" and abs(kicker.y - end) < 2.5:
+            line(kicker, "kick", [(end + out * 0.5, 1.8)])
+        else:
+            line(kicker, "kick", [(end - out * 2.4, -1.8), (end, up)])
+    for k, role in enumerate(sch.wraps):
+        p = who.get(role)
+        if p is None or p.label in busy:
+            continue
+        wide = abs(hole - by) > 6.0
+        y = hole + ((0.9 * s * (1 if k == 0 else -1) if len(sch.wraps) > 1 else 0.0) - 2.0 * s if wide else -0.5 * s)
+        if p.group == "OL":
+            deep = -3.4 - (0.0 if k == 0 else 0.7)
+            line(p, "pull", [(p.y + s * 0.8, deep), (y - s * 1.8, deep), (y, 0.2), (y + (0.0 if wide else -0.4 * s), 5.0)])
+        else:
+            line(p, "lead", [(hole - 0.6 * s, -0.8), (hole - 0.2 * s, 4.2)])
+    if sch.seal and who.get(sch.seal) is not None and who[sch.seal].label not in busy:
+        line(who[sch.seal], "kick", [(spot["back_emol"], 0.2)])
+    if sch.crack:
+        wrs = [p for p in slots if p.group == "WR" and side(p) > 0]
+        if wrs:
+            p = min(wrs, key=side)
+            line(p, "kick", [(p.y - s * 2.0, 2.0), (by + s * 6.0, 5.5)])
+    if not run.option and who["fb"] is not None and who["fb"].label not in busy and who["fb"] is not carrier and play_id != "qb_sneak":
+        inside = abs(aim_y - by) < 6.0
+        line(who["fb"], "lead", [(aim_y - (0.0 if inside else 2.0 * s), -0.6), (aim_y - (0.4 * s if inside and aim_y != by else 0.0), 4.2)])
+    # --- la ligne
+    wall = sorted((p for p in slots if p.group in ("OL", "TE") and p.label not in busy and p is not carrier), key=side)
+    if sch.front == "gap":
+        play = [p for p in wall if side(p) > 0.5]
+        for p in play:
+            if p is play[-1] and sch.on != "emol" and not sch.read:       # personne ne sort l'ailier : le plus large le prend
+                line(p, "block", [(p.y + s * 0.2, 1.8)])
+            elif p is play[-1] and sch.on == "emol" and kicker is None:
+                line(p, "block", [(p.y + s * 0.8, 1.8)])
+            else:
+                line(p, "block", [(p.y - s * 1.7, 2.3)])
+        gone = who["bg"] is not None and who["bg"].label in busy
+        for p in wall:
+            if p in play:
+                continue
+            if p.label == "C":
+                line(p, "block", [(p.y - s * (1.9 if gone else 0.0), 1.8)])
+            elif p is who["bt"] and gone:                                 # il ferme derrière le guard parti
+                line(p, "block", [(p.y + s * 1.2, 1.6)])
+            else:
+                line(p, "block", [(p.y, 1.8)])
+    else:
+        step = 0.0 if aim_y == by else 1.0 if abs(aim_y - by) < 6.0 else 1.8
+        toward = s if not option or sch.give_aim > 0 else -s              # zone : tout le monde du même côté, celui du back
+        for p in wall:
+            if sch.read == "emol" and p is te:                            # l'ailier est lu : le TE le laisse et monte au second rideau
+                line(p, "block", [(p.y + s * 1.6, 1.6), (p.y + s * 0.4, 4.6)])
+            else:
+                line(p, "block", [(p.y + toward * step, 1.9 if step < 1.5 else 1.5)])
+    if sch.read:
+        y = {"emol": spot["emol"], "dt": spot["dt"], "back_emol": spot["back_emol"]}[sch.read]
+        routes.append({"label": "", "kind": "read", "pts": [[flip(y), 1.4]], "settle": False, "start": [flip(y), 1.4]})
+    # --- receveurs : ils bloquent leur corner
+    for p in slots:
+        if p.group == "WR" and p.label not in busy and p is not carrier:
+            line(p, "block", [(p.y, round(p.x - los + 2.6, 1))])
+    # --- le ballon
+    def path(p, y, counter=False):
+        x0 = p.x - los
+        if counter:                                                       # pas de côté à l'opposé, puis il coupe
+            return [(p.y - s * 3.2, x0 + 0.3), (y, 0.8), (y, 8.0)]
+        if abs(y - by) > 6.0:
+            t = 1.0 if y > by else -1.0
+            return [(p.y + (y - p.y) * 0.7, -1.6), (y, 2.0), (y + t * 1.5, 8.0)]
+        return [(p.y + (y - p.y) * 0.3, x0 * 0.55), (y, 0.6), (y, 8.0)]
+
+    if play_id == "qb_sneak":
+        line(qb, "run", [(qb.y, 3.0)])
+    elif option:
+        line(qb, "run", path(qb, keep_y))
+        if rb is not None:
+            line(rb, "run", path(rb, give_y))
+    elif run.carrier == "WR":
+        if play_id == "reverse" and rb is not None:                       # fausse remise au back de l'autre côté
+            line(rb, "block", [(by - s * 6.0, -2.0)])
+        line(carrier, "run", [(by - s * 7.0, -3.2 if qb.x - los > -3.0 else qb.x - los + 1.2), (by + s * 5.0, -3.0), (aim_y, 1.0), (aim_y + s * 1.0, 8.0)])
+    else:
+        line(carrier, "run", path(carrier, aim_y, run.style == "counter" or play_id.startswith("counter")))
+        if run.carrier == "QB" and rb is not None and rb.label not in busy:
+            line(rb, "lead", [(aim_y + (1.2 if aim_y == by else 0.0), -0.6), (aim_y + (1.2 if aim_y == by else -0.4 * s), 4.2)])
     return routes
 
 
@@ -213,37 +309,12 @@ def diagram(play_id, formation=None, personnel=None):
     pers = OFF_PERSONNEL[code]
     off = SimpleNamespace(ol=_stub(5), qb=SimpleNamespace(), rbs=_stub(pers.rb), tes=_stub(pers.te), wrs=_stub(pers.wr))
     los, by = 0.0, G.MID
-    slots = G.offense_alignment(off, form, los, by)
+    slots = G.offense_alignment(off, form, los, by, strength="left" if is_run and play_id.endswith(("_left", "_right")) else None)      # « strong » = côté gauche
     flip = lambda y: round(G.FIELD_W - y, 1)                       # « gauche » = y croissants -> à gauche de l'écran
     players = [{"label": s.label, "group": s.group, "x": flip(s.y), "y": round(s.x - los, 1)} for s in slots]
     routes = []
     if is_run:
-        run = RUN_PLAYS[play_id]
-        carrier = next((s for s in slots if s.label == {"QB": "QB", "WR": "Z"}.get(run.carrier, "RB")), None)
-        aim_y, width = G.run_aim(play_id, by)
-        if carrier:
-            if play_id == "qb_sneak":
-                pts = [(carrier.y, 3.0)]
-            elif play_id == "reverse":                       # le receveur revient derrière le QB puis court à contre-courant
-                pts = [(by, -6.0), (by + 10.0, -3.0), (by + 17.0, 4.0), (by + 17.0, 10.0)]
-            elif run.gap == "outside" and run.carrier == "QB":
-                pts = [(carrier.y + (aim_y - carrier.y) * 0.5, 0.5), (aim_y, 4.0), (aim_y + (3 if aim_y > by else -3), 10.0)]
-            elif play_id.startswith(("outside", "toss", "stretch", "triple", "jet", "buck", "speed_option")):
-                pts = [(carrier.y + (aim_y - carrier.y) * 0.7, -1.5), (aim_y, 3.0), (aim_y + (3 if aim_y > by else -3), 9.0)]
-            elif play_id.startswith(("counter", "power", "trap")):            # counter, counter_read, power, power_read, trap
-                pts = [(carrier.y + (-3.5 if aim_y > by else 3.5), carrier.x - los + 0.5), (aim_y, 2.0), (aim_y, 8.0)]
-            else:
-                pts = [(carrier.y, carrier.x - los + 1.0), (aim_y, 2.0), (aim_y, 8.0)]
-            routes.append({"label": carrier.label, "kind": "run", "pts": [[flip(p[0]), round(p[1], 1)] for p in pts], "settle": False,
-                           "start": [flip(carrier.y), round(carrier.x - los, 1)]})
-        power = play_id.startswith("power") and not run.option
-        if power:
-            routes = _power_routes(slots, carrier, aim_y, by, los, flip)
-        for s in slots:
-            if s.group == "OL" and not power:
-                tgt = 1.2
-                dy = 1.5 if aim_y > by else -1.5 if aim_y < by else 0
-                routes.append({"label": s.label, "kind": "block", "pts": [[flip(s.y + dy), tgt]], "settle": False, "start": [flip(s.y), round(s.x - los, 1)]})
+        routes = _run_routes(play_id, slots, by, los, flip)
     else:
         table = G.concept_routes(play_id, slots, default="")
         if play_id in RS.MESH_CONCEPTS:
