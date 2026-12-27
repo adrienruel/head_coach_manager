@@ -528,7 +528,7 @@ class Game(gameclock.RealClock):
         if self.down == 4:
             kicker = off_t.best("K")
             fg_dist = 100 - self.yard + 17
-            p_fg = R.field_goal_probability(fg_dist, kicker, self._st_bonus(off_t.name, 0.01) - self._wx["fg"])
+            p_fg = self._fg_probability(off_t.name, fg_dist, kicker, self._st_bonus(off_t.name, 0.01))
             choice = ai_mod.fourth_down_choice(s, off_t.hc, p_fg, fg_dist)
             ctrl = self.controllers.get(off_t.name)
             picked = ctrl.fourth_down(s, {"fg_distance": fg_dist, "fg_probability": p_fg, "suggested": choice}, self) if ctrl and hasattr(ctrl, "fourth_down") else None
@@ -816,7 +816,7 @@ class Game(gameclock.RealClock):
         if self.quarter not in (2, 4) or self.quarter == 4 and not -3 <= diff <= 0:
             return False
         distance = 100 - self.yard + 17
-        if distance > 60 or R.field_goal_probability(distance, self.teams[offense].best("K")) < 0.3 or getattr(self.controllers.get(offense), "halftime_plan", None):
+        if distance > 60 or self._fg_probability(offense, distance, self.teams[offense].best("K")) < 0.3 or getattr(self.controllers.get(offense), "halftime_plan", None):
             return False
         self.timeouts[offense] -= 1
         self._give_back(ev, left - self.clock)
@@ -874,6 +874,14 @@ class Game(gameclock.RealClock):
         bad = self.rng.random() < R.clip(rate, 0.002, 0.30)
         self._bump(ls, team, long_snaps=1, bad_snaps=int(bad))
         return delta, bad
+
+    def _tailwind(self, team: str) -> float:
+        return WX.tailwind(self.weather, team == self.home.name, self.quarter)
+
+    def _fg_probability(self, team: str, distance: int, kicker, bonus: float = 0.0) -> float:
+        """Réussite d'un field goal avec la météo : le vent allonge ou raccourcit la distance, et le mauvais temps coûte de la précision."""
+        felt = int(round(distance - WX.FG_CARRY * self._tailwind(team)))
+        return R.field_goal_probability(felt, kicker, bonus - self._wx["fg"])
 
     def _st_bonus(self, team: str, scale: float) -> float:
         """
@@ -1578,7 +1586,7 @@ class Game(gameclock.RealClock):
     def field_goal_odds(self, team: str) -> dict:
         """Le field goal d'ici : distance et chances de réussite du kicker de `team`."""
         dist = 100 - self.yard + 17
-        return {"distance": dist, "probability": round(R.field_goal_probability(dist, self.teams[team].best("K"), self._st_bonus(team, 0.01) - self._wx["fg"]), 3)}
+        return {"distance": dist, "probability": round(self._fg_probability(team, dist, self.teams[team].best("K"), self._st_bonus(team, 0.01)), 3)}
 
     def _special(self, off_t, kind: str):
         """Field goal ou punt, à n'importe quelle tentative. En horloge réelle, un temps mort reste possible jusqu'au coup de pied."""
@@ -1628,7 +1636,7 @@ class Game(gameclock.RealClock):
             bad_snap, snap_delta = False, snap_delta - 12.0
         rushing = self.other(off_t.name)
         picked = self._kick_block(off_t.name, distance, self.yard, bad_snap)
-        ok = picked is None and self.rng.random() < self._unblocked(R.field_goal_probability(distance, kicker, self._st_bonus(off_t.name, 0.01) - self._wx["fg"] + 0.006 * snap_delta), distance)
+        ok = picked is None and self.rng.random() < self._unblocked(self._fg_probability(off_t.name, distance, kicker, self._st_bonus(off_t.name, 0.01) + 0.006 * snap_delta), distance)
         seconds = 5 if picked is None else 5 + int(picked["back"] / 7)
         ev = self._new_event("field_goal", seconds, result="good" if ok else "blocked" if picked else "missed", yards=distance, points=3 if ok else 0)
         ev.players = {"kicker": self._who(kicker)}
@@ -1694,7 +1702,7 @@ class Game(gameclock.RealClock):
         punter = off_t.best("P")
         snap_delta, bad_snap = self._snap(off_t.name)
         room = 100.0 - self.yard
-        kick = PU.kick(punter, room, R.punt_leg(punter, self._st_bonus(off_t.name, 1.5) - self._wx["punt"] + 0.5 * snap_delta + PC.GROSS[calls[1]]), self.rng)
+        kick = PU.kick(punter, room, R.punt_leg(punter, self._st_bonus(off_t.name, 1.5) - self._wx["punt"] + WX.PUNT_CARRY * self._tailwind(off_t.name) + 0.5 * snap_delta + PC.GROSS[calls[1]]), self.rng)
         ret, let, abs_td, dropped, picked = None, False, False, None, None
         receiving = self.other(off_t.name)
         if bad_snap and self.rng.random() >= BAD_SNAP_BLOCK:  # snap raté mais récupéré : le punter dégage en catastrophe, plus court
@@ -1869,7 +1877,7 @@ class Game(gameclock.RealClock):
         if ctrl is not None and hasattr(ctrl, "halftime_plan"):
             return False
         distance = 100 - self.yard + 17
-        return ai_mod.kick_before_fourth(s, self.timeouts.get(self.offense, 0), R.field_goal_probability(distance, off_t.best("K"), self._st_bonus(off_t.name, 0.01) - self._wx["fg"]), distance)
+        return ai_mod.kick_before_fourth(s, self.timeouts.get(self.offense, 0), self._fg_probability(off_t.name, distance, off_t.best("K"), self._st_bonus(off_t.name, 0.01)), distance)
 
     def _wants_spike(self, off_t) -> bool:
         """2-minute drill sans temps mort : après un jeu qui a laissé tourner l'horloge, on jette le ballon au sol pour l'arrêter (IA ; le joueur appelle ses jeux)."""

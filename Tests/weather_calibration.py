@@ -15,7 +15,7 @@ CASES = {"calm": None, "wind 12": {"sky": "clear", "wind": 12}, "wind 17": {"sky
 
 def one(job):
     case, seed, home, away, engine = job
-    r = simulate_game(roster.load_team(home), roster.load_team(away), seed=seed, weather=CASES[case], engine=engine, keep_traces=False)
+    r = simulate_game(roster.load_team(home), roster.load_team(away), seed=seed, weather=CASES[case] and {**CASES[case], "dir": seed * 137 % 360}, engine=engine, keep_traces=False)
     n = dict.fromkeys(("att", "cmp", "pyd", "rush", "sack", "fga", "fgm", "fum", "punts", "puntyd", "points"), 0)
     n["points"] = sum(r.score.values())
     for e in r.events:

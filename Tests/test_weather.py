@@ -50,6 +50,15 @@ class Weather(unittest.TestCase):
         self.assertGreater(direct["fg"], 0)
         self.assertGreater(direct["passing"], 0)
 
+    def test_wind_direction_flips_with_the_side_and_the_quarter(self):
+        w = {"sky": "clear", "wind": 20, "dir": 0, "cold": False}
+        self.assertEqual(WX.tailwind(w, True, 1), 20)
+        self.assertEqual(WX.tailwind(w, False, 1), -20)
+        self.assertEqual(WX.tailwind(w, True, 2), -20)
+        self.assertEqual(WX.tailwind(w, True, 5), 20)
+        self.assertEqual(WX.effects(w)[1]["fg"], 0)                                   # pile dans l'axe : la distance change, pas la précision
+        self.assertGreater(WX.effects({**w, "dir": 90})[1]["fg"], WX.effects({k: v for k, v in w.items() if k != "dir"})[1]["fg"])
+
 
 if __name__ == "__main__":
     unittest.main()

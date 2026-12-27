@@ -4,6 +4,7 @@ Effets réglés sur les matchs NFL 2015-2025 (données nflverse) comparés au te
 la neige pèse surtout sur la passe, le froid raccourcit les coups de pied. La chaleur, le ciel couvert et le brouillard ne changent rien.
 """
 import hashlib
+import math
 
 import pandas as pd
 
@@ -26,6 +27,10 @@ SKY_EFFECTS = {"rain": ((4.0, 1.0, 6.0), (0.02, 0.045, 1.0, 0.45)), "snow": ((5.
 WIND_EFFECTS = {10: ((2.5, 2.5, 0.0), (0.0, 0.045, 0.5, 0.0)), 15: ((3.5, 4.0, 0.0), (0.01, 0.055, 0.5, 0.3)), 20: ((5.0, 6.0, 0.0), (0.03, 0.065, 1.0, 0.3))}
 COLD_EFFECTS = ((2.0, 0.0, 1.0), (0.0, 0.01, 4.0, 0.0))
 NONE = dict.fromkeys(DIRECT, 0.0)
+# direction du vent (dir, en degrés) par rapport au terrain : 0 pousse vers l'en-but que l'équipe à domicile attaque au 1er quart, 90 est de travers.
+# Les données NFL n'ont que la vitesse : ces trois réglages sont des estimations, neutres en moyenne sur toutes les directions.
+FG_CARRY, PUNT_CARRY = 0.3, 0.35          # yards gagnés (vent dans le dos) ou perdus (de face) par mph
+MEAN_CROSS = 2 / math.pi                  # part moyenne de travers : la pénalité de précision d'un field goal varie autour de sa moyenne
 
 
 def _roll(key: str, salt: str, size: int = 100) -> int:
@@ -66,7 +71,7 @@ def forecast(home: str, year, game_id, week=None, preseason: int = 0, playoff: b
         r -= chance
     wind = low + _roll(key, "gust", high - low + 1)
     cold = sky == "snow" or climate == "cold" and season == 2 and _roll(key, "cold") < 45
-    return {"sky": sky, "wind": wind, "cold": cold, "dome": False}
+    return {"sky": sky, "wind": wind, "dir": _roll(key, "dir", 360), "cold": cold, "dome": False}
 
 
 def apply(player, penalties: dict, slip: float = 0.0):
@@ -86,8 +91,20 @@ def effects(weather) -> tuple:
     if not weather or not EFFECTS:
         return {}, dict(NONE)
     wind = max((w for w in WIND_EFFECTS if weather.get("wind", 0) >= w), default=None)
-    for found in (SKY_EFFECTS.get(weather.get("sky")), WIND_EFFECTS.get(wind), COLD_EFFECTS if weather.get("cold") else None):
+    gust = WIND_EFFECTS.get(wind)
+    if gust and "dir" in weather:
+        cross = abs(math.sin(math.radians(weather["dir"]))) / MEAN_CROSS
+        gust = (gust[0], tuple(v * cross if name == "fg" else v for name, v in zip(DIRECT, gust[1])))
+    for found in (SKY_EFFECTS.get(weather.get("sky")), gust, COLD_EFFECTS if weather.get("cold") else None):
         if found:
             attrs = [t + v for t, v in zip(attrs, found[0])]
             direct = [t + v for t, v in zip(direct, found[1])]
     return {a: v for a, v in zip(ATTRIBUTES, attrs) if v}, dict(zip(DIRECT, direct))
+
+
+def tailwind(weather, home_side: bool, quarter: int) -> float:
+    """Vent dans le dos (mph, négatif : de face) de l'équipe qui attaque ; les équipes changent de côté à chaque quart, la prolongation reprend comme le 1er."""
+    if not weather or not EFFECTS or "dir" not in weather:
+        return 0.0
+    side = (1 if home_side else -1) * (-1 if quarter in (2, 4) else 1)
+    return side * weather.get("wind", 0) * math.cos(math.radians(weather["dir"]))

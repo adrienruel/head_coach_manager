@@ -87,6 +87,12 @@ const savedCam=()=>{try{const k=localStorage.getItem("gd_camera");return(R3D.VIE
 const savedSky=()=>{try{const k=localStorage.getItem("gd_weather");return RWEATHER.KINDS.some(v=>v[0]===k)?k:"auto"}catch(e){return"auto"}};
 const matchSky=()=>{const k=savedSky();return k!=="auto"?k:(LIVE.weather||{}).sky||"clear"};
 /* les conditions réelles du match, celles qui comptent pour le jeu */
+/* flèche du vent vue par l'attaque (vers le haut : dans le dos), même convention que Game/weather.py */
+function windTag(){const w=LIVE.weather||{},c=st.ctx;let el=view.querySelector(".gdwind");
+  if(!c||!c.p.offense||!(w.wind>=5)){el&&el.remove();return}
+  if(!el){el=document.createElement("div");el.className="gdwind";el.style.cssText="position:absolute;right:10px;top:10px;z-index:3;display:flex;gap:6px;align-items:center;padding:5px 9px;border-radius:8px;background:rgba(10,14,20,.72);color:#fff;font:600 12px system-ui;pointer-events:none";el.innerHTML='<span style="font-size:18px;line-height:1;display:inline-block">↑</span><span></span>';view.append(el)}
+  const q=c.quarter,a=(w.dir+((c.p.offense===LIVE.home)===(q!==2&&q!==4)?0:180))%360,k=Math.cos(a*Math.PI/180),key=a+"|"+w.wind;
+  if(el.dataset.k===key)return;el.dataset.k=key;el.firstChild.style.transform=`rotate(${a}deg)`;el.lastChild.textContent=`${w.wind} mph · ${k>.7?"tailwind":k<-.7?"headwind":"crosswind"}`}
 const skyText=()=>{const w=LIVE.weather||{};return w.dome?"Indoors":[(RWEATHER.KINDS.find(v=>v[0]===w.sky)||["","Clear"])[1],w.wind>=10?`wind ${w.wind} mph`:"",w.cold?"freezing":""].filter(Boolean).join(" · ")};
 function setSky(k){try{localStorage.setItem("gd_weather",k)}catch(e){}R3D.weather(matchSky());drawPause()}
 /* un plan de l'avant-match : la caméra survole le stade ou cadre un coach */
@@ -214,7 +220,7 @@ function drawPause(){pauseEl.classList.toggle("on",!!st.paused);if(!st.paused){p
       <p><label><input type="checkbox" ${pref("crowd",true)?"checked":""} onchange="GD.setPref('crowd',this.checked)"> Living crowd: fans stand up, celebrate, do the wave, or leave early (off: a painted crowd, lighter for the computer)</label></p>
       <p><label><input type="checkbox" ${BCAST.on?"checked":""} onchange="BCAST.set(this.checked)"> TV presentation: pregame show, player cards, memories, player of the game</label></p>
       <p><label><input type="checkbox" ${BCAST.rec?"checked":""} onchange="BCAST.setRec(this.checked)"> Record watch: what can fall on this drive, and the moment it does</label></p>
-      <p class="row"><b>Weather</b>${[["auto","Real"],...RWEATHER.KINDS].map(([k,n])=>`<button class="btn ${savedSky()===k?"primary":""}" aria-pressed="${savedSky()===k}" onclick="GD.sky('${k}')">${n}</button>`).join("")}<span class="muted fs12">Today: <b>${skyText()}</b>. ${skyText()==="Indoors"||skyText()==="Clear"?"No effect on the game.":"It affects passing, kicking and ball security."} The other buttons only change what you see.</span></p>
+      <p class="row"><b>Weather</b>${[["auto","Real"],...RWEATHER.KINDS].map(([k,n])=>`<button class="btn ${savedSky()===k?"primary":""}" aria-pressed="${savedSky()===k}" onclick="GD.sky('${k}')">${n}</button>`).join("")}<span class="muted fs12">Today: <b>${skyText()}</b>. ${skyText()==="Indoors"||skyText()==="Clear"?"No effect on the game.":"It affects passing, kicking and ball security; the wind direction changes how far kicks carry."} The other buttons only change what you see.</span></p>
       <p class="row"><b>Commentary</b>${[["off","Off"],["text","Text"],["voice","Text and voice"]].map(([k,n])=>`<button class="btn ${COMM.mode===k?"primary":""}" aria-pressed="${COMM.mode===k}" onclick="COMM.set('${k}');GD.tab('keys')">${n}</button>`).join("")}</p>
       <p class="row"><b>Graphics</b><button class="btn ${R3D.quality.auto?"primary":""}" aria-pressed="${R3D.quality.auto}" onclick="R3D.quality.set('auto');GD.tab('keys')">Automatic${R3D.quality.auto?` (${R3D.quality.names[R3D.quality.level].toLowerCase()})`:""}</button>${R3D.quality.names.map((n,i)=>`<button class="btn ${!R3D.quality.auto&&R3D.quality.level===i?"primary":""}" aria-pressed="${!R3D.quality.auto&&R3D.quality.level===i}" onclick="R3D.quality.set(${i});GD.tab('keys')">${n}</button>`).join("")}
         <span class="muted">${R3D.quality.fps?`${R3D.quality.fps} images per second just before the pause.`:""} Automatic lowers the detail by itself when the game is not smooth.</span></p>
@@ -232,7 +238,7 @@ function halfCard(){const c=st.ctx,on=st.mode==="dead"&&!!c&&c.shot==="show"&&!s
 /* écran géant du stade : le score, et ce qui vient de se passer ou le joueur mis en avant */
 function board(p,after){if(!R3D.board||!p)return;const l=LIVE,s=(after||!p.before?p.score:p.before)||l.score,k=t=>({name:t,score:s[t]??0,...kitOf(t)}),f=BCAST.face;
   R3D.board({away:k(l.away),home:k(l.home),q:p.q>4?"OT":ORD[p.q]||"",msg:st.msg?[st.msg[0],kitOf(st.msg[1])]:null,line:p.down&&p.dist?`${ORD[p.down]} & ${p.dist>=100-p.yard?"goal":p.dist}`:"",face:f&&!st.msg?{name:f.name,group:f.pos,team:f.team,id:f.id}:null})}
-function hud(gc,pc){const L=RHUD.live;if(!L)return;L.clock=fmtClock(Math.ceil(gc-1e-6));L.pc=pc==null?null:`:${String(Math.max(0,Math.ceil(pc-1e-6))).padStart(2,"0")}`;L.hot=pc!=null&&pc<=5}
+function hud(gc,pc){windTag();const L=RHUD.live;if(!L)return;L.clock=fmtClock(Math.ceil(gc-1e-6));L.pc=pc==null?null:`:${String(Math.max(0,Math.ceil(pc-1e-6))).padStart(2,"0")}`;L.hot=pc!=null&&pc<=5}
 function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   if(st.skip&&(c.go||c.kind==="set")&&c.snap!=null){k=c.phase==="huddle"?9:2.2}else if(st.skip&&c.wait)k=5;
   let inc=dt*k;
