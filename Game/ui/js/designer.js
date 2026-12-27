@@ -116,10 +116,10 @@ function dsgSvg(){
   const spot=Object.fromEntries([...d.spots,...f.ol.map(([lab,dx,dy])=>[lab,"OL",dx,dy]),["QB","QB",f.qb[d.snap],0]].map(s=>[s[0],s]));
   for(const r of p.routes){
     const s=spot[r.label], pts=[[s[2],s[3]],...r.pts], core=r.label in p.core;
-    const col=r.kind==="run"?"#3ddc97":r.kind==="pull"?"#c58bff":r.kind==="block"?"#8793a6":core?"#f2b84b":"#fff";
+    const col=r.kind==="run"?"#3ddc97":r.kind==="pull"?"#c58bff":r.kind==="kick"?"#ffb84d":r.kind==="block"?"#8793a6":core?"#f2b84b":"#fff";
     o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width=".4" ${r.kind==="run"?'stroke-dasharray="1.4 .8"':""}/>`;
     const e=pts[pts.length-1];
-    o+=r.kind==="block"||r.settle?`<line x1="${X(e[1])-1}" x2="${X(e[1])+1}" y1="${Y(e[0])}" y2="${Y(e[0])}" stroke="${col}" stroke-width=".6"/>`:`<circle cx="${X(e[1])}" cy="${Y(e[0])}" r=".5" fill="${col}"/>`;
+    o+=r.kind==="block"||r.kind==="kick"||r.kind==="pull"||r.settle?`<line x1="${X(e[1])-1}" x2="${X(e[1])+1}" y1="${Y(e[0])}" y2="${Y(e[0])}" stroke="${col}" stroke-width=".6"/>`:`<circle cx="${X(e[1])}" cy="${Y(e[0])}" r=".5" fill="${col}"/>`;
   }
   for(const [lab,dx,dy] of f.ol)o+=`<circle cx="${X(dy)}" cy="${Y(dx)}" r="1.05" fill="${GRP_COLOR.OL}"/>`;
   o+=`<circle cx="${X(0)}" cy="${Y(f.qb[d.snap])}" r="1.05" fill="${GRP_COLOR.QB}"/>`;
@@ -181,6 +181,8 @@ function dsgRunEditor(c){
     <p class="muted fs12">A new or redesigned concept starts unlearned: it gets practised with your offense every week. Players without a task block as usual.</p>
     <div class="row mb8"><label class="muted">Name <input maxlength="30" value="${esc(c.name)}" onchange="dsgConcept('name',this.value)" style="width:170px"></label>
       ${pick("hole","Hole")}${pick("scheme","Blocking")}${pick("pullers","Pull")}${pick("action","Backfield")}${pick("carrier","Ball carrier")}${pick("read","Read")}</div>
+    <p class="fs12"><b>${esc(r.scheme[c.scheme])}</b> <span class="muted">${esc((r.notes||{})[c.scheme]||"")}</span></p>
+    ${(p.advice||[]).map(x=>`<p class="warn fs12">${esc(x)}</p>`).join("")}
     ${c.read&&c.read!=="none"?`<p class="muted fs12">The quarterback reads this defender, who gets no blocker: he gives the ball to the back or keeps it. Needs shotgun or pistol.</p>`:""}
     ${rows?`<table><thead><tr><th>Player</th><th>Task</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}
     <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a task</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
@@ -256,7 +258,7 @@ function dsgDraw(){
       <label class="muted">Personnel <select onchange="dsgPreset(this.value,DSG.meta.formation)">${m.personnel.map(x=>opt(x.id,x.label,d.personnel)).join("")}</select></label>
       <label class="muted">Start from <select onchange="dsgPreset(DSG.design.personnel,this.value)"><option value="">custom</option>${m.formations.map(x=>opt(x.id,x.label+" · "+x.snap.replace("_"," "),"")).join("")}</select></label>
       <label class="muted">Snap <select onchange="dsgSet('snap',this.value)">${m.snaps.map(x=>opt(x.id,x.label,d.snap)).join("")}</select></label></div>
-    <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">${d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Grey: blocks.":"Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch."}</p></div>
+    <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">${d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Orange: kick-out block. Grey: blocks.":"Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch."}</p></div>
       <div>${adjust}${conceptHint}${playBlock}
         ${conceptBlock}
         ${formationBlock}

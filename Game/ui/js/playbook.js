@@ -29,14 +29,14 @@ function playSvg(d,big){
   for(const p of d.players){
     const dim=isDef&&["OL","QB","RB","WR","TE"].includes(p.group);
     o+=`<circle cx="${p.x}" cy="${sy(p.y)}" r="${rad}" fill="${GRP_COLOR[p.group]||"#fff"}" fill-opacity="${dim?.35:1}" stroke="#0a0e14" stroke-width=".3"/>`;
-    if(big&&p.group!=="OL"&&!dim)o+=`<text x="${p.x}" y="${sy(p.y)+.55}" font-size="1.45" text-anchor="middle" font-weight="700" fill="#0a0e14">${esc(p.label.replace(/\d/g,""))}</text>`;
+    if(big&&(p.group!=="OL"||(d.who||[]).length)&&!dim)o+=`<text x="${p.x}" y="${sy(p.y)+.55}" font-size="${p.group==="OL"?1.1:1.45}" text-anchor="middle" font-weight="700" fill="#0a0e14">${esc(p.label.replace(/\d/g,""))}</text>`;
   }
   return o+"</svg>";
 }
 
 /* légende d'un schéma de course : seulement ce qui y est dessiné */
 const RUN_LEGEND=[["run","Ball carrier"],["pull","Puller, through the hole"],["kick","Kick-out block"],["lead","Lead block"],["read","Defender read by the QB, unblocked"],["block","Block"]];
-function runLegend(d){const on=new Set(d.routes.map(r=>r.kind));return on.has("run")?`<div class="muted fs12">${RUN_LEGEND.filter(([k])=>on.has(k)).map(([k,n])=>`<span style="white-space:nowrap;margin-right:10px"><span style="color:${ROUTE_COLOR[k]}">━</span> ${n}</span>`).join("")}</div>`:""}
+function runLegend(d){const on=new Set(d.routes.map(r=>r.kind));return on.has("run")?`<div class="muted fs12">${RUN_LEGEND.filter(([k])=>on.has(k)).map(([k,n])=>`<span style="white-space:nowrap;margin-right:10px"><span style="color:${ROUTE_COLOR[k]}">━</span> ${n}</span>`).join("")}</div>${(d.who||[]).length?`<table class="infotab" style="margin-top:8px"><tbody>${d.who.map(([w,t])=>`<tr><td><b>${esc(w)}</b></td><td>${esc(t)}</td></tr>`).join("")}</tbody></table>`:""}`:""}
 /* aperçu d'un jeu (schéma) dans la feuille d'appels et au choix en match ; le playbook est chargé une fois */
 let _pbLoading=false;
 function playPreview(id,after){

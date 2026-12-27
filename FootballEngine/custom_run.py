@@ -19,11 +19,19 @@ SCHEMES = {"inside_zone": "Inside zone", "outside_zone": "Outside zone (reach)",
 BASE_PLAY = {"inside_zone": "inside", "outside_zone": "outside", "gap_power": "power", "counter_pull": "counter", "gap_lead": "power", "draw": "draw"}
 PULLERS = {"none": "Nobody", "backside_guard": "Backside guard", "playside_guard": "Playside guard", "backside_tackle": "Backside tackle",
            "guard_tackle": "Backside guard and tackle"}
+# ce que fait chaque façon de bloquer, montré dans l'éditeur ; le moteur les joue vraiment différemment (run_schemes.custom)
+NOTES = {"inside_zone": "Everyone steps the same way and takes the man in his zone. The back reads the line and hits the first crease.",
+         "outside_zone": "Everyone runs sideways and hooks his man's outside shoulder. The back presses wide, then cuts back inside if the edge is closed.",
+         "gap_power": "The play side blocks down, toward the center, to wall off the hole. Pullers go through the hole onto a linebacker. Give someone the kick-out to open it.",
+         "counter_pull": "The play side blocks down. The first puller kicks out the end, the second one leads through the hole. Pair it with the counter step.",
+         "gap_lead": "The line blocks man on man and leaves the linebacker in the hole to the lead blocker: one against one. Give a back the lead task.",
+         "draw": "The line shows pass, lets the rush come upfield, then blocks. Pair it with the late handoff."}
 ACTIONS = {"straight": "Straight", "counter": "Counter step", "draw": "Draw (late handoff)"}
 CARRIERS = {"back": "Running back", "qb": "Quarterback"}
-JOBS = {"block": "Block the box", "lead": "Lead through the hole", "crack": "Crack block inside", "stalk": "Block the defensive back", "runoff": "Run off (decoy)"}
+JOBS = {"block": "Block the box", "lead": "Lead through the hole", "kick": "Kick out the end", "crack": "Crack block inside", "stalk": "Block the defensive back", "runoff": "Run off (decoy)"}
 READS = {"none": "No read (handed to the back)", **{k: v[0] for k, v in R.READS.items()}}
 MAX_ROLES = 5
+KICK_AIM = 3.8          # point visé le plus large d'une course intérieure quand quelqu'un sort l'ailier
 
 
 def clean(d: dict, name: str, who: dict, needs: dict) -> dict:
@@ -68,11 +76,41 @@ def register(key: str, d: dict):
                         run="option_read" if d.get("read") else d["scheme"], qb="option" if d.get("read") else "keep" if d["carrier"] == "qb" else "handoff")
 
 
+def _pullers(d: dict, side: str):
+    opposite, same = ("R", "L") if side == "left" else ("L", "R")
+    return {"none": (), "backside_guard": (f"{opposite}G",), "playside_guard": (f"{same}G",), "backside_tackle": (f"{opposite}T",),
+            "guard_tackle": (f"{opposite}G", f"{opposite}T")}[d["pullers"]]
+
+
+# recalage du moteur 2D (points de contexte), par façon de bloquer et trou ; quand des linemen tirent : aucun, un, deux
+CTX = {"inside_zone": {"a": (-6.0,), "b": (-6.0,), "c": (-3.4,), "edge": (3.0,)}, "outside_zone": {"a": (-6.0,), "b": (-6.0,), "c": (-6.0,), "edge": (2.5,)},
+       "gap_power": {"a": (-3.4, 10.0, 18.0), "b": (-3.4, 13.0, 19.0), "c": (7.0, 17.0, 21.0), "edge": (9.0, 14.0, 13.0)},
+       "counter_pull": {"a": (0.0, 2.5, 18.0), "b": (0.5, 2.5, 21.0), "c": (0.5, 4.5, 21.0), "edge": (7.0, 9.0, 21.0)},
+       "gap_lead": {"a": (-4.0,), "b": (-4.0,), "c": (-2.4,), "edge": (4.0,)}}
+
+
 def context_points(d: dict) -> float:
-    """Recalage du moteur : médiane des courses du livre qui visent la même largeur."""
-    gap = HOLES[d["hole"]][1]
-    values = [plays2d.T2.RUN_ADJ.get(p.id, 0.0) for p in RUN_PLAYS.values() if p.gap == gap and not p.option and not p.rpo and p.carrier == "RB"]
-    return float(median(values)) if values else 0.0
+    """Recalage du moteur : la course vaut en moyenne une course du livre qui vise la même largeur."""
+    row = CTX.get(d["scheme"], CTX["inside_zone"])[d["hole"]]
+    return row[min(len(row) - 1, len(_pullers(d, "left")))]
+
+
+def advice(d: dict) -> List[str]:
+    """Ce qui manque pour que la façon de bloquer choisie ait du sens."""
+    out, jobs = [], {r["job"] for r in d["roles"]}
+    if d["scheme"] == "counter_pull" and d["pullers"] == "none":
+        out.append("A counter needs a puller: nobody kicks out the end.")
+    if d["scheme"] == "gap_power" and "kick" not in jobs:
+        out.append("Nobody kicks out the end: give the task to a back or a tight end, or the widest lineman blocks him where he stands.")
+    if d["scheme"] == "gap_lead" and "lead" not in jobs:
+        out.append("Nobody leads: a fullback does it on his own if there is one, otherwise the linebacker is free.")
+    if d["scheme"] in ("inside_zone", "outside_zone") and d["pullers"] != "none":
+        out.append("A zone line moves together: a puller leaves a gap behind him.")
+    if d["scheme"] == "outside_zone" and HOLES[d["hole"]][1] == "inside":
+        out.append("Outside zone stretches the defense sideways: it fits the wide hole.")
+    if d["scheme"] == "draw" and d["action"] != "draw":
+        out.append("The line shows pass, but the ball is handed off right away: choose the late handoff.")
+    return out
 
 
 def carrier_of(d: dict, look: CE.Look) -> Optional[str]:
@@ -96,10 +134,11 @@ def play(d: dict, key: str, side: str, jobs: Dict[str, str]) -> RunPlay:
     """Le concept monté d'un côté, tel que le moteur le joue."""
     _label, gap, offset, width = HOLES[d["hole"]]
     sign = 1 if side == "left" else -1
-    opposite = "R" if side == "left" else "L"
-    same = "L" if side == "left" else "R"
-    pullers = {"none": (), "backside_guard": (f"{opposite}G",), "playside_guard": (f"{same}G",), "backside_tackle": (f"{opposite}T",),
-               "guard_tackle": (f"{opposite}G", f"{opposite}T")}[d["pullers"]]
+    pullers = _pullers(d, side)
+    front = d["scheme"]
+    kick = next((lab for lab, job in jobs.items() if job == "kick"), "")
+    if (kick or front == "counter_pull" and pullers) and gap == "inside":                                 # l'ailier est sorti : on passe à l'intérieur de ce bloc
+        offset, width = min(offset, KICK_AIM), min(width, 1.5)
     style = "sneak" if d["carrier"] == "qb" else {"straight": "base", "counter": "counter", "draw": "draw"}[d["action"]]
     draw = RUN_PLAYS["draw"]                 # la surprise d'un draw dépend du personnel adverse : mêmes points que celui du livre
     fit, adj = (dict(draw.fit), plays2d.T2.RUN_ADJ.get("draw", 0.0)) if d["scheme"] == "draw" else ({}, context_points(d))
@@ -109,6 +148,6 @@ def play(d: dict, key: str, side: str, jobs: Dict[str, str]) -> RunPlay:
         fit = dict(book[0].fit) if book else {}
         style = "counter" if d["action"] == "counter" else ""
         return RunPlay(key, d["name"], gap, side, fit, carrier="RB", style=style, bonus=float(median(p.bonus for p in book)) if book else 0.0, option=True,
-                       aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), ctx_adj=adj, read=read)
+                       aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), ctx_adj=adj, read=read, front=front, kick=kick)
     return RunPlay(key, d["name"], gap, side, fit, carrier="QB" if d["carrier"] == "qb" else "RB", style=style,
-                   aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), ctx_adj=adj)
+                   aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), ctx_adj=adj, front=front, kick=kick)

@@ -169,24 +169,24 @@ class T2:
                                      "bang8": 10.0, "pa_texas": -0.3, "yankee": 10.5, "deep_cross": 7.1, "pa_wheel": -5.4, "all_curls": -18.6, "pa_drive": 10.8, "pa_power_cross": -13.5, "pa_te_corner": -9.3,
                                      "pa_sprint": -3.7, "rub_pick": 0.1, "rb_delay": -14.8, "te_whip": -17.0, "glance": -7.1, "pop_pass": -30.0, "dino": -2.4, "twin_post": -3.6, "sluggo": -0.5,
                                      "flea_flicker": -8.0}
-    RUN_ADJ: Dict[str, float] = {"inside_left": -3.4, "inside_center": -3.4, "inside_right": 2.2, "outside_left": 7.2, "outside_right": 4.1, "draw": 5.3, "counter_left": 1.9, "counter_right": 0.1, "qb_sneak": 19.7,
+    RUN_ADJ: Dict[str, float] = {"inside_left": -3.4, "inside_center": -3.4, "inside_right": 2.2, "outside_left": 5.1, "outside_right": 2.6, "draw": 5.1, "counter_left": 1.9, "counter_right": -0.6, "qb_sneak": 19.7,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
-                                 "power_left": 11.5, "power_right": 14.4, "toss_left": 7.8, "toss_right": 7.2, "read_option_left": 1.9, "read_option_right": -4.3,
+                                 "power_left": 13.2, "power_right": 14.4, "toss_left": 8.8, "toss_right": 4.4, "read_option_left": 3.2, "read_option_right": -1.8,
                                  # deuxième série (décembre 2026), 700 courses par jeu
-                                 "dive": -4.1, "trap_left": -4.9, "trap_right": -6.2, "iso_left": -3.4, "iso_right": -3.4, "stretch_left": 5.3,
-                                 "stretch_right": 5.3, "buck_left": 18.2, "buck_right": 10.1, "triple_option_left": 2.6, "triple_option_right": 6.3,
-                                 "qb_power_left": 15.7, "qb_power_right": 18.8,
+                                 "dive": -3.7, "trap_left": -4.9, "trap_right": -6.2, "iso_left": -3.1, "iso_right": -3.7, "stretch_left": 2.6,
+                                 "stretch_right": 0.1, "buck_left": 17.0, "buck_right": 6.9, "triple_option_left": 4.4, "triple_option_right": 3.2,
+                                 "qb_power_left": 16.3, "qb_power_right": 17.5,
                                  # spread (décembre 2026) : recalés (calib_runs3)
-                                 "speed_option_left": 2.6, "speed_option_right": 6.3, "counter_read_left": 5.5, "counter_read_right": 8.0, "power_read_left": 8.8, "power_read_right": 3.2, "rpo_bubble_left": -2.8, "rpo_bubble_right": 2.2, "rpo_slant_left": -2.8, "rpo_slant_right": 2.2, "rpo_stick_left": -2.8, "rpo_stick_right": 2.2, "qb_draw": 11.6,
+                                 "speed_option_left": -1.2, "speed_option_right": -3.0, "counter_read_left": 8.2, "counter_read_right": 8.2, "power_read_left": 8.2, "power_read_right": 5.1, "rpo_bubble_left": -2.8, "rpo_bubble_right": 2.2, "rpo_slant_left": -2.8, "rpo_slant_right": 2.2, "rpo_stick_left": -2.8, "rpo_stick_right": 2.2, "qb_draw": 1.9,
                                  # West Coast (décembre 2026) : recalés (calib_runs3)
-                                 "zone_slice_left": 1.3, "zone_slice_right": -3.7, "lead_stretch_left": 5.9, "lead_stretch_right": 5.3,
+                                 "zone_slice_left": 1.3, "zone_slice_right": -3.7, "lead_stretch_left": 5.7, "lead_stretch_right": -1.2,
                                  # Wide Zone (décembre 2026) : recalés (calib_runs3)
-                                 "duo_left": -8.1, "duo_right": -1.2, "crack_toss_left": 15.1, "crack_toss_right": 11.9, "pin_pull_left": 20.7, "pin_pull_right": 6.3,
+                                 "duo_left": 3.2, "duo_right": -0.6, "crack_toss_left": 15.1, "crack_toss_right": 11.9, "pin_pull_left": 21.3, "pin_pull_right": 5.1,
                                  # Power Run (décembre 2026)
-                                 "wham_left": -8.1, "wham_right": 4.4, "gt_counter_left": 3.2, "gt_counter_right": 16.9, "power_1b_left": 11.0, "power_1b_right": 11.3,
-                                 "counter_lead_left": 0.1, "counter_lead_right": 1.3,
+                                 "wham_left": -8.1, "wham_right": 1.3, "gt_counter_left": 3.8, "gt_counter_right": 12.0, "power_1b_left": 11.3, "power_1b_right": 15.7,
+                                 "counter_lead_left": 1.9, "counter_lead_right": 0.1,
                                  # Option / RPO (décembre 2026)
-                                 "inside_veer_left": -4.9, "inside_veer_right": -6.8, "midline_left": 0.7, "midline_right": -3.1, "load_option_left": 2.6, "load_option_right": 5.7, "rpo_glance_left": -2.8, "rpo_glance_right": 2.2, "rpo_pop_left": -2.8, "rpo_pop_right": 2.2, "jet_sweep_left": 7.8, "jet_sweep_right": 6.6, "reverse": -2.2}
+                                 "inside_veer_left": 1.9, "inside_veer_right": -3.1, "midline_left": 7.6, "midline_right": -1.2, "load_option_left": 6.9, "load_option_right": 1.3, "rpo_glance_left": -2.8, "rpo_glance_right": 2.2, "rpo_pop_left": -2.8, "rpo_pop_right": 2.2, "jet_sweep_left": 7.8, "jet_sweep_right": 6.6, "reverse": -2.2}
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # points de contexte du receveur après la réception (négatif : pris de face, plaquages plus sûrs) ; à 0, 3 % des passes faisaient 40 yards et plus
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
@@ -495,12 +495,50 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
         nby = b.y + uy * v * DT + lat * DT
         b.place(nbx, nby)
         d.place(nbx - ux * 0.95, nby - uy * 0.95)        # le défenseur reste devant son bloqueur (côté opposé au ballon)
+        if p.help and p.kind == "run" and not w.st:
+            _combo(w, p, ux, uy)
         if w.st and p.help:                                       # retours : celui qui double accompagne le duel au lieu de rester planté
             for o in w.off:
                 if o.pair is p and o is not b:
                     sd = 1.0 if (o.x - d.x) * -uy + (o.y - d.y) * ux >= 0 else -1.0
                     tx, ty = d.x + ux * 0.45 - uy * sd * 0.9, d.y + uy * 0.45 + ux * sd * 0.9
                     o.steer(tx, ty)
+
+
+def _combo(w: World, p: Pair, ux: float, uy: float):
+    """
+    Prise à deux (combo block) : ils poussent ensemble, puis celui qui est le mieux placé lâche pour prendre un linebacker, l'autre finit seul. Si le défenseur est en train de
+    gagner malgré eux (il pénètre), ils restent à deux dessus et le linebacker est libre.
+    """
+    mate = next((o for o in w.off if o.pair is p and o is not p.b), None)
+    if mate is None:
+        return
+    sd = 1.0 if (mate.x - p.d.x) * -uy + (mate.y - p.d.y) * ux >= 0 else -1.0
+    mate.steer(p.d.x + ux * 0.45 - uy * sd * 0.8, p.d.y + uy * 0.45 + ux * sd * 0.8)          # épaule contre épaule
+    if not (mate.info.get("combo") or p.b.info.get("combo")):
+        return
+    lbs = [d for d in w.dfn if d.pair is None and d.state != "down" and d.group in ("LB", "S") and w.los - 1.0 < d.x < w.los + 8.0
+           and not any(o.info.get("target") is d and o.group != "RB" and o is not mate and o is not p.b for o in w.off) and abs(d.y - p.d.y) < 6.5]
+    if not lbs:
+        return
+    near = min(lbs, key=lambda d: d.dist(p.d))
+    if w.t < COMBO_TIME and near.dist(p.d) > COMBO_NEAR:
+        return
+    if p.edge < COMBO_LOSING or p.d.x < w.los - COMBO_DEEP:                    # il les bouscule : personne ne peut partir
+        mate.info["combo_stay"] = True
+        return
+    p.edge -= T2.DOUBLE_TEAM / p.help
+    p.help -= 1
+    goes = min((mate, p.b), key=lambda o: o.dist(near))
+    if goes is p.b:                                                            # le premier arrivé monte, l'autre reprend le duel
+        p.edge += _block_value_run(mate, True) - _block_value_run(p.b, True)
+        p.b, mate.state = mate, "engaged"
+    for o in w.off:                                                            # le bloqueur de tête qui le visait prend le suivant
+        if o.group == "RB" and o.pair is None and o.info.get("target") is near and near.info.get("kept") is not o:
+            o.info["target"] = None
+    goes.pair, goes.state = None, "block"
+    goes.info.update(target=near, climb=False, combo=False, combo_left=round(w.t, 2))
+    p.b.info["combo"] = False
 
 
 def _summarize_duels(w: World, kind: str):
@@ -885,6 +923,8 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
             cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < 1.1 and not (w.t < 1.6 and d.info.get("kept"))]      # laissé au kick-out
         beaten = o.info.get("beaten")
         for d in cands:
+            if d is not None and d.info.get("kept") is d and w.t < READ_TIME and kind == "run":          # le défenseur que le QB lit : personne ne le touche
+                continue
             if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else 1.35) or d in skip:
                 continue
             if d.pair is not None and d.pair.help >= 1:
@@ -936,7 +976,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     qb = w.body(off.qb)
     custom = play.aim is not None                                  # concept de course du joueur
     aim_y, width = (ball_y + play.aim, play.width) if custom else G.run_aim(play.id, ball_y)
-    sch = None if custom else RSC.scheme(play.id)
+    sch = RSC.custom(play.front, play.kick, play.pullers, next((lab for lab, job in play.jobs.items() if job == "lead"), "")) if custom else RSC.scheme(play.id)
     toward = 1.0 if aim_y >= ball_y else -1.0                       # côté du jeu
     keep_y = give_y = aim_y
     if sch is not None and option is not None and sch.keep_aim is not None:      # option : le QB et le back n'attaquent pas le même endroit
@@ -945,6 +985,10 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         inside = abs(aim_y - ball_y) < 6.0
         width = 1.6 if inside else 2.4
     pitch = sch is not None and sch.pitch and option is not None
+    if pitch and sch.dive and len(off.rbs) < 2:                    # triple option avec un seul back : c'est lui qui plonge, il n'y a plus de pitch
+        pitch, give_y = False, ball_y + toward * 1.8
+        if not option["keep"]:
+            aim_y, inside, width = give_y, True, 1.6
     wr_carry = play.carrier == "WR" and style != "sneak" and bool(off.wrs)
     if wr_carry:                                                   # jet sweep : le receveur du côté du jeu en motion ; reverse : le receveur de l'autre côté
         side = -1.0 if aim_y >= ball_y else 1.0               # le receveur vient de l'autre côté du jeu, en motion derrière le QB
@@ -965,11 +1009,13 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         if record:                                           # trace : sa course d'avant-snap, depuis sa place dans l'alignement (sinon il apparaîtrait d'un coup derrière le QB)
             w.rec.presnap = w.rec.run_up(c, lined, PRE.FRAME_EVERY * DT, 6.0)
     mesh = (min(c.x0 + (1.2 if shotgun else 2.8), los - 2.6), qb.y0 + 0.3 * (aim_y - ball_y))
+    if sch is not None and sch.quick:
+        t_hand -= 0.15
     if style == "draw":                                      # le QB montre la passe, le RB attend : remise tardive
         t_hand, mesh = 1.15, (los - 5.6, ball_y)
     elif style == "counter":                                 # pas de leurre du côté opposé, puis retour vers le point d'attaque
-        mesh = (min(mesh[0], los - 4.4) if sch is not None else mesh[0], ball_y - 1.2 * (1 if aim_y >= ball_y else -1))
-        t_hand += 0.3 if sch is not None else 0.15
+        mesh = (min(mesh[0], los - 4.4), ball_y - 1.2 * (1 if aim_y >= ball_y else -1))
+        t_hand += 0.3
     if pitch and not option["keep"]:                         # pitch : le back court large, à l'extérieur du QB
         mesh = (los - 4.6, ball_y + toward * 5.5)
         t_hand += 0.15
@@ -1000,7 +1046,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     taken = set()
     hole_y = keep_y if sch is not None and sch.front == "gap" else aim_y          # les bloqueurs ouvrent toujours le même trou, que le QB garde ou donne
     if sch is not None:
-        taken, used, read_d = _scheme_front(w, sch, line, box, c, hole_y, toward, ball_y, los)
+        taken, used, lu = _scheme_front(w, sch, line, box, c, hole_y, toward, ball_y, los)
+        read_d = read_d if custom else lu
         line = [o for o in line if id(o) not in used]
         box = [d for d in box if id(d) not in taken]
     gap_front = sch is not None and sch.front == "gap"
@@ -1015,12 +1062,12 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         taken.add(id(d))
     if fb is not None and (style != "sneak" or sch is not None) and fb.info.get("target") is None and not fb.info.get("lead"):
         fb.info["lead"] = True
-    for pull in (b for b in w.off if b.label in play.pullers):
+    for pull in (b for b in w.off if b.label in play.pullers and b.info.get("kick") is None and b.info.get("pull_to") is None):
         pull.info["lead"], pull.info["climb"] = True, False
         pull.info["pull_to"] = pull.info["hole"] = aim_y
     for b in (b for b in w.off if b is not c and b.label in jobs_of):
         job = jobs_of[b.label]
-        if job == "lead":
+        if job == "lead" or job == "kick" and b.info.get("kick") is None:          # personne à sortir : il entre dans le trou
             b.info["lead"] = True
         elif job == "runoff":
             b.info["runoff"] = True
@@ -1054,6 +1101,9 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     vision = runner_p["vision"] if runner_p is not off.qb else 60.0
     tackler, how = None, "timeout"
     decoy = w.body(off.rbs[0]) if style == "sneak" and not play.max_yards and off.rbs and (option is not None or play.id == "qb_draw") else None      # le QB garde : le back joue quand même la course
+    diver = w.body(off.rbs[1]) if pitch and sch.dive and len(off.rbs) > 1 else None          # triple option : le fullback plonge le premier, ballon ou pas
+    if diver is not None:
+        diver.info["lead"], diver.info["target"] = True, None
     decoy_side = -1 if aim_y >= ball_y else 1
     guides = [b for b in w.off if b.info.get("pull_to") is not None and abs(b.info["hole"] - aim_y) < 3.5]
     guide = guides[-1] if guides else None                                 # le porteur suit celui qui entre dans le trou
@@ -1089,14 +1139,16 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                     qb.steer(qb.x - 1.0, qb.y - (1.0 if aim_y >= ball_y else -1.0), factor=0.5)
             if t >= next_lane_t:
                 follow = guide is not None and inside and guide.info.get("turned")          # il suit son guard dans le trou que celui-ci a choisi
-                lane = _choose_lane(w, c, guide.info["pull_to"] if follow else aim_y, 0.7 if follow else width, vision, los)
+                lane = _choose_lane(w, c, guide.info["pull_to"] if follow else aim_y, 0.7 if follow else width, vision, los, cutback=inside or sch is not None and sch.reach)
                 next_lane_t = t + 0.3
             ride = 0.4 if decoy is not None and t < RIDE_QB else 1.0
             if ahead is not None and inside and c.x < los - 0.8 and t < 1.9 and ahead.pair is None and ahead.stun <= 0 and (ahead.x < max(c.x + 0.6, los - 0.6) if ahead is guide else True):      # patience : son guard passe devant
                 ride *= 0.5 if c is qb else PATIENCE if los - c.x < 4.0 else 0.8
             elif not inside and guides and t < 2.0 and not all(g.info.get("turned") for g in guides):           # course large : il reste derrière ses guards
                 ride *= 0.9
-            if c is qb and option is not None and t < 0.35 and qb.x0 > los - 2.0:           # sous le centre : il s'écarte de la ligne avant de longer
+            if c is qb and sch is not None and sch.iso == "rb" and t < 0.35:                 # QB draw : il recule comme pour passer
+                c.steer(c.x0 - 1.2, c.y0, factor=0.6)
+            elif c is qb and option is not None and t < 0.35 and qb.x0 > los - 2.0:           # sous le centre : il s'écarte de la ligne avant de longer
                 c.steer(los - 3.4, c.y0 + 1.4 * toward, arrive=False)
             elif not inside and c.x < los - 0.8 and abs(c.y - aim_y) > 1.5:
                 c.steer(los - 0.6, lane, factor=carry_speed_factor(c.vmax) * ride, arrive=False)
@@ -1104,6 +1156,12 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                 c.steer(los + 1.5, lane, factor=carry_speed_factor(c.vmax) * ride, arrive=False)
         for o in w.off:
             if o is c or o is qb or o.pair is not None:
+                continue
+            if o is diver and t < DIVE_TIME:
+                if not o.info.get("faked") and _passing(o, qb):
+                    o.info["faked"] = True
+                    w.mark("fake", player=o.p.id)
+                o.steer(los - 0.3, ball_y + 1.8 * toward, arrive=False)
                 continue
             if o is decoy and (t < DECOY_TIME or pitch):
                 if pitch:                                        # il garde sa distance de pitch, à l'extérieur et un peu derrière le QB
@@ -1122,7 +1180,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             if style == "draw" and t < t_hand and d.job is not None and d.job.kind == "rush":     # la ligne monte vers le QB
                 d.steer(qb.x, qb.y, arrive=False)
                 continue
-            if d is read_d and sch is not None and option is not None and t < READ_TIME:            # défenseur lu : il plonge sur le back ou il reste sur le QB
+            if d is read_d and not custom and option is not None and t < READ_TIME:            # défenseur lu : il plonge sur le back ou il reste sur le QB
                 back = decoy if c is qb else c
                 if crash and back is not None:
                     _pursue(w, d, back, factor=0.85)
@@ -1186,11 +1244,13 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     return res
 
 
-def _choose_lane(w: World, c: Body, aim_y: float, width: float, vision: float, los: float) -> float:
+def _choose_lane(w: World, c: Body, aim_y: float, width: float, vision: float, los: float, cutback: bool = True) -> float:
     """Vision du porteur : il compare quelques couloirs autour du point visé (défenseurs libres proches = danger) et prend le meilleur."""
     best, best_s = aim_y, -1e9
     outward = 1.0 if aim_y >= w.ball_y else -1.0
     for k in (-2, -1, 0, 1, 2):
+        if not cutback and k == -2:                          # course au bord sans lecture : il ne recoupe pas à l'intérieur
+            continue
         if width > 2.0 and k == 2:                           # outside : un seul rebond vers l'extérieur, sinon le retour intérieur
             continue
         ly = aim_y + k * width * outward
@@ -1211,6 +1271,7 @@ def _choose_lane(w: World, c: Body, aim_y: float, width: float, vision: float, l
 
 
 RIDE_QB = 0.3              # ... et temps que le QB passe à suivre le back avant de partir avec le ballon
+DIVE_TIME = 1.0           # triple option : durée du plongeon du fullback avant qu'il ne bloque un linebacker
 DECOY_TIME = 0.95         # option gardée par le QB : temps pendant lequel le back court dans la ligne sans le ballon
 
 
@@ -1220,6 +1281,7 @@ def _front_men(box, s: float, ball_y: float, los: float):
     front = [d for d in box if d.x < los + 2.2]
     return {"emol": max((d for d in front if 2.5 < side(d) < 9.0), key=side, default=None),
             "back_emol": min((d for d in front if -9.0 < side(d) < -2.5), key=side, default=None),
+            "force": max((d for d in box if d.x >= los + 2.2 and side(d) > 1.0), key=side, default=None),
             "dt": min((d for d in front if -0.6 <= side(d) <= 2.5), key=lambda d: abs(side(d) - 1.2), default=None)}
 
 
@@ -1280,6 +1342,19 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
         if man is not None and id(man) not in taken:
             give(who[sch.seal], man)
             who[sch.seal].info["kick"] = -1.0
+    if sch.iso and who.get(sch.iso) is not None and id(who[sch.iso]) not in used:          # iso : le bloqueur de tête a son linebacker, la ligne le lui laisse
+        lbs = free(second, lambda d: d.group == "LB")
+        if lbs:
+            give(who[sch.iso], min(lbs, key=lambda d: d.dist_to(los + 4.0, aim_y)))
+            who[sch.iso].info["target"].info["kept"] = who[sch.iso]
+    if sch.quick and who["fb"] is not None and marks["back_emol"] is not None:
+        give(who["fb"], marks["back_emol"])
+    if sch.reach:
+        for o in o_line:
+            o.info["reach"] = s
+    if sch.passet:
+        for o in o_line:
+            o.info["passet"] = True
     if sch.crack:                                                          # le receveur le plus proche de la ligne, côté du jeu, vient sur le premier homme du second rideau
         wrs = [b for b in w.off if b.group == "WR" and b is not c and side(b) > 0]
         men = [d for d in w.dfn if d.group in ("LB", "S") and side(d) > -1.0 and d.x < los + 9.0 and id(d) not in taken]
@@ -1291,6 +1366,13 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
         return taken, used, read_d
     line = [o for o in o_line if id(o) not in used]
     play = sorted((o for o in line if side(o) > 0.5), key=side)            # côté du jeu, de l'intérieur vers l'extérieur
+    if sch.duo:                                                            # duo : le guard prend le tackle, le centre l'aide ; le TE prend l'ailier, le tackle l'aide
+        mates = {b.label: b for b in line}
+        for first, helper, man in ((who["pg"], who["c"], marks["dt"]), (who["te"], who["pt"], marks["emol"])):
+            if first is not None and helper is not None and man is not None and mates.get(first.label) is first and id(man) not in taken:
+                give(first, man)
+                give(helper, man)
+                first.info["combo"] = helper.info["combo"] = True
     nose = next((d for d in free(front) if abs(d.y - ball_y) < 0.6), None)
     if nose is not None and who["c"] is not None and id(who["c"]) not in used and sch.on != "dt":          # front impair : le nose est pour le centre
         give(who["c"], nose)
@@ -1308,7 +1390,11 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
             continue
         double = [d for d in front if id(d) in taken and d is not emol and d is not read_d and (kicker is None or d is not kicker.info.get("target")) and -3.4 <= s * (d.y - o.y) <= 0.7]
         if double:                                                         # prise à deux, puis montée au second rideau
-            give(o, min(double, key=lambda d: abs(d.y - o.y)))
+            man = min(double, key=lambda d: abs(d.y - o.y))
+            for b in o_line:                                               # son voisin l'attend : le premier au contact ne chasse pas l'autre
+                if b.info.get("target") is man:
+                    b.info["combo"] = True
+            give(o, man)
             o.info["combo"] = True
         elif second:
             lbs = free(second, lambda d: s * (d.y - o.y) <= 1.0) or free(second)
@@ -1356,10 +1442,14 @@ def _open_hole(w: World, o: Body, c: Body, want: float, los: float) -> float:
 
 COUNTER_STEP = 2.2       # counter : largeur du pas de côté du back (yards) à l'opposé du jeu...
 JAB_T = 0.5              # ... et moment où il plante pour repartir
+PASS_SET = 0.6           # draw : temps pendant lequel la ligne montre la passe
 PULL_ACC = 1.8           # un guard qui tire part lancé : il a pris son appui avant le snap, et il vire sur un pas
 PATIENCE = 0.45          # vitesse du porteur près de la ligne tant que le guard qui ouvre n'est pas passé devant lui
 READ_TIME = 1.0           # option : temps pendant lequel le défenseur lu joue l'homme qu'il a choisi
-COMBO_TIME = 0.8          # prise à deux : durée avant que le second bloqueur monte sur un linebacker
+COMBO_TIME = 0.8          # prise à deux : durée avant qu'un des deux bloqueurs monte sur un linebacker...
+COMBO_NEAR = 2.4          # ... ou plus tôt, si le linebacker arrive à cette distance
+COMBO_LOSING = -4.0       # avantage de la prise à deux sous lequel le défenseur gagne : ils restent à deux...
+COMBO_DEEP = 0.8          # ... comme s'il a déjà pénétré d'autant derrière la ligne
 
 
 def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_y: float, los: float):
@@ -1398,7 +1488,7 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
         return
     if o.info.get("combo"):
         tgt = o.info.get("target")
-        if t < COMBO_TIME and tgt is not None and tgt.pair is not None:          # il aide son voisin
+        if t < COMBO_TIME and tgt is not None and tgt.state != "down":          # il va aider son voisin
             o.steer(tgt.x, tgt.y, arrive=False)
             return
         o.info["combo"] = False
@@ -1408,7 +1498,7 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
         o.steer(los - 1.6, o.y + 0.6 * (aim_y - o.y), arrive=False)
         return
     if o.info.get("lead") and o.info.get("target") is None and t > (0.45 if o.group == "OL" else 0.3):     # bloqueur de tête : le premier défenseur libre devant le couloir
-        cands = [d for d in w.dfn if d.pair is None and d.x > los - 1 and abs(d.y - aim_y) < 5.0]
+        cands = [d for d in w.dfn if d.pair is None and d.x > los - 1 and abs(d.y - aim_y) < 5.0 and not any(b.info.get("combo_left") and b.info.get("target") is d for b in w.off)]
         if cands:
             o.info["target"] = min(cands, key=lambda d: d.dist_to(los + 1.0, aim_y))
         else:
@@ -1421,6 +1511,12 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
     if tgt.pair is not None and tgt.pair.b is not o:
         o.info["target"] = None
         _escort(w, o, c)
+        return
+    if o.info.get("passet") and t < PASS_SET and tgt.x < los + 2.2 and o.dist(tgt) > 1.35:          # draw : il recule comme sur une passe et laisse venir
+        o.steer(los - 1.9, o.y, factor=0.5)
+        return
+    if o.info.get("reach") and tgt.x > o.x - 0.6:                                # zone extérieure : il va chercher l'épaule extérieure de son homme
+        o.steer(tgt.x - 0.2, tgt.y + 0.8 * o.info["reach"], arrive=False)
         return
     if o.info.get("climb") and t < 0.25:                     # aide sur la ligne avant de monter au 2e rideau
         o.steer(o.x + 0.6, o.y + (0.4 if aim_y > o.y else -0.4), factor=0.6)
@@ -1436,7 +1532,8 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
         o.steer(tgt.x - 0.3, tgt.y - 0.6 * out, arrive=False, acc_mult=PULL_ACC if o.group == "OL" else 1.0)
         return
     ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)
-    o.steer(tgt.x + ux * 0.7, tgt.y + uy * 0.7, arrive=False)
+    lead = min(2.0, 0.35 * o.dist(tgt)) if o.info.get("combo_left") else 0.7          # après une prise à deux : il va à la rencontre du linebacker
+    o.steer(tgt.x + ux * lead, tgt.y + uy * lead, arrive=False)
 
 
 def _assign_fits(w: World, dfn, blitz: Optional[Blitz], aim_y: float):

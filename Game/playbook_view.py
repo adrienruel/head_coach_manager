@@ -162,6 +162,35 @@ def _formation(play_id, is_run):
     return code, canonical_formation(form, code)
 
 
+KICK_WORDS = {"emol": "the end", "dt": "the defensive tackle", "back_emol": "the backside end", "force": "the outside linebacker", "corner": "the corner"}
+CARRIER_WORDS = {                     # ce que fait le porteur ; par défaut selon la largeur
+    "inside": "reads the line, hits the first crease", "inside_center": "straight behind the center, first crease", "dive": "takes the ball at once, no read, straight ahead",
+    "zone_slice": "reads the line, can cut back behind the slice block", "duo": "reads the linebacker and goes where he is not", "iso": "follows the lead blocker into the hole",
+    "power": "patient: follows the guard through the hole", "power_1b": "patient: follows the guard through the hole", "qb_power": "patient: follows the guard through the hole",
+    "counter": "hard step the wrong way, then cuts back inside the kick-out", "counter_lead": "hard step the wrong way, then follows the fullback",
+    "gt_counter": "hard step the wrong way, then follows the tackle", "trap": "hits the hole right where the tackle was trapped", "wham": "hits the hole right where the tackle was hit",
+    "buck": "follows the two guards outside", "pin_pull": "follows the pullers outside", "outside": "races to the edge", "stretch": "presses wide, cuts back inside if the edge is closed",
+    "lead_stretch": "follows the fullback wide, cuts back if the edge is closed", "toss": "catches the pitch and races to the edge", "crack_toss": "catches the pitch, runs outside the crack block",
+    "draw": "waits while the rush comes upfield, then goes", "qb_draw": "shows pass, then runs up the middle", "qb_sneak": "dives behind the center",
+    "jet_sweep": "in motion, takes the ball at full speed", "reverse": "takes the ball back against the flow"}
+KEEP_WORDS = {"read_option": "keeps around the end", "inside_veer": "keeps outside", "midline": "keeps inside", "triple_option": "keeps inside the pitch man",
+              "speed_option": "keeps and turns up", "load_option": "keeps and turns up", "power_read": "keeps behind the pulling guard", "counter_read": "keeps behind the two pullers"}
+GIVE_WORDS = {"read_option": "takes the handoff away from the read", "inside_veer": "takes the dive", "midline": "takes the dive", "triple_option": "runs wide for the pitch",
+              "speed_option": "runs wide for the pitch", "load_option": "runs wide for the pitch", "power_read": "takes the sweep outside", "counter_read": "takes the sweep the other way"}
+
+
+def _who(jobs):
+    """Qui fait quoi, dans l'ordre du dessin : [étiquettes, rôle], les joueurs qui font la même chose ensemble."""
+    out = []
+    for label, text in jobs:
+        row = next((r for r in out if r[1] == text), None)
+        if row is None:
+            out.append([[label], text])
+        else:
+            row[0].append(label)
+    return [[", ".join(labels), text] for labels, text in out]
+
+
 def _run_routes(play_id, slots, by, los, flip):
     """
     Schéma d'une course : tous les bloqueurs, dans les mêmes rôles que le moteur 2D (FootballEngine/run_schemes). Couleurs : porteur (run), lineman qui tire (pull),
@@ -181,17 +210,20 @@ def _run_routes(play_id, slots, by, los, flip):
         carrier = max((p for p in slots if p.group == "WR"), key=lambda p: -s * (p.y - by))
     else:
         carrier = qb if run.carrier == "QB" and not option else rb or qb
-    routes, busy = [], set()
+    routes, busy, jobs = [], set(), []
+    kind = RSC.base(play_id)
     side = lambda p: s * (p.y - by)                                       # noqa: E731
 
-    def line(p, kind, pts, settle=None):
+    def line(p, kind, pts, text="", settle=None):
         busy.add(p.label)
+        if text:
+            jobs.append((p.label, text))
         routes.append({"label": p.label, "kind": kind, "pts": [[flip(y), round(x, 1)] for y, x in pts], "settle": kind != "run" if settle is None else settle,
                        "start": [flip(p.y), round(p.x - los, 1)]})
 
     who = RSC.cast(sch, [p for p in slots if p is not carrier], s, by, los)
     te, line_edge = who["te"], max([side(p) for p in slots if p.group in ("OL", "TE")])
-    spot = {"emol": by + s * max(6.2, line_edge + 0.6), "dt": by + s * 1.4, "back_emol": by - s * 6.2, "corner": by + s * 13.5}
+    spot = {"emol": by + s * max(6.2, line_edge + 0.6), "dt": by + s * 1.4, "back_emol": by - s * 6.2, "corner": by + s * 13.5, "force": by + s * max(8.0, line_edge + 2.2)}
     if run.rpo:                                                           # la passe de l'option : seuls les receveurs qui sortent la courent
         for p in slots:
             name = G.concept_routes(run.rpo, slots, default="").get(p.label)
@@ -203,14 +235,15 @@ def _run_routes(play_id, slots, by, los, flip):
     # --- hommes à mission : kick-out, linemen qui tirent, bloqueur de tête, crack
     kicker = who.get(sch.kick) if sch.kick else None
     if kicker is not None:
-        end, up = spot[sch.on], 5.0 if sch.on == "corner" else 1.6
+        end, up = spot[sch.on], 5.0 if sch.on in ("corner", "force") else 1.6
+        word = ("pulls and kicks out " if kicker.group == "OL" else "crosses behind the line and hits " if sch.on == "back_emol" else "hits " if sch.on == "dt" else "kicks out ") + KICK_WORDS[sch.on]
         out = 1.0 if end >= kicker.y else -1.0
         if kicker.group == "OL" or sch.on == "back_emol":                 # derrière la ligne, puis vers son homme
-            line(kicker, "kick", [(kicker.y + out * 0.8, -3.0), (end - out * 1.8, -3.0), (end, up)])
+            line(kicker, "kick", [(kicker.y + out * 0.8, -3.0), (end - out * 1.8, -3.0), (end, up)], word)
         elif kicker.group == "TE" and abs(kicker.y - end) < 2.5:
-            line(kicker, "kick", [(end + out * 0.5, 1.8)])
+            line(kicker, "kick", [(end + out * 0.5, 1.8)], word)
         else:
-            line(kicker, "kick", [(end - out * 2.4, -1.8), (end, up)])
+            line(kicker, "kick", [(end - out * 2.4, -1.8), (end, up)], word)
     for k, role in enumerate(sch.wraps):
         p = who.get(role)
         if p is None or p.label in busy:
@@ -219,56 +252,78 @@ def _run_routes(play_id, slots, by, los, flip):
         y = hole + ((0.9 * s * (1 if k == 0 else -1) if len(sch.wraps) > 1 else 0.0) - 2.0 * s if wide else -0.5 * s)
         if p.group == "OL":
             deep = -3.4 - (0.0 if k == 0 else 0.7)
-            line(p, "pull", [(p.y + s * 0.8, deep), (y - s * 1.8, deep), (y, 0.2), (y + (0.0 if wide else -0.4 * s), 5.0)])
+            line(p, "pull", [(p.y + s * 0.8, deep), (y - s * 1.8, deep), (y, 0.2), (y + (0.0 if wide else -0.4 * s), 5.0)], "pulls and leads outside" if wide else "pulls through the open hole onto a linebacker")
         else:
-            line(p, "lead", [(hole - 0.6 * s, -0.8), (hole - 0.2 * s, 4.2)])
+            line(p, "lead", [(hole - 0.6 * s, -0.8), (hole - 0.2 * s, 4.2)], "leads through the hole onto a linebacker")
     if sch.seal and who.get(sch.seal) is not None and who[sch.seal].label not in busy:
-        line(who[sch.seal], "kick", [(spot["back_emol"], 0.2)])
+        line(who[sch.seal], "kick", [(spot["back_emol"], 0.2)], "blocks the backside end")
     if sch.crack:
         wrs = [p for p in slots if p.group == "WR" and side(p) > 0]
         if wrs:
             p = min(wrs, key=side)
-            line(p, "kick", [(p.y - s * 2.0, 2.0), (by + s * 6.0, 5.5)])
+            line(p, "kick", [(p.y - s * 2.0, 2.0), (by + s * 6.0, 5.5)], "cracks inside on the linebacker")
+    if sch.quick and who["fb"] is not None:
+        line(who["fb"], "block", [(spot["back_emol"] + s * 1.2, -0.6), (spot["back_emol"], 0.6)], "blocks the backside end")
+    if sch.pitch and sch.dive and who["fb"] is not None:                 # triple option : le premier plongeon
+        line(who["fb"], "lead", [(by + s * 1.8, -0.6), (by + s * 1.8, 4.2)], "dives first, then blocks a linebacker")
     if not run.option and who["fb"] is not None and who["fb"].label not in busy and who["fb"] is not carrier and play_id != "qb_sneak":
         inside = abs(aim_y - by) < 6.0
-        line(who["fb"], "lead", [(aim_y - (0.0 if inside else 2.0 * s), -0.6), (aim_y - (0.4 * s if inside and aim_y != by else 0.0), 4.2)])
+        line(who["fb"], "lead", [(aim_y - (0.0 if inside else 2.0 * s), -0.6), (aim_y - (0.4 * s if inside and aim_y != by else 0.0), 4.2)],
+             "takes the linebacker in the hole, one on one" if sch.iso else "leads through the hole" if inside else "leads outside")
     # --- la ligne
     wall = sorted((p for p in slots if p.group in ("OL", "TE") and p.label not in busy and p is not carrier), key=side)
-    if sch.front == "gap":
+    climb = "double team, then one of them climbs to a linebacker"
+    if sch.duo:                                                           # duo : deux prises à deux, puis un homme de chaque monte
+        pair = [(who["pg"], who["c"], spot["dt"])] + ([(te, who["pt"], spot["emol"] - s * 0.6)] if te is not None else [])
+        for first, helper, y in pair:
+            line(first, "block", [(y + s * 0.5, 1.6)], climb)
+            line(helper, "block", [(y - s * 0.7, 1.3), (y - s * 0.9, 4.6)], climb)
+        for p in wall:
+            if p.label not in busy:
+                line(p, "block", [(p.y, 1.8)], "blocks the man on him")
+    elif sch.front == "gap":
         play = [p for p in wall if side(p) > 0.5]
-        for p in play:
-            if p is play[-1] and sch.on != "emol" and not sch.read:       # personne ne sort l'ailier : le plus large le prend
-                line(p, "block", [(p.y + s * 0.2, 1.8)])
-            elif p is play[-1] and sch.on == "emol" and kicker is None:
-                line(p, "block", [(p.y + s * 0.8, 1.8)])
-            else:
-                line(p, "block", [(p.y - s * 1.7, 2.3)])
         gone = who["bg"] is not None and who["bg"].label in busy
+        for p in play:
+            if p is play[-1] and (sch.on != "emol" and not sch.read or sch.on == "emol" and kicker is None):       # personne ne sort l'ailier : le plus large le prend
+                line(p, "block", [(p.y + s * 0.4, 1.8)], "blocks the end")
+            else:
+                line(p, "block", [(p.y - s * 1.7, 2.3)], "blocks down, toward the center")
         for p in wall:
             if p in play:
                 continue
             if p.label == "C":
-                line(p, "block", [(p.y - s * (1.9 if gone else 0.0), 1.8)])
+                line(p, "block", [(p.y - s * (1.9 if gone else 0.0), 1.8)], "blocks back for the guard who left" if gone else "blocks the man on him")
             elif p is who["bt"] and gone:                                 # il ferme derrière le guard parti
-                line(p, "block", [(p.y + s * 1.2, 1.6)])
+                line(p, "block", [(p.y + s * 1.2, 1.6)], "closes the door behind the puller")
             else:
-                line(p, "block", [(p.y, 1.8)])
+                line(p, "block", [(p.y, 1.8)], "blocks the man on him")
     else:
-        step = 0.0 if aim_y == by else 1.0 if abs(aim_y - by) < 6.0 else 1.8
+        step = 0.0 if aim_y == by or sch.passet or sch.iso else 1.0 if abs(aim_y - by) < 6.0 and not sch.reach else 1.8
         toward = s if not option or sch.give_aim > 0 else -s              # zone : tout le monde du même côté, celui du back
+        way = "left" if toward > 0 else "right"
+        text = ("shows pass, then blocks" if sch.passet else "blocks the man on him, leaves the linebacker" if sch.iso else "blocks straight ahead" if not step
+                else f"runs {way}, hooks the outside shoulder" if sch.reach else f"steps {way} with the whole line, blocks his zone")
         for p in wall:
             if sch.read == "emol" and p is te:                            # l'ailier est lu : le TE le laisse et monte au second rideau
-                line(p, "block", [(p.y + s * 1.6, 1.6), (p.y + s * 0.4, 4.6)])
+                line(p, "block", [(p.y + s * 1.6, 1.6), (p.y + s * 0.4, 4.6)], "leaves the end, climbs to a linebacker")
+            elif sch.passet:                                              # il recule d'abord comme sur une passe
+                line(p, "block", [(p.y, -2.4), (p.y + (0.5 if p.y > by else -0.5 if p.y < by else 0.0), 0.8)], text)
+            elif sch.reach:
+                line(p, "block", [(p.y + toward * 1.4, -0.4), (p.y + toward * 2.2, 1.7)], text)
             else:
-                line(p, "block", [(p.y + toward * step, 1.9 if step < 1.5 else 1.5)])
+                line(p, "block", [(p.y + toward * step, 1.9 if step < 1.5 else 1.5)], text)
     if sch.read:
-        y = {"emol": spot["emol"], "dt": spot["dt"], "back_emol": spot["back_emol"]}[sch.read]
-        routes.append({"label": "", "kind": "read", "pts": [[flip(y), 1.4]], "settle": False, "start": [flip(y), 1.4]})
+        up_r = 4.5 if sch.read == "force" else 1.4
+        y = {"emol": spot["emol"], "dt": spot["dt"], "back_emol": spot["back_emol"], "force": spot["force"]}[sch.read]
+        routes.append({"label": "", "kind": "read", "pts": [[flip(y), up_r]], "settle": False, "start": [flip(y), up_r]})
     # --- receveurs : ils bloquent leur corner
     for p in slots:
         if p.group == "WR" and p.label not in busy and p is not carrier:
             line(p, "block", [(p.y, round(p.x - los + 2.6, 1))])
     # --- le ballon
+    text = CARRIER_WORDS.get(kind) or CARRIER_WORDS["inside" if abs(aim_y - by) < 6.0 else "outside"]
+    blockers, jobs = jobs, []
     def path(p, y, counter=False):
         x0 = p.x - los
         if counter:                                                       # pas de côté à l'opposé, puis il coupe
@@ -279,20 +334,24 @@ def _run_routes(play_id, slots, by, los, flip):
         return [(p.y + (y - p.y) * 0.3, x0 * 0.55), (y, 0.6), (y, 8.0)]
 
     if play_id == "qb_sneak":
-        line(qb, "run", [(qb.y, 3.0)])
+        line(qb, "run", [(qb.y, 3.0)], text)
     elif option:
-        line(qb, "run", path(qb, keep_y))
-        if rb is not None:
-            line(rb, "run", path(rb, give_y))
+        line(qb, "run", path(qb, keep_y), "reads R: if he goes after the back, " + KEEP_WORDS[kind])
+        if rb is not None and sch.dive and who["fb"] is None:             # un seul back : il plonge
+            line(rb, "run", path(rb, by + s * 1.8), "takes the dive if R stays on the quarterback")
+        elif rb is not None:
+            line(rb, "run", path(rb, give_y), GIVE_WORDS[kind] + ", gets it if R stays on the quarterback")
     elif run.carrier == "WR":
         if play_id == "reverse" and rb is not None:                       # fausse remise au back de l'autre côté
-            line(rb, "block", [(by - s * 6.0, -2.0)])
-        line(carrier, "run", [(by - s * 7.0, -3.2 if qb.x - los > -3.0 else qb.x - los + 1.2), (by + s * 5.0, -3.0), (aim_y, 1.0), (aim_y + s * 1.0, 8.0)])
+            line(rb, "block", [(by - s * 6.0, -2.0)], "fakes the run the other way")
+        line(carrier, "run", [(by - s * 7.0, -3.2 if qb.x - los > -3.0 else qb.x - los + 1.2), (by + s * 5.0, -3.0), (aim_y, 1.0), (aim_y + s * 1.0, 8.0)], text)
     else:
-        line(carrier, "run", path(carrier, aim_y, run.style == "counter" or play_id.startswith("counter")))
+        line(carrier, "run", path(carrier, aim_y, run.style == "counter" or play_id.startswith("counter")), text)
         if run.carrier == "QB" and rb is not None and rb.label not in busy:
-            line(rb, "lead", [(aim_y + (1.2 if aim_y == by else 0.0), -0.6), (aim_y + (1.2 if aim_y == by else -0.4 * s), 4.2)])
-    return routes
+            line(rb, "lead", [(aim_y + (1.2 if aim_y == by else 0.0), -0.6), (aim_y + (1.2 if aim_y == by else -0.4 * s), 4.2)], "leads through the hole")
+    if run.rpo:
+        jobs.append(("QB", "reads a linebacker: hands off if he drops, throws if he steps up"))
+    return routes, _who(jobs + blockers)
 
 
 def diagram(play_id, formation=None, personnel=None):
@@ -312,9 +371,9 @@ def diagram(play_id, formation=None, personnel=None):
     slots = G.offense_alignment(off, form, los, by, strength="left" if is_run and play_id.endswith(("_left", "_right")) else None)      # « strong » = côté gauche
     flip = lambda y: round(G.FIELD_W - y, 1)                       # « gauche » = y croissants -> à gauche de l'écran
     players = [{"label": s.label, "group": s.group, "x": flip(s.y), "y": round(s.x - los, 1)} for s in slots]
-    routes = []
+    routes, who = [], []
     if is_run:
-        routes = _run_routes(play_id, slots, by, los, flip)
+        routes, who = _run_routes(play_id, slots, by, los, flip)
     else:
         table = G.concept_routes(play_id, slots, default="")
         if play_id in RS.MESH_CONCEPTS:
@@ -353,7 +412,7 @@ def diagram(play_id, formation=None, personnel=None):
             s = r["slot"]
             routes.append({"label": s.label, "kind": "route", "route": r["route"], "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in r["pts"]],
                            "settle": r["settle"], "start": [flip(s.y), round(s.x - los, 1)]})
-    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": routes}
+    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": routes, "who": who}
 
 
 def diagrams(formation, personnel):
