@@ -16,7 +16,7 @@ const BCAST=(()=>{
   function put(html,cls,secs,stay){if(!el)return;seq++;el.className="bc on "+(cls||"");el.innerHTML=html;left=secs;sticky=!!stay}
   const hide=only=>{if(only&&!sticky)return;if(el&&el.classList.contains("on")){el.classList.remove("on");left=0;sticky=false;face=null}};
   /* le visage du joueur, dessiné par le moteur 3D : ajouté quand il est prêt */
-  function portrait(id,pos,team,img){if(typeof R3D==="undefined"||!R3D.portrait)return;R3D.portrait(G[pos]||"L",+num(team,id)||0,kit(team),200).then(u=>{if(u&&img&&img.isConnected){img.src=u;img.hidden=false}}).catch(()=>{})}
+  function portrait(id,pos,team,img){if(typeof R3D==="undefined"||!R3D.portrait)return;R3D.portrait(G[pos]||"L",+num(team,id)||0,kit(team),200,"bare",(kit(team).look||{})[id]).then(u=>{if(u&&img&&img.isConnected){img.src=u;img.hidden=false}}).catch(()=>{})}
   const faces=()=>el.querySelectorAll("img[data-id]").forEach(i=>portrait(i.dataset.id,i.dataset.pos,i.dataset.team,i));
   const pic=(id,pos,team)=>`<img data-id="${esc(id)}" data-pos="${esc(pos)}" data-team="${esc(team)}" alt="" hidden>`;
   const memo=m=>m?`<p class="bm"><b>${esc(m.when)}</b> ${esc(m.headline)}</p>`:"";

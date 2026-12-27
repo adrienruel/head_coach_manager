@@ -205,6 +205,9 @@ def player_detail(save, player_id):
     if contract:
         from FootballEngine import view2d
         detail["figure"] = view2d.figure(contract["team"], player_id, p["position"])      # portrait : la figurine du match en 3D
+    from Game import appearance
+    body_row = appearance.of([player_id]).get(player_id)
+    detail["measures"] = appearance.measures(body_row) if body_row else None
     from Draft import legends
     from Game import hype, memories
     from Game import pressroom
