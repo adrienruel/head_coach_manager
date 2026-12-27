@@ -393,6 +393,12 @@ class LiveMatch:
                 return self.state()
             if not self.pending:
                 raise ValueError("No decisions pending.")
+            if payload.get("action") == "injury":                    # le match attend : l'effet joue dès le prochain snap
+                record = self.game.injury_record(str(payload.get("player_id")))
+                if not record or record["team"] != self.user:
+                    raise ValueError("Not your player.")
+                self.game.injury_decision(record["player_id"], payload.get("choice") == "back")
+                return self.state()
             if payload.get("id") not in (None, self.pending["id"]):
                 raise ValueError("This decision is no longer current.")
             if self.real:
@@ -745,7 +751,7 @@ class LiveMatch:
         events = list(g.events)
         mine_last = next((e for e in reversed(events) if e.type in ("pass", "sack") and e.situation.offense == self.user), None)
         return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
-                "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "exhibition": self.exhibition, "game_id": self.game_id, "auto": self.auto, "weather": self.weather,
+                "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "exhibition": self.exhibition, "game_id": self.game_id, "auto": self.auto, "weather": self.weather, "injured": self.injured(),
                 "spectate": self.spectate, "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
                 "call_sheet": None if self.spectate else self.call_sheet(sit, events),
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
@@ -755,6 +761,13 @@ class LiveMatch:
                 "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final, "records": self.records_now(events),
                 "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options(self.club)}
+
+    def injured(self):
+        """Vos blessés et où ils en sont (le diagnostic reste caché jusqu'à la fin du match)."""
+        if self.spectate:
+            return []
+        latest = {r["player_id"]: r for r in list(self.game.injuries) if r["team"] == self.user}
+        return [{"id": pid, "name": r["name"], "position": r["position"], "part": r.get("part"), "status": self.game.injury_status(r)} for pid, r in latest.items()]
 
     def records_now(self, events):
         """Ce qui est déjà tombé (après un saut dans le match, l'écran rattrape son retard) et, à la fin, le bilan. None en dehors du mode 3D."""

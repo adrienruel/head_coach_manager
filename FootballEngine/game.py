@@ -123,6 +123,8 @@ class Game(gameclock.RealClock):
         self.preseason = int(preseason or 0)
         self.weather = weather
         self.injury_info = injury_info
+        self.playing_hurt = {}                  # {id: (équipe, joueur)} : renvoyés sur le terrain avec une vraie blessure, ils risquent l'aggravation
+        self.ruled_out, self.sent_back = set(), set()
         penalties, self._wx = WX.effects(weather)
         for sheet in (home, away):
             for lst in sheet.players.values():
@@ -215,8 +217,62 @@ class Game(gameclock.RealClock):
                 self._bump(p, team, st_snaps=1)
         self._after_snap(on_field, scale)
 
+    # -------- retour d'un blessé (votre décision en match, Game/live_match.py) : le diagnostic n'est connu qu'après le match
+    EVALUATION = 8                  # actions avant que le staff vous laisse le choix
+    HURT_PENALTY = 5.0              # points perdus sur chaque note en jouant blessé
+    AGGRAVATION = 0.02              # chance par action sur le terrain
+
+    def injury_status(self, record: dict) -> str:
+        """« evaluating », « questionable » (à vous de décider), « back » ou « out ». Grave (sorti soutenu, en voiturette ou civière) : out d'office."""
+        pid = record["player_id"]
+        if record.get("level", 3) >= 2 or pid in self.ruled_out:
+            return "out"
+        if pid in self.sent_back:
+            return "back"
+        return "questionable" if len(self.events) >= record["play_id"] + self.EVALUATION else "evaluating"
+
+    def injury_record(self, player_id: str) -> Optional[dict]:
+        return next((r for r in reversed(self.injuries) if r["player_id"] == player_id), None)
+
+    def injury_decision(self, player_id: str, send_back: bool):
+        """Renvoyer un blessé « questionable » sur le terrain, ou le déclarer out pour le reste du match."""
+        record = self.injury_record(player_id)
+        if not record or self.injury_status(record) not in ("questionable", "back"):
+            raise ValueError("No decision to make on this player.")
+        sheet = self.teams[record["team"]]
+        p = next(x for x in sheet.players.get(record["position"], []) if x.id == player_id)
+        if not send_back:
+            p.out = True
+            self.ruled_out.add(player_id)
+            self.sent_back.discard(player_id)
+            self.playing_hurt.pop(player_id, None)
+            return
+        if player_id in self.sent_back:
+            return
+        self.sent_back.add(player_id)
+        p.out = False
+        if record.get("weeks", 0) > 0:          # vraiment touché : diminué, et ça peut empirer (simplement sonné : il revient comme avant)
+            p.a = {k: (v if k == "durability" else v - self.HURT_PENALTY) for k, v in p.a.items()}
+            self.playing_hurt[player_id] = (record["team"], p)
+
+    def _aggravations(self, on_field):
+        for pid, (team, p) in list(self.playing_hurt.items()):
+            if p not in on_field.get(team, []) or self.rng.random() >= self.AGGRAVATION:
+                continue
+            p.out = True
+            del self.playing_hurt[pid]
+            self.ruled_out.add(pid)
+            record = self.injury_record(pid)
+            record.update(weeks=record["weeks"] + self.rng.randint(3, 6), level=2, hit=record.get("hit", 0.0) + 3.0, play_id=len(self.events))
+            detail = {k: record[k] for k in ("part", "weeks", "complication", "hit", "level")}
+            ev = self._new_event("injury", 0, result=p.position, flags=[team])
+            ev.players, ev.matchups = {"player": self._who(p)}, {"injury": detail}
+            self._emit(ev, ev.situation)
+
     def _after_snap(self, on_field: Dict[str, list], scale: float = 1.0):
         """Fatigue, récupération et blessures après une action ; les blessés sortent du match et sont remplacés par la rotation."""
+        if self.playing_hurt:
+            self._aggravations(on_field)
         for p in rotation.after_snap(on_field, self.teams, self.rng, scale=scale):
             team = next(t for t, sheet in self.teams.items() if p in sheet.players.get(p.position, []))
             detail = self.injury_info(team, p) if self.injury_info else {}

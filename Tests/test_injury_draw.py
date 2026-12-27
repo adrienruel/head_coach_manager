@@ -41,6 +41,25 @@ class InjuryDraw(unittest.TestCase):
         mine = [i for i in injuries if i["player_id"] == "0"]
         self.assertEqual([(i["part"], i["weeks"], i["cause"]) for i in mine], [("knees", 5, "match")])
 
+    def test_the_coach_sends_him_back_or_rules_him_out(self):
+        from FootballEngine.game import Game
+        from Tests.test_engine_phase2 import team
+        g = Game(team("Patriots"), team("Chiefs"), seed=3)
+        p = g.teams["Patriots"].players["RB"][0]
+        p.out = True
+        record = {"team": "Patriots", "player_id": p.id, "name": p.name, "position": "RB", "play_id": 0, "part": "knees", "weeks": 2, "complication": False, "hit": 1.0, "level": 1}
+        g.injuries.append(record)
+        self.assertEqual(g.injury_status(record), "evaluating")
+        with self.assertRaises(ValueError):
+            g.injury_decision(p.id, True)
+        g.events.extend([None] * g.EVALUATION)
+        speed = p.a["speed"]
+        g.injury_decision(p.id, True)
+        self.assertEqual((p.out, g.injury_status(record), p.a["speed"]), (False, "back", speed - g.HURT_PENALTY))
+        g.injury_decision(p.id, False)
+        self.assertEqual((p.out, g.injury_status(record)), (True, "out"))
+        self.assertEqual(g.injury_status({**record, "player_id": "other", "level": 2}), "out")
+
 
 if __name__ == "__main__":
     unittest.main()
