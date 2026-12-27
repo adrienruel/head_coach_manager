@@ -81,12 +81,15 @@ def starting_units(teams: dict) -> dict:
 def with_numbers(kits: dict) -> dict:
     """Ajoute les numéros de maillot (`num`) aux maillots de `kit_colors`, d'après l'effectif actuel ; rien pour une équipe inconnue."""
     from FootballEngine import roster
+    from Game import appearance
     for team, k in kits.items():
         try:
             sheet = roster.load_team(team)
         except (KeyError, ValueError, OSError):
             continue
-        k["num"] = jersey_numbers([(p.id, p.position) for lst in sheet.players.values() for p in lst])
+        ids = [(p.id, p.position) for lst in sheet.players.values() for p in lst]
+        k["num"] = jersey_numbers(ids)
+        k["look"] = appearance.looks([i for i, _ in ids])
     return kits
 
 
@@ -101,7 +104,8 @@ def figure(team, player_id, position) -> dict:
     number = with_numbers({team: {}})[team].get("num", {}).get(player_id)
     if number is None:                                         # pas sur la feuille de match (blessé, équipe d'entraînement)
         number = jersey_numbers([(player_id, position)])[player_id]
-    return {"group": GROUP_LETTER.get(position, "S"), "number": number, "kit": kit}
+    from Game import appearance
+    return {"group": GROUP_LETTER.get(position, "S"), "number": number, "kit": kit, "look": appearance.looks([player_id]).get(player_id)}
 
 
 def highlight(ev) -> str:

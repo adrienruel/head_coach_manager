@@ -39,7 +39,7 @@ async function showPlayer(id){
     const d=await api("/api/player?id="+id);if(d.retired)return showCareer(id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)}${nickBlock(d,id)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     ${heroCard(d)}${repBlock(d)}${storyBlock(d)}${lifeBlock(d)}${pressBlock(d)}${saidBlock(d)}${scenesBlock(d,id)}
-    <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
+    <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${d.measures?esc(d.measures)+" · ":""}${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted fs12">Values estimated by your scouts (they may differ from reality, especially for mental).</p>`:""}
     ${scoutingBlock(d)}${predraftBlock(d)}
     ${d.eval?`<p><b>Grade ${gr(d.eval.grade)}</b> · potential <b>${gr(d.eval.potential)}</b> · overall grade ${gr(d.eval.final)} <span class="muted">(seen by your scouts)</span></p>`:""}
@@ -50,7 +50,7 @@ async function showPlayer(id){
 }
 /* portrait en figurine, la même que dans le replay 3D ; sans WebGL la fiche reste comme avant */
 async function figure(f){
-  if(!f||typeof R3D==="undefined")return;const im=document.getElementById("pfig"),u=await R3D.portrait(f.group,f.number,f.kit);
+  if(!f||typeof R3D==="undefined")return;const im=document.getElementById("pfig"),u=await R3D.portrait(f.group,f.number,f.kit,264,"bare",f.look);
   if(u&&im&&im.isConnected){im.src=u;im.hidden=false}
 }
 /* surnom et réputation (Game/personas.py). Le surnom d'un joueur de votre équipe se change ici */

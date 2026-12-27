@@ -126,11 +126,13 @@ def sheets(save):
 def kits(home, away):
     """Maillots de conférence ; chacun garde le casque de son club."""
     from FootballEngine import roster, view2d
+    from Game import appearance
     out = view2d.kit_colors(home.name, away.name, COLORS)
     club, colors = dict(zip(*(lambda f: (f["player_id"], f["Team"]))(_players()))), roster.team_colors()
     for t in (home, away):
         ids = [(p.id, p.position) for lst in t.players.values() for p in lst]
         out[t.name]["num"] = view2d.jersey_numbers(ids)
+        out[t.name]["look"] = appearance.looks([i for i, _ in ids])
         out[t.name]["hats"] = {i: [colors[club[i]]["primary"], colors[club[i]]["secondary"]] for i, _ in ids if club.get(i) in colors}
     return out
 
