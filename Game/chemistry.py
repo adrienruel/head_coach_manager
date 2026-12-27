@@ -298,6 +298,10 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
     delta = delta + t_ser.map(scales).fillna(0.0) * BUILDING_MORALE
     if boost:                                                                             # Saturday: press conference and team meeting
         delta = delta + np.where(t_ser == save.get("team"), float(boost.get("morale", 0.0)), 0.0)
+    from Game import traits
+    diva = traits.diva_morale(zip(frame["player_id"], frame["position"]), production.to_dict(), save)
+    if diva:
+        delta = delta + pd.Series(diva).reindex(delta.index).fillna(0.0)
     delta = delta * sens                                                                  # sensibilité du joueur
     morale = (morale + delta + REVERT * (MORALE_START - morale)).clip(5.0, 98.0)
     morale, locker_news = _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps, rested)

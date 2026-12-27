@@ -180,7 +180,9 @@ def simulate(save):
     from FootballEngine.game import simulate_game
     home, away = sheets(save)
     seed = zlib.crc32(f"{save['year']}|{sorted(finalists(save))}|{home.rating():.3f}|{away.rating():.3f}".encode())      # tirage à part : ne décale pas ceux de la saison
-    r = simulate_game(home, away, seed=seed, playoff=True, neutral=True)
+    from Game import traits
+    found, big = traits.for_match((home, away), playoff=True, save=save)
+    r = simulate_game(home, away, seed=seed, playoff=True, neutral=True, traits=found, big_game=big)
     return record(save, r.score, r.stats)
 
 

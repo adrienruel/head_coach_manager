@@ -592,6 +592,12 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
                 fall = rng.gauss(T2.FALL_FRONT + drive + T2.DRIVE_TRUCK * (c.attr("trucking") - tk) + 0.08 * sp, 0.8 + 0.4 * drive)
             else:
                 fall = rng.gauss(T2.FALL_SIDE + 0.5 * drive + 0.08 * sp, 0.7)
+            if "extra_yard" in c.p.traits:
+                fall += 0.5
+            if "out_of_bounds" in c.p.traits:
+                fall -= 0.5
+            if "peanut" in d.p.traits and rng.random() < R.PEANUT_SLIP:           # coup de poing manqué : le porteur avance encore
+                fall += R.PEANUT_YARDS
             w.contact = (c.x, d)
             c.x += max(-1.0, min(3.5 + 1.5 * drive, fall))
             return d
@@ -1089,7 +1095,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if how == "past_los":
         tackler, how = _carry(w, c, ctx, flags, T2.MAX_T)
     spot = los + play.max_yards if play.max_yards and c.x - los > play.max_yards else c.x
-    lost = how != "touchdown" and rng.random() < R.fumble_chance(R.Tuning.FUMBLE_RATE, runner_p)
+    lost = how != "touchdown" and rng.random() < R.fumble_chance(R.Tuning.FUMBLE_RATE, runner_p) * R.punch(tackler.p if tackler is not None else None)
     lost = lost and how != "out_of_bounds" and round(spot) < 100
     dropped = _lost_ball(w, c, tackler, spot) if lost else None
     _show_fall(w, c)
@@ -1678,6 +1684,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     if hot_b is not None and hot_b.state == "route":                  # la route chaude se lit d'abord, puis la progression normale
         order = [hot_b.p] + [t for t in order if t is not hot_b.p]          # elle coûte une lecture
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
+    if "happy_feet" in q.traits and len(order) > 1:
+        order = order[:-1]
+    fav = R.favorite_of(off) if "favorite" in q.traits else None
+    w.fav = fav
     screen_own = [bd for bd in w.off if bd.info.get("route") in SCREEN_ROUTES and bd.state == "route"]
     screen_name = next((n for n in routes.values() if n in SCREEN_ROUTES), None)
     if screen_name and not screen_own and concept.id != "screen":     # personnel sans le receveur prévu (pas de slot) : le receveur disponible prend la route d'écran
@@ -1843,7 +1853,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             lunge = 0.0 if reach < CONTACT else T2.SACK_LUNGE                # bras tendu / plongeon : moins sûr
             threat.info["lunge"] = t + 0.6
             on_move = T2.SACK_BOOT if boot else T2.SACK_PA if pa else 0.0     # QB en mouvement (bootleg) / drop après la fausse remise
-            if rng.random() < logistic(T2.SACK_BIAS + lunge + on_move + (hit - mob) / T2.SACK_SCALE - T2.SACK_MOB * (mob - 65.0)):
+            if rng.random() < logistic(T2.SACK_BIAS + lunge + on_move + (hit - mob) / T2.SACK_SCALE - T2.SACK_MOB * (mob - 65.0)) * (R.CHECK_SACK if "checkdown" in q.traits else 1.0):
                 away = R.clip(T2.AWAY_BASE + T2.AWAY_AWARE * (aware - 75.0) + T2.AWAY_DOMINANT * max(0.0, hit - mob - T2.AWAY_FROM), 0.0, 0.5)
                 if rng.random() < away:
                     outcome = "throwaway"
@@ -1861,6 +1871,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 next_read = t + DT
         if next_read is not None and t >= next_read and i_read < len(order):
             perceived = win + rng.gauss(0.0, noise_sd)
+            if r.p is fav:
+                perceived += R.FAV_READ
+            if pressured and "checkdown" in q.traits and px - los > T2.DEEP_FROM:
+                perceived -= 3.0
             if sticks is not None and not screen:                               # 3e essai : derrière la ligne du 1er essai d'abord
                 perceived += T2.STICKS_READ if px - los >= sticks else -T2.STICKS_READ
             if px < qb.x + T2.BACKWARD:                                       # le receveur est à côté ou derrière lui : on ne lance pas vers l'arrière
@@ -1872,6 +1886,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 thr += T2.THR_DEEP
             if r is hot_b:
                 thr -= T2.HOT_THR
+            if "gunslinger" in q.traits:
+                thr -= R.GUN_THRESHOLD
+            if pressured and "checkdown" in q.traits and px - los < 8.0:          # sous pression : la sortie courte, tout de suite
+                thr -= 1.5
             reads.append({"read": i_read + 1, "target": r.p.id, "name": r.p.name, "position": r.p.position, "open": round(perceived, 1)})
             if best is None or perceived > best[0]:
                 best = (perceived, r, win, px, py, T, d_near, i_read)
@@ -1890,6 +1908,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 break
             escape = _escape_lane(w, qb) if not boot or pressured else None
             run_p = T2.SCRAMBLE_BASE + T2.SCRAMBLE_SPEED * (q["speed"] - 75)
+            if "happy_feet" in q.traits:
+                run_p += R.HAPPY_SCRAMBLE
+            if any("spin" in d.p.traits for d in w.dfn if d.job is not None and d.job.kind == "rush"):
+                run_p += R.SPIN_SCRAMBLE
             if not pressured:                                     # poche propre mais personne d'ouvert : seuls les QB mobiles y pensent
                 run_p = (run_p - 0.10) * 0.5 if best is not None and best[0] < T2.SCRAMBLE_WIN else 0.0
             if escape is not None and rng.random() < R.clip(run_p, 0.0, 0.75):
@@ -2358,11 +2380,20 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
             best_d, dd = d, dist
     matchups.update(open=round(reads[-1]["open"] if reads else 0.0, 1), sep_at_catch=round(dd - dr, 1), air=air)
     defender = best_d.p if best_d is not None else None
+    bold, fav = 1.0, getattr(w, "fav", None)
+    if "gunslinger" in qbp.traits:
+        bold *= R.GUN_INT
+    if pressured and "checkdown" in qbp.traits:
+        bold *= R.CHECK_INT
+    if defender is not None and "gambler" in defender.traits:
+        bold *= R.GAMBLE_INT
+    if rp is fav and dd < T2.PLAY_R:
+        bold *= R.FAV_FORCED_INT
     out_of_field = by < 0.0 or by > G.FIELD_W or bx > 110.0
     d_catch = best_d.p.mix(catching=.6, awareness=.4) if best_d is not None else 50.0
     # 1. balle hors de portée du receveur
     if dr > T2.CATCH_R + 0.6 or out_of_field:
-        if best_d is not None and dd < T2.PLAY_R and not out_of_field and rng.random() < T2.INT_STRAY * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40) / 50, 0.2, 1.2) * _int_pos(best_d):
+        if best_d is not None and dd < T2.PLAY_R and not out_of_field and rng.random() < bold * T2.INT_STRAY * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40) / 50, 0.2, 1.2) * _int_pos(best_d):
             return _interception(w, qb, rp, best_d, flags, reads, matchups, air, bx, by, los)
         w.mark("incomplete")
         res = R.PassResult("incomplete", 0, qbp, rp, defender, flags, reads, matchups, air_yards=air)
@@ -2376,13 +2407,17 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         z = T2.CONTEST_BIAS + (dr - dd) * T2.CONTEST_DIST + (d_skill - r_skill) / T2.CONTEST_SCALE - 0.05 * cx
         if rng.random() < logistic(z):
             p_int = T2.INT_SHARE * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40.0) / 45.0, 0.2, 1.3) * (1.3 if dd < dr else 0.75) * _int_pos(best_d)
-            if rng.random() < p_int:
+            if rng.random() < p_int * bold:
                 return _interception(w, qb, rp, best_d, flags, reads, matchups, air, bx, by, los)
             w.mark("breakup", player=best_d.p.id)
             dpi = rng.random() < R.Tuning.DPI_RATE[depth] * T2.DPI_MULT
             res = R.PassResult("incomplete", 0, qbp, rp, defender, flags + (["dpi"] if dpi else []), reads, matchups, dpi=dpi, air_yards=air)
             return _finish(res, w, qb, w.ball_y)
         p_c *= 0.88
+    if rp is fav:
+        p_c += R.FAV_COMP
+    if contested and "big_hitter" in best_d.p.traits:
+        p_c -= R.HIT_BREAK_2D
     if rng.random() >= p_c:
         w.mark("drop", player=rp.id)
         res = R.PassResult("incomplete", 0, qbp, rp, defender, flags, reads, matchups, air_yards=air)
@@ -2402,6 +2437,8 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     for d in w.dfn:
         if d.job is not None and d.job.kind == "rush" and d.pair is not None:
             w.release(d.pair, "o")
+    if contested and "gambler" in best_d.p.traits and rng.random() < R.GAMBLE_BEATEN * 2:      # il a sauté sur la route et l'a ratée : il est battu
+        best_d.stun = 1.6
     screen_catch = r.info.get("route") in SCREEN_ROUTES                      # sur un écran le back n'est pas seul face aux linebackers : ses blocs sont devant lui
     yac_ctx = 0.4 * cx + T2.YAC_CTX + (T2.YAC_SHORT if depth == "short" else 0.0) - (T2.RB_YAC if r.group == "RB" and not screen_catch else 0.0) - T2.SCREEN_YAC.get(r.info.get("route"), 0.0)
     tackler, how = _carry(w, r, yac_ctx, flags, w.t + 10.0)
@@ -2415,7 +2452,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         flags.append("out_of_bounds")
     res = R.PassResult("complete", min(yards, int(100 - los)), qbp, rp, defender, flags, reads, matchups, air_yards=air)
     res.tackler = tackler.p if tackler is not None else None
-    if how == "tackled" and los + yards < 100 and rng.random() < R.fumble_chance(R.Tuning.CATCH_FUMBLE_RATE, rp):
+    if how == "tackled" and los + yards < 100 and rng.random() < R.fumble_chance(R.Tuning.CATCH_FUMBLE_RATE, rp) * R.punch(tackler.p if tackler is not None else None):
         res.fumble_lost, res.fumble = True, _lost_ball(w, r, tackler, los + yards)
     _show_fall(w, r)
     end_y = r.y                                              # le reste n'est que de l'image

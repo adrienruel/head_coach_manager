@@ -371,6 +371,28 @@ def fumble_chance(rate: float, carrier: Player) -> float:
     return rate * (1 + (80 - carrier["carrying"]) / 200) * carrier.slip
 
 
+def punch(by: Optional[Player]) -> float:
+    """Multiplicateur de ballons arrachés au plaquage (trait Peanut Punch)."""
+    return PEANUT_FUMBLE if by is not None and "peanut" in by.traits else 1.0
+
+
+def favorite_of(off) -> Optional[Player]:
+    """Cible favorite d'un QB au trait « Favorite target » : son meilleur receveur sur le terrain."""
+    pool = off.wrs + off.tes
+    return max(pool, key=lambda p: (p.grade, p.id)) if pool else None
+
+
+# effets des traits (Game/traits.py), communs aux deux moteurs
+PEANUT_FUMBLE, PEANUT_SLIP, PEANUT_YARDS = 1.8, 0.15, 2
+GUN_THRESHOLD, GUN_INT = 1.3, 1.25
+CHECK_SACK, CHECK_INT, CHECK_AIR = 0.7, 0.75, 0.75
+HAPPY_SCRAMBLE, SPIN_SCRAMBLE = 0.16, 0.05
+FAV_READ, FAV_COMP, FAV_FORCED_INT = 2.0, 0.04, 1.35
+GAMBLE_INT, GAMBLE_BEATEN, GAMBLE_YARDS = 1.6, 0.12, 12
+OOB_RATE = 0.3
+HIT_BREAK, HIT_BREAK_2D = 0.07, 0.15          # passes lâchées sous le choc (Big hitter)
+
+
 def lost_fumble(rng, by: Player, spot: float) -> Fumble:
     """Le ballon roule un peu, `by` le récupère, et le ramène ou non."""
     x = int(round(clip(spot + rng.gauss(-0.5, 2.0), 1, 99)))
@@ -519,7 +541,14 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     tackler_pool = dfn.lb + dfn.s + dfn.dl
     weights = [max(1.0, p["tackle"]) ** 2 * (1.6 if p in front else 1.0) for p in tackler_pool]        # le défenseur du côté du jeu plaque plus souvent
     tackler = rng.choices(tackler_pool, weights)[0] if tackler_pool else None
-    lost = rng.random() < fumble_chance(Tuning.FUMBLE_RATE, carrier)
+    if carrier.traits or (tackler is not None and tackler.traits):
+        if "extra_yard" in carrier.traits and yards > 0 and rng.random() < 0.3:
+            yards += 1
+        if "out_of_bounds" in carrier.traits and yards > 0 and rng.random() < OOB_RATE:
+            yards -= 1
+    lost = rng.random() < fumble_chance(Tuning.FUMBLE_RATE, carrier) * punch(tackler)
+    if not lost and tackler is not None and "peanut" in tackler.traits and rng.random() < PEANUT_SLIP:      # coup de poing manqué : le porteur avance encore
+        yards += PEANUT_YARDS
     best, bad = max(zip(pairs, pair_edges), key=lambda x: x[1]), min(zip(pairs, pair_edges), key=lambda x: x[1])
     duels = [_duel(best[0][0], best[0][1], best[1]), _duel(bad[0][0], bad[0][1], bad[1])]
     if option is not None:
@@ -751,13 +780,14 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         if rng.random() < p_away:
             return PassResult("throwaway", 0, qb, flags=flags + ["throw_away", "pressure_throwaway"], matchups=matchups)
         mobility = q.mix(agility=.5, speed=.2, awareness=.3)
-        if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55):
+        if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55) * (CHECK_SACK if "checkdown" in q.traits else 1.0):
             res = PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
                              fumble_lost=rng.random() < 0.10)
             if res.fumble_lost:
                 res.fumble = lost_fumble(rng, rng.choice([p for p in dfn.dl + dfn.lb if p is not sacker] or [sacker]), 100 - yards_to_goal + res.yards)
             return res
-        if rng.random() < clip((Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75)) * concept.scramble_mult, 0.0, 0.4):
+        itchy = (HAPPY_SCRAMBLE if "happy_feet" in q.traits else 0.0) + (SPIN_SCRAMBLE if any("spin" in r.traits for r in rushers) else 0.0)
+        if rng.random() < clip((Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75)) * concept.scramble_mult + itchy, 0.0, 0.4):
             flags.append("scramble")
             run = int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))
             if run < 0:                                       # rattrapé derrière la ligne : c'est un sack, comme en NFL
@@ -772,6 +802,11 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     max_reads = (1 + (aware >= 88)) if pressured else (1 + (aware >= 60) + (aware >= 75) + (aware >= 88))
     acc = throw_skill(q, depth)
     threshold = 2.0 - 0.08 * (q["accuracy"] - 80)
+    if "gunslinger" in q.traits:
+        threshold -= GUN_THRESHOLD
+    if "happy_feet" in q.traits:
+        max_reads = max(1, max_reads - 1)
+    fav = favorite_of(off) if "favorite" in q.traits else None
     pa_bonus = 0.0
     if concept.play_action:                                   # la menace de la course fait mordre les linebackers
         carrier = off.rbs[0] if off.rbs else None
@@ -810,7 +845,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
              - Tuning.RZ_PASS * squeeze
              + rng.gauss(0, Tuning.OPEN_NOISE))
-        perceived = o + rng.gauss(0, noise_sd)
+        perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})
         if best is None or perceived > best[1]:
             best = (t, perceived, o, d, i)
@@ -833,12 +868,18 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     open_c = seen if seen < 0 else Tuning.COMP_OPEN_HIGH * seen
     p_comp = clip(Tuning.COMP_BASE[depth] + fit_comp + Tuning.COMP_OPEN_SLOPE * open_c + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER)
                   - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + concept.comp_adj, 0.04, 0.95)
+    if chosen is fav:
+        p_comp = clip(p_comp + FAV_COMP, 0.04, 0.95)
+    if chosen_d is not None and "big_hitter" in chosen_d.traits:
+        p_comp = clip(p_comp - HIT_BREAK, 0.04, 0.95)
     profile = 1.0 if concept.air_scale < 1.0 else air_profile(chosen)                # un écran reste un écran, quel que soit le receveur
     p_comp = clip(p_comp - Tuning.WR_AIR_CATCH * max(0.0, profile - 1.0), 0.04, 0.95)
     matchups.update(open=round(chosen_o, 1), p_complete=round(p_comp, 3))
     mu, sd, lo, hi = Tuning.AIR[depth]
     mu *= concept.air_scale * profile * concept.air_mult
     hi = int(round(hi * max(1.0, profile)))
+    if pressured and depth != "short" and "checkdown" in q.traits:      # sous pression : la sortie courte
+        mu *= CHECK_AIR
     if depth != "short":                                       # un bras fort met le ballon plus loin dans la fenêtre
         mu *= 1.0 + ARM_AIR * (q["arm_talent"] - ARM_REF)
     if rng.random() < p_comp:
@@ -854,14 +895,21 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         yac = rng.gammavariate(Tuning.YAC_SHAPE, max(0.1, yac_mean) / Tuning.YAC_SHAPE)       # médiane bien sous la moyenne, longue queue (comme le 2D : médiane 2, p90 12 yards)
         if yac >= 12.0:
             flags.append("explosive")
+        if chosen_d is not None and "gambler" in chosen_d.traits and rng.random() < GAMBLE_BEATEN:      # il a sauté sur la route et l'a ratée
+            yac += rng.expovariate(1.0 / GAMBLE_YARDS)
+        if "out_of_bounds" in chosen.traits:
+            yac *= 0.85
         total = min(int(round(air + yac)), yards_to_goal)
         res = PassResult("complete", total, qb, chosen, chosen_d, flags, reads, matchups, air_yards=air)
         pool = dfn.lb + dfn.s + dfn.cb
-        if in_game and total < yards_to_goal and pool and rng.random() < fumble_chance(Tuning.CATCH_FUMBLE_RATE, chosen):
-            res.tackler, res.fumble_lost = rng.choice(pool), True
+        hitter = chosen_d if chosen_d is not None and "peanut" in chosen_d.traits else None
+        if in_game and total < yards_to_goal and pool and rng.random() < fumble_chance(Tuning.CATCH_FUMBLE_RATE, chosen) * punch(hitter):
+            res.tackler, res.fumble_lost = hitter or rng.choice(pool), True
             res.fumble = lost_fumble(rng, rng.choice([p for p in pool if p is not res.tackler] or pool), 100 - yards_to_goal + total)
         return res
-    if rng.random() < fit_int * clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * max(chosen_o - (1.0 - Tuning.INT_CONTEXT) * context, Tuning.INT_OPEN_FLOOR) + (Tuning.INT_PRESSURE if pressured else 0.0))
+    bold = (GUN_INT if "gunslinger" in q.traits else 1.0) * (CHECK_INT if pressured and "checkdown" in q.traits else 1.0)
+    bold *= (GAMBLE_INT if chosen_d is not None and "gambler" in chosen_d.traits else 1.0) * (FAV_FORCED_INT if chosen is fav and chosen_o < 0 else 1.0)
+    if rng.random() < bold * fit_int * clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * max(chosen_o - (1.0 - Tuning.INT_CONTEXT) * context, Tuning.INT_OPEN_FLOOR) + (Tuning.INT_PRESSURE if pressured else 0.0))
                            + Tuning.INT_AWARE * (80 - aware) - Tuning.INT_ACC * (acc - 85)
                            + (ARM_INT * max(0.0, ARM_REF - q["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):
         taker = chosen_d if chosen_d else (dfn.s + dfn.cb + dfn.lb)[0]

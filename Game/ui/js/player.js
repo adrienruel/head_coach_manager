@@ -38,7 +38,7 @@ async function showPlayer(id){
   try{
     const d=await api("/api/player?id="+id);if(d.retired)return showCareer(id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)}${nickBlock(d,id)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    ${heroCard(d)}${repBlock(d)}${storyBlock(d)}${lifeBlock(d)}${pressBlock(d)}${saidBlock(d)}${scenesBlock(d,id)}
+    ${heroCard(d)}${traitBlock(d)}${repBlock(d)}${storyBlock(d)}${lifeBlock(d)}${pressBlock(d)}${saidBlock(d)}${scenesBlock(d,id)}
     <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${d.measures?esc(d.measures)+" · ":""}${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted fs12">Values estimated by your scouts (they may differ from reality, especially for mental).</p>`:""}
     ${scoutingBlock(d)}${predraftBlock(d)}
@@ -58,6 +58,10 @@ const nickBlock=(d,id)=>{const p=d.persona;if(!p)return"";const n=p.nickname;ret
 function editNick(id,b){const f=document.createElement("form");f.className="row nickf";f.innerHTML=`<input maxlength="24" value="${esc(b.dataset.n)}" placeholder="Nickname" aria-label="Nickname" style="width:170px"><button class="btn primary">Save</button><span class="muted fs12">Leave empty for none.</span>`;
   f.onsubmit=async e=>{e.preventDefault();try{const r=await api("/api/nickname",{player_id:id,nickname:f.querySelector("input").value});toast(r.nickname?`From now on, “${r.nickname}”`:"No more nickname");showPlayer(id)}catch(x){toast(x.message,true)}};
   b.closest(".row").after(f);b.disabled=true;f.querySelector("input").focus()}
+/* traits de jeu (Game/traits.py) : une manière de jouer, avec son bon et son mauvais côté ; inconnus tant qu'on n'a pas vu le joueur */
+function traitBlock(d){const t=d.traits;if(!t)return"";
+  if(t.unknown)return`<div class="muted fs12 my4">Traits: not known yet. Watch him play.</div>`;
+  return`<div class="reps">${t.list.map(x=>`<div><span class="chip story">${esc(x.label)}</span> <span class="muted fs12">${esc([x.good,x.bad].filter(Boolean).join(". "))}</span></div>`).join("")}</div>`}
 function repBlock(d){const p=d.persona;if(!p||!(p.tags.length||p.hint))return"";
   return`<div class="reps">${p.tags.map(t=>`<div>${repChip(t)} <span class="muted fs12">${esc(t.why)}${t.year?` (${t.year})`:""}</span></div>`).join("")}${p.hint?`<div><span class="rep ${p.hint.tone}">${esc(p.hint.label)}?</span> <span class="muted fs12">${esc(p.hint.text)} Scouts can be wrong.</span></div>`:""}</div>`}
 /* personnage emblématique (Draft/legends.py) : ce que tout le monde raconte sur lui, rien pour un joueur ordinaire */

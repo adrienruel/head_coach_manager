@@ -28,7 +28,7 @@ MODULES = ("playbook_learning", "team_chemistry")            # coupés dans Ligh
 FEATURES = {
     "playbook_learning": ("Learning the playbook", "Players must practice a play to run it well"), "team_chemistry": ("Team chemistry", "Morale, captains, playing time requests"),
     "season_goals": ("Owner's goals", "Three goals a season"), "owner_whim": ("The owner's obsession", "He wants more than wins"), "bidding_calls": ("Bidding wars", "Agents call you back in free agency"),
-    "special_skills": ("Skill trees", "For you and for the coaches and GMs of the league"), "personas": ("Reputations", "Tags, nicknames, players who turn the page"), "rivalries": ("Coach rivalries", "They remember"),
+    "special_skills": ("Skill trees", "For you and for the coaches and GMs of the league"), "player_traits": ("Player traits", "Gunslingers, mentors, cold-weather players and the like"), "personas": ("Reputations", "Tags, nicknames, players who turn the page"), "rivalries": ("Coach rivalries", "They remember"),
     "memories": ("Memories", "The league remembers its rare moments"), "legends": ("Star prospects", "From the next draft class"), "stories": ("Stories", "Careers told in chapters, and players who come to talk"), "prime_time": ("Prime time", "From the next season"),
     "pro_bowl": ("Pro Bowl", "Coach your conference before the Super Bowl"),
     "rankings": ("Power rankings", "All 32 teams, ranked every week"),

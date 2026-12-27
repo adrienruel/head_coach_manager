@@ -19,6 +19,7 @@ from FootballEngine import suggest
 from FootballEngine import looks as LK
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
 from Game import gameweek, memories, modes
+from Game import traits
 from Game import weather as WX
 from Game.injury_draw import InjuryDraw
 
@@ -273,10 +274,11 @@ class LiveMatch:
                        else {self.user: LiveController(self)})
         neutral = str(self.game_id) == "SB" or bool(self.exhibition)
         self.weather = WX.forecast(home.name, self.year, self.game_id, week=self.week, preseason=self.preseason, playoff=self.playoff, neutral=neutral)
+        found, big = traits.for_match((home, away), self.game_id, self.playoff, save)
         self.game = Game(home, away, playoff=self.playoff or bool(self.exhibition), controllers=controllers, plans=plans,
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
                          neutral=neutral, real_clock=self.real, weather=self.weather,
-                         injury_info=InjuryDraw(self.year, self.game_id, save))
+                         injury_info=InjuryDraw(self.year, self.game_id, save), traits=found, big_game=big)
         self.staff_def = {} if self.spectate else suggest.sheet(self.game, self.user, side="defense")
         self.staff_sheet = {} if self.spectate else suggest.sheet(self.game, self.user)      # ce que le coordinateur note là où votre feuille est vide
         self.kits = game_row.get("kits") or view2d.with_numbers(view2d.kit_colors(home.name, away.name))

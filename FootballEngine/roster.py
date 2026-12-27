@@ -48,6 +48,7 @@ class Player:
     play_adj: float = 0.0         # points de l'action en cours : maîtrise du jeu appelé + clutch
     job: str = ""                 # technique de l'action en cours (son tracé) : remplace la moyenne du jeu (knowledge.mastery_of)
 
+    traits = ()                   # traits de jeu du match (Game/traits.py)
     slip = 1.0                    # ballon glissant (météo, Game/weather.py) : multiplie les chances de fumble
 
     def __getitem__(self, attr):
@@ -60,9 +61,12 @@ class Player:
                 + self.day_form + self.play_adj + self.mom)
 
     def copy(self) -> "Player":
-        return Player(self.id, self.name, self.position, self.grade, self.a, self.role, exp=self.exp, mastery=self.mastery,
+        out = Player(self.id, self.name, self.position, self.grade, self.a, self.role, exp=self.exp, mastery=self.mastery,
                       consistency=self.consistency, clutch=self.clutch, wear=self.wear, frag=self.frag, body_pen=self.body_pen,
                       morale_pts=self.morale_pts, sens=self.sens)
+        if self.traits:
+            out.traits, out.slip = self.traits, self.slip
+        return out
 
 
 @dataclass

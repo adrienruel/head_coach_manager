@@ -79,7 +79,8 @@ PRESEASON_STARTERS = {"QB": 1, "RB": 2, "FB": 1, "WR": 3, "TE": 2, "OL": 5, "DL"
 
 class Game(gameclock.RealClock):
     def __init__(self, home: TeamSheet, away: TeamSheet, seed=None, playoff: bool = False, controllers=None, plans=None, history=None,
-                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None, injury_info=None):
+                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None, injury_info=None, traits=None, big_game: bool = False):
+        # traits : {id: codes} (Game/traits.py), None : coupés, rien ne change ; big_game : prime time ou playoffs
         # injury_info : diagnostic des blessures (Game/injury_draw.py), None : zone et durée décidées après le match
         # weather : météo du match (Game/weather.py) ; None : temps calme, rien ne change
         # real_clock : play clock et horloge réelles (FootballEngine/gameclock.py), pour le match en 3D
@@ -126,10 +127,14 @@ class Game(gameclock.RealClock):
         self.playing_hurt = {}                  # {id: (équipe, joueur)} : renvoyés sur le terrain avec une vraie blessure, ils risquent l'aggravation
         self.ruled_out, self.sent_back = set(), set()
         penalties, self._wx = WX.effects(weather)
+        self.big_game = bool(big_game or playoff)
+        self._taunt_rng = random.Random(f"taunt-{seed}") if seed is not None else random.Random()
         for sheet in (home, away):
             for lst in sheet.players.values():
                 for p in lst:
                     WX.apply(p, penalties, self._wx["slip"])
+        if traits:
+            self._apply_traits(traits)
         self._base_depth: Dict[str, Dict[str, List]] = {}
         self.tiers = {home.name: 0, away.name: 0}          # garde sur le terrain : 0 titulaires, 1 deuxième, 2 troisième (présaison, match plié, ou choix du coach)
         self.tier_choice: Dict[str, int] = {}               # garde imposée par le joueur ({équipe: 0 à 2}) ; absente : le staff décide
@@ -471,12 +476,13 @@ class Game(gameclock.RealClock):
         """Faute d'avant-snap : 5 yards, l'action n'a pas lieu. ctx : (appel, formation, unités, appel défensif) quand le jeu est déjà choisi (fouls2d)."""
         rng = self.rng
         hc_off, hc_def = self.teams[self.offense].hc, self.teams[self.other(self.offense)].hc
-        if rng.random() >= PENALTY_RATE * R.clip(1.0 + 0.006 * ((70 - hc_off.discipline) + (70 - hc_def.discipline)) / 2, 0.6, 1.5):
+        forced = self._hard_count()
+        if forced is None and rng.random() >= PENALTY_RATE * R.clip(1.0 + 0.006 * ((70 - hc_off.discipline) + (70 - hc_def.discipline)) / 2, 0.6, 1.5):
             return None
         if not self._go_snap():
             return None
         crowd = CROWD_PENALTY if not self.neutral and self.offense == self.away.name else -CROWD_PENALTY if not self.neutral else 0.0
-        on_offense = rng.random() < R.clip(0.5 + crowd + 0.004 * (70 - hc_off.discipline) - 0.004 * (70 - hc_def.discipline), 0.25, 0.75)
+        on_offense = forced if forced is not None else rng.random() < R.clip(0.5 + crowd + 0.004 * (70 - hc_off.discipline) - 0.004 * (70 - hc_def.discipline), 0.25, 0.75)
         ev = self._new_event("penalty", 0)
         yard = float(self.yard)
         if on_offense:
@@ -742,6 +748,8 @@ class Game(gameclock.RealClock):
         self._emit(ev, before)
         self._tack_on()
         self._update_momentum(ev, off_t.name, def_t.name)
+        self._taunt(ev, off_t.name, def_t.name)
+        self._temper(ev)
         for p in off.everyone() + dfn.everyone():
             p.play_adj, p.job = 0.0, ""
         self._after_snap({off_t.name: off.everyone(), def_t.name: dfn.everyone()})
@@ -1285,9 +1293,16 @@ class Game(gameclock.RealClock):
         v = [p.mix(run_block_strength=.5, run_block_footwork=.5) - 85 for p in ol]
         return {"left": (v[0] + v[1]) / 2, "center": (v[1] + v[2] + v[3]) / 3, "right": (v[3] + v[4]) / 2}
 
+    FILM_GAIN = 1.3
+
+    def _film(self, unit) -> float:
+        """Film rat sur le terrain : les focus du plan de match de son unité pèsent plus, en bien comme en mal."""
+        return self.FILM_GAIN if any("film_rat" in p.traits for p in unit.everyone()) else 1.0
+
     # --- course
     def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t, bonus: float = 0.0):
         pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap, self.fit.get(off_t.name), self.fit.get(def_t.name))
+        pa, pd_ = pa * self._film(off), pd_ * self._film(dfn)
         pa += bonus + self.scheme_pts[off_t.name]["off"] + self._counter_flow(off_t.name, play)
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + front_of(dcall.front).run
@@ -1347,6 +1362,8 @@ class Game(gameclock.RealClock):
     # --- passe
     def _pass(self, ev, off, dfn, concept, cov, blitz, call, dcall, off_t, def_t, bonus: float = 0.0):
         pa, pd_, pp = GP.pass_points(self.plans.get(off_t.name), self.plans.get(def_t.name), concept.depth, cov.family, self.fit.get(off_t.name), self.fit.get(def_t.name))
+        fo, fd = self._film(off), self._film(dfn)
+        pa, pd_ = pa * fo, pd_ * fd
         pa += bonus + self.scheme_pts[off_t.name]["off"]
         pa += SCH.off_signature(off_t.oc, concept.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
@@ -1568,6 +1585,9 @@ class Game(gameclock.RealClock):
         l'horloge tournerait trop et il y aurait moins d'actions).
         """
         milk = self._clock_mode() == "milk"                              # 5-minute offense : le porteur reste dans le terrain
+        man = getattr(res, "carrier", None) or getattr(res, "target", None)
+        if man is not None and "out_of_bounds" in man.traits and not milk and self.rng.random() < R.OOB_RATE:
+            return True
         if getattr(res, "end_y", None) is not None:
             return ("out_of_bounds" in res.flags and not (milk and self.rng.random() < 0.6)) or self.rng.random() < spatial_floor * (0.3 if milk else 1.0)
         return self.rng.random() < (hurry if self._hurry() else normal * (0.35 if milk else 1.0))
@@ -2059,6 +2079,106 @@ class Game(gameclock.RealClock):
         self._kicking_team, self._kickoff_pending = self.first_receiver, True
         return False
 
+    def _apply_traits(self, traits):
+        """Traits qui tiennent au contexte du match (météo, terrain, grande affiche) et à la façon de jouer (spin, extra yard...)."""
+        w = self.weather or {}
+        now = {"cold": bool(w.get("cold")), "rain": w.get("sky") == "rain", "snow": w.get("sky") == "snow"}
+        for sheet, home in ((self.home, True), (self.away, False)):
+            for lst in sheet.players.values():
+                for p in lst:
+                    codes = traits.get(p.id)
+                    if not codes:
+                        continue
+                    p.traits = tuple(codes)
+                    pts = 0.0
+                    for c in codes:
+                        if c.startswith(("loves_", "hates_")) and now[c[6:]]:
+                            pts += 3.0 if c.startswith("loves_") else -3.0
+                        elif c == "road_warrior" and not self.neutral:
+                            pts += -1.0 if home else 1.5
+                        elif c == "homebody" and not self.neutral:
+                            pts += 2.0 if home else -2.0
+                        elif c == "prime_time":
+                            pts += 2.5 if self.big_game else -0.7
+                        elif c == "stage_fright":
+                            pts += -2.5 if self.big_game else 0.7
+                        elif c == "revenge_on":
+                            pts += 3.0
+                        elif c == "contract_hot":
+                            pts += 2.5
+                        elif c == "contract_slack":
+                            pts -= 1.5
+                        elif c == "spin":
+                            p.a = dict(p.a)
+                            for name, v in (("pass_rush_technique", 6.0), ("block_shedding", -6.0)):
+                                if name in p.a:
+                                    p.a[name] += v
+                        elif c == "extra_yard":
+                            p.slip, p.frag = p.slip * 1.3, p.frag * 1.1
+                        elif c == "out_of_bounds":
+                            p.slip, p.frag = p.slip * 0.8, p.frag * 0.9
+                    p.day_form += pts
+
+    TAUNT_RATE = 0.05            # par joueur « taunter » sur le terrain, après un gros jeu
+
+    def _taunt(self, ev, off: str, dfn: str):
+        """Après un gros jeu, réussi ou encaissé, un taunter peut prendre 15 yards ; les siens gagnent un peu d'élan quand c'est le sien."""
+        big = ev.touchdown or ev.turnover or ev.type == "sack" or (ev.type in ("run", "pass") and ev.yards >= 20)
+        if not big:
+            return
+        for team, mine in ((off, not ev.turnover and ev.type != "sack"), (dfn, ev.turnover or ev.type == "sack")):
+            ids = set(ev.on_field.get("offense" if team == off else "defense", ()))
+            loud = [p for lst in self.teams[team].players.values() for p in lst if p.id in ids and "taunter" in p.traits]
+            if not loud:
+                continue
+            if mine:
+                self.momentum[team] = min(1.0, self.momentum[team] + 0.08)
+                self._apply_momentum()
+            if ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.offense != off:
+                continue                                  # le ballon change de mains : pas de yards à appliquer
+            for p in loud:
+                if self._taunt_rng.random() < self.TAUNT_RATE:
+                    pen = self._new_event("penalty", 0, flags=["foul_taunting", "tacked_on"])
+                    pen.players = {"fouler": self._who(p)}
+                    self._enforce(pen, -15 if team == off else 15)
+                    self._emit(pen, pen.situation)
+                    return
+
+    HITTER_FLAG, REVENGE_FLAG = 0.015, 0.0015      # par action : plaquage ou couverture d'un Big hitter ; présence d'un joueur en revanche
+
+    def _temper(self, ev):
+        """Fautes de 15 yards d'après l'action : le Big hitter qui frappe, le joueur en revanche qui s'emporte."""
+        if ev.type not in ("run", "pass") or ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.offense != ev.situation.offense:
+            return
+        sides = {team: set(ev.on_field.get(key, ())) for key, team in (("offense", ev.situation.offense), ("defense", ev.situation.defense))}
+        involved = {(ev.players.get(k) or {}).get("id") for k in ("tackler", "defender")}
+        for team, ids in sides.items():
+            for p in (x for lst in self.teams[team].players.values() for x in lst if x.id in ids and x.traits):
+                rate = (self.HITTER_FLAG if "big_hitter" in p.traits and p.id in involved else 0.0) + (self.REVENGE_FLAG if "revenge_on" in p.traits else 0.0)
+                if rate and self._taunt_rng.random() < rate:
+                    foul = "unnecessary_roughness" if "big_hitter" in p.traits and p.id in involved else "unsportsmanlike"
+                    pen = self._new_event("penalty", 0, flags=[f"foul_{foul}", "tacked_on"])
+                    pen.players = {"fouler": self._who(p)}
+                    self._enforce(pen, -15 if team == ev.situation.offense else 15)
+                    self._emit(pen, pen.situation)
+                    return
+
+    HARD_DEF, HARD_OFF = 0.012, 0.004
+
+    def _hard_count(self) -> Optional[bool]:
+        """Hard count : faux départ de la ligne (True) ou hors-jeu de la défense (False), les moins attentifs d'abord ; None : rien."""
+        qb = self.teams[self.offense].best("QB")
+        if qb is None or "hard_count" not in qb.traits:
+            return None
+
+        def odds(team, group, base):
+            men = self.teams[team].players.get(group) or []
+            aware = sum(p["awareness"] for p in men[:5]) / len(men[:5]) if men else 72.0
+            return base * R.clip(1.0 + 0.04 * (72.0 - aware), 0.3, 2.0)
+        jumped, early = odds(self.other(self.offense), "DL", self.HARD_DEF), odds(self.offense, "OL", self.HARD_OFF)
+        r = self.rng.random()
+        return False if r < jumped else True if r < jumped + early else None
+
     def play(self) -> GameResult:
         guard = 0
         self._kicking_team, self._kickoff_pending = self.other(self.first_receiver), True
@@ -2097,5 +2217,6 @@ class Game(gameclock.RealClock):
 
 
 def simulate_game(home: TeamSheet, away: TeamSheet, seed=None, playoff=False, controllers=None, plans=None, history=None,
-                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None, injury_info=None) -> GameResult:
-    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason, neutral, real_clock, weather, injury_info).play()
+                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None, injury_info=None,
+                  traits=None, big_game: bool = False) -> GameResult:
+    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason, neutral, real_clock, weather, injury_info, traits, big_game).play()
