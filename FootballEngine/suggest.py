@@ -22,15 +22,24 @@ def _copy(coach, *key):
     return c
 
 
-def _ranked(calls, ident):
-    """Un exemplaire de chaque appel, le plus souvent tiré d'abord."""
+def _ranked(calls, ident, weight=None):
+    """Un exemplaire de chaque appel, le plus souvent tiré d'abord ; `weight(appel)` avantage certains (ce que l'équipe maîtrise)."""
     first, count = {}, {}
     for call in calls:
         k = ident(call)
         first.setdefault(k, call)
         count[k] = count.get(k, 0) + 1
     order = list(first)
-    return [first[k] for k in sorted(first, key=lambda k: (-count[k], order.index(k)))]
+    return [first[k] for k in sorted(first, key=lambda k: (-count[k] * (weight(first[k]) if weight else 1.0), order.index(k)))]
+
+
+BOOK_MIN = 0.7          # en dessous (poids du schéma x philosophie), un jeu n'est pas dans le playbook du coordinateur (même seuil que le camp)
+
+
+def _in_book(oc, calls):
+    """Les appels du playbook du coordinateur ; pour un genre (course / passe) dont aucun tirage n'en fait partie, on garde ses tirages."""
+    book = [c for c in calls if oc._taste("runs" if c.kind == "run" else "concepts", c.play) >= BOOK_MIN]
+    return book + [c for c in calls if c.kind not in {b.kind for b in book}]
 
 
 def _off_dict(c) -> dict:
@@ -49,7 +58,8 @@ def offense(game, s, n: int = 4, me: str = None) -> List[dict]:
     them = game.teams[game.other(me)]
     oc = _copy(game.ai_off[me], me, len(game.events), game.clock, s.down, s.distance, s.yard_line)
     side = game._side_strength(game.teams[me])
-    ranked = _ranked([oc.call(s, game.tend[me], them.name, them.dc, side) for _ in range(DRAWS)], lambda c: c.play)
+    known = lambda c: oc._known(c.play) ** 2                      # au carré : la maîtrise départage nettement
+    ranked = _ranked(_in_book(oc, [oc.call(s, game.tend[me], them.name, them.dc, side) for _ in range(DRAWS)]), lambda c: c.play, known)
     out, seen = [], set()
 
     def take(call):
@@ -101,11 +111,17 @@ def _offense_box(game, s, n: int, me: str) -> List[dict]:
     oc, side = _copy(game.ai_off[me], me, "sheet", s.down, s.distance, s.yard_line), game._side_strength(game.teams[me])
     calls = [oc.call(s, game.tend[me], them.name, them.dc, side) for _ in range(DRAWS + 14 * n)]
     share = min(0.7, max(0.2, sum(c.kind == "run" for c in calls) / len(calls)))
+    long = s.down >= 3 and s.distance >= 8                     # 3e / 4e et long : on ne court pas, sauf un draw
     concept, runs = lambda c: concepts.PLAY_CONCEPT.get(c.play, c.play), max(1, round(share * n))
+    if long:
+        calls = [c for c in calls if c.kind == "pass" or c.play == "draw"]
+        runs = int(any(c.kind == "run" for c in calls))
+    strict = 0.2 if s.down >= 3 else 0.6                      # une passe trop courte ou trop longue pour la distance recule, surtout au 3e essai
+    book, known = _in_book(oc, calls), lambda c: oc._known(c.play) ** 2 * (strict ** _depth_gap(c.play, s.distance) if c.kind == "pass" else 1.0)
     out = []
     for kind, k in (("run", runs), ("pass", n - runs)):
-        out += _fill(_ranked([c for c in calls if c.kind == kind], lambda c: c.play), k, concept, lambda c: c.play)
-    order = {id(c): i for i, c in enumerate(_ranked(calls, lambda c: c.play))}
+        out += _fill(_ranked([c for c in book if c.kind == kind], lambda c: c.play, known), k, concept, lambda c: c.play)
+    order = {id(c): i for i, c in enumerate(_ranked(book, lambda c: c.play, known))}
     return [_off_dict(c) for c in sorted(out, key=lambda c: order.get(id(c), 999))]
 
 

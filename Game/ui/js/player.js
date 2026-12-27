@@ -1,12 +1,12 @@
 /* ---------- infobulle joueur (survol d'un nom) ---------- */
 const tipCache={};let tipTimer=null,tipId=null;
 document.addEventListener("mouseover",e=>{
-  const a=e.target.closest&&e.target.closest("a.pl"); if(!a){return}
-  const m=(a.getAttribute("onclick")||"").match(/'(PLY\d+|N\d+|[A-Z]+\d+)'/); if(!m)return;
-  const id=m[1]; tipId=id; clearTimeout(tipTimer);
+  const a=e.target.closest&&e.target.closest("a.pl,[data-pl]"); if(!a||a.contains(e.relatedTarget)){return}
+  const m=(a.getAttribute("onclick")||"").match(/'(PLY\d+|N\d+|[A-Z]+\d+)'/); if(!a.dataset.pl&&!m)return;
+  const id=a.dataset.pl||m[1]; tipId=id; clearTimeout(tipTimer);
   tipTimer=setTimeout(()=>showTip(id,a),220);
 });
-document.addEventListener("mouseout",e=>{const a=e.target.closest&&e.target.closest("a.pl"); if(a){tipId=null;clearTimeout(tipTimer);$("#tip").style.display="none"}});
+document.addEventListener("mouseout",e=>{const a=e.target.closest&&e.target.closest("a.pl,[data-pl]"); if(a&&!a.contains(e.relatedTarget)){tipId=null;clearTimeout(tipTimer);$("#tip").style.display="none"}});
 async function showTip(id,anchor){
   try{
     const d=tipCache[S.phase+id]??=await api("/api/player?id="+id);

@@ -86,10 +86,12 @@ function campDraw(){
   $("#campPlays").innerHTML=campPlaysHtml(); $("#campPlayers").innerHTML=campPlayersHtml();
   const el=document.getElementById("campCount"); el.className="chip "+(ok&&m?"good":"bad"); el.textContent=campCountText();
 }
-function campToggle(kind,id){const s=window._camp[kind];s.has(id)?s.delete(id):s.add(id);campDraw()}
-function campGroup(pos,on){CAMP.players.filter(p=>p.position===pos).forEach(p=>on?window._camp.players.add(p.player_id):window._camp.players.delete(p.player_id));campDraw()}
-function campRecommended(){window._camp.plays=new Set(CAMP.recommended);campDraw()}
-function campClear(){window._camp.plays=new Set();campDraw()}
+/* la sélection est enregistrée à chaque clic : elle ne se perd pas si on avance avant « Start » */
+function campKeep(){api("/api/training_camp_run",{draft:true,plays:[...window._camp.plays],players:[...window._camp.players]}).catch(e=>toast(e.message,true))}
+function campToggle(kind,id){const s=window._camp[kind];s.has(id)?s.delete(id):s.add(id);campDraw();campKeep()}
+function campGroup(pos,on){CAMP.players.filter(p=>p.position===pos).forEach(p=>on?window._camp.players.add(p.player_id):window._camp.players.delete(p.player_id));campDraw();campKeep()}
+function campRecommended(){window._camp.plays=new Set(CAMP.recommended);campDraw();campKeep()}
+function campClear(){window._camp.plays=new Set();campDraw();campKeep()}
 function campBookToggle(on){window._camp.onlyBook=on;campDraw()}
 async function runCamp(){
   try{await api("/api/training_camp_run",{plays:[...window._camp.plays],players:[...window._camp.players]});toast("Training camp finished");go(tab,true)}catch(e){toast(e.message,true)}
@@ -142,10 +144,11 @@ function dcampDraw(){
   $("#dcampKeys").innerHTML=dcampKeysHtml(); $("#dcampPlayers").innerHTML=dcampPlayersHtml();
   const el=document.getElementById("dcampCount"); el.className="chip "+(ok&&m?"good":"bad"); el.textContent=dcampCountText();
 }
-function dcampToggle(kind,id){const s=window._dcamp[kind];s.has(id)?s.delete(id):s.add(id);dcampDraw()}
-function dcampGroup(pos,on){DCAMP.players.filter(p=>p.position===pos).forEach(p=>on?window._dcamp.players.add(p.player_id):window._dcamp.players.delete(p.player_id));dcampDraw()}
-function dcampRecommended(){window._dcamp.keys=new Set(DCAMP.recommended);dcampDraw()}
-function dcampClear(){window._dcamp.keys=new Set();dcampDraw()}
+function dcampKeep(){api("/api/defense_camp_run",{draft:true,keys:[...window._dcamp.keys],players:[...window._dcamp.players]}).catch(e=>toast(e.message,true))}
+function dcampToggle(kind,id){const s=window._dcamp[kind];s.has(id)?s.delete(id):s.add(id);dcampDraw();dcampKeep()}
+function dcampGroup(pos,on){DCAMP.players.filter(p=>p.position===pos).forEach(p=>on?window._dcamp.players.add(p.player_id):window._dcamp.players.delete(p.player_id));dcampDraw();dcampKeep()}
+function dcampRecommended(){window._dcamp.keys=new Set(DCAMP.recommended);dcampDraw();dcampKeep()}
+function dcampClear(){window._dcamp.keys=new Set();dcampDraw();dcampKeep()}
 function dcampBookToggle(on){window._dcamp.onlyBook=on;dcampDraw()}
 async function runDefenseCamp(){
   try{await api("/api/defense_camp_run",{keys:[...window._dcamp.keys],players:[...window._dcamp.players]});toast("Defensive camp finished");go(tab,true)}catch(e){toast(e.message,true)}

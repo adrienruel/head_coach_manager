@@ -176,7 +176,7 @@ def build(cp: CustomPlay) -> Built:
         out.free = [lab for lab in option.free if lab != carrier]
         out.concept = RUN.play(cp.concept, CC.concept_id(cp.concept), cp.side, option.core)
     if cp.kind == "pass" and not out.errors:
-        default = G.CONCEPT_ROUTES.get(cp.play, G.CONCEPT_ROUTES["short"])
+        default = G.concept_routes(cp.play, cp.spots)
         out.routes = {s.label: default.get(s.label, "hitch") for s in cp.spots}
         if cp.concept and cp.concept["others"] != "default":
             out.routes.update({lab: cp.concept["others"] for lab in option.free})

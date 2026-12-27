@@ -626,7 +626,7 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     "choice": {"X": "hitch", "Z": "choice", "SL": "choice", "SR": "choice", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
                "RB": "checkdown", "FB": "flat"},
     # jeu intermédiaire
-    "levels": {"X": "dig", "Z": "go", "SL": "drag", "SR": "dig", "SL2": "drag", "Y": "stick", "Y2": "flat", "H": "out",
+    "levels": {"X": "quick_in", "Z": "go", "SL": "dig", "SR": "drag", "SL2": "drag", "Y": "stick", "Y2": "dig", "H": "out",
                "RB": "checkdown", "FB": "flat"},
     "dagger": {"X": "go", "Z": "dig", "SL": "seam", "SR": "dig", "SL2": "go", "Y": "dig", "Y2": "flat", "H": "flat",
                "RB": "checkdown", "FB": "block"},
@@ -764,6 +764,28 @@ def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple
     inward = 1 if name.startswith("abs:") else -side if side else 1
     out = [(x0 + dx, clamp(y0 + d_in * inward, 1.0, FIELD_W - 1.0)) for dx, d_in in pts]
     return out, settle
+
+
+def concept_routes(play_id: str, slots: Sequence, default: str = "short") -> Dict[str, str]:
+    """
+    Route de chaque receveur pour ce concept depuis cet alignement. La table CONCEPT_ROUTES va par étiquette ; Levels dépend
+    de la place : du côté le plus chargé, dig court (5 yards) pour le receveur extérieur, dig long pour celui à l'intérieur.
+    """
+    table = CONCEPT_ROUTES.get(play_id, CONCEPT_ROUTES.get(default, {}))
+    if play_id != "levels":
+        return table
+    ball_y = next((s.y for s in slots if s.label == "C"), MID)
+    recv = [s for s in slots if s.group in ("WR", "TE")]
+    side = max(([s for s in recv if s.y > ball_y], [s for s in recv if s.y <= ball_y]), key=len)     # à égalité : la gauche
+    if len(side) < 2:
+        return table
+    outer, inner = sorted(side, key=lambda s: -abs(s.y - ball_y))[:2]
+    routes = dict(table)
+    for s in recv:                                                              # les autres ne courent pas un second dig
+        if routes.get(s.label) in ("quick_in", "dig"):
+            routes[s.label] = "go" if s.group == "WR" else "stick"
+    routes[outer.label], routes[inner.label] = "quick_in", "dig"
+    return routes
 
 
 def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:

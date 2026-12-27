@@ -9,7 +9,7 @@ Semaine de jeu jour par jour (saison régulière et playoffs) :
 Les focus choisis s'accumulent (voir FootballEngine/gameplan.week_focus) ; chaque jour d'entraînement chargé augmente un peu le risque
 de blessure à l'entraînement de votre équipe. L'état (save["week_days"]) est lié au match à venir : il repart de lundi à chaque semaine.
 """
-from FootballEngine import adapter, callsheet, gameplan
+from FootballEngine import adapter, callsheet, gameplan, season_tendencies
 from Game import day_calendar, gameweek, modes
 from Game.core import write_save
 
@@ -235,10 +235,10 @@ def set_sheet(save, sheet, side="offense"):
     return sheet_view(save)
 
 
-def fill_sheet(save, only=None, side="offense"):
+def fill_sheet(save, only=None, side="offense", replace=False):
     """
     Le coordinateur complète la feuille (ou la seule case `only`) pour le prochain adversaire, jusqu'à ce qu'il faut pour tenir un match (callsheet.DEFAULT).
-    Vos jeux ne bougent pas : il ajoute seulement des appels que la case n'a pas encore.
+    Vos jeux ne bougent pas : il ajoute seulement des appels que la case n'a pas encore. `replace` : il réécrit la case, vos jeux compris.
     """
     _may_write(save, side)
     from FootballEngine import roster, suggest
@@ -247,11 +247,13 @@ def fill_sheet(save, only=None, side="offense"):
     if not game:
         raise ValueError("No game to prepare this week.")
     sheet = dict(adapter.load_call_sheet(save["year"], save["team"], side))
-    staff = suggest.sheet(Game(roster.load_team(game["home"]), roster.load_team(game["away"]), seed=day_calendar.week_number(save, game)), save["team"], side=side)
+    home, away = roster.load_team(game["home"]), roster.load_team(game["away"])
+    staff = suggest.sheet(Game(home, away, seed=day_calendar.week_number(save, game), plans=adapter.build_plans(home, away, save["year"], game["game_id"]),       # votre plan de match de la semaine
+                               history=season_tendencies.load(save["year"])), save["team"], side=side)                                                            # et ce qu'on sait de l'adversaire
     for key, entries in staff.items():
         if only not in (None, key):
             continue
-        mine = list(sheet.get(key) or [])
+        mine = [] if replace else list(sheet.get(key) or [])
         for e in entries:
             if len(mine) < callsheet.DEFAULT[side][key] and all(callsheet.ident(e, side) != callsheet.ident(x, side) for x in mine):
                 mine.append(e)

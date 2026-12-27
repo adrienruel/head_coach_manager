@@ -87,7 +87,7 @@ NOTES = {
     "bubble_screen": "Screen to the slot, receivers block: gets the ball out fast for yards after the catch, the blitz answer.",
     "swing": "The back leaves to the flat: the safety valve, good against the blitz and zones.",
     "choice": "The slot picks his route based on the defender: the play that beats man.",
-    "levels": "Digs and crossers at several depths: beats Cover 2 and zones that defend in layers.",
+    "levels": "Short dig from the outside receiver, longer dig from the inside receiver: beats Cover 2 and zones that defend in layers.",
     "dagger": "One receiver clears the middle layer and the dig comes behind: beats Cover 2 and Cover 3, risky against Cover 4.",
     "angle": "The back leaves, fakes, then cuts inside behind the linebackers (Texas): beats Cover 1 and Cover 3.",
     "mills": "Post and dig crossing each other: beats Cover 2 and breaks both safeties.",
@@ -204,7 +204,7 @@ def diagram(play_id, formation=None, personnel=None):
                 dy = 1.5 if aim_y > by else -1.5 if aim_y < by else 0
                 routes.append({"label": s.label, "kind": "block", "pts": [[flip(s.y + dy), tgt]], "settle": False, "start": [flip(s.y), round(s.x - los, 1)]})
     else:
-        table = G.CONCEPT_ROUTES.get(play_id, {})
+        table = G.concept_routes(play_id, slots, default="")
         for s in slots:
             name = table.get(s.label)
             if not name or s.group in ("OL", "QB"):

@@ -808,7 +808,7 @@ class Game(gameclock.RealClock):
         """Technique exacte de chaque receveur sur ce snap (son tracé) : {player_id: clé}, posée aussi sur le joueur jusqu'à la fin de l'action."""
         from FootballEngine import assignments as AS, geometry as G
         if call.kind == "pass":
-            routes = self._layout.get("routes") or G.CONCEPT_ROUTES.get(call.play, G.CONCEPT_ROUTES["short"])
+            routes = self._layout.get("routes") or G.concept_routes(call.play, G.offense_alignment(off, formation, 30.0, G.MID, self._layout.get("spots")))
             default = "hitch"                                    # comme plays2d pour un receveur sans tracé écrit
         else:
             default = ""

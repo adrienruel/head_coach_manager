@@ -1498,7 +1498,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         for t in off.wrs + off.tes + off.rbs:
             ctx[id(t)] = ctx.get(id(t), 0.0) - (R.DOUBLE_BRACKET * qd if t.id in set(double_receivers) else -R.DOUBLE_SPILL * qd)
     given = routes is not None
-    routes = routes or G.CONCEPT_ROUTES.get(concept.id, G.CONCEPT_ROUTES["short"])
+    routes = routes or G.concept_routes(concept.id, off_slots)
     boot_side = G.BOOT_SIDE
     if boot and not given and spots is None and not concept.rollout:          # jeu du playbook : le QB sort du côté où vont les routes (un jeu du joueur est dessiné pour G.BOOT_SIDE)
         boot_side, routes = _boot_side(off_slots, routes, ball_y)

@@ -486,6 +486,7 @@ def camp_view(save):
     st = save.get("training_camp") or {}
     if st.get("year") != save.get("year"):
         st = {}
+    st = st or _camp_draft(save, "training_camp")
     players = offense_players()
     mine = players[players["team"] == team]
     book = Book(players)
@@ -522,6 +523,7 @@ def defense_camp_view(save):
     st = save.get("defense_camp") or {}
     if st.get("year") != save.get("year"):
         st = {}
+    st = st or _camp_draft(save, "defense_camp")
     dc = (roster.coach_table().get(team) or {}).get("DC")
     in_book = defense_playbook(dc)
     players = defense_players()
@@ -589,6 +591,27 @@ def _camp_gain(book, pids, plays, teach, complexity=1.0, team=None):
             book.learn(pid, play, rate, mult)
 
 
+def _camp_draft(save, camp):
+    """Choix cochés à l'écran mais pas encore lancés (cette saison), pour « training_camp » ou « defense_camp »."""
+    draft = save.get(camp + "_draft") or {}
+    return draft if draft.get("year") == save.get("year") else {}
+
+
+def keep_camp_draft(save, camp, chosen, player_ids):
+    """Enregistre la sélection en cours : elle survit au rafraîchissement de l'écran et sert si le camp passe sans « Start »."""
+    save[camp + "_draft"] = {"year": save.get("year"), ("plays" if camp == "training_camp" else "keys"): list(chosen or []), "players": list(player_ids or [])}
+    write_save(save)
+    return {"ok": True}
+
+
+def _run_camp_drafts(save):
+    """Avant les camps de la ligue : lance les vôtres avec la sélection restée à l'écran, si elle est complète."""
+    for camp, key, run, low, high in (("training_camp", "plays", run_camp, CAMP_MIN, CAMP_MAX), ("defense_camp", "keys", run_defense_camp, DEF_CAMP_MIN, DEF_CAMP_MAX)):
+        st, draft = save.get(camp) or {}, _camp_draft(save, camp)
+        if draft and not (st.get("year") == save.get("year") and st.get("done")) and low <= len(draft[key]) <= high:
+            run(save, draft[key], draft["players"])
+
+
 def run_camp(save, plays=None, player_ids=None):
     """Lance le training camp de votre équipe (choix des jeux de la base offense et des joueurs qui les apprennent)."""
     if save.get("phase") != "preseason":
@@ -647,8 +670,10 @@ def ai_camps(save):
     """Training camp : les équipes IA font leur camp (et la vôtre aussi si vous ne l'avez pas fait, avec la base conseillée). Une seule fois par saison."""
     if save.get("ai_camps") == save.get("year"):
         return
-    players, dplayers = offense_players(), defense_players()
     learn = on()
+    if learn and save.get("team") and save.get("phase") == "preseason":
+        _run_camp_drafts(save)
+    players, dplayers = offense_players(), defense_players()
     book = Book(pd.concat([players, dplayers], ignore_index=True)) if learn else None
     if learn:
         _change_of_team(book)
