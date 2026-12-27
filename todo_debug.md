@@ -10,3 +10,9 @@ Retours de jeu à corriger (26/12).
 - [x] Scramble du QB : il n'est jamais sacké quand il scramble. Plaqué derrière la ligne, c'est un scramble de 0 yard (ou négatif), pas un sack. **Fait** : il glissait au sol avant même d'avoir passé la ligne ; il court maintenant jusqu'à la ligne, et rattrapé derrière elle c'est un sack. Il ne part plus en courant avec un défenseur libre sur lui.
 - [x] Training camp et calendrier d'entraînement (training calendar) pas alignés : les semaines/jours du camp ne correspondent pas à ceux du calendrier. **Fait** : une seule date de début par semaine de camp (`season_calendar.camp_start`), le calendrier affiche « Training camp, week N » et s'arrête à la fin d'une semaine de camp tant que la ligue ne l'a pas jouée.
 - [x] Mode OC : mon head coach n'appelle jamais de timeout (l'IA du HC devrait en demander quand c'est pertinent : fin de mi-temps, drive adverse qui s'emballe, clock à arrêter). **Fait** : le head coach demande ses temps morts en horloge normale et en horloge réelle (et le staff aussi quand on laisse finir le match) ; il peut en prendre un pour casser une série adverse qui s'emballe.
+
+## À décider (équilibrage, rien n'a été touché)
+
+- [ ] Beaters offensifs à 18 points : dans le banc de test du Play designer, le bon tag rapporte maintenant environ 6 yards par passe (1,3 avant). La limite de l'alerte « Tags too strong » a suivi (12), sinon 61 des 73 passes du jeu étaient signalées. Garder 18 ?
+- [ ] Moteur simulé : l'écran n'est plus une meilleure réponse au blitz total que le jeu intermédiaire (+0,66 yard contre +0,78). C'est le seul test qui échoue encore : `Tests/test_engine_phase2.py`, `test_screens_beat_the_blitz`. Il échouait déjà avant ces corrections.
+- [ ] Aucun fullback parmi les 300 légendes (le poste a été ajouté après).
