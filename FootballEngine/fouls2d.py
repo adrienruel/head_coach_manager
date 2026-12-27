@@ -110,7 +110,8 @@ def _plain_mark(t, foul: str):
     other = [i for i, p in enumerate(pl) if p["team"] == ("D" if foul in ("holding", "opi") else "O")]
     if not mine or not other:
         return
-    a, b = min(((i, j) for i in mine for j in other), key=lambda ij: _dist(_xy(t, k, ij[0]), _xy(t, k, ij[1])))
+    span = range(k, min(n, k + 5)) if foul == "holding" else (k,)          # holding : une paire qui reste au contact, pas deux joueurs qui se croisent
+    a, b = min(((i, j) for i in mine for j in other), key=lambda ij: max(_dist(_xy(t, f, ij[0]), _xy(t, f, ij[1])) for f in span))
     _mark(t, foul, a, b, k)
 
 

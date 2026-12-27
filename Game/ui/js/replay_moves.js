@@ -45,6 +45,11 @@ const RMOV=(()=>{
     return front?["juke","spin",fast?"hurdle":"juke"][h%3]:h%2?"juke":"spin"};
   /* crochets : là où sa course casse d'un coup avec un défenseur tout près ; le bras tendu avant un plaquage de côté dont il a quand même tiré des yards */
   api.moves=(q)=>{if(!api.on)return;const n=q.n,dt=q.dt,s=Math.max(2,Math.round(.25/dt));let last=-9;
+    if(q.jab){                                                                       // counter : le pas d'appel du back, planté là où sa course repart de l'autre côté
+      const c=q.pl.findIndex(x=>x.i===q.jab.player);if(c>=0){const P=q.pos[c],k0=clamp(Math.round(q.jab.plant/dt),1,n-3),sd=q.jab.side;let k=k0;
+        for(let j=k0;j<Math.min(n-2,k0+Math.round(.4/dt));j++)if((P[j][0]-P[k][0])*-sd>0)k=j;                                   // le point le plus loin à l'opposé du jeu
+        const a=[P[k][0]-P[Math.max(0,k-s)][0],P[k][1]-P[Math.max(0,k-s)][1]],e=Math.min(n-1,k+s),b=[P[e][0]-P[k][0],P[e][1]-P[k][1]];
+        q.moves.push({t:k*dt,p:c,how:"juke",spin:false,side:a[1]*b[0]-a[0]*b[1]>0?-1:1,cut:1,big:1})}}
     for(let k=s;k<n-s;k++){const c=q.h[k],t=k*dt;if(c<0||c===q.passer||q.h[k-s]!==c||q.h[k+s]!==c||t-last<.95||t>q.end-.35||q.moves.some(m=>Math.abs(m.t-t)<.7)||q.mesh&&Math.abs(t-q.mesh.t)<.5)continue;
       const P=q.pos[c],a=[P[k][0]-P[k-s][0],P[k][1]-P[k-s][1]],b=[P[k+s][0]-P[k][0],P[k+s][1]-P[k][1]],la=Math.hypot(...a),lb=Math.hypot(...b);if(la<s*dt*3||lb<s*dt*2.2)continue;
       const x=a[1]*b[0]-a[0]*b[1],turn=Math.atan2(Math.abs(x),a[0]*b[0]+a[1]*b[1]);if(turn<(q.pl[c].s==="power"?.85:.55))continue;
@@ -53,7 +58,7 @@ const RMOV=(()=>{
     const ct=q.ct;if(ct&&(ct.how==="side"||ct.how==="wrap"&&q.pl[q.final].s==="power")&&ct.push>=.6&&q.pl[q.final].s!=="shifty"&&!q.moves.some(m=>Math.abs(m.t-ct.t)<.7)){const k=clamp(Math.round(ct.t/dt),2,n-1),c=q.final,v=[q.pos[c][k][0]-q.pos[c][k-2][0],q.pos[c][k][1]-q.pos[c][k-2][1]],dx=q.pos[q.tk][k][0]-q.pos[c][k][0],dz=q.pos[q.tk][k][1]-q.pos[c][k][1];
       q.moves.push({t:ct.t-.16,p:c,how:"stiff",spin:false,side:v[1]*dx-v[0]*dz>0?1:-1})}};
   /* crochet : il plante le pied côté défenseur, le corps bascule de l'autre côté, puis il repart */
-  api.juke=(m,t,P)=>{const to=(p,b,c)=>{p[0]=mix(p[0],b[0],c);p[1]=mix(p[1],b[1],c)},g=sm(m.t-.30,m.t-.06,t)*(1-sm(m.t+.02,m.t+.22,t)),r=sm(m.t+.0,m.t+.16,t)*(1-sm(m.t+.24,m.t+.48,t)),l=m.side>0,pl=l?P.L:P.G,fr=l?P.G:P.L;
+  api.juke=(m,t,P)=>{const to=(p,b,c)=>{p[0]=mix(p[0],b[0],c);p[1]=mix(p[1],b[1],c)},g=(m.big?1.3:1)*sm(m.t-(m.big?.40:.30),m.t-.06,t)*(1-sm(m.t+(m.big?.08:.02),m.t+(m.big?.30:.22),t)),r=sm(m.t+.0,m.t+.16,t)*(1-sm(m.t+.24,m.t+.48,t)),l=m.side>0,pl=l?P.L:P.G,fr=l?P.G:P.L;
     if(g>0){to(pl,[-.18,.55],g);to(fr,[-.95,1.25],g);P.bodyZ+=m.side*.30*g;P.yaw=mix(P.yaw,m.side*.42,g);P.lean=mix(P.lean,.34,g);P.hx=mix(P.hx,-.2,g);to(P.aL,[-.5,-1.1],g);P.oL=mix(P.oL,.75,g)}
     if(r>0){P.bodyZ+=m.side*.12*r;P.yaw=mix(P.yaw,-m.side*.35,r);P.lean=mix(P.lean,.52,r);to(pl,[.55,.35],r);to(fr,[-1.0,1.0],r)}};
   return api})();

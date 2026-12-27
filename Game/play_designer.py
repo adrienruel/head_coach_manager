@@ -7,6 +7,7 @@ from dataclasses import replace
 from typing import Dict, Optional
 
 from FootballEngine.motions import MOTIONS
+from FootballEngine import run_schemes as RSC
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB, protections as PROT
 from FootballEngine import custom_run as RUN
 from FootballEngine import team_settings as TS
@@ -40,7 +41,7 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
                                                 PROT.CUSTOM: {"label": "Custom…", "note": "Build your own: how the line protects, what the back and the tight end do.", "rollout": False, "fake": False}},
                                 "custom_protection": {"line": {k: v[1] for k, v in PROT.LINES.items()}, "back": PROT.STAYS, "te": PROT.STAYS, "default": PROT.custom("slide_left")}},
             "run_options": {"hole": {k: v[0] for k, v in RUN.HOLES.items()}, "scheme": RUN.SCHEMES, "pullers": RUN.PULLERS, "action": RUN.ACTIONS,
-                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS, "read": RUN.READS},
+                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS, "read": RUN.READS, "notes": RUN.NOTES},
             "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
@@ -124,14 +125,32 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
         start = [G.QB_SPOT[cp.snap], 0.0] if carrier == "QB" else list(built.spots[carrier])
         path = [[start[0] - 0.5, -2.0 * (1 if play.aim >= 0 else -1)]] if play.style == "counter" else []
         out.append({"label": carrier, "kind": "run", "pts": path + [[-1.5, play.aim], [5.0, play.aim]]})
-    for lab in play.pullers:
-        out.append({"label": lab, "kind": "pull", "pts": [[-2.0, line[lab][1]], [-1.8, play.aim * 0.7], [1.0, play.aim]]})
+    s = 1.0 if play.aim >= 0 else -1.0
+    sch = RSC.custom(play.front, play.kick, play.pullers)
+    end = s * max(6.2, max([s * y for _x, y in line.values()] + [s * dy + 0.6 for lab, (dx, dy) in built.spots.items() if lab.startswith("Y") and dx > -2.0]))
+    for lab, (x, y) in line.items():
+        if lab in play.pullers:
+            if lab == sch.kick:
+                out.append({"label": lab, "kind": "kick", "pts": [[-3.0, y + s * 0.8], [-3.0, end - s * 1.8], [1.6, end]]})
+            else:
+                out.append({"label": lab, "kind": "pull", "pts": [[-3.4, y + s * 0.8], [-3.4, play.aim - s * 1.8], [0.2, play.aim - s * 0.4], [4.5, play.aim - s * 0.6]]})
+        elif sch.passet:                                                   # draw : la passe d'abord
+            out.append({"label": lab, "kind": "block", "pts": [[-2.4, y], [0.8, y]]})
+        elif sch.reach:                                                    # zone extérieure : l'épaule extérieure
+            out.append({"label": lab, "kind": "block", "pts": [[-0.4, y + s * 1.4], [1.7, y + s * 2.2]]})
+        elif sch.iso:
+            out.append({"label": lab, "kind": "block", "pts": [[1.8, y]]})
+        elif sch.front == "gap":                                          # down blocks du côté du jeu, le centre reprend la place du guard qui tire
+            shift = -1.7 if s * y > 0.5 else -1.7 if lab == "C" and play.pullers else 0.0
+            out.append({"label": lab, "kind": "block", "pts": [[2.2 if s * y > 0.5 else 1.8, y + s * shift]]})
+        else:
+            out.append({"label": lab, "kind": "block", "pts": [[1.8, y + s * 1.0]]})
     for lab, job in play.jobs.items():
         dx, dy = built.spots[lab]
         inward = -1.0 if dy > 0 else 1.0
         pts = {"lead": [[-1.0, play.aim], [3.0, play.aim]], "crack": [[dx + 2.0, dy + 3.0 * inward]], "stalk": [[dx + 5.0, dy]],
-               "runoff": [[dx + 14.0, dy]], "block": [[dx + 1.5, dy]]}[job]
-        out.append({"label": lab, "kind": "route" if job in ("lead", "runoff") else "block", "pts": pts})
+               "runoff": [[dx + 14.0, dy]], "block": [[dx + 1.5, dy]], "kick": [[-1.4, end - s * 1.6], [1.6, end]]}[job]
+        out.append({"label": lab, "kind": "route" if job in ("lead", "runoff") else "kick" if job == "kick" else "block", "pts": pts})
     return out
 
 
@@ -170,6 +189,7 @@ def preview(save, body: dict):
     if cp.concept:                                          # concept du joueur : ses côtés possibles, pas la liste des jeux du livre
         found = CC.eligibility(cp.concept, cp.spots, cp.personnel, cp.snap)
         design["play"] = cp.play
+        out["advice"] = RUN.advice(cp.concept) if cp.kind == "run" else []
         sides[cp.play] = {o.side: 1 for o in found.options}
         if not found.eligible:
             out["errors"].append(f"{cp.concept['name']} is not possible from this formation: {found.reason}.")

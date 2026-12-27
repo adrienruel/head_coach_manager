@@ -65,6 +65,8 @@ class RunPlay:
     width: float = 1.5                # ... largeur du couloir
     pullers: Tuple[str, ...] = ()     # ... linemen qui tirent (LT LG RG RT)
     jobs: Dict[str, str] = field(default_factory=dict)       # ... étiquette -> tâche (block, lead, crack, stalk, runoff)
+    front: str = ""                   # ... façon de bloquer choisie (custom_run.SCHEMES)
+    kick: str = ""                    # ... étiquette du joueur qui sort le dernier homme de la ligne
     ctx_adj: float = 0.0              # ... recalage 2D
     read: str = ""                    # le joueur lu (resolve.READS) : option ou RPO ; vide : l'ailier défensif (option) ou le linebacker (RPO)
 
@@ -141,8 +143,8 @@ RUN_PLAYS.update({p.id: p for p in (
     RunPlay("wham_right", "Wham weak", "inside", "right", {"4-3": 0.6, "3-4": 1.0, "nickel": 0.8, "dime": 1.4, "blitz": 0.2}, style="power", bonus=0.3),
     RunPlay("gt_counter_left", "GT counter strong", "inside", "left", {"4-3": 0.8, "3-4": 0.6, "nickel": 0.7, "dime": 1.0, "blitz": 0.9}, style="counter", bonus=0.4),
     RunPlay("gt_counter_right", "GT counter weak", "inside", "right", {"4-3": 0.8, "3-4": 0.6, "nickel": 0.7, "dime": 1.0, "blitz": 0.9}, style="counter", bonus=0.4),
-    RunPlay("power_1b_left", "Power un back strong", "inside", "left", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
-    RunPlay("power_1b_right", "Power un back weak", "inside", "right", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
+    RunPlay("power_1b_left", "Power one back strong", "inside", "left", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
+    RunPlay("power_1b_right", "Power one back weak", "inside", "right", {"4-3": 0.9, "3-4": -0.3, "nickel": 0.6, "dime": 1.2, "blitz": -1.0}, style="power", bonus=0.4),
     RunPlay("counter_lead_left", "Fullback counter strong", "inside", "left", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2),
     RunPlay("counter_lead_right", "Fullback counter weak", "inside", "right", {"4-3": 0.7, "3-4": 0.9, "nickel": 0.5, "dime": 0.8, "blitz": 1.8}, style="counter", bonus=0.5, min_rb=2))})
 

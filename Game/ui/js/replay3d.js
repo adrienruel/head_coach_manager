@@ -47,7 +47,7 @@ function prep(p){
   const row=(f,i)=>[-(f[2*i+1]/sc-FW/2),-f[2*i]/sc],pre=q.still?(tr.frames.length>2?tr.frames:null):tr.pre;
   if(pre){q.pdt=q.still?dt:tr.pre_dt||.3;q.pT=(pre.length-1)*q.pdt;q.pre=[...Array(N)].map((_,i)=>pre.map(f=>row(f,i)));q.pd=q.pre.map(a=>{let s=0;return a.map((c,k)=>{if(k)s+=Math.hypot(c[0]-a[k-1][0],c[1]-a[k-1][1]);return s})})}
   const mk=(...k)=>(tr.marks||[]).find(m=>k.includes(m.type)),who=m=>m&&m.player!=null?tr.players.findIndex(x=>x.i===m.player):-1;
-  q.th=mk("throw");q.ho=mk("handoff");q.sk=mk("sack");q.scr=mk("scramble");q.got=mk("catch","interception","fair_catch","recovery");q.dead=mk("incomplete","breakup","drop");
+  q.th=mk("throw");q.jab=mk("jab");q.ho=mk("handoff");q.sk=mk("sack");q.scr=mk("scramble");q.got=mk("catch","interception","fair_catch","recovery");q.dead=mk("incomplete","breakup","drop");
   const e=mk("tackle")||(tr.marks||[]).filter(m=>m.type==="end").pop();q.end=q.sk?q.sk.t:e?Math.min(e.t,q.T):q.T;q.how=q.sk||mk("tackle")?"tackled":e&&e.how||"";
   /* ballon perdu : il jaillit et rebondit (hops : instant, x, z, hauteur du sommet), quelqu'un se couche dessus ou le ramasse et repart. L'action finit avec le retour */
   const fm=mk("fumble"),fr=mk("fumble_recovery");q.fum=null;
