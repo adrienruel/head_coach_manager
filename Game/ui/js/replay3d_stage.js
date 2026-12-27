@@ -79,8 +79,18 @@ function world(scene){
   let kits=null,live=null,alive=false;const stands=()=>{if(!kits)return;if(crowd.map)crowd.map.dispose();crowd.map=alive?canvasTex(1024,704,(g,w,h)=>RCROWD.seats(g,w,h,kits[0]),true):crowdTex(kits[0]);crowd.needsUpdate=true;
     if(alive){if(live.mat.map)live.mat.map.dispose();live.mat.map=canvasTex(1024,256,g=>RCROWD.sheet(g,kits[0],kits[1]));live.mat.needsUpdate=true}};
   o.people=on=>{on=on&&typeof RCROWD!=="undefined";if(on===alive)return;alive=on;if(on&&!live){live=RCROWD.make(T,scene,bowl,CZ,Rr);live.mat.color.copy(crowd.color)}if(live)live.mesh.visible=on;stands()};o.crowd=()=>alive?live:null;
-  let mood="dusk";o.mood=k=>{k=SKY[k]?k:"dusk";if(k===mood)return;mood=k;const m=SKY[k];sky.material.map.dispose();sky.material.map=skyTex(k);sky.material.needsUpdate=true;scene.fog.color.setHex(m.fog);hemi.color.setHex(m.hemi[0]);hemi.intensity=m.hemi[1];sun.color.setHex(m.sun[0]);sun.intensity=m.sun[1];rim.intensity=m.rim;crowd.color.setHex(m.crowd);if(live)live.mat.color.setHex(m.crowd);haloM.opacity=Math.min(1,m.halo);haloM.visible=m.halo>0};
-  o.tick=(now,cheer,m)=>{if(led.map)led.map.offset.x=(now*.012)%1;if(alive&&m)live.tick(now,m);if(crowd.map)crowd.map.offset.y=cheer&&!alive?Math.abs(Math.sin(now*7.5))*.012*cheer:0};
+  /* le ciel et la lumière viennent de l'heure (mood), puis la météo (replay_weather.js) les voile ; la pluie et la neige tombent autour de la caméra, le terrain fonce ou blanchit */
+  const GREY={day:[[0,"#8793a3"],[.5,"#a3adba"],[.85,"#c2c9d1"],[1,"#d8dde2"]],dusk:[[0,"#3f4559"],[.45,"#5c6277"],[.72,"#7f8495"],[.88,"#999aa4"],[1,"#aaa8ab"]],night:[[0,"#05070c"],[.5,"#0f131d"],[.85,"#1c222e"],[1,"#2b313e"]]};
+  /* par temps : [début et fin de la brume, part de soleil, part de lumière d'ambiance, voile sur le terrain [couleur, opacité]] */
+  const WX={clear:[130,420,1,1,null],cloudy:[120,400,.55,1.05,null],rain:[70,330,.42,.92,[0x06120c,.22]],snow:[60,290,.55,1.08,[0xf4f8ff,.46]],fog:[25,160,.4,1.05,null]};
+  const turf=flat(FW+12,132,new T.MeshLambertMaterial({transparent:true,opacity:0,depthWrite:false,...over(1.5)}),.013);turf.visible=false;turf.receiveShadow=true;
+  const sky2=typeof RWEATHER!=="undefined"?RWEATHER.make(T,scene):null;
+  const greySky=k=>canvasTex(8,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h*.56);GREY[k].forEach(([a,c])=>q.addColorStop(a,c));g.fillStyle=q;g.fillRect(0,0,w,h)});
+  let mood="dusk",wx="clear";const paint=()=>{const m=SKY[mood],[near,far,ks,kh,cover]=WX[wx],grey=wx!=="clear";sky.material.map.dispose();sky.material.map=grey?greySky(mood):skyTex(mood);sky.material.needsUpdate=true;
+    scene.fog.color.setHex(grey?new T.Color(GREY[mood][2][1]).getHex():m.fog);scene.fog.near=near;scene.fog.far=far;hemi.color.setHex(m.hemi[0]);hemi.intensity=m.hemi[1]*kh;sun.color.setHex(m.sun[0]);sun.intensity=m.sun[1]*ks;rim.intensity=m.rim*ks;crowd.color.setHex(m.crowd);if(live)live.mat.color.setHex(m.crowd);haloM.opacity=Math.min(1,m.halo);haloM.visible=m.halo>0;
+    turf.visible=!!cover;if(cover){turf.material.color.setHex(cover[0]);turf.material.opacity=cover[1]}if(sky2)sky2.set(wx)};
+  o.mood=k=>{k=SKY[k]?k:"dusk";if(k===mood)return;mood=k;paint()};o.weather=k=>{k=WX[k]?k:"clear";if(k===wx)return;wx=k;paint()};
+  o.tick=(now,cheer,m)=>{if(sky2)sky2.tick(now);if(led.map)led.map.offset.x=(now*.012)%1;if(alive&&m)live.tick(now,m);if(crowd.map)crowd.map.offset.y=cheer&&!alive?Math.abs(Math.sin(now*7.5))*.012*cheer:0};
   return o}
 
 /* ---------- figurines : une géométrie fusionnée par os (couleur par sommet), mate ou brillante ---------- */

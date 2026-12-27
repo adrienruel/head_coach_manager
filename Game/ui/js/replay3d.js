@@ -192,7 +192,7 @@ function build(){
 }
 /* arbitres, coachs et bancs : refaits seulement quand l'équipe à domicile ou les maillots changent */
 function dress(p,kitO,kitD){
-  St.mood(api.mood||"dusk");
+  St.mood(api.mood||"dusk");St.weather(api.wx);
   const home=api.home||p.defense,away=api.away||(home===p.offense?p.defense:p.offense),kit=t=>t===p.offense?kitO:kitD,key=[home,away,kit(home).fill,kit(away).fill,...(api.wall||[])].join("|");if(key===dressed)return;dressed=key;
   St.dress(home,kit(home),away,kit(away),api.wall||[]);for(const o of[...crew,...coaches,...gang])scene.remove(o.root);if(bench){scene.remove(bench);bench.geometry.dispose()}
   crew=[0,1,2,3,4].map(i=>S.rig({g:"S"},i*3+1,kit(home),i+1,"ref"));coaches=[home,away].map((t,i)=>S.rig({g:"S"},i*4+1,kit(t),i*2+2,"coach"));for(const o of[...crew,...coaches])scene.add(o.root);
@@ -603,6 +603,7 @@ function nameTag(box,q,t){if(!tag){tag=document.createElement("div");tag.classNa
 /* la caméra change de place d'un coup : un court fondu, comme une coupe à la télévision */
 let fadeEl=null,seen=false;function fade(box){if(!seen){seen=true;return}if(!fadeEl){fadeEl=document.createElement("div");fadeEl.className="r3fade"}if(fadeEl.parentNode!==box)box.append(fadeEl);fadeEl.style.animation="none";void fadeEl.offsetWidth;fadeEl.style.animation=""}
 /* un seul canvas (et un seul contexte WebGL) pour toute la partie : on le remet dans la carte à chaque nouvel affichage */
+api.weather=k=>{api.wx=k;if(St)St.weather(k)};
 api.mount=box=>{if(canvas.parentNode!==box){box.append(canvas,note);W=0}};
 api.view=k=>{api.cam=k;api.yaw=api.pitch=0;api.zoom=1;look=false};
 api.restart=()=>{look=false};
