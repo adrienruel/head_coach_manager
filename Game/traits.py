@@ -202,8 +202,9 @@ def mentoring(ratings, team_of, save=None) -> dict:
         return {}
     rows = [(str(p), team_of.get(p), pos, age) for p, pos, age in zip(ratings.index, ratings["position"], ratings["age"].fillna(26)) if p in team_of]
     mentors = {(t, pos): p for p, t, pos, age in rows if age >= MENTOR_AGE and "mentor" in of(p, pos)}
-    out = {p: MENTOR_BOOST for p, t, pos, age in rows if age <= MENTEE_AGE and (t, pos) in mentors}
-    out.update({p: MENTOR_COST for p in mentors.values()})
+    mentees = {p: (t, pos) for p, t, pos, age in rows if age <= MENTEE_AGE and (t, pos) in mentors}
+    out = {p: MENTOR_BOOST for p in mentees}
+    out.update({mentors[k]: MENTOR_COST for k in set(mentees.values())})          # sans élève, il ne perd rien
     return out
 
 
@@ -230,6 +231,8 @@ def view(save, player_id, position, age=0, grade=0, scouted=None):
     if not enabled(save):
         return None
     codes = of(player_id, position)
+    if age < MENTOR_AGE:                          # Mentor ne s'affiche que quand il agit
+        codes = tuple(c for c in codes if c != "mentor")
     if scouted is not None:                       # prospect : vos scouts en repèrent une partie, et se trompent parfois sur le silence
         spotted = [c for c in codes if scouted >= 3 and _u("trait-scout", player_id, save.get("team"), c) < 0.3 + 0.12 * scouted]
         return {"list": describe(spotted), "unknown": not spotted}

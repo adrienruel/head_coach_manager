@@ -447,11 +447,12 @@ def _change_of_team(book):
 
 
 # ----------------------------------------------------------------------------- training camp
-def ai_base_offense(team, n=10):
+def ai_base_offense(team, n=10, mastery=None):
     """
     Base offense d'une équipe IA selon son coordinateur : part de courses (run_pass), profondeur des passes (pass_depth), schéma (jeux listés et
     jeux signature) et goûts (tempo, agressivité, trick plays : schemes.philosophy_weight). Les trick plays n'entrent jamais dans la base d'un coach qui
     n'aime pas ça ; un playbook ne retient pas non plus de jeux de spécialité qu'il ne liste pas.
+    `mastery` ({concept: 0-100}) : à goût voisin, les concepts que l'équipe maîtrise déjà passent devant (votre équipe, voir user_base_offense).
     """
     from FootballEngine import roster
     from FootballEngine import schemes as SCH
@@ -467,7 +468,8 @@ def ai_base_offense(team, n=10):
     n_runs = max(3, min(5, round(n * (1.0 - run_pass / 100.0) * 0.7 + 1)))
     classic = ["inside_center", "outside_right", "inside_left", "outside_left", "inside_right", "draw", "counter_left", "counter_right"]
     run_pool = [p for p in RUN_PLAYS if p not in ("qb_sneak", "inside_center") and taste("runs", p) >= 0.7]       # le sneak est un jeu de situation
-    ranked = sorted(run_pool, key=lambda p: (-round(taste("runs", p), 2), classic.index(p) if p in classic else 99, p))
+    known = lambda p: (mastery or {}).get(knowledge.concept_key(p), 0.0) / 100.0
+    ranked = sorted(run_pool, key=lambda p: (-round(taste("runs", p) * (1.0 + known(p)), 2), classic.index(p) if p in classic else 99, p))
     runs = ["inside_left"]                                                          # un concept s'apprend des deux côtés : on n'en compte qu'un seul
     for p in ranked:
         if len(runs) >= n_runs:
@@ -476,8 +478,20 @@ def ai_base_offense(team, n=10):
             runs.append(knowledge.concept_key(p))
     depth_val = {"short": 0.0, "intermediate": 0.5, "deep": 1.0}
     passes = sorted((c for c in PASS_CONCEPTS.values() if c.id != "screen" and taste("concepts", c.id) >= 0.7),
-                    key=lambda c: (round(abs(depth_val[c.depth] - depth_pref) - 0.3 * math.log(taste("concepts", c.id)), 2), c.id))
+                    key=lambda c: (round(abs(depth_val[c.depth] - depth_pref) - 0.3 * math.log(taste("concepts", c.id)) - MASTERY_PULL * known(c.id), 2), c.id))
     return runs + [c.id for c in passes[:n - n_runs]]
+
+
+MASTERY_PULL = 0.6          # 50 points de maîtrise d'écart pèsent autant qu'un bon demi-cran de profondeur de passe
+
+
+def user_base_offense(team, book=None):
+    """La base conseillée à votre équipe : le goût du coordinateur, corrigé par ce que vos joueurs savent déjà faire."""
+    players = offense_players()
+    mine = list(players.loc[players["team"] == team, "player_id"])
+    book = book or Book(players)
+    keys = {knowledge.concept_key(p) for p in OFF_PLAYS}
+    return ai_base_offense(team, mastery={k: sum(book.effective(pid, k) for pid in mine) / max(1, len(mine)) for k in keys})
 
 
 def camp_view(save):
@@ -490,7 +504,8 @@ def camp_view(save):
     players = offense_players()
     mine = players[players["team"] == team]
     book = Book(players)
-    base = load_base().get(team) or ai_base_offense(team)
+    advised = user_base_offense(team, book)
+    base = load_base().get(team) or advised
     plays = concepts_of(st.get("plays") or base)
     roster_view = mine.sort_values(["position", "grade"], ascending=[True, False])
     from FootballEngine import concepts as CPT
@@ -505,7 +520,7 @@ def camp_view(save):
     return {"available": save.get("phase") == "preseason", "done": bool(st.get("done")), "minicamp": minicamp,
             "rookies_waiting": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning)} for r in team_all.itertuples() if r.player_id in rookies], "min": CAMP_MIN, "max": CAMP_MAX,
             "selected": plays, "concepts": True, "players_selected": st.get("players") or list(mine["player_id"]), "result": st.get("result"),
-            "categories": [{"id": k, "label": n} for k, n in CPT.GRAND_TYPES], "recommended": ai_base_offense(team), "scheme": oc.scheme if oc else "",
+            "categories": [{"id": k, "label": n} for k, n in CPT.GRAND_TYPES], "recommended": advised, "scheme": oc.scheme if oc else "",
             "plays": [{"id": p, "label": concept_label(p), "kind": "run" if p in RUN_PLAYS else "pass", "category": CPT.grand_type(p), "in_playbook": any(knowledge.concept_key(q) == p for q in in_book),
                        "mastery": round(sum(book.effective(pid, p) for pid in mine["player_id"]) / max(1, len(mine)), 1)} for p in OFF_PLAYS if knowledge.concept_key(p) == p],
             "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning),
@@ -620,7 +635,7 @@ def run_camp(save, plays=None, player_ids=None):
     if st.get("year") == save["year"] and st.get("done"):
         raise ValueError("This season's training camp is already done.")
     team = save["team"]
-    plays = concepts_of(plays or ai_base_offense(team))
+    plays = concepts_of(plays or user_base_offense(team))
     if not CAMP_MIN <= len(plays) <= CAMP_MAX:
         raise ValueError(f"Choose between {CAMP_MIN} and {CAMP_MAX} concepts for the base offense.")
     unknown = [p for p in plays if p not in RUN_PLAYS and p not in PASS_CONCEPTS]
@@ -685,7 +700,7 @@ def ai_camps(save):
     for team, g in players.groupby("team"):
         if team == save.get("team") and user_done:
             continue
-        plays = ai_base_offense(team)
+        plays = user_base_offense(team, book) if book and team == save.get("team") else ai_base_offense(team)
         base[team] = plays
         if learn:
             _camp_gain(book, list(g["player_id"]), plays, _teaching(team), team=team)

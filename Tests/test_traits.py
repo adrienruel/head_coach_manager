@@ -1,5 +1,6 @@
 """Traits de joueurs (Game/traits.py) : tirage stable, incompatibilités, coupés = match identique, découverte."""
 import numpy as np
+import pandas as pd
 
 from FootballEngine import resolve as R
 from FootballEngine import roster
@@ -72,3 +73,13 @@ def test_punch_only_for_peanut_punchers():
     assert R.punch(player) == 1.0 and R.punch(None) == 1.0
     player.traits = ("peanut",)
     assert R.punch(player) == R.PEANUT_FUMBLE
+
+
+def test_mentor_shows_and_costs_only_when_he_teaches(monkeypatch):
+    monkeypatch.setattr(traits, "of", lambda pid, position: ("mentor",) if pid == "old" else ())
+    seen = {"traits_seen": {"old": traits.SEEN_NEEDED}}
+    assert traits.view(seen, "old", "WR", age=29)["list"] == []
+    assert [t["code"] for t in traits.view(seen, "old", "WR", age=30)["list"]] == ["mentor"]
+    ratings = pd.DataFrame({"position": ["WR", "WR"], "age": [31, 23]}, index=["old", "kid"])
+    assert traits.mentoring(ratings, {"old": "A", "kid": "A"}, {}) == {"kid": traits.MENTOR_BOOST, "old": traits.MENTOR_COST}
+    assert traits.mentoring(ratings, {"old": "A", "kid": "B"}, {}) == {}

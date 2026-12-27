@@ -929,6 +929,8 @@ def start(save, mode=None):
         season._reset_user_depth(save)                                      # composition confiée au staff
     season._write_game_roster(record_watch.held_out(save, int(save.get("week") or 0) + 1) if save.get("phase") == "season" else ())                       # les blessés ne jouent pas
     roster.clear_cache()
+    from Game import memories, week_days
+    memories.safe(week_days.auto_sheets, save)                              # feuille « chaque semaine » : une erreur n'empêche pas le match
     return _open(LiveMatch(save, game, real=mode == "3d"))
 
 

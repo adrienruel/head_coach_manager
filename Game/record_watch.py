@@ -551,7 +551,7 @@ def _news(save, kind, m, week, facts):
 def last_game(save, week, book):
     """Votre dernier match ne compte plus, et un de vos joueurs est tout près : à vous de choisir."""
     from Game import modes, moments, races, rituals
-    if not modes.controls_coach(save):
+    if not save.get("team") or not modes.controls_coach(save):
         return False
     import Games.play_season as ps
     year, info = int(save["year"]), ps._team_info()

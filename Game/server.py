@@ -501,6 +501,7 @@ POST = {
     "/api/press_answer": lambda s, b: saturday.answer(s, b["index"], b["choice"]),
     "/api/team_speech": lambda s, b: saturday.give_speech(s, b["speech"]),
     "/api/week_skip": lambda s, b: week_days.skip_to_game(s),
+    "/api/call_sheet_auto": lambda s, b: week_days.set_sheet_auto(s, b.get("on"), b.get("side") or "offense"),
     "/api/call_sheet_set": lambda s, b: week_days.set_sheet(s, b.get("sheet") or {}, b.get("side") or "offense"),
     "/api/call_sheet_fill": lambda s, b: week_days.fill_sheet(s, b.get("only"), b.get("side") or "offense", bool(b.get("replace"))),
     "/api/meeting_focus": lambda s, b: gameweek.set_focus(s, b.get("offense", []), b.get("defense", []), b.get("double")),

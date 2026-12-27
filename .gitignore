@@ -8,6 +8,7 @@ Game/backups/
 Game/save.json
 Teams/modules.json
 build_tmp/
+Draft GM standalone.exe
 # Bytecode Python (régénéré à chaque lancement)
 __pycache__/
 *.pyc

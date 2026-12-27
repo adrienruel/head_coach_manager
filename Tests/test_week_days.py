@@ -268,6 +268,21 @@ class WeekFlow(unittest.TestCase):
         with self.assertRaises(ValueError):
             week_days.set_sheet(self.save, {"3rd_long": [{"personnel": "11", "kind": "pass", "play": "nope"}]})
 
+    def test_sheet_rewritten_every_week_when_asked(self):
+        from unittest import mock
+        from Game import week_days
+        mine = {"1st": [{"personnel": "11", "kind": "run", "play": "inside_left"}]}
+        week_days.set_sheet(self.save, mine)
+        self.assertEqual(list(week_days.sheet_view(self.save)["sheet"]), ["1st"])            # case non cochée : rien ne bouge
+        out = week_days.set_sheet_auto(self.save, True)
+        self.assertEqual({k: len(v) for k, v in out["sheet"].items()}, callsheet.DEFAULT["offense"])
+        week_days.set_sheet(self.save, mine)                                                  # retouchée : reste telle quelle cette semaine
+        self.save["gameplan"] = {"offense": "changed"}
+        self.assertEqual(list(week_days.sheet_view(self.save)["sheet"]), ["1st"])
+        game = {"game_id": 8, "week": 5, "home": "Patriots", "away": "Chiefs", "opponent": "Chiefs", "at_home": True}
+        with mock.patch("Game.gameweek.upcoming_game", return_value=game):                    # semaine suivante : réécrite
+            self.assertEqual(set(week_days.sheet_view(self.save)["sheet"]), set(callsheet.SITUATIONS))
+
     def test_coordinator_completes_the_sheet_and_keeps_your_plays(self):
         from Game import week_days
         mine = {"1st": [{"personnel": "11", "kind": "run", "play": "inside_left"}]}

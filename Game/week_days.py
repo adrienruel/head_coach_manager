@@ -212,12 +212,13 @@ def skip_to_game(save):
 def sheet_view(save):
     """Les deux feuilles (attaque et défense) ; `can` : les côtés que vous dirigez."""
     from Game import live_match
+    auto_sheets(save)
     year, team = save["year"], save["team"]
     options = live_match.options(team)                              # inscrit aussi vos fronts, pressions et couvertures
     mine = callsheet.def_register(team)
     defense = {k: [x for x in (callsheet.def_refresh(e, mine) for e in entries) if x] for k, entries in (adapter.load_call_sheet(year, team, "defense") or {}).items()}
     return {"options": options, "situations": [{"id": k, "label": v} for k, v in callsheet.SITUATIONS.items()], "max": callsheet.MAX, "default": callsheet.DEFAULT,
-            "sheet": adapter.load_call_sheet(year, team), "defense": defense, "can": {side: modes.runs_side(save, side) for side in ("offense", "defense")}}
+            "sheet": adapter.load_call_sheet(year, team), "defense": defense, "auto": save.get("sheet_auto") or {}, "can": {side: modes.runs_side(save, side) for side in ("offense", "defense")}}
 
 
 def _may_write(save, side):
@@ -229,8 +230,46 @@ def _may_write(save, side):
         raise ValueError(f"Your staff calls the {side}: this sheet is theirs.")
 
 
+def _sheet_stamp(save, side, game):
+    return {"game": f"{save['year']}-{game['game_id']}", "plan": str((save.get("gameplan") or {}).get(side))}
+
+
+def auto_sheets(save):
+    """
+    Cases « chaque semaine » cochées : le coordinateur réécrit la feuille au premier passage de la semaine (écran ou coup d'envoi),
+    et à nouveau si le plan de match a changé depuis, tant que vous n'avez pas retouché la feuille.
+    """
+    wanted = [side for side, on in (save.get("sheet_auto") or {}).items() if on and modes.runs_week(save) and modes.runs_side(save, side)]
+    game = gameweek.upcoming_game(save) if wanted else None
+    if not game:
+        return
+    for side in wanted:
+        done, now = (save.get("sheet_auto_done") or {}).get(side) or {}, _sheet_stamp(save, side, game)
+        if done.get("game") == now["game"] and (done.get("edited") or done.get("plan") == now["plan"]):
+            continue
+        _write_sheet(save, game, None, side, replace=True)
+        save.setdefault("sheet_auto_done", {})[side] = now
+        write_save(save)
+
+
+def set_sheet_auto(save, on, side="offense"):
+    _may_write(save, side)
+    save.setdefault("sheet_auto", {})[side] = bool(on)
+    (save.get("sheet_auto_done") or {}).pop(side, None)                  # on coche : écrite tout de suite
+    write_save(save)
+    return sheet_view(save)
+
+
+def _keep_edits(save, side):
+    done = (save.get("sheet_auto_done") or {}).get(side)
+    if done:
+        done["edited"] = True
+        write_save(save)
+
+
 def set_sheet(save, sheet, side="offense"):
     _may_write(save, side)
+    _keep_edits(save, side)
     adapter.save_call_sheet(save["year"], save["team"], sheet, side)
     return sheet_view(save)
 
@@ -241,11 +280,17 @@ def fill_sheet(save, only=None, side="offense", replace=False):
     Vos jeux ne bougent pas : il ajoute seulement des appels que la case n'a pas encore. `replace` : il réécrit la case, vos jeux compris.
     """
     _may_write(save, side)
-    from FootballEngine import roster, suggest
-    from FootballEngine.game import Game
     game = gameweek.upcoming_game(save)
     if not game:
         raise ValueError("No game to prepare this week.")
+    _keep_edits(save, side)
+    _write_sheet(save, game, only, side, replace)
+    return sheet_view(save)
+
+
+def _write_sheet(save, game, only, side, replace):
+    from FootballEngine import roster, suggest
+    from FootballEngine.game import Game
     sheet = dict(adapter.load_call_sheet(save["year"], save["team"], side))
     home, away = roster.load_team(game["home"]), roster.load_team(game["away"])
     staff = suggest.sheet(Game(home, away, seed=day_calendar.week_number(save, game), plans=adapter.build_plans(home, away, save["year"], game["game_id"]),       # votre plan de match de la semaine
@@ -259,4 +304,3 @@ def fill_sheet(save, only=None, side="offense", replace=False):
                 mine.append(e)
         sheet[key] = mine
     adapter.save_call_sheet(save["year"], save["team"], sheet, side)
-    return sheet_view(save)

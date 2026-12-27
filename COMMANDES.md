@@ -14,6 +14,8 @@ python -m pip install -r requirements.txt
 
 Le plus simple : double-cliquer sur `Draft GM.exe`. Fermer la fenêtre arrête le jeu.
 
+Sur un PC sans Python : `Draft GM standalone.exe` (construit avec `build_standalone.bat`), à laisser dans le dossier du jeu. Il accepte `--resume`.
+
 **Attention :** un double-clic démarre une **nouvelle partie** (l'ancienne va dans la sauvegarde `autosave`). Pour reprendre, utiliser une des commandes avec `--resume`.
 
 | Commande | Effet |
@@ -76,5 +78,6 @@ Jouer modifie des fichiers de données suivis par Git : `git pull` ou `git switc
 | `python -m Tests.season_robot --mode gm` | Un robot joue une saison dans le navigateur (demande `pip install playwright`) |
 | `python -m unittest Tests.test_stats` | Lance un fichier de tests |
 | `.\build_launcher.bat` | Reconstruit `Draft GM.exe` (demande `pip install pyinstaller`) |
+| `.\build_standalone.bat` | Construit `Draft GM standalone.exe` (demande `pip install pyinstaller -r requirements.txt`) |
 
 Lancer les tests dans une **copie** du projet : certains écrivent dans les fichiers du jeu.
