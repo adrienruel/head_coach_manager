@@ -338,7 +338,7 @@ class InjuriesReachTheSeason(unittest.TestCase):
             adapter.write_game_files(res, 2098, "X1")
             self.assertTrue(os.path.exists("Games/2098/GameLogs/X1_injuries.json"))
             from Game import season
-            self.assertEqual(season._match_injuries(2098, ["X1"]), {i["player_id"] for i in res.injuries})
+            self.assertEqual(set(season._match_injuries(2098, ["X1"])), {i["player_id"] for i in res.injuries})
             self.assertIsNone(season._match_injuries(2098, ["nope"]))
         finally:
             shutil.rmtree("Games/2098", ignore_errors=True)

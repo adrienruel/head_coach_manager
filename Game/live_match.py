@@ -20,6 +20,7 @@ from FootballEngine import looks as LK
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
 from Game import gameweek, memories, modes
 from Game import weather as WX
+from Game.injury_draw import InjuryDraw
 
 CURRENT: Optional["LiveMatch"] = None
 WAIT_SECONDS = 20
@@ -274,7 +275,8 @@ class LiveMatch:
         self.weather = WX.forecast(home.name, self.year, self.game_id, week=self.week, preseason=self.preseason, playoff=self.playoff, neutral=neutral)
         self.game = Game(home, away, playoff=self.playoff or bool(self.exhibition), controllers=controllers, plans=plans,
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
-                         neutral=neutral, real_clock=self.real, weather=self.weather)
+                         neutral=neutral, real_clock=self.real, weather=self.weather,
+                         injury_info=InjuryDraw(self.year, self.game_id, save))
         self.staff_def = {} if self.spectate else suggest.sheet(self.game, self.user, side="defense")
         self.staff_sheet = {} if self.spectate else suggest.sheet(self.game, self.user)      # ce que le coordinateur note là où votre feuille est vide
         self.kits = game_row.get("kits") or view2d.with_numbers(view2d.kit_colors(home.name, away.name))
@@ -391,6 +393,12 @@ class LiveMatch:
                 return self.state()
             if not self.pending:
                 raise ValueError("No decisions pending.")
+            if payload.get("action") == "injury":                    # le match attend : l'effet joue dès le prochain snap
+                record = self.game.injury_record(str(payload.get("player_id")))
+                if not record or record["team"] != self.user:
+                    raise ValueError("Not your player.")
+                self.game.injury_decision(record["player_id"], payload.get("choice") == "back")
+                return self.state()
             if payload.get("id") not in (None, self.pending["id"]):
                 raise ValueError("This decision is no longer current.")
             if self.real:
@@ -743,7 +751,7 @@ class LiveMatch:
         events = list(g.events)
         mine_last = next((e for e in reversed(events) if e.type in ("pass", "sack") and e.situation.offense == self.user), None)
         return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
-                "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "exhibition": self.exhibition, "game_id": self.game_id, "auto": self.auto, "weather": self.weather,
+                "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "exhibition": self.exhibition, "game_id": self.game_id, "auto": self.auto, "weather": self.weather, "injured": self.injured(),
                 "spectate": self.spectate, "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
                 "call_sheet": None if self.spectate else self.call_sheet(sit, events),
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,
@@ -753,6 +761,13 @@ class LiveMatch:
                 "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final, "records": self.records_now(events),
                 "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options(self.club)}
+
+    def injured(self):
+        """Vos blessés et où ils en sont (le diagnostic reste caché jusqu'à la fin du match)."""
+        if self.spectate:
+            return []
+        latest = {r["player_id"]: r for r in list(self.game.injuries) if r["team"] == self.user}
+        return [{"id": pid, "name": r["name"], "position": r["position"], "part": r.get("part"), "status": self.game.injury_status(r)} for pid, r in latest.items()]
 
     def records_now(self, events):
         """Ce qui est déjà tombé (après un saut dans le match, l'écran rattrape son retard) et, à la fin, le bilan. None en dehors du mode 3D."""
@@ -768,7 +783,12 @@ class LiveMatch:
             return []
         out = []
         for e in events[self.recent_from:self.mark]:
-            if e.type == "injury" or (e.type == "timeout" and not self.real):
+            if e.type == "injury":                        # rattachée à l'action où elle est arrivée : la 3D en fait une petite scène
+                if out:
+                    team = e.flags[0] if e.flags else ""
+                    out[-1] = {**out[-1], "hurt": [*out[-1].get("hurt", []), {**e.players["player"], "team": team, **(e.matchups or {}).get("injury", {})}]}
+                continue
+            if e.type == "timeout" and not self.real:
                 continue
             if e.play_id not in self._view_cache:
                 self._view_cache[e.play_id] = {**view2d.play_view(e), **({"star": memories.safe(self.star, e, events), "rec": memories.safe(self.records.play, events, e) if self.records else None} if self.real else {})}
