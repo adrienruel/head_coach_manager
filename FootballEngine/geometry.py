@@ -544,11 +544,16 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "double_move": (((7.0, 0.0), (8.0, -3.0), (36.0, -3.5)), False),          # sort puis repart tout droit : bat le défenseur qui saute la première route
     "leak": (((1.5, 0.5), (7.0, -4.0), (9.0, -11.0)), False),                 # le TE bloque, puis s'échappe vers le flat derrière les linebackers
     "angle": (((2.0, -2.5), (5.5, 4.0), (9.0, 8.0)), False),                  # le back sort puis coupe vers l'intérieur derrière les linebackers (Texas / angle)
-    "wheel": (((1.0, -3.5), (5.0, -9.0), (28.0, -11.0)), False),              # le back sort vers la ligne de touche puis monte le long de la touche
+    "wheel": (((1.0, -4.0), (5.0, -13.0), (28.0, -15.0)), False),              # le back sort vers la ligne de touche puis monte le long de la touche
     "fade": (((8.0, 0.0), (32.0, -5.0)), False),                              # monte en s'écartant vers la ligne de touche (balle en coin de terrain)
     "deep_out": (((16.0, 0.0), (16.5, -8.0)), False),                         # out de 16 yards
     "choice": (((5.5, 0.0), (6.5, 3.5)), True),                               # route à choix du slot : lit le défenseur et s'ouvre
-    "spot": (((5.5, 0.0), (7.5, -6.5)), False),                               # route « spot » du snag : 5 yards puis angle vers la touche
+    "spot": (((3.0, 1.5), (5.5, 4.5)), True),                                # « snag » : le #1 rentre en biais à 5 yards et se pose face au QB
+    "switch_in": (((3.0, 3.5), (10.0, 8.0), (34.0, 8.0)), False),             # switch : l'extérieur rentre puis monte, par-dessus son voisin
+    "switch_out": (((4.0, -3.0), (12.0, -9.0), (34.0, -9.0)), False),         # switch : le slot passe dessous vers la touche puis monte
+    "slant_go": (((1.5, 0.0), (5.0, 3.5), (34.0, 4.0)), False),               # sluggo : il montre le slant, puis part en profondeur
+    "whip": (((4.0, 3.5), (4.5, -4.0)), False),                               # il feint vers l'intérieur puis pivote vers la touche
+    "swing": (((-2.0, -4.0), (-1.5, -9.0), (2.0, -12.0)), False),             # le back part en arc derrière la ligne vers la touche
     "tunnel": (((-1.0, 1.0), (-0.5, 3.0)), True),                             # tunnel screen : le slot reçoit derrière la ligne, les receveurs extérieurs bloquent
     "slip": (((0.5, -1.5), (1.5, -6.0)), True),                               # le back bloque d'abord puis se glisse dans le flat (slip screen)
     "rb_mid": (((-0.6, 2.5), (-0.4, 1.0)), True),                             # écran du back au centre : s'écarte puis revient derrière les OL
@@ -564,7 +569,7 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
 CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     "short": {"X": "hitch", "Z": "quick_out", "SL": "quick_in", "SR": "quick_in", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
               "RB": "checkdown", "FB": "flat"},
-    "intermediate": {"X": "dig", "Z": "curl", "SL": "out", "SR": "out", "SL2": "curl", "Y": "dig", "Y2": "flat", "H": "out",
+    "intermediate": {"X": "dig", "Z": "curl", "SL": "out", "SR": "out", "SL2": "curl", "Y": "out", "Y2": "flat", "H": "out",
                      "RB": "checkdown", "FB": "flat"},
     "deep": {"X": "go", "Z": "post", "SL": "dig", "SR": "corner", "SL2": "go", "Y": "seam", "Y2": "dig", "H": "corner",
              "RB": "checkdown", "FB": "block"},
@@ -595,12 +600,12 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     "pa_boot": {"X": "out", "Z": "deep_cross", "SL": "corner", "SR": "dig", "SL2": "out", "Y": "drag", "Y2": "flat", "H": "drag",
                 "RB": "flat", "FB": "flat"},       # flood du côté du bootleg : flat, out / drag, crosser ; une seule route profonde (corner)
     # jeu rapide
-    "stick": {"X": "quick_out", "Z": "hitch", "SL": "stick", "SR": "stick", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat",
+    "stick": {"X": "quick_out", "Z": "go", "SL": "stick", "SR": "stick", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat",
               "RB": "flat", "FB": "flat"},
     "smash": {"X": "hitch", "Z": "hitch", "SL": "corner", "SR": "corner", "SL2": "hitch", "Y": "corner", "Y2": "flat", "H": "flat",
               "RB": "checkdown", "FB": "flat"},
     # Erhardt-Perkins : deux digs et un croiseur court dessous
-    "drive": {"X": "dig", "Z": "dig", "SL": "drag", "SR": "drag", "SL2": "curl", "Y": "stick", "Y2": "flat", "H": "flat",
+    "drive": {"X": "dig", "Z": "go", "SL": "drag", "SR": "curl", "SL2": "curl", "Y": "stick", "Y2": "flat", "H": "flat",
               "RB": "checkdown", "FB": "flat"},
     # Air Coryell
     "y_cross": {"X": "go", "Z": "go", "SL": "seam", "SR": "dig", "SL2": "go", "Y": "deep_cross", "Y2": "flat", "H": "flat",
@@ -617,23 +622,23 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     # jeu court
     "spacing": {"X": "hitch", "Z": "hitch", "SL": "flat", "SR": "stick", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
                 "RB": "checkdown", "FB": "flat"},
-    "shallow": {"X": "go", "Z": "go", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "drag", "Y2": "flat", "H": "flat",
+    "shallow": {"X": "go", "Z": "go", "SL": "drag", "SR": "dig", "SL2": "flat", "Y": "dig", "Y2": "flat", "H": "flat",
                 "RB": "checkdown", "FB": "flat"},
     "bubble_screen": {"X": "go", "Z": "go", "SL": "bubble", "SR": "bubble", "SL2": "bubble", "Y": "block", "Y2": "block", "H": "block",
                       "RB": "block", "FB": "block"},
     "swing": {"X": "hitch", "Z": "quick_out", "SL": "quick_in", "SR": "quick_in", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
-              "RB": "flat", "FB": "flat"},
+              "RB": "swing", "FB": "flat"},
     "choice": {"X": "hitch", "Z": "choice", "SL": "choice", "SR": "choice", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
                "RB": "checkdown", "FB": "flat"},
     # jeu intermédiaire
-    "levels": {"X": "dig", "Z": "go", "SL": "drag", "SR": "dig", "SL2": "drag", "Y": "stick", "Y2": "flat", "H": "out",
+    "levels": {"X": "quick_in", "Z": "go", "SL": "dig", "SR": "drag", "SL2": "drag", "Y": "stick", "Y2": "flat", "H": "out",
                "RB": "checkdown", "FB": "flat"},
-    "dagger": {"X": "go", "Z": "dig", "SL": "seam", "SR": "dig", "SL2": "go", "Y": "dig", "Y2": "flat", "H": "flat",
+    "dagger": {"X": "dig", "Z": "curl", "SL": "seam", "SR": "flat", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
                "RB": "checkdown", "FB": "block"},
     "angle": {"X": "curl", "Z": "hitch", "SL": "flat", "SR": "flat", "SL2": "curl", "Y": "stick", "Y2": "flat", "H": "flat",
               "RB": "angle", "FB": "flat"},
     # jeu profond
-    "mills": {"X": "post", "Z": "dig", "SL": "post", "SR": "dig", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
+    "mills": {"X": "post", "Z": "curl", "SL": "dig", "SR": "drag", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
               "RB": "checkdown", "FB": "block"},
     "wheel": {"X": "go", "Z": "curl", "SL": "flat", "SR": "dig", "SL2": "go", "Y": "stick", "Y2": "flat", "H": "flat",
               "RB": "wheel", "FB": "flat"},
@@ -645,19 +650,19 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     "pa_cross": {"X": "go", "Z": "deep_cross", "SL": "dig", "SR": "deep_cross", "SL2": "go", "Y": "drag", "Y2": "flat", "H": "flat",
                  "RB": "flat", "FB": "block"},
     # spread / Air Raid
-    "switch": {"X": "go", "Z": "go", "SL": "post", "SR": "corner", "SL2": "seam", "Y": "seam", "Y2": "flat", "H": "corner",
+    "switch": {"X": "switch_in", "Z": "go", "SL": "switch_out", "SR": "seam", "SL2": "seam", "Y": "seam", "Y2": "flat", "H": "flat",
                "RB": "checkdown", "FB": "block"},
     "mesh_wheel": {"X": "post", "Z": "post", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "drag", "Y2": "flat", "H": "fade",
-                   "RB": "checkdown", "FB": "flat"},
-    "mesh_dig": {"X": "dig", "Z": "dig", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "drag", "Y2": "flat", "H": "flat",
+                   "RB": "wheel", "FB": "flat"},
+    "mesh_dig": {"X": "dig", "Z": "go", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "drag", "Y2": "flat", "H": "flat",
                  "RB": "checkdown", "FB": "flat"},
-    "snag": {"X": "spot", "Z": "spot", "SL": "hitch", "SR": "hitch", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+    "snag": {"X": "spot", "Z": "hitch", "SL": "corner", "SR": "corner", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
              "RB": "flat", "FB": "flat"},
-    "double_smash": {"X": "hitch", "Z": "hitch", "SL": "corner", "SR": "corner", "SL2": "corner", "Y": "stick", "Y2": "flat", "H": "flat",
+    "double_smash": {"X": "hitch", "Z": "hitch", "SL": "corner", "SR": "corner", "SL2": "corner", "Y": "corner", "Y2": "flat", "H": "flat",
                      "RB": "flat", "FB": "flat"},
     "stick_nod": {"X": "go", "Z": "go", "SL": "stick_go", "SR": "stick_go", "SL2": "stick_go", "Y": "stick_go", "Y2": "flat", "H": "flat",
                   "RB": "checkdown", "FB": "block"},
-    "fade_stop": {"X": "fade_stop", "Z": "fade_stop", "SL": "curl", "SR": "curl", "SL2": "curl", "Y": "dig", "Y2": "flat", "H": "flat",
+    "fade_stop": {"X": "fade_stop", "Z": "fade_stop", "SL": "curl", "SR": "curl", "SL2": "curl", "Y": "curl", "Y2": "flat", "H": "flat",
                   "RB": "checkdown", "FB": "flat"},
     "tunnel_screen": {"X": "go", "Z": "go", "SL": "tunnel", "SR": "tunnel", "SL2": "tunnel", "Y": "block", "Y2": "block", "H": "block",
                       "RB": "block", "FB": "block"},
@@ -671,21 +676,21 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
                "RB": "flat", "FB": "block"},
     # West Coast
     "texas": {"X": "curl", "Z": "hitch", "SL": "quick_in", "SR": "quick_in", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
-              "RB": "angle", "FB": "angle"},
+              "RB": "angle", "FB": "flat"},
     "y_option": {"X": "dig", "Z": "curl", "SL": "out", "SR": "curl", "SL2": "dig", "Y": "y_opt", "Y2": "flat", "H": "flat",
                  "RB": "checkdown", "FB": "flat"},
     "hi_lo": {"X": "curl", "Z": "hitch", "SL": "flat", "SR": "stick", "SL2": "flat", "Y": "curl", "Y2": "flat", "H": "flat",
               "RB": "flat", "FB": "flat"},
-    "sprint_out": {"X": "drag", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+    "sprint_out": {"X": "deep_cross", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
                    "RB": "flat", "FB": "block"},
     "waggle": {"X": "deep_cross", "Z": "out", "SL": "drag", "SR": "corner", "SL2": "out", "Y": "leak", "Y2": "drag", "H": "drag",
                "RB": "flat", "FB": "block"},
-    "sail": {"X": "drag", "Z": "go", "SL": "out", "SR": "out", "SL2": "hitch", "Y": "drag", "Y2": "flat", "H": "flat",
+    "sail": {"X": "go", "Z": "curl", "SL": "out", "SR": "out", "SL2": "hitch", "Y": "drag", "Y2": "flat", "H": "flat",
              "RB": "flat", "FB": "flat"},
     "bang8": {"X": "post", "Z": "dig", "SL": "drag", "SR": "drag", "SL2": "post", "Y": "seam", "Y2": "flat", "H": "flat",
               "RB": "checkdown", "FB": "block"},
     # Wide Zone / Shanahan
-    "yankee": {"X": "post", "Z": "hitch", "SL": "deep_cross", "SR": "drag", "SL2": "post", "Y": "leak", "Y2": "flat", "H": "flat",
+    "yankee": {"X": "post", "Z": "hitch", "SL": "drag", "SR": "deep_cross", "SL2": "flat", "Y": "deep_cross", "Y2": "flat", "H": "flat",
                "RB": "flat", "FB": "block"},
     "deep_cross": {"X": "deep_cross", "Z": "corner", "SL": "drag", "SR": "dig", "SL2": "out", "Y": "seam", "Y2": "flat", "H": "flat",
                    "RB": "checkdown", "FB": "block"},
@@ -693,27 +698,27 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
                  "RB": "flat", "FB": "block"},
     "all_curls": {"X": "curl", "Z": "curl", "SL": "curl", "SR": "curl", "SL2": "curl", "Y": "curl", "Y2": "flat", "H": "flat",
                   "RB": "checkdown", "FB": "flat"},
-    "pa_drive": {"X": "post", "Z": "drag", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "leak", "Y2": "flat", "H": "flat",
+    "pa_drive": {"X": "post", "Z": "curl", "SL": "drag", "SR": "drag", "SL2": "drag", "Y": "leak", "Y2": "flat", "H": "flat",
                  "RB": "flat", "FB": "block"},
     # Power Run
-    "pa_power_cross": {"X": "go", "Z": "dig", "SL": "drag", "SR": "dig", "SL2": "out", "Y": "deep_cross", "Y2": "flat", "H": "flat",
+    "pa_power_cross": {"X": "go", "Z": "curl", "SL": "drag", "SR": "dig", "SL2": "out", "Y": "deep_cross", "Y2": "flat", "H": "flat",
                        "RB": "flat", "FB": "block"},
     "pa_te_corner": {"X": "post", "Z": "go", "SL": "drag", "SR": "hitch", "SL2": "flat", "Y": "corner", "Y2": "leak", "H": "flat",
                      "RB": "flat", "FB": "block"},
-    "pa_sprint": {"X": "drag", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
+    "pa_sprint": {"X": "deep_cross", "Z": "corner", "SL": "out", "SR": "flat", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
                   "RB": "flat", "FB": "block"},
     # Erhardt-Perkins
-    "rub_pick": {"X": "hitch", "Z": "slant", "SL": "slant", "SR": "out", "SL2": "drag", "Y": "flat", "Y2": "drag", "H": "flat", "RB": "checkdown", "FB": "flat"},
+    "rub_pick": {"X": "quick_out", "Z": "slant", "SL": "slant", "SR": "out", "SL2": "drag", "Y": "flat", "Y2": "drag", "H": "flat", "RB": "checkdown", "FB": "flat"},
     "rb_delay": {"X": "go", "Z": "curl", "SL": "drag", "SR": "hitch", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat", "RB": "angle", "FB": "block"},
-    "te_whip": {"X": "dig", "Z": "curl", "SL": "slant", "SR": "out", "SL2": "flat", "Y": "choice", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "flat"},
+    "te_whip": {"X": "dig", "Z": "curl", "SL": "slant", "SR": "out", "SL2": "flat", "Y": "whip", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "flat"},
     # Option / RPO, Air Coryell
     "glance": {"X": "slant", "Z": "hitch", "SL": "slant", "SR": "flat", "SL2": "drag", "Y": "flat", "Y2": "drag", "H": "flat", "RB": "flat", "FB": "block"},
-    "pop_pass": {"X": "go", "Z": "slant", "SL": "slant", "SR": "flat", "SL2": "flat", "Y": "stick", "Y2": "flat", "H": "flat", "RB": "flat", "FB": "block"},
+    "pop_pass": {"X": "go", "Z": "hitch", "SL": "slant", "SR": "flat", "SL2": "flat", "Y": "seam", "Y2": "flat", "H": "flat", "RB": "flat", "FB": "block"},
     "dino": {"X": "post", "Z": "curl", "SL": "dig", "SR": "out", "SL2": "flat", "Y": "post", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
-    "twin_post": {"X": "post", "Z": "post", "SL": "post", "SR": "dig", "SL2": "flat", "Y": "drag", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
-    "sluggo": {"X": "stick_go", "Z": "stick_go", "SL": "slant", "SR": "go", "SL2": "flat", "Y": "seam", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
+    "twin_post": {"X": "post", "Z": "post", "SL": "hitch", "SR": "dig", "SL2": "flat", "Y": "drag", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
+    "sluggo": {"X": "slant_go", "Z": "slant_go", "SL": "slant", "SR": "go", "SL2": "flat", "Y": "seam", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
     "pa_texas": {"X": "curl", "Z": "hitch", "SL": "quick_in", "SR": "quick_in", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
-                 "RB": "angle", "FB": "angle"},
+                 "RB": "angle", "FB": "flat"},
 }
 DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}        # (profondeur du QB sous le centre, temps de drop)
 BOOT_SIDE = 1                                  # jeux du joueur : le bootleg part à gauche ; ceux du playbook suivent leurs routes (plays2d._boot_side)

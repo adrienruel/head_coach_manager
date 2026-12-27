@@ -25,6 +25,7 @@ from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import custom_coverage as CC, custom_pressure as CPR
 from FootballEngine import protections as PROT, run_fit as RF
+from FootballEngine import route_spacing as RS
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS, CUSTOM_PRESSURES
 from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
@@ -1390,6 +1391,18 @@ def _window(w: World, qb: Body, r: Body, vb: float, ctx: float) -> Tuple[float, 
     return best + T2.CTX_WIN * ctx, px, py, T, who
 
 
+def _space_routes(w: "World", off, concept: PassConcept):
+    """Décale les tracés qui mènent deux receveurs au même endroit (route_spacing) ; le premier lu de la progression garde le sien."""
+    pools = {"WR": off.wrs, "TE": off.tes, "RB": off.rbs}
+    order = [id(pools[pos][i]) for pos, i in concept.reads if i < len(pools.get(pos, ()))]
+    bodies = [b for b in w.off if b.state == "route" and b.info.get("route") not in SCREEN_ROUTES]
+    bodies.sort(key=lambda b: order.index(id(b.p)) if id(b.p) in order else len(order))
+    runners = [{"start": (b.x, b.y), "pts": b.route, "settle": b.settle, "back": b.group == "RB", "route": b.info.get("route", ""),
+                "release": b.info.get("release", 0.0)} for b in bodies]
+    for b, r in zip(bodies, RS.adjust(runners, w.ball_y, concept.play_action)):
+        b.route = r["pts"]
+
+
 def _boot_side(slots, routes: dict, ball_y: float):
     """
     Côté où le QB sort sur un bootleg ou un sprint out (+1 : vers les y positifs) : celui où finissent le plus de routes de receveurs et de TE ; à égalité,
@@ -1517,6 +1530,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         set_x, set_y = los - 5.5, ball_y + 7.0 * boot_side
     # --- receveurs et protection
     rb_main = w.body(off.rbs[0]) if off.rbs else None
+    book = not given and concept.id in G.CONCEPT_ROUTES                  # jeu du livre : on y applique la règle de l'espacement
+    if book and concept.id in RS.MESH_CONCEPTS:
+        routes = RS.one_crosser_per_side(routes, [(b.label, b.y, ball_y) for b in w.off if b.group in ("WR", "TE", "RB")])
     hot_b = _hot_route(w, routes, lambda b: next((k for k, t in enumerate(off.wrs + off.tes) if t is b.p), 9)) if hot else None
     for b in w.off:
         if b.group in ("WR", "TE", "RB"):
@@ -1526,7 +1542,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if (rb_stays and b is rb_main) or (te_stays and b.group == "TE" and b.label == "Y"):
                 name = "block"
             side = b.side or (1 if b.y >= ball_y else -1)
-            if b.group == "RB" and not b.side:
+            if b.label == "FB" and not b.side and rb_main is not None and rb_main.route:          # deux backs : ils ne sortent pas du même côté
+                side = -1 if rb_main.route[-1][1] >= b.y else 1
+            elif b.group == "RB" and not b.side:
                 side = -boot_side if pa else boot_side if boot else (1 if rng.random() < 0.5 else -1)
             pts, settle = G.route_points(name, b.x, b.y, side)
             if sticks is not None and name in STICK_ROUTES and pts:            # 3e essai : la route se pose au-delà de la ligne du 1er essai
@@ -1549,6 +1567,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "RB" and name != "block":
                 b.info["release"] = (0.95 if pa else 0.8) + late           # vérifie la protection (ou fait la fausse course) avant de sortir
                 b.info["check"] = True
+    if book:
+        _space_routes(w, off, concept)
     ol = [b for b in w.off if b.group == "OL"]
     rush_b = [d for d in w.dfn if d.job and d.job.kind == "rush"]
     for d in rush_b:
