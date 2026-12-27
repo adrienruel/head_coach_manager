@@ -48,14 +48,12 @@ class Cards(unittest.TestCase):
 
     def test_three_hundred_cards_without_mistake(self):
         self.assertEqual(L.problems(), [])
-        self.assertEqual(len(L.cards()), 300)
+        self.assertEqual(len(L.cards()), 305)
 
     def test_positions_follow_the_size_of_a_class(self):
         have, total = L.cards()["position"].value_counts(), sum(BASE_COUNTS.values())
         for pos, n in BASE_COUNTS.items():
-            if pos == "FB":                                          # poste ajouté après les 300 fiches : pas encore de fullback de légende
-                continue
-            self.assertAlmostEqual(have.get(pos, 0), 300 * n / total, delta=3, msg=pos)
+            self.assertAlmostEqual(have.get(pos, 0), len(L.cards()) * n / total, delta=3, msg=pos)
 
     def test_their_names_are_reserved(self):
         name_pools.reset_taken()

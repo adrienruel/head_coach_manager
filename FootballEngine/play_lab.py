@@ -30,9 +30,9 @@ BLITZ_MIX = {"none": 0.75, "lb": 0.14, "db": 0.08, "all_out": 0.03}
 # courses : médiane 0,5, 9e décile 2,05, max 4,1). Refaire la mesure quand le moteur bouge : python -m FootballEngine.play_lab 180
 BAD = {"pass": 4.3, "run": 2.8}
 TOO_STRONG = {"pass": 7.5, "run": 2.5}
-# tags offensifs (27 décembre 2026, après le passage des beaters à 18 points, 73 jeux de passe x 4 appels, 80 tirages) : le tag juste rapporte 6,0 yards en moyenne dans ce
-# banc de test (interceptions comptées, 9e décile 10,4, max 14,2), le tag à côté coûte 3,0. Un jeu dont le tag juste rapporte plus du double est hors norme.
-TAG_GAIN_MAX = 12.0
+# tags offensifs (27 décembre 2026, beaters à 10 points, 37 jeux de passe x 4 appels, 80 tirages) : le tag juste rapporte 2,8 yards en moyenne dans ce banc de test
+# (interceptions comptées, 9e décile 4,0, max 5,9), le tag à côté coûte 1,7. Un jeu dont le tag juste rapporte plus du double est hors norme.
+TAG_GAIN_MAX = 6.0
 TAG_CALLS = (("cover_2", "none"), ("cover_3", "none"), ("man", "none"), ("cover_3", "lb"))
 
 

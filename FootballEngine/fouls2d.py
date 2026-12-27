@@ -210,9 +210,9 @@ def _at_tackle(t, kind) -> bool:
     """Faute du plaqueur sur le porteur, au moment du plaquage (masque, croche-pied)."""
     n, pl = len(t["frames"]), t["players"]
     end = next((m for m in t["marks"] if m["type"] in ("end", "tackle") and m.get("how", "tackled") == "tackled"), None)
-    if end is None:
+    hit = next((m for m in t["marks"] if m["type"] == "contact"), end)      # le contact (même si le porteur finit en touche), pas la fin de la chute : le mouchoir part pendant que le porteur tombe
+    if hit is None:
         return False
-    hit = next((m for m in t["marks"] if m["type"] == "contact"), end)      # le contact, pas la fin de la chute : le mouchoir part pendant que le porteur tombe
     k = max(2, min(n - 2, int(round(hit["t"] / t["dt"])) + 1))
     ball = [v / t["scale"] for v in t["ball"][k][:2]]
     c = min((i for i, p in enumerate(pl) if p["team"] == "O"), key=lambda i: _dist(_xy(t, k, i), ball))

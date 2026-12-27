@@ -455,3 +455,8 @@ Passage points -> victoires : 1 point par match vaut environ 0,45 victoire sur 1
 Le test 2D (8 saisons par équipe) reste à lire.
 
 Health check 25 saisons avec la voie 4 : 23,8 points par équipe, complétion 65,6 %, interceptions 0,69. Alertes de parité seulement (écart-type des victoires 4,02, 1,4 équipe à 15 victoires ou plus, force réelle 0,18).
+
+## 27 décembre 2026 : beaters offensifs et écrans
+
+- Beaters de famille 18/16 -> 10/9 points, couverture précise 24 -> 13 (même famille 6 -> 4). Sur les mêmes passes avec et sans tag : juste +1,75 yard en 2D et +1,4 en abstrait, raté -1,1 / -1,2.
+- Écran contre un blitz à deux rushers de plus ou davantage (abstrait) : +30 % de yards après la prise par rusher au-delà du premier (+1,8 yard contre « Everyone », 2D +2,2).

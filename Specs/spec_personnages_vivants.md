@@ -71,7 +71,7 @@ Mesuré sur 6 saisons sans équipe humaine : 10 à 19 souvenirs par saison dans 
 
 ### 5.1 Vivier
 
-300 fiches générées une seule fois, relues, puis figées dans `Draft/legends.csv`. Elles restent modifiables à la main.
+305 fiches (300, puis 5 fullbacks quand le poste a été créé) générées une seule fois, relues, puis figées dans `Draft/legends.csv`. Elles restent modifiables à la main.
 
 | Champ | Contenu |
 | --- | --- |

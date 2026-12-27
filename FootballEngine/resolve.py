@@ -79,6 +79,7 @@ class Tuning:
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
     MATCH_YAC = {"short": 2.0, "intermediate": 1.4, "deep": 0.6, "screen": 0.70}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
     MATCH_RUN_DEF = 4.0          # points de défense en match pour l'abstrait : fronts, côté fort suivi par les linebackers... que le 2D joue et pas lui (+0,45 yard par course sans cela)
+    SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     BEATER_SCALE = 0.85          # les beaters offensifs valent plus en abstrait qu'en 2D (la référence) à points égaux : +2,3 contre +1,7 yard par passe lue (0,65 donnait trop peu : +1,3)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
@@ -848,6 +849,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         yac_mean = (Tuning.YAC[depth] + concept.yac) * fit_yac * (Tuning.MATCH_YAC.get("screen" if short_screen else depth, 1.0) if in_game else 1.0) * clip(1 + 0.025 * (shiftiness - tackle), 0.4, 1.9) * clip(math.exp(Tuning.YAC_OPEN * fit_open * chosen_o), 0.2, Tuning.YAC_OPEN_MAX)
         if chosen.position == "RB":
             yac_mean *= Tuning.RB_YAC
+        if short_screen and blitz.extra_rushers > 1:       # l'écran part derrière les rushers : plus ils sont nombreux, plus il y a d'espace
+            yac_mean *= 1.0 + Tuning.SCREEN_BLITZ_YAC * (blitz.extra_rushers - 1)
         yac = rng.gammavariate(Tuning.YAC_SHAPE, max(0.1, yac_mean) / Tuning.YAC_SHAPE)       # médiane bien sous la moyenne, longue queue (comme le 2D : médiane 2, p90 12 yards)
         if yac >= 12.0:
             flags.append("explosive")

@@ -11,8 +11,12 @@ Retours de jeu à corriger (26/12).
 - [x] Training camp et calendrier d'entraînement (training calendar) pas alignés : les semaines/jours du camp ne correspondent pas à ceux du calendrier. **Fait** : une seule date de début par semaine de camp (`season_calendar.camp_start`), le calendrier affiche « Training camp, week N » et s'arrête à la fin d'une semaine de camp tant que la ligue ne l'a pas jouée.
 - [x] Mode OC : mon head coach n'appelle jamais de timeout (l'IA du HC devrait en demander quand c'est pertinent : fin de mi-temps, drive adverse qui s'emballe, clock à arrêter). **Fait** : le head coach demande ses temps morts en horloge normale et en horloge réelle (et le staff aussi quand on laisse finir le match) ; il peut en prendre un pour casser une série adverse qui s'emballe.
 
-## À décider (équilibrage, rien n'a été touché)
+## Équilibrage décidé le 27 décembre
 
-- [ ] Beaters offensifs à 18 points : dans le banc de test du Play designer, le bon tag rapporte maintenant environ 6 yards par passe (1,3 avant). La limite de l'alerte « Tags too strong » a suivi (12), sinon 61 des 73 passes du jeu étaient signalées. Garder 18 ?
-- [ ] Moteur simulé : l'écran n'est plus une meilleure réponse au blitz total que le jeu intermédiaire (+0,66 yard contre +0,78). C'est le seul test qui échoue encore : `Tests/test_engine_phase2.py`, `test_screens_beat_the_blitz`. Il échouait déjà avant ces corrections.
-- [ ] Aucun fullback parmi les 300 légendes (le poste a été ajouté après).
+- [x] Beaters offensifs : ramenés de 18/16 à 10/9 points (couverture précise : 24 à 13). Mesuré sur les mêmes passes avec et sans tag, dans le moteur 2D : le bon tag vaut +1,75 yard (+3,4 avant), le mauvais -1,1 (-2,0 avant). La limite de l'alerte « Tags too strong » du Play designer a suivi (6).
+- [x] Moteur simulé : l'écran redevient la réponse au blitz total, +1,8 yard (+0,6 avant ; +2,2 en 2D, la référence). Réglage : `SCREEN_BLITZ_YAC` dans `FootballEngine/resolve.py`.
+- [x] Légendes : cinq fullbacks ajoutés (305 fiches). Bo Tallchester est lié au coureur Cato Whitlock : ils peuvent arriver dans la même draft.
+
+- [x] Sacks du moteur 2D : ramenés vers 2,5 par équipe et par match (3,1 depuis que le QB rattrapé derrière la ligne compte comme un sack). Réglage : `SACK_BIAS`.
+
+Moyenne de points par équipe après ces réglages : 22,2 dans le moteur simulé (23,8 avant), 21,7 en 2D (20,5 avant, écart dans le bruit de la mesure).

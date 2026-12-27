@@ -1,5 +1,5 @@
 """
-Prospects emblématiques (Specs/spec_personnages_vivants.md, section 5) : 300 fiches écrites à l'avance, qui arrivent au compte-gouttes dans les drafts.
+Prospects emblématiques (Specs/spec_personnages_vivants.md, section 5) : 305 fiches écrites à l'avance, qui arrivent au compte-gouttes dans les drafts.
 
   Draft/legends.csv            fiches figées, fichier du jeu modifiable à la main (jamais repris ni écrasé par un preset)
   Draft/legends_seen.csv       état de la partie : qui est déjà apparu, dans quelle draft, sous quel player_id

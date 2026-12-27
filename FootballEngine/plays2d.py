@@ -97,7 +97,7 @@ class T2:
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = 2.2, 40.0        # recalé sur le moteur abstrait (~2,45 sacks par équipe et par match sur l état 2050 ; 320 matchs : 1,4 -> 1,84, 2,05 -> 2,34)
+    SACK_BIAS, SACK_SCALE = 1.3, 40.0        # 2.2 avant que le QB rattrapé derrière la ligne compte comme un sack (27/12) ; recalé sur le moteur abstrait (~2,45 sacks par équipe et par match sur l état 2050 ; 320 matchs : 1,4 -> 1,84, 2,05 -> 2,34)
     SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
     AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM = 0.005, 0.006, 0.004, 10.0      # un QB intelligent jette le ballon plutôt que d'encaisser le sack (awareness, rusher dominant) : même idée que le moteur abstrait
     SACK_REACH, SACK_LUNGE = 1.72, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
@@ -120,7 +120,7 @@ class T2:
     SHOW_BAIL = 0.45                         # blitz montré puis abandonné : temps de retard du défenseur qui recule
     HOT_TIME = 1.4                          # attaque ajustée au blitz montré : la route chaude est regardée dès ce moment
     SHOW_LATE = 0.50                         # ... et il reste en retard sur sa zone ou son homme
-    HOT_PICKUP = 6.0                         # protection annoncée à la ligne : chacun sait qui il prend
+    HOT_PICKUP = 8.5                         # protection annoncée à la ligne : chacun sait qui il prend
     HOT_THR = 4.5                            # la route chaude part même dans une petite fenêtre : gain court mais sûr contre le blitz, dans les pieds de la défense contre un bluff
     BLITZ_DELAY = 0.8                        # un blitzeur (LB, CB, S) part de plus loin : il déclenche après le snap
     INT_CB, INT_S = 0.7, 1.5                 # répartition des interceptions entre corners et safeties

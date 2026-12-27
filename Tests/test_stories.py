@@ -24,11 +24,11 @@ A, B = "dario-vance", "whit-calloway"                         # deux rivaux
 class Texts(unittest.TestCase):
     def test_three_hundred_sound_cards(self):
         self.assertEqual(L.problems(), [])
-        self.assertEqual(len(L.cards()), 300)
+        self.assertEqual(len(L.cards()), 305)
         arcs = L.cards()["arc"].value_counts()
         self.assertEqual(set(arcs.index), set(T.ARCS) - {"heir"})
         self.assertGreaterEqual(arcs.min(), 10)
-        self.assertEqual(L.cards()["story"].nunique(), 300)
+        self.assertEqual(L.cards()["story"].nunique(), 305)
 
     def test_every_word_is_replaced(self):
         """Aucune accolade ne reste, dans aucun texte, quel que soit le personnage."""

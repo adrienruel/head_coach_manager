@@ -150,7 +150,7 @@ function dsgResult(){
   const same=dsgStable(r.design)===dsgStable(dsgKey());
   const row=(n,x)=>`<tr><td>${n}</td><td>${x.unprepared.toFixed(1)}</td><td>${x.value.toFixed(1)}</td></tr>`;
   const word={too_strong:`<b class="bad">Too strong: it still gains against a defense that expects it.</b>`,bad:`<b class="warn">Weak: it gains little even against an unprepared defense.</b>`,ok:`<b class="good">Balanced.</b>`}[r.custom.verdict];
-  const tg=r.tags&&r.custom.kind==="pass"?(r.tags.too_strong?`<p><b class="bad">Tags too strong: a correct "beater" tag adds ${r.tags.gain.toFixed(1)} yards per snap (normal: about 6).</b></p>`
+  const tg=r.tags&&r.custom.kind==="pass"?(r.tags.too_strong?`<p><b class="bad">Tags too strong: a correct "beater" tag adds ${r.tags.gain.toFixed(1)} yards per snap (normal: about 3).</b></p>`
     :`<p class="muted fs12">Offense tags (cover 2 beater, man beater...): the right tag adds ${r.tags.gain.toFixed(1)} yards, a wrong one costs ${r.tags.cost.toFixed(1)}.</p>`):"";
   const pf=r.profile&&r.profile.tags?dsgProfile(r.profile):"";
   return `<div class="card"><h2>Play test</h2>${same?"":`<p class="warn">You changed the play since this test.</p>`}<p>${word}</p>${tg}${pf}

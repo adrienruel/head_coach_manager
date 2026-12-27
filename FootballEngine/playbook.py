@@ -546,14 +546,14 @@ def blitz_of(blitz: str) -> Blitz:
 
 
 # ----------------------------------------------------------------------------- tags (anti-défense)
-OFFENSE_TAG_BONUS, OFFENSE_TAG_MALUS = 18.0, 16.0          # beater de famille : lu = environ +1,3 yard par passe, raté = -1,2 (comme un tag défensif lu ou raté)
+OFFENSE_TAG_BONUS, OFFENSE_TAG_MALUS = 10.0, 9.0          # beater de famille : lu = environ +1,7 yard par passe, raté = -1,2 (mêmes passes avec et sans tag ; 18/16 donnait +3,4 / -2,0)
 DEFENSE_TAG1_BONUS, DEFENSE_TAG1_MALUS = 12.0, 12.0
 DEFENSE_TAG2_BONUS, DEFENSE_TAG2_MALUS = 12.0, 14.0       # le 2e tag est plus risqué et plus rémunérateur
 DEFENSE_TAGS1 = ("run", "pass")
 DEFENSE_TAGS2 = {"run": ("inside", "outside"), "pass": DEPTHS}
 
 
-OFFENSE_SPECIFIC_BONUS, OFFENSE_SPECIFIC_SAME_FAMILY, OFFENSE_SPECIFIC_MALUS = 24.0, 6.0, 16.0
+OFFENSE_SPECIFIC_BONUS, OFFENSE_SPECIFIC_SAME_FAMILY, OFFENSE_SPECIFIC_MALUS = 13.0, 4.0, 9.0
 OFFENSE_TAGS = ("man_beater", "zone_beater", "cover_1_beater", "cover_2_beater", "cover_3_beater", "cover_4_beater", "blitz_beater")
 # blitz_beater : protection renforcée (RB / TE restent bloquer) -> moins de pression, surtout face au blitz, mais seulement 2 lectures
 # ----------------------------------------------------------------------------- fronts défensifs (alignement de la ligne et des linebackers)
