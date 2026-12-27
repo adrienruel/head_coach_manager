@@ -157,14 +157,16 @@ class T2:
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
     # recalés le 25 décembre 2026 sur la valeur de chaque concept EN MATCH (900 matchs, corrigée de l'attaque, de la défense et de la situation) : le curl donnait 11,7 yards par passe
     # et une équipe qui en faisait son jeu de base dépassait 40 points par match ; chaque concept garde environ un tiers de son écart à la moyenne de sa profondeur
+    # 27 décembre 2026, après la revue des tracés : sail, shallow, levels, pa_drive, waggle, pop_pass et sprint_out recalés sur leur valeur d'avant (play_lab) ;
+    # shallow et pop_pass gardent une partie de leur gain : le ramener entièrement doublait presque les pertes de balle
     CONCEPT_ADJ: Dict[str, float] = {"short": 0.1, "intermediate": 8.3, "deep": -2.8, "pa_post": 8.7, "pa_boot": -0.9, "slant": -11.0, "mesh": -13.8, "hitch": -1.7, "curl": 1.8,
                                      "dig": 4.6, "out": 15.1, "flood": 8.6, "post": 4.9, "verticals": -13.8, "corner": 2.3, "screen": 8.6, "stick": -3.4, "smash": -11.5,
-                                     "drive": -0.3, "y_cross": -8.2, "comeback": 9.6, "double_move": 3.7, "pa_leak": -27.5, "spacing": -6.3, "shallow": -20.1, "bubble_screen": 16, "swing": -1.0,
-                                     "choice": -6.4, "levels": -2.2, "dagger": -8.9, "angle": 13.1, "mills": 9.9, "wheel": 3.8, "fade": -18.5, "deep_out": 5.9, "pa_cross": 12.6,
+                                     "drive": -0.3, "y_cross": -8.2, "comeback": 9.6, "double_move": 3.7, "pa_leak": -27.5, "spacing": -6.3, "shallow": -35.0, "bubble_screen": 16, "swing": -1.0,
+                                     "choice": -6.4, "levels": 12.7, "dagger": -8.9, "angle": 13.1, "mills": 9.9, "wheel": 3.8, "fade": -18.5, "deep_out": 5.9, "pa_cross": 12.6,
                                      "pa_dig": 7.1, "switch": -19.5, "mesh_wheel": 3.8, "mesh_dig": 1.4, "snag": -2.9, "double_smash": -3.8, "stick_nod": -14.4, "fade_stop": 3.3, "tunnel_screen": 16,
-                                     "slip_screen": -10.0, "middle_screen": -12.6, "pa_shot": 0.4, "texas": -10.2, "y_option": 5.1, "hi_lo": -13.0, "sprint_out": -9.8, "waggle": 4.2, "sail": 8.6,
-                                     "bang8": 10.0, "pa_texas": -0.3, "yankee": 10.5, "deep_cross": 7.1, "pa_wheel": -5.4, "all_curls": -18.6, "pa_drive": 1.9, "pa_power_cross": -13.5, "pa_te_corner": -9.3,
-                                     "pa_sprint": -3.7, "rub_pick": 0.1, "rb_delay": -14.8, "te_whip": -17.0, "glance": -7.1, "pop_pass": -18.8, "dino": -2.4, "twin_post": -3.6, "sluggo": -0.5,
+                                     "slip_screen": -10.0, "middle_screen": -12.6, "pa_shot": 0.4, "texas": -10.2, "y_option": 5.1, "hi_lo": -13.0, "sprint_out": -24.8, "waggle": -7.1, "sail": -2.2,
+                                     "bang8": 10.0, "pa_texas": -0.3, "yankee": 10.5, "deep_cross": 7.1, "pa_wheel": -5.4, "all_curls": -18.6, "pa_drive": 10.8, "pa_power_cross": -13.5, "pa_te_corner": -9.3,
+                                     "pa_sprint": -3.7, "rub_pick": 0.1, "rb_delay": -14.8, "te_whip": -17.0, "glance": -7.1, "pop_pass": -30.0, "dino": -2.4, "twin_post": -3.6, "sluggo": -0.5,
                                      "flea_flicker": -8.0}
     RUN_ADJ: Dict[str, float] = {"inside_left": -3.4, "inside_center": -3.4, "inside_right": 2.2, "outside_left": 7.2, "outside_right": 4.1, "draw": 5.3, "counter_left": -7.8, "counter_right": -9.1, "qb_sneak": 19.7,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
