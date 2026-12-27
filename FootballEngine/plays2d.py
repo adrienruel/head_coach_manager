@@ -171,19 +171,19 @@ class T2:
                                      "flea_flicker": -8.0}
     RUN_ADJ: Dict[str, float] = {"inside_left": -3.4, "inside_center": -3.4, "inside_right": 2.2, "outside_left": 5.1, "outside_right": 2.6, "draw": 5.1, "counter_left": 1.9, "counter_right": -0.6, "qb_sneak": 19.7,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
-                                 "power_left": 13.2, "power_right": 14.4, "toss_left": 8.8, "toss_right": 4.4, "read_option_left": 3.2, "read_option_right": -1.8,
+                                 "power_left": 14.4, "power_right": 15.7, "toss_left": 8.8, "toss_right": 4.4, "read_option_left": 3.2, "read_option_right": -1.8,
                                  # deuxième série (décembre 2026), 700 courses par jeu
                                  "dive": -3.7, "trap_left": -4.9, "trap_right": -6.2, "iso_left": -3.1, "iso_right": -3.7, "stretch_left": 2.6,
                                  "stretch_right": 0.1, "buck_left": 17.0, "buck_right": 6.9, "triple_option_left": 4.4, "triple_option_right": 3.2,
-                                 "qb_power_left": 16.3, "qb_power_right": 17.5,
+                                 "qb_power_left": 15.1, "qb_power_right": 16.3,
                                  # spread (décembre 2026) : recalés (calib_runs3)
-                                 "speed_option_left": -1.2, "speed_option_right": -3.0, "counter_read_left": 8.2, "counter_read_right": 8.2, "power_read_left": 8.2, "power_read_right": 5.1, "rpo_bubble_left": -2.8, "rpo_bubble_right": 2.2, "rpo_slant_left": -2.8, "rpo_slant_right": 2.2, "rpo_stick_left": -2.8, "rpo_stick_right": 2.2, "qb_draw": 1.9,
+                                 "speed_option_left": -1.2, "speed_option_right": -3.0, "counter_read_left": 8.8, "counter_read_right": 8.2, "power_read_left": 8.2, "power_read_right": 8.2, "rpo_bubble_left": -2.8, "rpo_bubble_right": 2.2, "rpo_slant_left": -2.8, "rpo_slant_right": 2.2, "rpo_stick_left": -2.8, "rpo_stick_right": 2.2, "qb_draw": 1.9,
                                  # West Coast (décembre 2026) : recalés (calib_runs3)
                                  "zone_slice_left": 1.3, "zone_slice_right": -3.7, "lead_stretch_left": 5.7, "lead_stretch_right": -1.2,
                                  # Wide Zone (décembre 2026) : recalés (calib_runs3)
                                  "duo_left": 3.2, "duo_right": -0.6, "crack_toss_left": 15.1, "crack_toss_right": 11.9, "pin_pull_left": 21.3, "pin_pull_right": 5.1,
                                  # Power Run (décembre 2026)
-                                 "wham_left": -8.1, "wham_right": 1.3, "gt_counter_left": 3.8, "gt_counter_right": 12.0, "power_1b_left": 11.3, "power_1b_right": 15.7,
+                                 "wham_left": -8.1, "wham_right": 1.3, "gt_counter_left": 3.2, "gt_counter_right": 15.7, "power_1b_left": 12.6, "power_1b_right": 13.2,
                                  "counter_lead_left": 1.9, "counter_lead_right": 0.1,
                                  # Option / RPO (décembre 2026)
                                  "inside_veer_left": 1.9, "inside_veer_right": -3.1, "midline_left": 7.6, "midline_right": -1.2, "load_option_left": 6.9, "load_option_right": 1.3, "rpo_glance_left": -2.8, "rpo_glance_right": 2.2, "rpo_pop_left": -2.8, "rpo_pop_right": 2.2, "jet_sweep_left": 7.8, "jet_sweep_right": 6.6, "reverse": -2.2}
@@ -1422,7 +1422,16 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
 
 
 HOLE_REACH = 1.6          # le guard qui tire peut entrer jusqu'à cette distance du trou prévu
+HOLE_DRIFT = 0.4          # ce que coûte chaque yard d'écart au trou prévu
+CLOGGED = 0.8             # un joueur au bloc à moins de cette distance de sa ligne : le guard bute dedans...
+HESITATE = 0.3            # il n'a pas lu le trou : il cherche où entrer et le traverse au ralenti
+CLOG_SPEED = 0.35         # ... et n'avance plus qu'à cette part de sa vitesse
 HOLE_CLEAR = 1.5          # espace de chaque côté au-delà duquel un trou est grand ouvert
+
+
+def pull_read(awareness: float) -> float:
+    """Probabilité qu'un guard qui tire lise le trou ouvert : 1 sur 5 à 50 d'awareness, 3 sur 4 à 77 (guard moyen de la ligue), toujours à partir de 90."""
+    return max(0.1, min(1.0, (awareness - 40.0) / 50.0))
 
 
 def _open_hole(w: World, o: Body, c: Body, want: float, los: float) -> float:
@@ -1434,7 +1443,7 @@ def _open_hole(w: World, o: Body, c: Body, want: float, los: float) -> float:
     best, best_v = want, -1e9
     for k in range(-4, 5):
         y = want + k * HOLE_REACH / 4.0
-        v = min([HOLE_CLEAR] + [abs(y - b) for b in wall]) - 0.16 * abs(y - want)
+        v = min([HOLE_CLEAR] + [abs(y - b) for b in wall]) - HOLE_DRIFT * abs(y - want)
         if v > best_v:
             best, best_v = y, v
     return best
@@ -1465,20 +1474,25 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
         wide = abs(o.info["hole"] - w.ball_y) > 6.0
         if not o.info.get("turned"):
             if not wide:
-                pull_to = o.info["pull_to"] = _open_hole(w, o, c, o.info["hole"], los)
+                if o.info.get("reads") is None:                         # une fois par action : il lit, ou il court au trou prévu les yeux fermés
+                    o.info["reads"] = w.rng.random() < pull_read(o.attr("awareness"))
+                if o.info["reads"]:
+                    pull_to = o.info["pull_to"] = _open_hole(w, o, c, o.info["hole"], los)
             left = s * (pull_to - o.y)
             if left > 0.3 + 0.85 * o.vy * o.vy / (2.0 * o.acc * PULL_ACC) and t < 2.4:                # il anticipe son virage : lancé, il tourne avant d'être en face du trou
                 o.steer(los - (2.2 if wide else 1.7), pull_to, arrive=False, acc_mult=PULL_ACC)
                 return
             o.info["turned"] = True
         if o.x < los + 0.4 and not wide:                            # il traverse la ligne dans le trou
-            o.steer(max(o.x + 1.2, los - 0.4), pull_to, arrive=False, acc_mult=PULL_ACC)
+            stuck = any(b is not o and b is not c and b.pair is not None and abs(b.y - pull_to) < CLOGGED and los - 1.0 < b.x < los + 2.2 for b in w.bodies)
+            o.steer(max(o.x + 1.2, los - 0.4), pull_to, factor=(CLOG_SPEED if stuck else 1.0) * (1.0 if o.info.get("reads") or wide else HESITATE), arrive=False, acc_mult=PULL_ACC)          # trou bouché : il bute dans le tas
             return
         tgt = o.info.get("target")
         if tgt is None or tgt.state == "down" or tgt.pair is not None:
             mates = {id(b.info.get("target")) for b in w.off if b is not o and b.info.get("pull_to") is not None}
             lbs = [d for d in w.dfn if d.pair is None and d.state != "down" and id(d) not in mates and los - 1.5 < d.x < los + 8.0 and abs(d.y - pull_to) < 5.0]
-            tgt = o.info["target"] = min(lbs, key=lambda d: d.dist(o) + 0.8 * d.dist(c), default=None)
+            sees = o.info.get("reads") or wide                              # il lit : le défenseur qui arrive sur le porteur ; sinon le premier devant lui
+            tgt = o.info["target"] = min(lbs, key=lambda d: d.dist(o) + (0.8 * d.dist(c) if sees else 0.0), default=None)
             if not lbs:
                 o.steer(max(los + 3.0, o.x + 2.0), pull_to, arrive=False)
                 return

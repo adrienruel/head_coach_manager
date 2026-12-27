@@ -45,6 +45,15 @@ def play_name(pid) -> str:
     return p.name.split(" (")[0] if p else str(pid).replace("_", " ")
 
 
+def _ran(ev):
+    """Jeu tel qu'il s'est joué sur le terrain : une course se nomme par rapport au côté fort (le TE) ; côté fort à droite, elle part de l'autre côté (game._exec_id)."""
+    call = ev.offense_call
+    pid = call.get("play")
+    if ev.type != "run" or call.get("strength") != "right" or call.get("custom") or not str(pid).endswith(("_left", "_right")):
+        return pid
+    return pid[:-5] + "_right" if pid.endswith("_left") else pid[:-6] + "_left"
+
+
 def _label(table, key) -> str:
     """Libellé d'un front ou d'une couverture ; une création du joueur porte son nom."""
     if str(key or "").startswith("custom:"):
@@ -204,7 +213,7 @@ def _describe(ev, details: bool = False) -> str:
         if named:
             return named
         return f"Penalty on the {'offense' if ev.result == 'offense_penalty' else 'defense'} ({abs(y)} yards)" + (", automatic 1st down." if ev.first_down else ".")
-    play = play_name(ev.offense_call.get("play"))
+    play = play_name(_ran(ev))
     play = (play[:1].upper() + play[1:]) if play else ""
     setup = f" ({setup_text(ev)})" if details else ""
     flags = ev.flags

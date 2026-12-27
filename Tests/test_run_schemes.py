@@ -67,6 +67,21 @@ class Book(unittest.TestCase):
         for g, w in zip(guards, worlds):
             self.assertLess(abs(g.info["pull_to"] - g.info["hole"]), P.HOLE_REACH + 0.01)
 
+    def test_an_aware_guard_reads_the_hole_better(self):
+        self.assertAlmostEqual(P.pull_read(90), 1.0)
+        self.assertLess(P.pull_read(50), 0.3)
+        for w in self.w.run(RUN_PLAYS["power_left"], 60):
+            g = next(b for b in w.off if b.label == "RG")
+            if g.info.get("reads") is False:                                      # il n'a pas lu : il va au trou prévu
+                self.assertEqual(g.info["pull_to"], g.info["hole"])
+
+    def test_the_text_names_the_side_really_run(self):
+        from types import SimpleNamespace as N
+        from FootballEngine import render_text
+        ev = lambda side: N(type="run", offense_call={"play": "power_left", "strength": side})      # noqa: E731
+        self.assertEqual(render_text._ran(ev("left")), "power_left")
+        self.assertEqual(render_text._ran(ev("right")), "power_right")              # le TE est à droite : la Power strong part à droite
+
     def test_a_double_team_sends_one_man_to_the_linebacker(self):
         worlds = self.w.run(RUN_PLAYS["duo_left"], 80)
         left = [b for w in worlds for b in w.off if b.info.get("combo_left")]
