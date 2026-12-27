@@ -55,7 +55,7 @@ CONCEPTS: Dict[str, Concept] = {c.id: c for c in (
     _c("trick_pass", "Trick plays (pass)", "Trick pass: fireworks that cost dearly if the defense senses it.", "flea_flicker"),
     _c("basic_pass", "Basic passes", "Generic depth call: the engine chooses the routes.", "short", "intermediate", "deep"),
     # courses
-    _c("inside_zone", "Inside run", "Handoff up the middle, the OL take their men: the base of any playbook.",
+    _c("inside_zone", "Inside zone", "Handoff up the middle, the OL take their men: the base of any playbook.",
        "inside_left", "inside_center", "inside_right", "dive", "iso_left", "iso_right", "qb_sneak", *_LR("zone_slice")),
     _c("outside_zone", "Outside run / Stretch", "The RB runs toward the sideline, the OL stretch the defense.", "outside_left", "outside_right", "stretch_left", "stretch_right", *_LR("lead_stretch")),
     _c("power", "Power / Gap", "A guard pulls and opens a lane: power run against four-man fronts.", *_LR("power"), *_LR("trap"), *_LR("buck"), *_LR("duo"), *_LR("pin_pull"), *_LR("wham"), *_LR("power_1b")),

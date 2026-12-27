@@ -82,7 +82,7 @@ def concepts_of(plays):
 
 
 def concept_label(play):
-    """Nom du concept : celui du jeu de côté fort, sans le côté (« Wham », « Iso (fullback) »)."""
+    """Nom du concept : celui du jeu de côté fort, sans le côté (« Wham », « Iso / lead »)."""
     import re
     play = knowledge.concept_key(play)
     name = play_label(play)

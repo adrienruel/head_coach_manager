@@ -13,7 +13,7 @@ PLAY_NAMES = {"inside_veer_left": "inside veer left", "inside_veer_right": "insi
               "pin_pull_left": "pin and pull left", "pin_pull_right": "pin and pull right", "yankee": "Yankee", "deep_cross": "deep cross", "pa_wheel": "play-action wheel",
               "all_curls": "all curls", "pa_drive": "naked drive", "zone_slice_left": "zone slice left", "zone_slice_right": "zone slice right", "lead_stretch_left": "fullback stretch left",
               "lead_stretch_right": "fullback stretch right", "texas": "Texas", "pa_texas": "play-action Texas", "y_option": "Y-option", "hi_lo": "hi-lo",
-              "sprint_out": "sprint out", "waggle": "waggle", "sail": "sail", "bang8": "Bang 8", "inside_left": "inside run left", "inside_center": "inside run in the center", "inside_right": "inside run right",
+              "sprint_out": "sprint out", "waggle": "waggle", "sail": "sail", "bang8": "Bang 8", "inside_left": "inside zone left", "inside_center": "inside zone in the center", "inside_right": "inside zone right",
               "outside_left": "outside run left", "outside_right": "outside run right",
               "short": "short pass", "intermediate": "intermediate pass", "deep": "deep pass", "slant": "slant", "mesh": "mesh",
               "curl": "curl", "dig": "dig", "post": "post", "verticals": "verticals", "draw": "draw", "counter_left": "counter left",

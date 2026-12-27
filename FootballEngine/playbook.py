@@ -72,8 +72,8 @@ class RunPlay:
 
 
 RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
-    RunPlay("inside_left", "Inside run strong", "inside", "left"), RunPlay("inside_center", "Inside run center", "inside", "center"),
-    RunPlay("inside_right", "Inside run weak", "inside", "right"), RunPlay("outside_left", "Outside run strong", "outside", "left"),
+    RunPlay("inside_left", "Inside zone strong", "inside", "left"), RunPlay("inside_center", "Inside zone center", "inside", "center"),
+    RunPlay("inside_right", "Inside zone weak", "inside", "right"), RunPlay("outside_left", "Outside run strong", "outside", "left"),
     RunPlay("outside_right", "Outside run weak", "outside", "right"),
     RunPlay("draw", "Draw", "inside", "center", {"dime": 4.0, "nickel": 2.0, "4-3": -1.0, "3-4": -2.0, "blitz": 3.0}),
     RunPlay("counter_left", "Strong counter", "inside", "left", {"blitz": 2.5, "3-4": 1.0}),
@@ -94,8 +94,8 @@ RUN_PLAYS: Dict[str, RunPlay] = {p.id: p for p in (
     RunPlay("dive", "Dive", "inside", "center", {"nickel": 1.0, "dime": 2.0, "3-4": -1.0, "4-3": 0.3, "blitz": -1.0}, bonus=0.4),
     RunPlay("trap_left", "Trap strong", "inside", "left", {"3-4": 1.0, "4-3": 0.6, "blitz": 3.0, "dime": -1.0}, bonus=0.3, style="power"),
     RunPlay("trap_right", "Trap weak", "inside", "right", {"3-4": 1.0, "4-3": 0.6, "blitz": 3.0, "dime": -1.0}, bonus=0.3, style="power"),
-    RunPlay("iso_left", "Iso strong (fullback)", "inside", "left", {"4-3": 0.8, "3-4": 0.5, "nickel": -1.5, "dime": -3.0, "blitz": -1.0}, bonus=0.8, min_rb=2),
-    RunPlay("iso_right", "Iso weak (fullback)", "inside", "right", {"4-3": 0.8, "3-4": 0.5, "nickel": -1.5, "dime": -3.0, "blitz": -1.0}, bonus=0.8, min_rb=2),
+    RunPlay("iso_left", "Iso / lead strong", "inside", "left", {"4-3": 0.8, "3-4": 0.5, "nickel": -1.5, "dime": -3.0, "blitz": -1.0}, bonus=0.8, min_rb=2),
+    RunPlay("iso_right", "Iso / lead weak", "inside", "right", {"4-3": 0.8, "3-4": 0.5, "nickel": -1.5, "dime": -3.0, "blitz": -1.0}, bonus=0.8, min_rb=2),
     # --- course extérieure : stretch (zone, le porteur lit et recoupe), buck sweep (le guard tire vers l'extérieur), triple option (pitch)
     RunPlay("stretch_left", "Stretch strong", "outside", "left", {"dime": 2.0, "nickel": 1.0, "4-3": 0.3, "3-4": -1.0, "blitz": 1.0}, bonus=0.2),
     RunPlay("stretch_right", "Stretch weak", "outside", "right", {"dime": 2.0, "nickel": 1.0, "4-3": 0.3, "3-4": -1.0, "blitz": 1.0}, bonus=0.2),
