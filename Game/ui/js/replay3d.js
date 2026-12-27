@@ -5,7 +5,8 @@
    Repère : x monde = -(y - largeur/2), z monde = -x du terrain ; 1 unité = 1 yard. L'attaque joue vers -z. */
 const R3D=(()=>{
 const FW=160/3,PRE=1.0,POST=1.7,PI=Math.PI;
-const api={ok:null,cam:"back",PRE,POST,yaw:0,pitch:0,zoom:1,home:null,away:null,kits:{}};          // ok : null (pas chargé), true, false (WebGL ou bibliothèque indisponible -> 2D)
+const VIEWS=[["back","Field"],["def","Defense"],["tv","TV"],["end","End zone"],["box","Press box"],["ground","Ground"]];
+const api={ok:null,VIEWS,cam:"back",PRE,POST,yaw:0,pitch:0,zoom:1,home:null,away:null,kits:{}};          // ok : null (pas chargé), true, false (WebGL ou bibliothèque indisponible -> 2D)
 let T,R,scene,camera,canvas,note,cur=null,Q=null,dead=null,rigs=[],ball,field,ends=[],losL,fdL,sun,trail,pop,look=false,shake=0,loading=null,W=0,H=0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const angMix=(a,b,k)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return a+d*k};
@@ -524,10 +525,18 @@ function deadBall(c,dt){
 /* mi-temps : la fanfare de l'équipe à domicile, au centre du terrain */
 let bandT=0;function showBand(dt){const k={...(api.kits[api.home]||{fill:"#888",trim:"#fff",text:"#fff"}),name:api.home},key=[k.name,k.fill,k.trim].join("|");if(!band||bandKey!==key){if(band)band.dispose();band=S.band(scene,k);bandKey=key;bandT=0}bandT+=dt;band.show(bandT,true)}
 const SET=typeof RSCENE==="undefined"?[]:RSCENE.KINDS;let scn=null;                 // petites scènes entre deux actions (replay_scenes.js)
+/* vues fixes du terrain : derrière la défense, depuis la zone d'en-but, depuis la press box (le coach qui appelle des tribunes). z0 : ligne de scrimmage, b : point suivi */
+const FIXED=["def","end","box"],fovW=(p,l,half)=>2*Math.atan(half/p.distanceTo(l)/Math.max(1.05,W/H))*180/PI;
+function seat(z0,b){let p,l,fov;
+  if(api.cam==="def"){const z=Math.max(-121,Math.min(z0-16.6,b.z-14));p=V(b.x*.4,6.9,z);l=V(b.x*.55,.9,z+22);fov=42}
+  else if(api.cam==="end"){p=V(0,17,27);l=V(b.x*.6,.5,Math.min(z0,b.z)-4);fov=fovW(p,l,21)}
+  else{p=V(56,33,-50);l=V(b.x*.35,0,mix(z0,b.z,.7)-3);fov=fovW(p,l,29)}
+  return{p,l,fov}}
 let flyT=0;function camDead(c,dt,set){const z0=-c.p.yard,bx=dead.bx||0;let p,l,fov=42;
   if(set)({p,l,fov}=set);else
   if(c.show){const a=Math.sin(bandT*.11)*.85,h=10.5+Math.sin(bandT*.17)*4,d=25;p=V(Math.sin(a)*d,h,-50+Math.cos(a)*d);l=V(0,.6,-50);fov=40}else
   if(c.shot==="fly"){const a=flyT*.085-.5;flyT+=dt;p=V(Math.sin(a)*46,27-5*Math.sin(flyT*.09),-50+Math.cos(a)*66);l=V(0,6,-50-Math.cos(a)*16);fov=46}                      // survol du stade : avant-match, fins de quart
+  else if(FIXED.includes(api.cam))({p,l,fov}=seat(z0,V(bx,0,z0)));
   else if(c.shot==="coach"){const k=coaches.find(k=>k.team===(c.coach||api.home))||coaches[0],o=k.root.position;p=V(o.x-k.side*4.0,1.8,o.z+1.7);l=V(o.x,1.72,o.z);fov=36}
   else if(c.shot==="huddle"){const a=Math.sin(performance.now()/9000)*.5;p=V(bx*.6+Math.sin(a)*8.5,3.5,z0+8.6+Math.cos(a)*7.2);l=V(bx*.6,.9,z0+7);fov=40}
   else if(api.cam==="tv"){p=V(31,14,z0+1.5);l=V(bx*.6,.4,z0-2);fov=27}
@@ -559,11 +568,12 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
     p=V(mx+nx*s*4.6,2.1,mz+nz*s*4.6);l=V(mx,1.0,mz);fov=38}
   else if(api.cam==="tv"){p=V(31,14,b.z+1.5);l=V(b.x*.75,.4,b.z-3);fov=27}
   else if(api.cam==="ground"&&q){const h=q.holder(Math.max(t,0)),i=api.focus!==undefined?api.focus:t<0&&q.qb>=0?q.qb:h>=0?h:q.reach.length?q.reach[0]:q.last>=0?q.last:0,o=rigs[i].root.position;p=V(o.x+2.6,1.55,o.z+5.3);l=V(o.x-.3,1.15,o.z-4);fov=50;if(api.focus!==undefined){p=V(o.x+3.9,2.3,o.z+2.4);l=V(o.x,.95,o.z);fov=34}}
+  else if(FIXED.includes(api.cam))({p,l,fov}=seat(z0,b));
   else if(q&&q.ret){const k=clamp(Math.round(q.landT/q.dt),0,q.n-1),far=q.b[k][1]+13,z=t<q.landT?far:mix(far,b.z+13,sm(0,.8,t-q.landT)),d=Math.max(12,z-b.z);p=V(b.x*.7,7,Math.min(z,20.5));l=V(b.x*.85,Math.max(.9,b.y*.8),b.z-(t<q.landT?0:5));fov=clamp(840/d,19,42)}
   else{const d=Math.max(0,z0-b.z),lag=.28*Math.min(d,8)+.04*Math.max(0,d-8);p=V(bx*.7,6.9+Math.min(2.1,d*.11),b.z<z0?b.z+16.6+lag:z0+16.6);l=V(bx,.9,Math.min(z0-5.5,b.z-5));
     if(q&&q.fum&&t>q.fum.t){const u=sm(0,.35,t-q.fum.t)*(q.fum.pile?1:1-sm(.1,.9,t-q.fum.rec));p.lerp(V(b.x*.7,6.4,b.z+7.4),u);l.lerp(V(b.x,.4,b.z-.3),u)}                       // ballon par terre : la caméra descend près de la mêlée
     if(q&&(q.got&&(q.got.type==="interception"||q.fgr)&&t>q.got.t||q.fum&&!q.fum.pile&&t>q.fum.rec)){const u=sm(0,1.1,t-(q.fum?q.fum.rec:q.got.t));p.z=mix(p.z,Math.min(20.5,b.z+15),u);l.z=mix(l.z,b.z-3,u)}}               // plus l'action s'éloigne, plus la caméra la rattrape
-  if(api.shot);else if(q&&q.place&&!(q.fgr&&t>q.got.t)&&api.cam!=="ground"){const z=Math.min(z0+19.5,b.z+17);p=V(b.x*.35,6.4+Math.max(0,b.y*.25),Math.max(z,-88));l=V(b.x*.7,2.2+b.y*.35,Math.min(z0-9,b.z-10));fov=40}
+  if(api.shot||FIXED.includes(api.cam));else if(q&&q.place&&!(q.fgr&&t>q.got.t)&&api.cam!=="ground"){const z=Math.min(z0+19.5,b.z+17);p=V(b.x*.35,6.4+Math.max(0,b.y*.25),Math.max(z,-88));l=V(b.x*.7,2.2+b.y*.35,Math.min(z0-9,b.z-10));fov=40}
   else if(q&&q.how==="touchdown"&&t>q.end+.75&&q.last>=0){const o=rigs[q.last].root.position,a=tdAngle(q)+(t-q.end)*.18;p=V(o.x+Math.sin(a)*4.8,1.7,o.z+Math.cos(a)*4.8);l=V(o.x,1.25,o.z);fov=44}                      // touchdown : gros plan sur le marqueur
   if(asp<1.05)fov*=api.cam==="tv"?1.7:1.25;const o=p.sub(l).multiplyScalar(api.zoom),s=new T.Spherical().setFromVector3(o);s.theta+=api.yaw;s.phi=clamp(s.phi+api.pitch,.12,1.53);o.setFromSpherical(s).add(l);o.y=Math.max(.35,o.y);if(o.y<16){o.x=clamp(o.x,-37,37);o.z=clamp(o.z,-121,21)}
   if(!look){look=true;cp.copy(o);ct.copy(l)}else{const k=1-Math.exp(-dt*(api.cam==="ground"?7:5));cp.lerp(o,k);ct.lerp(l,k)}
