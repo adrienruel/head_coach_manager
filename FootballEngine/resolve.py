@@ -368,7 +368,7 @@ class Fumble:
 
 def fumble_chance(rate: float, carrier: Player) -> float:
     """Chance de perdre le ballon au plaquage, selon la tenue de balle du porteur."""
-    return rate * (1 + (80 - carrier["carrying"]) / 200)
+    return rate * (1 + (80 - carrier["carrying"]) / 200) * carrier.slip
 
 
 def lost_fumble(rng, by: Player, spot: float) -> Fumble:

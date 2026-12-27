@@ -19,6 +19,7 @@ from FootballEngine import suggest
 from FootballEngine import looks as LK
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
 from Game import gameweek, memories, modes
+from Game import weather as WX
 
 CURRENT: Optional["LiveMatch"] = None
 WAIT_SECONDS = 20
@@ -269,9 +270,11 @@ class LiveMatch:
         self.engine = "2d" if self.real else save.get("live_engine", "2d")              # match regardé : moteur 2D (replay de chaque action) par défaut
         controllers = ({t.name: SpectatorController(self) for t in (home, away)} if self.spectate
                        else {self.user: LiveController(self)})
+        neutral = str(self.game_id) == "SB" or bool(self.exhibition)
+        self.weather = WX.forecast(home.name, self.year, self.game_id, week=self.week, preseason=self.preseason, playoff=self.playoff, neutral=neutral)
         self.game = Game(home, away, playoff=self.playoff or bool(self.exhibition), controllers=controllers, plans=plans,
                          history=season_tendencies.load(self.year), engine=self.engine, preseason=self.preseason,
-                         neutral=str(self.game_id) == "SB" or bool(self.exhibition), real_clock=self.real)
+                         neutral=neutral, real_clock=self.real, weather=self.weather)
         self.staff_def = {} if self.spectate else suggest.sheet(self.game, self.user, side="defense")
         self.staff_sheet = {} if self.spectate else suggest.sheet(self.game, self.user)      # ce que le coordinateur note là où votre feuille est vide
         self.kits = game_row.get("kits") or view2d.with_numbers(view2d.kit_colors(home.name, away.name))
@@ -740,7 +743,7 @@ class LiveMatch:
         events = list(g.events)
         mine_last = next((e for e in reversed(events) if e.type in ("pass", "sack") and e.situation.offense == self.user), None)
         return {"active": True, "finished": self.finished, "error": self.error, "user": self.user, "opponent": opp, "home": g.home.name,
-                "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "exhibition": self.exhibition, "game_id": self.game_id, "auto": self.auto,
+                "away": g.away.name, "week": self.week, "preseason": self.preseason, "playoff": self.playoff, "exhibition": self.exhibition, "game_id": self.game_id, "auto": self.auto, "weather": self.weather,
                 "spectate": self.spectate, "script": self.script, "presnap": self.presnap, "has_sheet": bool(self.sheet), "sheet_calls": self.sheet_calls, "sheet_now": self.sheet_now(sit) if self.sheet else None,
                 "call_sheet": None if self.spectate else self.call_sheet(sit, events),
                 "score": dict(g.score), "quarter": g.quarter, "clock": g.clock, "overtime": g.overtime,

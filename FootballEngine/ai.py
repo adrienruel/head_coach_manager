@@ -562,7 +562,7 @@ class OffenseAI:
         known, taste = self._memo("known", self.know, self.oc.play_calling), self._memo("taste", self.oc, self.scheme)
         know_of = lambda pid: known[pid] if pid in known else self._known(pid)      # noqa: E731
         taste_of = lambda table, pid: taste[(table, pid)] if (table, pid) in taste else self._taste(table, pid)      # noqa: E731
-        p_pass = situation_pass_prob(s, self.oc.run_pass)
+        p_pass = situation_pass_prob(s, self.oc.run_pass) - getattr(self, "weather_passing", 0.0)
         kind = "pass" if rng.random() < p_pass else "run"
         table = dict(OFF_PERSONNEL_PASS if kind == "pass" else OFF_PERSONNEL_RUN)
         if kind == "run" and s.distance <= 2:
