@@ -25,6 +25,7 @@ from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import custom_coverage as CC, custom_pressure as CPR
 from FootballEngine import protections as PROT, run_fit as RF
+from FootballEngine import route_spacing as RS
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS, CUSTOM_PRESSURES
 from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
@@ -156,14 +157,16 @@ class T2:
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
     # recalés le 25 décembre 2026 sur la valeur de chaque concept EN MATCH (900 matchs, corrigée de l'attaque, de la défense et de la situation) : le curl donnait 11,7 yards par passe
     # et une équipe qui en faisait son jeu de base dépassait 40 points par match ; chaque concept garde environ un tiers de son écart à la moyenne de sa profondeur
+    # 27 décembre 2026, après la revue des tracés : sail, shallow, levels, pa_drive, waggle, pop_pass et sprint_out recalés sur leur valeur d'avant (play_lab) ;
+    # shallow et pop_pass gardent une partie de leur gain : le ramener entièrement doublait presque les pertes de balle
     CONCEPT_ADJ: Dict[str, float] = {"short": 0.1, "intermediate": 8.3, "deep": -2.8, "pa_post": 8.7, "pa_boot": -0.9, "slant": -11.0, "mesh": -13.8, "hitch": -1.7, "curl": 1.8,
                                      "dig": 4.6, "out": 15.1, "flood": 8.6, "post": 4.9, "verticals": -13.8, "corner": 2.3, "screen": 8.6, "stick": -3.4, "smash": -11.5,
-                                     "drive": -0.3, "y_cross": -8.2, "comeback": 9.6, "double_move": 3.7, "pa_leak": -27.5, "spacing": -6.3, "shallow": -20.1, "bubble_screen": 16, "swing": -1.0,
-                                     "choice": -6.4, "levels": -2.2, "dagger": -8.9, "angle": 13.1, "mills": 9.9, "wheel": 3.8, "fade": -18.5, "deep_out": 5.9, "pa_cross": 12.6,
+                                     "drive": -0.3, "y_cross": -8.2, "comeback": 9.6, "double_move": 3.7, "pa_leak": -27.5, "spacing": -6.3, "shallow": -35.0, "bubble_screen": 16, "swing": -1.0,
+                                     "choice": -6.4, "levels": 12.7, "dagger": -8.9, "angle": 13.1, "mills": 9.9, "wheel": 3.8, "fade": -18.5, "deep_out": 5.9, "pa_cross": 12.6,
                                      "pa_dig": 7.1, "switch": -19.5, "mesh_wheel": 3.8, "mesh_dig": 1.4, "snag": -2.9, "double_smash": -3.8, "stick_nod": -14.4, "fade_stop": 3.3, "tunnel_screen": 16,
-                                     "slip_screen": -10.0, "middle_screen": -12.6, "pa_shot": 0.4, "texas": -10.2, "y_option": 5.1, "hi_lo": -13.0, "sprint_out": -9.8, "waggle": 4.2, "sail": 8.6,
-                                     "bang8": 10.0, "pa_texas": -0.3, "yankee": 10.5, "deep_cross": 7.1, "pa_wheel": -5.4, "all_curls": -18.6, "pa_drive": 1.9, "pa_power_cross": -13.5, "pa_te_corner": -9.3,
-                                     "pa_sprint": -3.7, "rub_pick": 0.1, "rb_delay": -14.8, "te_whip": -17.0, "glance": -7.1, "pop_pass": -18.8, "dino": -2.4, "twin_post": -3.6, "sluggo": -0.5,
+                                     "slip_screen": -10.0, "middle_screen": -12.6, "pa_shot": 0.4, "texas": -10.2, "y_option": 5.1, "hi_lo": -13.0, "sprint_out": -24.8, "waggle": -7.1, "sail": -2.2,
+                                     "bang8": 10.0, "pa_texas": -0.3, "yankee": 10.5, "deep_cross": 7.1, "pa_wheel": -5.4, "all_curls": -18.6, "pa_drive": 10.8, "pa_power_cross": -13.5, "pa_te_corner": -9.3,
+                                     "pa_sprint": -3.7, "rub_pick": 0.1, "rb_delay": -14.8, "te_whip": -17.0, "glance": -7.1, "pop_pass": -30.0, "dino": -2.4, "twin_post": -3.6, "sluggo": -0.5,
                                      "flea_flicker": -8.0}
     RUN_ADJ: Dict[str, float] = {"inside_left": -3.4, "inside_center": -3.4, "inside_right": 2.2, "outside_left": 7.2, "outside_right": 4.1, "draw": 5.3, "counter_left": -7.8, "counter_right": -9.1, "qb_sneak": 19.7,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
@@ -1390,6 +1393,18 @@ def _window(w: World, qb: Body, r: Body, vb: float, ctx: float) -> Tuple[float, 
     return best + T2.CTX_WIN * ctx, px, py, T, who
 
 
+def _space_routes(w: "World", off, concept: PassConcept):
+    """Décale les tracés qui mènent deux receveurs au même endroit (route_spacing) ; le premier lu de la progression garde le sien."""
+    pools = {"WR": off.wrs, "TE": off.tes, "RB": off.rbs}
+    order = [id(pools[pos][i]) for pos, i in concept.reads if i < len(pools.get(pos, ()))]
+    bodies = [b for b in w.off if b.state == "route" and b.info.get("route") not in SCREEN_ROUTES]
+    bodies.sort(key=lambda b: order.index(id(b.p)) if id(b.p) in order else len(order))
+    runners = [{"start": (b.x, b.y), "pts": b.route, "settle": b.settle, "back": b.group == "RB", "route": b.info.get("route", ""),
+                "release": b.info.get("release", 0.0)} for b in bodies]
+    for b, r in zip(bodies, RS.adjust(runners, w.ball_y, concept.play_action)):
+        b.route = r["pts"]
+
+
 def _boot_side(slots, routes: dict, ball_y: float):
     """
     Côté où le QB sort sur un bootleg ou un sprint out (+1 : vers les y positifs) : celui où finissent le plus de routes de receveurs et de TE ; à égalité,
@@ -1517,6 +1532,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         set_x, set_y = los - 5.5, ball_y + 7.0 * boot_side
     # --- receveurs et protection
     rb_main = w.body(off.rbs[0]) if off.rbs else None
+    book = not given and concept.id in G.CONCEPT_ROUTES                  # jeu du livre : on y applique la règle de l'espacement
+    if book and concept.id in RS.MESH_CONCEPTS:
+        routes = RS.one_crosser_per_side(routes, [(b.label, b.y, ball_y) for b in w.off if b.group in ("WR", "TE", "RB")])
     hot_b = _hot_route(w, routes, lambda b: next((k for k, t in enumerate(off.wrs + off.tes) if t is b.p), 9)) if hot else None
     for b in w.off:
         if b.group in ("WR", "TE", "RB"):
@@ -1526,7 +1544,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if (rb_stays and b is rb_main) or (te_stays and b.group == "TE" and b.label == "Y"):
                 name = "block"
             side = b.side or (1 if b.y >= ball_y else -1)
-            if b.group == "RB" and not b.side:
+            if b.label == "FB" and not b.side and rb_main is not None and rb_main.route:          # deux backs : ils ne sortent pas du même côté
+                side = -1 if rb_main.route[-1][1] >= b.y else 1
+            elif b.group == "RB" and not b.side:
                 side = -boot_side if pa else boot_side if boot else (1 if rng.random() < 0.5 else -1)
             pts, settle = G.route_points(name, b.x, b.y, side)
             if sticks is not None and name in STICK_ROUTES and pts:            # 3e essai : la route se pose au-delà de la ligne du 1er essai
@@ -1549,6 +1569,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "RB" and name != "block":
                 b.info["release"] = (0.95 if pa else 0.8) + late           # vérifie la protection (ou fait la fausse course) avant de sortir
                 b.info["check"] = True
+    if book:
+        _space_routes(w, off, concept)
     ol = [b for b in w.off if b.group == "OL"]
     rush_b = [d for d in w.dfn if d.job and d.job.kind == "rush"]
     for d in rush_b:
