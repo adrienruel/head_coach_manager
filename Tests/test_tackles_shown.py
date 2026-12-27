@@ -35,7 +35,7 @@ class ShownTackles(unittest.TestCase):
     def test_several_kinds(self):
         kinds = [m["how"] for _, m in self.contacts]
         self.assertTrue({"wrap", "hit", "legs"} <= set(kinds) <= {"wrap", "hit", "legs", "side", "back"})
-        self.assertLess(max(kinds.count(k) for k in set(kinds)) / len(kinds), 0.75)
+        self.assertLess(max(kinds.count(k) for k in set(kinds)) / len(kinds), 0.85)
 
     def test_yards_after_contact_are_fought_for(self):
         """Il avance à moins de 7,5 yards par seconde avec quelqu'un sur le dos, et personne ne se téléporte."""

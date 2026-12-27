@@ -33,7 +33,7 @@ class Match(unittest.TestCase):
         cls.events = [e for r in cls.games for e in r.events]
 
     def test_every_action_can_be_seen(self):
-        missing = [(e.type, e.result) for e in self.events if e.trace is None and e.type not in ("timeout", "injury")]
+        missing = [(e.type, e.result) for e in self.events if e.trace is None and e.type not in ("timeout", "injury") and "tacked_on" not in e.flags]      # faute ajoutée au bout : montrée pendant l'action
         self.assertEqual(missing, [])
 
     def test_the_scenes_never_change_the_match(self):

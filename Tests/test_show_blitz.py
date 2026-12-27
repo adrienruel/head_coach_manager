@@ -24,7 +24,7 @@ def look(dfn, off, blitz, show, cov="cover_3"):
     return P.presnap_look(off, dfn, "shotgun", cov, PB.BLITZES[blitz], False, 30.0, show=show)
 
 
-def value(blitz, hot, n=4800):
+def value(blitz, hot, n=9600):
     """Yards par passe pour l'attaque (interception = -45) face à un blitz montré."""
     rng, total = random.Random(3), 0.0
     for i in range(n):

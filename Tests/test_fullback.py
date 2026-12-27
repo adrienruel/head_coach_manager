@@ -26,6 +26,13 @@ def team(fbs=(), rbs=None, tes=None, fb_order=()):
 
 
 class Position(unittest.TestCase):
+    def test_a_team_without_a_fullback_does_not_break_the_needs(self):
+        import numpy
+        from Teams.team_needs_generate import _need
+        self.assertEqual(_need("FB", [], numpy.nan, numpy.nan, 0, 3, 1), "No Need")
+        self.assertEqual(_need("FB", [], numpy.nan, numpy.nan, 0, 0, 1), "No Room")
+        self.assertEqual(_need("FB", [], numpy.nan, numpy.nan, 1, 2, 1), "Heavy Need")
+
     def test_roles_follow_the_position(self):
         df = pd.DataFrame({"position": ["RB", "FB", "RB"], "size": [99, 99, 50], "speed": [40, 40, 95], "trucking": [99, 99, 50], "run_block_strength": [99, 99, 30],
                            "run_block_footwork": [99, 99, 30], "agility": [40, 40, 90], "catching": [30, 30, 70], "type": ["", "", ""]})

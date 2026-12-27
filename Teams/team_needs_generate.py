@@ -22,6 +22,8 @@ def _need(pos, grades, position_avg, position_best, position_min, position_max, 
         return "Heavy Need"
     if len(grades) >= position_max:
         return "No Room"
+    if not grades:                                      # poste facultatif (fullback, minimum 0) sans personne : rien à pourvoir
+        return "No Need"
     if len(grades) > nb_eval:
         grades = sorted((g for g in grades if g == g), reverse=True)[:nb_eval]
     amplitude = (position_best - position_avg) / 3

@@ -24,7 +24,8 @@ class SixLinemen(unittest.TestCase):
                 self.assertEqual(len(u.ol), 5)
                 self.assertEqual(u.tes[-1].position, "OL")               # le tackle éligible compte comme TE
         u = R.build_off_unit(self.t, PB.OFF_PERSONNEL["12j"], "run")
-        self.assertEqual(u.ol[5].role, "OT")                             # par défaut le deuxième tackle
+        spare = [p.role for p in self.t.players["OL"] if p not in u.ol[:5]]
+        self.assertEqual(u.ol[5].role, "OT" if "OT" in spare else spare[0])      # par défaut le tackle de rotation, sinon le meilleur lineman restant
 
     def test_sixth_lineman_is_legal_and_separate(self):
         u = R.build_off_unit(self.t, PB.OFF_PERSONNEL["22j"], "run")

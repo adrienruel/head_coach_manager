@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -123,11 +124,13 @@ class StaffChoosesTheStrength(unittest.TestCase):
         self.assertEqual(self.pick("pass", "smash", G.MID - 8.0), "left")
         self.assertIsNone(self.pick("pass", "smash", G.MID))
 
-    def test_a_run_goes_with_its_side_and_a_counter_against_it(self):
-        self.assertEqual(self.pick("run", "inside_left", G.MID), "left")
-        self.assertEqual(self.pick("run", "outside_right", G.MID), "right")
-        self.assertEqual(self.pick("run", "counter_left", G.MID), "right")
-        self.assertEqual(self.pick("run", "counter_right", G.MID), "left")
+    def test_a_strong_play_goes_with_the_strength_and_a_weak_play_against_it(self):
+        """Le staff choisit où il veut courir (meilleur duel de ligne) : le côté fort y est pour un jeu « strong » (_left), à l'opposé pour un jeu « weak » (_right)."""
+        for play in ("inside", "outside", "counter"):
+            for side, other in (("left", "right"), ("right", "left")):
+                with mock.patch.object(self.g, "_side_duels", lambda *a: {side: 5.0, other: 0.0}):
+                    self.assertEqual(self.pick("run", play + "_left", G.MID), side)
+                    self.assertEqual(self.pick("run", play + "_right", G.MID), other)
 
     def test_a_run_up_the_middle_goes_where_the_line_wins_its_duels(self):
         for strong, blockers in (("left", self.off.ol[0:2]), ("right", self.off.ol[3:5])):

@@ -58,7 +58,7 @@ def create_draftboard(team, data):
         grade = grade + bonus
         potential_grade = grade + np.maximum(potential_gain, 0) + _gain_noise(len(grade))      # jamais sous le niveau actuel
 
-        shift = ponderate_need(0.0, needs[pos], philo["Need_or_value"]) + eye_scale * scheme_shift.get(pos, 0.0)                 # le bonus ou malus de besoin est le même pour tous les prospects du poste
+        shift = ponderate_need(0.0, needs.get(pos, "No Need"), philo["Need_or_value"]) + eye_scale * scheme_shift.get(pos, 0.0)                 # le bonus ou malus de besoin est le même pour tous les prospects du poste
         g = np.asarray(grade, dtype=float) + shift
         pg = np.asarray(potential_grade, dtype=float) + shift
         mode = philo["Actual_or_potential"]
