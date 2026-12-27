@@ -320,6 +320,12 @@ def diagram(play_id, formation=None, personnel=None):
         if play_id in RS.MESH_CONCEPTS:
             table = RS.one_crosser_per_side(table, [(s.label, s.y, by) for s in slots if s.group in ("WR", "TE", "RB")])
         concept = PASS_CONCEPTS.get(play_id)
+        if play_id in plays2d.BOOT_CONCEPTS:                                   # le QB sort de la poche, du même côté qu'en match
+            out, table = plays2d._boot_side(slots, table, by)
+            qb = next(s for s in slots if s.group == "QB")
+            fake = [(by - out * 1.2, min(qb.x - los, -3.2))] if concept and concept.play_action else []
+            routes.append({"label": "QB", "kind": "qb", "pts": [[flip(y), round(x, 1)] for y, x in fake + [(by + out * 3.0, -6.2), (by + out * 7.5, -5.8)]], "settle": False,
+                           "start": [flip(qb.y), round(qb.x - los, 1)]})
         runners = []
         for s in slots:
             name = table.get(s.label)
@@ -336,6 +342,13 @@ def diagram(play_id, formation=None, personnel=None):
             reads = [pos for pos, _ in concept.reads] if concept else []
             runners.sort(key=lambda r: reads.index(r["slot"].group) if r["slot"].group in reads else len(reads))
             RS.adjust(runners, by, bool(concept and concept.play_action))
+        target = next((r for r in runners if r["route"] in plays2d.SCREEN_ROUTES), None)
+        if target is not None:                                                  # écran : trois linemen sortent devant le receveur
+            ty = target["pts"][-1][1]
+            for k, s in enumerate(sorted((s for s in slots if s.group == "OL"), key=lambda s: abs(s.y - ty))[:3]):
+                away = max(-3.0, min(3.0, ty - s.y)) if abs(ty - by) > 3.0 else (s.y - by) * 0.3
+                routes.append({"label": s.label, "kind": "pull", "pts": [[flip(s.y + away * 0.6), 0.4], [flip(s.y + away), 4.0 + 0.8 * k]], "settle": True,
+                               "start": [flip(s.y), round(s.x - los, 1)]})
         for r in runners:
             s = r["slot"]
             routes.append({"label": s.label, "kind": "route", "route": r["route"], "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in r["pts"]],
