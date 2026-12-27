@@ -5,7 +5,7 @@ dessiné est exactement ce que le moteur 2D fait jouer (mêmes alignements, mêm
 """
 from types import SimpleNamespace
 
-from FootballEngine import geometry as G
+from FootballEngine import geometry as G, plays2d, route_spacing as RS
 from FootballEngine import concepts as CPT
 from FootballEngine import schemes as SCH
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, canonical_formation, formation_allowed
@@ -205,6 +205,10 @@ def diagram(play_id, formation=None, personnel=None):
                 routes.append({"label": s.label, "kind": "block", "pts": [[flip(s.y + dy), tgt]], "settle": False, "start": [flip(s.y), round(s.x - los, 1)]})
     else:
         table = G.concept_routes(play_id, slots, default="")
+        if play_id in RS.MESH_CONCEPTS:
+            table = RS.one_crosser_per_side(table, [(s.label, s.y, by) for s in slots if s.group in ("WR", "TE", "RB")])
+        concept = PASS_CONCEPTS.get(play_id)
+        runners = []
         for s in slots:
             name = table.get(s.label)
             if not name or s.group in ("OL", "QB"):
@@ -214,8 +218,16 @@ def diagram(play_id, formation=None, personnel=None):
                                "start": [flip(s.y), round(s.x - los, 1)]})
                 continue
             pts, settle = G.route_points(name, s.x, s.y, s.side)
-            routes.append({"label": s.label, "kind": "route", "route": name, "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in pts],
-                           "settle": settle, "start": [flip(s.y), round(s.x - los, 1)]})
+            runners.append({"slot": s, "route": name, "start": (s.x, s.y), "pts": pts, "settle": settle, "back": s.group == "RB",
+                            "release": 0.8 if s.group == "RB" else 0.0})
+        if runners and not set(table.values()) & set(plays2d.SCREEN_ROUTES):          # la même règle d'espacement qu'en match (les écrans sont à part)
+            reads = [pos for pos, _ in concept.reads] if concept else []
+            runners.sort(key=lambda r: reads.index(r["slot"].group) if r["slot"].group in reads else len(reads))
+            RS.adjust(runners, by, bool(concept and concept.play_action))
+        for r in runners:
+            s = r["slot"]
+            routes.append({"label": s.label, "kind": "route", "route": r["route"], "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in r["pts"]],
+                           "settle": r["settle"], "start": [flip(s.y), round(s.x - los, 1)]})
     return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": routes}
 
 
