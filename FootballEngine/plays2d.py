@@ -170,7 +170,7 @@ class T2:
                                      "flea_flicker": -8.0}
     RUN_ADJ: Dict[str, float] = {"inside_left": -3.4, "inside_center": -3.4, "inside_right": 2.2, "outside_left": 7.2, "outside_right": 4.1, "draw": 5.3, "counter_left": -7.8, "counter_right": -9.1, "qb_sneak": 19.7,
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
-                                 "power_left": -3.4, "power_right": -1.6, "toss_left": 7.8, "toss_right": 7.2, "read_option_left": 4.1, "read_option_right": 0.9,
+                                 "power_left": 16.0, "power_right": 13.0, "toss_left": 7.8, "toss_right": 7.2, "read_option_left": 4.1, "read_option_right": 0.9,
                                  # deuxième série (décembre 2026), 700 courses par jeu
                                  "dive": -4.1, "trap_left": -4.1, "trap_right": 0.3, "iso_left": -3.4, "iso_right": -3.4, "stretch_left": 5.3,
                                  "stretch_right": 5.3, "buck_left": 9.1, "buck_right": 4.7, "triple_option_left": 7.2, "triple_option_right": 4.7,
@@ -182,7 +182,7 @@ class T2:
                                  # Wide Zone (décembre 2026) : recalés (calib_runs3)
                                  "duo_left": -4.7, "duo_right": 3.4, "crack_toss_left": 8.4, "crack_toss_right": 4.7, "pin_pull_left": 9.1, "pin_pull_right": 4.1,
                                  # Power Run (décembre 2026)
-                                 "wham_left": -4.7, "wham_right": 1.6, "gt_counter_left": -0.3, "gt_counter_right": -0.3, "power_1b_left": -2.8, "power_1b_right": -0.9,
+                                 "wham_left": -4.7, "wham_right": 1.6, "gt_counter_left": -0.3, "gt_counter_right": -0.3, "power_1b_left": 18.0, "power_1b_right": 19.0,
                                  "counter_lead_left": 0.9, "counter_lead_right": -3.4,
                                  # Option / RPO (décembre 2026)
                                  "inside_veer_left": -2.2, "inside_veer_right": -2.8, "midline_left": -2.2, "midline_right": 3.4, "load_option_left": 6.6, "load_option_right": 1.6, "rpo_glance_left": -2.8, "rpo_glance_right": 2.2, "rpo_pop_left": -2.8, "rpo_pop_right": 2.2, "jet_sweep_left": 7.8, "jet_sweep_right": 6.6, "reverse": -2.2}
@@ -872,11 +872,14 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
     for o in w.off:
         if o.pair is not None or o.group in ("QB",) or o is carrier or o.stun > 0 or o.state in ("route", "carrier") or o.info.get("runoff"):
             continue
+        if o.info.get("pull_to") is not None and not o.info.get("turned"):     # il tire : il passe derrière ses coéquipiers sans s'arrêter
+            continue
         if states is not None and o.state not in states:
             continue
         tgt = o.info.get("target")
         cands = [tgt] if tgt is not None else []
-        cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < 1.1]
+        if not o.info.get("kick"):                                             # le kick-out garde son homme, sans s'arrêter en route
+            cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < 1.1]
         beaten = o.info.get("beaten")
         for d in cands:
             if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else 1.35) or d in skip:
@@ -974,7 +977,10 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if read_d is not None:
         box = [d for d in box if d is not read_d]
     taken = set()
-    for d in sorted(box, key=lambda d: abs(d.y - aim_y) + 0.35 * max(0.0, d.x - los - 1.0)):
+    power = not custom and style == "power" and play.id.startswith("power") and not play.option
+    if power:
+        taken = _power_front(w, line, box, fb, aim_y, ball_y, los)
+    for d in [] if power else sorted(box, key=lambda d: abs(d.y - aim_y) + 0.35 * max(0.0, d.x - los - 1.0)):
         reach = 3.4 if d.x < los + 2.5 else 5.0
         free = [o for o in line if o.info.get("target") is None and abs(o.y - d.y) <= reach]
         if not free:
@@ -983,11 +989,11 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         o.info["target"] = d
         o.info["climb"] = d.x >= los + 2.5
         taken.add(id(d))
-    if fb is not None and style != "sneak":
+    if fb is not None and style != "sneak" and not power:
         fb.info["lead"] = True
     for pull in (b for b in w.off if b.label in play.pullers):
         pull.info["lead"], pull.info["climb"] = True, False
-    if style in ("counter", "power") and not custom:                        # le guard du côté opposé tire et ouvre la voie
+    if style in ("counter", "power") and not custom and not power:          # le guard du côté opposé tire et ouvre la voie
         pull = next((b for b in w.off if b.label == ("RG" if aim_y >= ball_y else "LG")), None)
         if pull is not None:
             t_ = pull.info.pop("target", None)
@@ -1031,6 +1037,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     tackler, how = None, "timeout"
     decoy = w.body(off.rbs[0]) if style == "sneak" and not play.max_yards and off.rbs and (option is not None or play.id == "qb_draw") else None      # le QB garde : le back joue quand même la course
     decoy_side = -1 if aim_y >= ball_y else 1
+    guide = next((b for b in w.off if b.info.get("pull_to") is not None), None)
     # --- avant que le porteur ne passe la ligne
     while w.t < 3.5:
         w.t += DT
@@ -1055,6 +1062,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                 lane = _choose_lane(w, c, aim_y, width, vision, los)
                 next_lane_t = t + 0.3
             ride = 0.4 if decoy is not None and t < RIDE_QB else 1.0
+            if power and guide is not None and c.x < los - 1.0 and not guide.info.get("turned"):          # Power : il laisse son guard passer devant
+                ride *= 0.6
             if not inside and c.x < los - 0.8 and abs(c.y - aim_y) > 1.5:
                 c.steer(los - 0.6, lane, factor=carry_speed_factor(c.vmax) * ride, arrive=False)
             else:
@@ -1159,6 +1168,78 @@ RIDE_QB = 0.3              # ... et temps que le QB passe à suivre le back avan
 DECOY_TIME = 0.95         # option gardée par le QB : temps pendant lequel le back court dans la ligne sans le ballon
 
 
+def _power_front(w: World, o_line, box, fb: Optional[Body], aim_y: float, ball_y: float, los: float):
+    """
+    Power : côté du jeu, chacun bloque vers l'intérieur (down block) avec une prise à deux sur le tackle intérieur ; le fullback (à défaut
+    le TE) sort le dernier défenseur de la ligne ; le centre reprend la place laissée par le guard ; le tackle opposé ferme ; le guard
+    opposé tire derrière la ligne et entre dans le trou sur le linebacker du côté du jeu.
+    """
+    s = 1.0 if aim_y >= ball_y else -1.0
+    side = lambda b: s * (b.y - ball_y)                                    # > 0 : côté du jeu
+    front = [d for d in box if d.x < los + 2.2]
+    second = [d for d in box if d.x >= los + 2.2]
+    man = {b.label: b for b in w.off}
+    puller = man.get("RG" if s > 0 else "LG")
+    taken = set()
+
+    def give(o, d, climb=False):
+        o.info["target"], o.info["climb"] = d, climb
+        taken.add(id(d))
+
+    def free(pool, where=lambda d: True):
+        return [d for d in pool if id(d) not in taken and where(d)]
+
+    ends = [d for d in front if side(d) > 2.5 and side(d) < 9.0]
+    emol = max(ends, key=side) if ends else None
+    tes = sorted((b for b in o_line if b.group == "TE" and side(b) > 0 and b is not puller), key=side, reverse=True)
+    kicker = fb if fb is not None else (tes[0] if tes else man.get("LT" if s > 0 else "RT"))
+    if emol is not None and kicker is not None:
+        give(kicker, emol)
+        kicker.info["kick"] = True
+    elif kicker is not None and kicker is fb:
+        fb.info["lead"] = True
+    # down blocks, de l'extérieur vers le centre : le défenseur en face ou à l'intérieur
+    for o in [man.get("LG" if s > 0 else "RG"), man.get("LT" if s > 0 else "RT")] + tes:          # le guard d'abord : son homme est le sien
+        if o is None or o is kicker or o.info.get("target") is not None:
+            continue
+        inside = free(front, lambda d: -2.4 <= s * (d.y - o.y) <= 0.7)
+        if inside:
+            give(o, min(inside, key=lambda d: abs(d.y - o.y)))
+            continue
+        double = [d for d in front if id(d) in taken and d is not emol and -3.4 <= s * (d.y - o.y) <= 0.7]
+        if double:                                                        # prise à deux, puis montée au second rideau
+            give(o, min(double, key=lambda d: abs(d.y - o.y)))
+            o.info["combo"] = True
+        elif second:
+            lbs = free(second, lambda d: s * (d.y - o.y) <= 1.0) or free(second)
+            if lbs:
+                give(o, min(lbs, key=o.dist), True)
+    for label, reach in ((("C"), 4.5), (("RT" if s > 0 else "LT"), 4.5)):          # centre : le trou du guard ; tackle opposé : il ferme
+        o = man.get(label)
+        if o is None or o.info.get("target") is not None:
+            continue
+        near = free(front, lambda d: side(d) < 1.0 and abs(d.y - o.y) <= reach)
+        if near:
+            back = puller.y if label == "C" and puller is not None else o.y
+            give(o, min(near, key=lambda d: abs(d.y - back)))
+    if puller is not None:
+        t_ = puller.info.pop("target", None)
+        if t_ is not None:
+            taken.discard(id(t_))
+        puller.info.update(lead=True, climb=False, pull_to=aim_y)
+    for o in o_line:                                                      # les autres (TE opposé...) : l'homme libre le plus proche
+        if o is puller or o is kicker or o.info.get("target") is not None:
+            continue
+        near = free(front, lambda d: abs(d.y - o.y) <= 3.4) or free(second, lambda d: abs(d.y - o.y) <= 5.0)
+        if near:
+            d = min(near, key=lambda d: abs(d.y - o.y))
+            give(o, d, d.x >= los + 2.2)
+    return taken
+
+
+COMBO_TIME = 0.8          # prise à deux : durée avant que le second bloqueur monte sur un linebacker
+
+
 def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_y: float, los: float):
     if o.stun > 0:
         o.hold(0.6)
@@ -1166,6 +1247,28 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
     if o.info.get("runoff"):                                       # leurre : il emmène son défenseur vers le fond
         o.steer(o.x + 8.0, o.y, arrive=False)
         return
+    pull_to = o.info.get("pull_to")
+    if pull_to is not None:                                        # guard qui tire (Power) : derrière la ligne jusqu'au trou, puis vers le haut
+        s = 1.0 if pull_to >= w.ball_y else -1.0
+        if not o.info.get("turned"):
+            if s * (o.y - pull_to) < -0.8 and t < 1.6:
+                o.steer(los - 1.7, pull_to, arrive=False)
+                return
+            o.info["turned"] = True
+        if o.info.get("target") is None:
+            lbs = [d for d in w.dfn if d.pair is None and d.state != "down" and los - 1.0 < d.x < los + 8.0 and abs(d.y - pull_to) < 5.0]
+            if not lbs:
+                o.steer(los + 3.0, pull_to, arrive=False)
+                return
+            o.info["target"] = min(lbs, key=lambda d: d.dist(o))
+    if o.info.get("combo"):
+        tgt = o.info.get("target")
+        if t < COMBO_TIME and tgt is not None and tgt.pair is not None:          # il aide son voisin
+            o.steer(tgt.x, tgt.y, arrive=False)
+            return
+        o.info["combo"] = False
+        lbs = [d for d in w.dfn if d.pair is None and d.group in ("LB", "S") and d.x < los + 8.0]
+        o.info["target"] = min(lbs, key=o.dist) if lbs else None
     if o.info.get("lead") and o.group == "OL" and t <= 0.45:      # guard qui tire : longe la ligne derrière ses coéquipiers
         o.steer(los - 1.6, o.y + 0.6 * (aim_y - o.y), arrive=False)
         return
@@ -1189,6 +1292,9 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
         return
     if o.group == "WR" and t < 0.5:
         o.steer(o.x + 1.0, o.y, factor=0.7)
+        return
+    if o.info.get("kick"):                                                       # kick-out : il arrive par l'intérieur et chasse l'ailier vers la touche
+        o.steer(tgt.x - 0.3, tgt.y - (0.6 if aim_y >= w.ball_y else -0.6), arrive=False)
         return
     ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)
     o.steer(tgt.x + ux * 0.7, tgt.y + uy * 0.7, arrive=False)

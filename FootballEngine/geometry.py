@@ -797,7 +797,7 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
     """Point visé à la ligne (y) et largeur du couloir pour une course (gauche = y croissants)."""
     return {"inside_left": (ball_y + 2.6, 1.6), "inside_center": (ball_y, 1.4), "inside_right": (ball_y - 2.6, 1.6),
             "outside_left": (ball_y + 11.5, 2.5), "outside_right": (ball_y - 11.5, 2.5),
-            "power_left": (ball_y + 3.4, 1.6), "power_right": (ball_y - 3.4, 1.6),                       # entre guard et tackle
+            "power_left": (ball_y + 3.6, 1.4), "power_right": (ball_y - 3.6, 1.4),                       # entre le down block du tackle et le kick-out
             "toss_left": (ball_y + 14.0, 2.6), "toss_right": (ball_y - 14.0, 2.6),                       # toute la largeur
             "read_option_left": (ball_y + 7.5, 2.2), "read_option_right": (ball_y - 7.5, 2.2),
             "dive": (ball_y, 1.2), "trap_left": (ball_y + 2.2, 1.3), "trap_right": (ball_y - 2.2, 1.3),
@@ -817,7 +817,7 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "duo_left": (ball_y + 2.4, 1.6), "duo_right": (ball_y - 2.4, 1.6), "crack_toss_left": (ball_y + 13.0, 3.2), "crack_toss_right": (ball_y - 13.0, 3.2),
             "pin_pull_left": (ball_y + 9.0, 2.2), "pin_pull_right": (ball_y - 9.0, 2.2),
             "wham_left": (ball_y + 2.0, 1.5), "wham_right": (ball_y - 2.0, 1.5), "gt_counter_left": (ball_y + 4.2, 1.9), "gt_counter_right": (ball_y - 4.2, 1.9),
-            "power_1b_left": (ball_y + 4.4, 1.9), "power_1b_right": (ball_y - 4.4, 1.9), "counter_lead_left": (ball_y + 5.0, 2.0), "counter_lead_right": (ball_y - 5.0, 2.0),
+            "power_1b_left": (ball_y + 3.8, 1.5), "power_1b_right": (ball_y - 3.8, 1.5), "counter_lead_left": (ball_y + 5.0, 2.0), "counter_lead_right": (ball_y - 5.0, 2.0),
             "inside_veer_left": (ball_y + 3.5, 1.8), "inside_veer_right": (ball_y - 3.5, 1.8), "midline_left": (ball_y + 2.0, 1.6), "midline_right": (ball_y - 2.0, 1.6),
             "load_option_left": (ball_y + 11.0, 2.5), "load_option_right": (ball_y - 11.0, 2.5), "rpo_glance_left": (ball_y + 2.6, 1.6), "rpo_glance_right": (ball_y - 2.6, 1.6),
             "rpo_pop_left": (ball_y + 2.6, 1.6), "rpo_pop_right": (ball_y - 2.6, 1.6)}.get(play_id, (ball_y, 1.5))

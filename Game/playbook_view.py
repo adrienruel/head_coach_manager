@@ -39,8 +39,8 @@ NOTES = {
     "screen": "A screen pass behind the line, the OL open the lane: the blitz answer.",
     "pa_post": "Fake handoff then deep post: takes advantage of a running game that works.",
     "pa_boot": "Fake handoff, bootleg and crossers: the QB leaves the pocket.",
-    "power_left": "The weak side guard pulls and opens the lane: Power Run, very good against 4-man fronts and in heavy formations.",
-    "power_right": "The weak side guard pulls and opens the lane: Power Run, very good against 4-man fronts and in heavy formations.",
+    "power_left": "Down blocks on the play side, the fullback (or TE) kicks out the end man and the backside guard pulls through the hole: very good against 4-man fronts and in heavy formations.",
+    "power_right": "Down blocks on the play side, the fullback (or TE) kicks out the end man and the backside guard pulls through the hole: very good against 4-man fronts and in heavy formations.",
     "toss_left": "The RB catches a pitch and takes the whole width: big gain against light fronts, likely loss if the OLBs hold the edge.",
     "toss_right": "The RB catches a pitch and takes the whole width: big gain against light fronts, likely loss if the OLBs hold the edge.",
     "read_option_left": "The QB reads the defensive end and keeps the ball: decisive with a quick and agile QB, a pocket passer gets punished.",
@@ -161,6 +161,44 @@ def _formation(play_id, is_run):
     return code, canonical_formation(form, code)
 
 
+def _power_routes(slots, carrier, aim_y, by, los, flip):
+    """Power : down blocks vers l'intérieur, kick-out par le fullback (à défaut le TE), guard opposé qui tire et entre dans le trou."""
+    s = 1.0 if aim_y >= by else -1.0
+    man = {p.label: p for p in slots}
+    pg, pt = man["LG" if s > 0 else "RG"], man["LT" if s > 0 else "RT"]
+    bg, bt = man["RG" if s > 0 else "LG"], man["RT" if s > 0 else "LT"]
+    tes = sorted((p for p in slots if p.group == "TE" and s * (p.y - by) > 0), key=lambda p: -s * p.y)
+    fb = man.get("FB")
+    kicker = fb or (tes[0] if tes else pt)
+    edge = s * (tes[0].y if tes else pt.y)                               # bord extérieur de la ligne, côté du jeu
+
+    def line(p, kind, pts):
+        return {"label": p.label, "kind": kind, "pts": [[flip(y), round(x, 1)] for y, x in pts], "settle": kind != "run",
+                "start": [flip(p.y), round(p.x - los, 1)]}
+
+    hole = aim_y
+    routes = []
+    # down blocks : chacun vers l'intérieur
+    for p in [pg, pt] + tes:
+        if p is not None and p is not kicker:
+            routes.append(line(p, "block", [(p.y - s * 1.7, 2.3)]))
+    routes.append(line(man["C"], "block", [(man["C"].y - s * 1.9, 1.8)]))                       # le centre reprend la place du guard
+    routes.append(line(bt, "block", [(bt.y - s * 1.0, -2.2)]))                                  # le tackle opposé ferme
+    for p in slots:
+        if p.group == "TE" and p not in tes and p is not kicker:
+            routes.append(line(p, "block", [(p.y, 1.8)]))
+    # kick-out : arrive par l'intérieur et chasse l'ailier vers la touche
+    end_y = s * max(edge, s * pt.y) + s * 1.3
+    if kicker is not None:
+        routes.append(line(kicker, "kick", [(hole + s * 0.8, -1.8), (end_y + s * 0.8, 1.6)] if kicker is fb else [(end_y + s * 0.8, 1.8)]))
+    # le guard tire : un pas en arrière, court derrière la ligne, remonte dans le trou vers le linebacker
+    routes.append(line(bg, "pull", [(bg.y + s * 0.8, -3.4), (hole - s * 2.6, -3.4), (hole - s * 0.9, 0.2), (hole - s * 1.4, 5.0)]))
+    if carrier:
+        jab = carrier.y - s * 0.9                                        # pas d'appel à l'opposé : il attend son guard
+        routes.append(line(carrier, "run", [(jab, carrier.x - los + 0.8), (hole + s * 0.3, -1.0), (hole + s * 0.3, 2.5), (hole + s * 0.6, 8.0)]))
+    return routes
+
+
 def diagram(play_id, formation=None, personnel=None):
     """Schéma d'un jeu en repère d'écran : x = largeur (0 à gauche, 53,3 à droite), y = profondeur en yards (positif vers l'en-but adverse).
     `formation` (clé de FORMATIONS) et `personnel` : dessine le jeu depuis cet alignement au lieu de sa formation de schéma."""
@@ -198,8 +236,11 @@ def diagram(play_id, formation=None, personnel=None):
                 pts = [(carrier.y, carrier.x - los + 1.0), (aim_y, 2.0), (aim_y, 8.0)]
             routes.append({"label": carrier.label, "kind": "run", "pts": [[flip(p[0]), round(p[1], 1)] for p in pts], "settle": False,
                            "start": [flip(carrier.y), round(carrier.x - los, 1)]})
+        power = play_id.startswith("power") and not run.option
+        if power:
+            routes = _power_routes(slots, carrier, aim_y, by, los, flip)
         for s in slots:
-            if s.group == "OL":
+            if s.group == "OL" and not power:
                 tgt = 1.2
                 dy = 1.5 if aim_y > by else -1.5 if aim_y < by else 0
                 routes.append({"label": s.label, "kind": "block", "pts": [[flip(s.y + dy), tgt]], "settle": False, "start": [flip(s.y), round(s.x - los, 1)]})
