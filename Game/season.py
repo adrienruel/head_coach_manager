@@ -419,13 +419,13 @@ def _collect_week_stats(save, week, game_ids, persist=True):
 def _match_injuries(year, game_ids):
     """Joueurs blessés pendant les matchs de la semaine (fichiers du nouveau moteur) ; None si aucun match n'a été joué avec lui."""
     import json
-    found, hurt = False, set()
+    found, hurt = False, {}
     for gid in game_ids:
         path = f"Games/{year}/GameLogs/{gid}_injuries.json"
         if os.path.exists(path):
             found = True
             with open(path, encoding="utf-8") as f:
-                hurt.update(i["player_id"] for i in json.load(f))
+                hurt.update({i["player_id"]: i if "weeks" in i else None for i in json.load(f)})
     return hurt if found else None
 
 

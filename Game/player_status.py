@@ -237,8 +237,12 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
         games[i] += 1
         cause = "match"
         profile = profiles.get(team, {})
+        seen = game_injuries.get(pid) if isinstance(game_injuries, dict) else None      # diagnostic déjà posé pendant le match (Game/injury_draw.py)
         if game_injuries is not None:
-            weeks = injury_severity(rng) if pid in game_injuries and rng.random() < min(1.0, profile.get("injury_risk", 1.0)) else 0
+            if seen:
+                weeks = int(seen["weeks"])
+            else:
+                weeks = injury_severity(rng) if pid in game_injuries and rng.random() < min(1.0, profile.get("injury_risk", 1.0)) else 0
             if not weeks:
                 weeks = training_injury_weeks(durability, bool(starter), rng, profile.get("injury_risk", 1.0), profile.get("training_intensity", 1.0),
                                               training_rate)
@@ -249,12 +253,16 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
                                                   * (1.0 + WEAR_INJURY_AGE_SLOPE * max(0, int(age) - 26))):
             weeks, cause = min(injury_severity(rng), 8), "wear"           # blessure d'usure : un joueur épuisé se blesse plus facilement
         part, complication = None, False
-        if weeks:                                           # zone du corps touchée, séquelles et éventuelles complications (Game/body.py)
+        diagnosed = bool(weeks and seen and seen["weeks"] and cause == "match")
+        if diagnosed:
+            part, complication = seen["part"], bool(seen["complication"])
+            damage[part][i] += float(seen["hit"])
+        elif weeks:                                         # zone du corps touchée, séquelles et éventuelles complications (Game/body.py)
             dmg_row = {p: damage[p][i] for p in body.PARTS}
             part, weeks, complication = body.injure(pid, pos, durability, weeks, dmg_row, rng)
             for p_ in body.PARTS:
                 damage[p_][i] = dmg_row[p_]
-        if staff and weeks and weeks < SEASON_ENDING_WEEKS:
+        if staff and weeks and weeks < SEASON_ENDING_WEEKS and not diagnosed:
             weeks = coaching.injury_duration(staff.get(team), weeks)
         if weeks:
             injured[i] = weeks

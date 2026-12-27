@@ -79,7 +79,8 @@ PRESEASON_STARTERS = {"QB": 1, "RB": 2, "FB": 1, "WR": 3, "TE": 2, "OL": 5, "DL"
 
 class Game(gameclock.RealClock):
     def __init__(self, home: TeamSheet, away: TeamSheet, seed=None, playoff: bool = False, controllers=None, plans=None, history=None,
-                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None):
+                 engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None, injury_info=None):
+        # injury_info : diagnostic des blessures (Game/injury_draw.py), None : zone et durée décidées après le match
         # weather : météo du match (Game/weather.py) ; None : temps calme, rien ne change
         # real_clock : play clock et horloge réelles (FootballEngine/gameclock.py), pour le match en 3D
         # preseason : numéro du match de présaison (1 à 3) ; les titulaires ne jouent qu'une partie du match, puis la rotation fait jouer les remplaçants (voir PRESEASON_*)
@@ -121,6 +122,7 @@ class Game(gameclock.RealClock):
         self.playoff = playoff
         self.preseason = int(preseason or 0)
         self.weather = weather
+        self.injury_info = injury_info
         penalties, self._wx = WX.effects(weather)
         for sheet in (home, away):
             for lst in sheet.players.values():
@@ -217,8 +219,11 @@ class Game(gameclock.RealClock):
         """Fatigue, récupération et blessures après une action ; les blessés sortent du match et sont remplacés par la rotation."""
         for p in rotation.after_snap(on_field, self.teams, self.rng, scale=scale):
             team = next(t for t, sheet in self.teams.items() if p in sheet.players.get(p.position, []))
-            self.injuries.append({"team": team, "player_id": p.id, "name": p.name, "position": p.position, "play_id": len(self.events)})
+            detail = self.injury_info(team, p) if self.injury_info else {}
+            self.injuries.append({"team": team, "player_id": p.id, "name": p.name, "position": p.position, "play_id": len(self.events), **detail})
             ev = self._new_event("injury", 0, result=p.position, flags=[team])
+            if detail:
+                ev.matchups = {"injury": detail}
             ev.players = {"player": self._who(p)}
             self._emit(ev, ev.situation)
 
@@ -2036,5 +2041,5 @@ class Game(gameclock.RealClock):
 
 
 def simulate_game(home: TeamSheet, away: TeamSheet, seed=None, playoff=False, controllers=None, plans=None, history=None,
-                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None) -> GameResult:
-    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason, neutral, real_clock, weather).play()
+                  engine: str = "abstract", keep_traces: bool = True, preseason: int = 0, neutral: bool = False, real_clock: bool = False, weather=None, injury_info=None) -> GameResult:
+    return Game(home, away, seed, playoff, controllers, plans, history, engine, keep_traces, preseason, neutral, real_clock, weather, injury_info).play()
