@@ -57,6 +57,8 @@ class RealClock:
             if p["run"] and self._clock_mode() == "hurry" and self.clock > HURRY_FLOOR + 1:
                 t = min(t, max(HURRY_FLOOR, self.clock - 2.0))
             p["snap_in"] = round(min(p["pc"] - 1.0, max(4.0, t)), 1)
+        if not self._human(self.offense) and p["run"] and self._chewing():
+            p["snap_in"] = min(p["snap_in"], max(0.0, self.clock - 3.0) + p["hold"])
         if not self._human(self.offense) and p["run"] and p["snap_in"] - p["hold"] >= self.clock:
             return self._go_snap()
         return True

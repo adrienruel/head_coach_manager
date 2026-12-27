@@ -911,7 +911,7 @@ def st_shed_value(d: Body) -> float:
 def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside: bool = True, states=None, skip=()):
     """Engagements : un bloqueur au contact de sa cible (ou d'un défenseur libre qui passe devant lui) commence un duel."""
     for o in w.off:
-        if o.pair is not None or o.group in ("QB",) or o is carrier or o.stun > 0 or o.state in ("route", "carrier") or o.info.get("runoff"):
+        if o.pair is not None or o.group in ("QB",) or o is carrier or o.stun > 0 or o.state in ("route", "carrier") or o.info.get("runoff") or o.info.get("returner") and carrier is None:      # le retourneur attend le ballon : il ne bloque personne
             continue
         if o.info.get("pull_to") is not None and not o.info.get("turned"):     # il tire : il passe derrière ses coéquipiers sans s'arrêter
             continue

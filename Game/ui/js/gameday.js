@@ -46,6 +46,10 @@ async function post(payload){if(st.rp)return false;if(st.busy)return false;st.bu
 /* ---------- contexte d'un avant-snap ---------- */
 const by=p=>p.trace&&p.trace.ball[0]?-(p.trace.ball[0][1]/p.trace.scale-160/6):0;
 function units(off,def){const u=st.units,z=st.units0||{};return{O:(u[off]&&u[off].O)||(z[off]||{}).O||[],D:(u[def]&&u[def].D)||(z[def]||{}).D||[]}}
+/* les 22 du prochain jeu dès qu'ils sont connus : les changements entrent avant ou pendant le huddle, pas après */
+function upcoming(c){const n=c.go||st.pend&&(st.pend.kind==="presnap"||st.pend.kind==="set")&&st.pend.look,tr=n&&n.trace;
+  if(!c.units||!tr||tr.scene==="kick"||tr.scene==="punt"||n.offense&&n.offense!==c.p.offense||!tr.players.some(x=>x.g==="Q"))return c.units;
+  const g=t=>tr.players.filter(x=>x.t===t).map(x=>({i:x.i,g:x.g,l:x.l}));return{O:g("O"),D:g("D")}}
 function learn(tr,p){if(!tr||tr.scene==="kick"||tr.scene==="punt"||p.down===0||!tr.players.some(x=>x.g==="Q"))return;const g=t=>tr.players.filter(x=>x.t===t).map(x=>({i:x.i,g:x.g,l:x.l}));(st.units[p.offense]=st.units[p.offense]||{}).O=g("O");(st.units[p.defense]=st.units[p.defense]||{}).D=g("D")}
 /* k : horloges (pc, run, hold, clock, quarter), el : secondes déjà passées depuis la fin de l'action */
 function context(p,k,el0){return{p,pc:k.pc,run:k.run,hold:k.hold||0,clock:k.clock,quarter:k.quarter,snap:null,el:el0,phase:"huddle",target:null,units:units(p.offense,p.defense),warned:false,beep:99,set:null,kind:""}}
@@ -281,12 +285,13 @@ function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   if((c.kind==="presnap"||c.kind==="set"&&c.phase==="line"||c.go&&c.phase==="line"&&!cutTo(c.go))&&!c.told){c.told=true;if(c.go&&c.go.aud==="qb"&&c.go.offense===LIVE.user){say("AUDIBLE",c.go.offense,2);COMM.say("The quarterback changes the play at the line.")}else COMM.before(c.p)}
   if(clocked&&left<=5&&left>0&&k===1){const b=Math.ceil(left);if(b<c.beep){c.beep=b;RSND.play("beep")}}
   /* mise en place : à temps pour le snap prévu */
-  if(c.huddle>0){c.huddle-=dt*k;if(c.huddle<=0||c.now||left<=HUDDLE_LEFT-4)breakHuddle(c)}
+  if(c.huddle>0){c.huddle-=dt*k;const late=c.huddle<=0;if(late){c.hwait=(c.hwait||0)+dt*k;c.huddle=.001}      // il ne se rompt que quand les remplaçants sont arrivés (3 s au plus)
+    if(late&&(R3D.gathered||c.hwait>3)||c.now||left<=HUDDLE_LEFT-4){c.hwait=0;breakHuddle(c)}}
   if(c.go&&cutTo(c.go)){if(c.el>=c.snap-1.5){const p=c.go;c.go=null;play(p,1.5);return}}
   else if(c.go&&c.phase==="huddle"&&!(c.huddle>0)&&c.snap-c.el<=lead(c)+.4){c.phase="line";c.target=c.go;c.eta=Math.max(1,c.snap-c.el-.8);RSND.play("clap")}
   else if(c.kind==="set"&&!c.go&&!c.kick&&c.phase==="huddle"&&!(c.huddle>0)&&st.pend&&st.pend.look&&c.snap-c.el<=lead(c)+.4){c.phase="line";c.target=st.pend.look;c.eta=Math.max(1,c.snap-c.el-.8);RSND.play("clap")}
   const shot=c.shot||(c.phase==="huddle"&&!c.hurry&&(c.el>3.2||c.huddle>0)&&c.kind!=="defense"&&!c.target?"huddle":"line");
-  const ok=R3D.dead(view,{p:c.p,target:c.target,eta:c.eta,units:c.units,hurry:c.hurry,ballX:c.ballX,shot,show:shot==="show",coach:c.coach,cast:c.cast,joy:c.joy,n:c.n,bare:c.bare,pals:c.pals,sceneKey:c.sceneKey||c.shot,real:dt},dt*Math.min(k,c.phase==="huddle"?1.7:2.2));            // l'horloge peut défiler, les joueurs gardent une allure d'homme
+  const ok=R3D.dead(view,{p:c.p,target:c.target,eta:c.eta,units:upcoming(c),hurry:c.hurry,ballX:c.ballX,shot,show:shot==="show",coach:c.coach,cast:c.cast,joy:c.joy,n:c.n,bare:c.bare,pals:c.pals,sceneKey:c.sceneKey||c.shot,real:dt},dt*Math.min(k,c.phase==="huddle"?1.7:2.2));            // l'horloge peut défiler, les joueurs gardent une allure d'homme
   if(c.wait){c.wait-=inc;if(c.wait<=0){st.ctx=null;st.skip=false;next()}return}
   if(st.busy)return;
   /* le quart se termine avant le snap de votre attaque */

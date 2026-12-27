@@ -28,7 +28,7 @@ class State:
     aggressiveness: float = 50.0   # du head coach de l'attaque : avance ou retarde le passage en 2-minute offense quand on est mené
 
     def mode(self) -> Optional[str]:
-        return clock_mode(self.quarter, self.clock, self.diff, self.aggressiveness)
+        return clock_mode(self.quarter, self.clock, self.diff, self.aggressiveness, self.yard_line)
 
     def seconds_left_half(self) -> int:
         return self.clock + (900 if self.quarter in (1, 3) else 0)
@@ -297,9 +297,18 @@ def hurry_window(deficit: int, aggressiveness: float = 50.0) -> int:
     return int(max(HURRY_BASE, min(HURRY_MAX, w)))
 
 
-def clock_mode(quarter: int, clock: int, diff: int, aggressiveness: float = 50.0) -> Optional[str]:
+CHEW_Q4, CHEW_YARD = 240, 65     # à égalité ou menée de 2 points au plus, ballon déjà à portée (field goal d'environ 52 yards) : on écoule et on botte à la fin
+
+
+def chew_clock(quarter: int, clock: int, diff: int, yard_line: int) -> bool:
+    return quarter == 4 and -2 <= diff <= 0 and yard_line >= CHEW_YARD and clock <= CHEW_Q4
+
+
+def clock_mode(quarter: int, clock: int, diff: int, aggressiveness: float = 50.0, yard_line: int = 0) -> Optional[str]:
     """Gestion de l'horloge de l'attaque (`diff` : son avance) : « hurry » = 2-minute drill (no-huddle, sorties de terrain, temps morts, spike),
     « milk » = 5-minute offense (course, rester dans le terrain, écouler chaque seconde de l'horloge de jeu), None = jeu normal."""
+    if chew_clock(quarter, clock, diff, yard_line):                                          # un field goal suffit : pas la peine de se presser
+        return "milk"
     if quarter == 2 and clock <= HURRY_Q2 and diff <= 3:
         return "hurry"
     if quarter == 4 and diff < 0 and clock <= hurry_window(-diff, aggressiveness):          # 2-minute offense : une appellation, pas l'horloge ; menée de 10 points elle démarre à 5:00
@@ -918,11 +927,10 @@ def timeout_choice(quarter: int, clock: int, diff: int, on_offense: bool, yard_l
     if timeouts <= 0 or runoff < 27 or clock <= 0:
         return False
     if quarter == 4:
-        window = 330 if diff < 0 else 0
-        if diff == 0 and clock <= 100:
-            window = 100                                    # à égalité en fin de match : on préserve le dernier tir
-        if diff < 0 and diff >= -8 and clock <= 420:
-            window = 420
+        if diff < 0:                                        # menée : la défense arrête l'horloge dans les 3 dernières minutes (4 s'il faut deux possessions),
+            window = 120 if on_offense else 180 if diff >= -8 else 240     # l'attaque garde les siens pour la toute fin
+        else:
+            window = 100 if diff == 0 else 0                # à égalité en fin de match : on préserve le dernier tir
     elif quarter == 2:
         window = 110 if diff <= 3 else 0
         if not on_offense and diff >= -3:

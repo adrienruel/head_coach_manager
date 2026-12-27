@@ -91,6 +91,7 @@ function world(scene){
     turf.visible=!!cover;if(cover){turf.material.color.setHex(cover[0]);turf.material.opacity=cover[1]}if(sky2)sky2.set(wx)};
   o.mood=k=>{k=SKY[k]?k:"dusk";if(k===mood)return;mood=k;paint()};o.weather=k=>{k=WX[k]?k:"clear";if(k===wx)return;wx=k;paint()};
   o.tick=(now,cheer,m)=>{if(sky2)sky2.tick(now);if(led.map)led.map.offset.x=(now*.012)%1;if(alive&&m)live.tick(now,m);if(crowd.map)crowd.map.offset.y=cheer&&!alive?Math.abs(Math.sin(now*7.5))*.012*cheer:0};
+  o.flip=on=>{o.crest.rotation.z=PI/2+(on?PI:0);if(live){live.mesh.rotation.y=on?PI:0;live.mesh.position.z=on?2*CZ:0}};
   return o}
 
 /* ---------- figurines : une géométrie fusionnée par os (couleur par sommet), mate ou brillante ---------- */

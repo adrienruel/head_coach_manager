@@ -6,7 +6,7 @@
 const R3D=(()=>{
 const FW=160/3,PRE=1.0,POST=1.7,PI=Math.PI;
 const VIEWS=[["back","Field"],["def","Defense"],["tv","TV"],["end","End zone"],["box","Press box"],["ground","Ground"]];
-const api={ok:null,VIEWS,cam:"back",PRE,POST,yaw:0,pitch:0,zoom:1,home:null,away:null,kits:{}};          // ok : null (pas chargé), true, false (WebGL ou bibliothèque indisponible -> 2D)
+const api={ok:null,VIEWS,cam:"back",PRE,POST,yaw:0,pitch:0,zoom:1,f:1,gathered:true,home:null,away:null,kits:{}};          // ok : null (pas chargé), true, false (WebGL ou bibliothèque indisponible -> 2D)
 let T,R,scene,camera,canvas,note,cur=null,Q=null,dead=null,rigs=[],ball,field,ends=[],losL,fdL,sun,trail,pop,look=false,shake=0,loading=null,W=0,H=0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const angMix=(a,b,k)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return a+d*k};
@@ -193,14 +193,18 @@ function build(){
 /* arbitres, coachs et bancs : refaits seulement quand l'équipe à domicile ou les maillots changent */
 function dress(p,kitO,kitD){
   St.mood(api.mood||"dusk");St.weather(api.wx);
-  const home=api.home||p.defense,away=api.away||(home===p.offense?p.defense:p.offense),kit=t=>t===p.offense?kitO:kitD,key=[home,away,kit(home).fill,kit(away).fill,...(api.wall||[])].join("|");if(key===dressed)return;dressed=key;
+  const home=api.home||p.defense,away=api.away||(home===p.offense?p.defense:p.offense),kit=t=>t===p.offense?kitO:kitD,key=[home,away,kit(home).fill,kit(away).fill,...(api.wall||[])].join("|");
+  /* le monde est vu par l'attaque : à chaque changement de possession (ou de quart) c'est le stade, les bancs et la caméra de côté qui se retournent, pas les équipes */
+  const f=(p.offense===home)===(p.q!==2&&p.q!==4)?1:-1;if(key===dressed){if(f!==api.f)ends_(f);return}dressed=key;
   St.dress(home,kit(home),away,kit(away),api.wall||[]);for(const o of[...crew,...coaches,...gang])scene.remove(o.root);if(bench){scene.remove(bench);bench.geometry.dispose()}
   crew=[0,1,2,3,4].map(i=>S.rig({g:"S"},i*3+1,kit(home),i+1,"ref"));coaches=[home,away].map((t,i)=>S.rig({g:"S"},i*4+1,kit(t),i*2+2,"coach"));for(const o of[...crew,...coaches])scene.add(o.root);
   gang=[0,1,2].map(i=>S.rig({g:"S"},i*5+2,{fill:"#ff7a1a",trim:"#f4f4f4",text:"#15161a"},i*7+3,"chain"));for(const o of gang)scene.add(o.root);
   coaches.forEach((c,i)=>{c.side=i?-1:1;c.team=i?away:home});
   const sit=[];[home,away].forEach((t,j)=>{for(let k=0;k<11;k++){const g="WCTLSRDWCOS"[k],o=S.rig({g},(k*17+j*5+7)%89+1,kit(t),k+j*3,k%4===3?"player":"bare"),s=j?-1:1;o.root.position.set(s*(31.2+(k%2)*1.5),0,-50+(k-5)*2.5+(k%3)*.4);o.root.rotation.y=-s*PI/2+(k%3-1)*.35;o.hips.position.y=.62;
     const m=k%5;o.torso.rotation.x=.05;o.aL.u.rotation.set(m===1?-2.8:-.12,0,m===3?.75:.2);o.aL.f.rotation.x=m===1?-.35:m===3?-1.5:-.25;o.aR.u.rotation.set(m===1?-2.8:m===2?-.7:-.12,0,m===3?-.75:-.2);o.aR.f.rotation.x=m===1?-.35:m===2?-1.9:m===3?-1.5:-.25;sit.push(o)}});
-  bench=S.bake(sit);bench.castShadow=false;bench.receiveShadow=false;scene.add(bench)}
+  bench=S.bake(sit);bench.castShadow=false;bench.receiveShadow=false;scene.add(bench);ends_(f)}
+function ends_(f){api.f=f;look=false;if(St.flip)St.flip(f<0);if(bench){bench.rotation.y=f<0?PI:0;bench.position.z=f<0?-100:0}
+  coaches.forEach((c,i)=>{c.side=(i?-1:1)*f;c.root.position.x=c.side*29.4});gang.forEach((r,i)=>r.root.position.x=(-28.7-(i?0:.35))*f)}
 const rig=(...a)=>{const id=a[0]&&a[0].i,h=id&&a[2]&&a[2].hats&&a[2].hats[id],l=id&&a[2]&&a[2].look&&a[2].look[id];if(h||l)a[2]={...a[2],hat:h||undefined,me:l};const r=S.rig(...a);scene.add(r.root);return r};
 const D={hip:.60,th:.28,sh:.25};
 
@@ -462,8 +466,8 @@ function sideline(q,t,dt,first){
 function chainCrew(q,t,dt,first){
   const on=cur.down>0&&cur.dist>0&&!(q&&(q.ret||q.place))&&!(dead&&dead.show),X=-28.7,los=cur.yard,goal=cur.dist>=100-los,z=[los,goal?los-3:Math.min(100,los+cur.dist)-10,goal?los-1.5:Math.min(100,los+cur.dist)].map(y=>-y);
   for(const o of[ch.box,ch.rear,ch.front])o.visible=on;ch.line.visible=on&&!goal;gang.forEach(r=>r.root.visible=on);if(!on)return;ch.down(cur.down);
-  const still=q&&!q.still&&t>=0;gang.forEach((r,i)=>{const p=r.root.position,d=z[i]-p.z;let sp=0;if(first||Math.abs(d)>42||!r.ph){p.set(X-(i?0:.35),0,z[i]);r.ph=1+i}else if(!still&&Math.abs(d)>.03){sp=Math.min(5.8,Math.abs(d)*3);p.z+=Math.sign(d)*Math.min(Math.abs(d),sp*dt);r.ph+=sp*dt*3}
-    r.root.rotation.y=angMix(r.root.rotation.y,sp>.8?(d>0?0:PI):PI/2,first?1:.18);limbs(r,sp,r.ph,[-.75,.06,-.95,0,1],[-.75,.06,-.95,0,1]);r.head.rotation.set(0,Math.sin(performance.now()/1400+i*2)*.25,0)});
+  const still=q&&!q.still&&t>=0;gang.forEach((r,i)=>{const p=r.root.position,d=z[i]-p.z;let sp=0;if(first||Math.abs(d)>42||!r.ph){p.set((X-(i?0:.35))*api.f,0,z[i]);r.ph=1+i}else if(!still&&Math.abs(d)>.03){sp=Math.min(5.8,Math.abs(d)*3);p.z+=Math.sign(d)*Math.min(Math.abs(d),sp*dt);r.ph+=sp*dt*3}
+    r.root.rotation.y=angMix(r.root.rotation.y,sp>.8?(d>0?0:PI):PI/2*api.f,first?1:.18);limbs(r,sp,r.ph,[-.75,.06,-.95,0,1],[-.75,.06,-.95,0,1]);r.head.rotation.set(0,Math.sin(performance.now()/1400+i*2)*.25,0)});
   [[ch.box,0],[ch.rear,1],[ch.front,2]].forEach(([o,i])=>{const r=gang[i].root,a=r.rotation.y;o.position.set(r.position.x+Math.sin(a)*.42,.05+(Math.abs(z[i]-r.position.z)>.1?.18:0),r.position.z+Math.cos(a)*.42);o.rotation.y=0});ch.link()}
 
 /* le ballon d'une action à l'autre : un arbitre va le chercher, le rapporte et le pose sur la nouvelle ligne. Trop long, ou les joueurs déjà prêts : il est posé */
@@ -495,14 +499,14 @@ function deadBall(c,dt){
   if(cur!==p){const turn=!cur||cur.offense!==p.offense||cur.defense!==p.defense;
     if(turn&&cur&&cur.offense===p.defense){for(const a of dead.ag){const o=a.r.root;o.position.set(-o.position.x,0,-100-o.position.z);o.rotation.y+=PI}ball.position.set(-ball.position.x,ball.position.y,-100-ball.position.z)}
     cur=p;dress(p,kit(p.offense),kit(p.defense));if(turn){dressEnds(p,kit(p.offense),kit(p.defense));look=false}}
-  const key=[p.id,p.offense,p.yard,c.target?c.target.id+"/"+c.target.type:"",!!c.hurry,!!c.show].join("|");
+  const key=[p.id,p.offense,p.yard,c.target?c.target.id+"/"+c.target.type:"",!!c.hurry,!!c.show,!c.target&&c.units?[...c.units.O,...c.units.D].map(x=>x.i).join():""].join("|");
   if(dead.key!==key){dead.key=key;const q=dead.q=c.target?prep(c.target):null,bx=dead.bx=q?q.b[0][0]:clamp(c.ballX||0,-3.1,3.1);
     let want=q?q.pl.map((x,i)=>({x,team:x.t==="O"?p.offense:p.defense,num:q.num[i],i,at:q.pre?[...q.pre[i][0],q.head[i][0]]:[...q.pos[i][0],q.head[i][0]]})):[];
     if(!q&&c.units&&!c.show)for(const[t,l]of[["O",c.units.O],["D",c.units.D]]){const team=t==="O"?p.offense:p.defense,num=(kit(team).num)||{},spots=gather(l,t==="O",c,z0,bx);l.forEach((x,i)=>want.push({x,team,num:num[x.i]||0,i:-1,at:spots[i],off:t==="O"}))}
     for(const a of dead.ag)a.w=null;
     for(const w of want){let a=dead.ag.find(a=>!a.w&&a.id===w.x.i&&a.team===w.team);
-      if(!a){const s=w.team===api.away?-1:1,o=rig(w.x,w.num,kit(w.team),w.num);o.root.position.set(s*(29.5+Math.random()*2),0,clamp(z0+(Math.random()-.5)*14,-96,-4));a={id:w.x.i,g:w.x.g,team:w.team,r:o,k:1,ph:Math.random()*6,sp:0};dead.ag.push(a)}a.w=w}
-    dead.show=!!c.show;if(want.length||c.show)for(const a of dead.ag)if(!a.w){const o=a.r.root.position;a.w={out:true,at:[(a.team===api.away?-1:1)*30.5,clamp(o.z,-94,-6),0]}}
+      if(!a){const s=(w.team===api.away?-1:1)*api.f,o=rig(w.x,w.num,kit(w.team),w.num);o.root.position.set(s*(29.5+Math.random()*2),0,clamp(z0+(Math.random()-.5)*14,-96,-4));a={id:w.x.i,g:w.x.g,team:w.team,r:o,k:1,ph:Math.random()*6,sp:0};dead.ag.push(a)}a.w=w}
+    dead.show=!!c.show;if(want.length||c.show)for(const a of dead.ag)if(!a.w){const o=a.r.root.position;a.w={out:true,at:[(a.team===api.away?-1:1)*30.5*api.f,clamp(o.z,-94,-6),0]}}
     for(const a of dead.ag){if(!a.w)a.w={at:[a.r.root.position.x,a.r.root.position.z,a.r.root.rotation.y]};const o=a.r.root.position,d=Math.hypot(a.w.at[0]-o.x,a.w.at[1]-o.z);a.set=0;a.v=q&&!a.w.out?clamp(d/Math.max(.5,(c.eta||4)-.4),2.4,9.4):a.w.out?6:clamp(d/(c.hurry?2.8:3.3),1.8,7.6)}}
   losL.visible=true;losL.position.z=z0;fdL.visible=!!(p.dist&&p.down);fdL.position.z=-Math.min(100,p.yard+(p.dist||0));
   let ready=true;const q=dead.q;
@@ -521,7 +525,7 @@ function deadBall(c,dt){
   ball.visible=!c.show;dead.busy=spotter(dt,c,z0,dead.bx,ready&&!!q||c.hurry&&!!q);
   if(!dead.busy){const g=V(dead.bx,.14,z0-(q?.1:0));if(ball.position.distanceTo(g)>1.6)ball.position.copy(g);else ball.position.lerp(g,1-Math.exp(-dt*6));ball.rotation.set(PI/2,0,0)}                // loin : un ballon neuf est posé, il ne traverse pas le terrain tout seul
   if(c.show){losL.visible=fdL.visible=false;showBand(dt)}else if(band)band.show(0,false);
-  return dead.ready=ready&&!!q}
+  api.gathered=ready;return dead.ready=ready&&!!q}
 /* mi-temps : la fanfare de l'équipe à domicile, au centre du terrain */
 let bandT=0;function showBand(dt){const k={...(api.kits[api.home]||{fill:"#888",trim:"#fff",text:"#fff"}),name:api.home},key=[k.name,k.fill,k.trim].join("|");if(!band||bandKey!==key){if(band)band.dispose();band=S.band(scene,k);bandKey=key;bandT=0}bandT+=dt;band.show(bandT,true)}
 const SET=typeof RSCENE==="undefined"?[]:RSCENE.KINDS;let scn=null;                 // petites scènes entre deux actions (replay_scenes.js)
@@ -530,7 +534,7 @@ const FIXED=["def","end","box"],fovW=(p,l,half)=>2*Math.atan(half/p.distanceTo(l
 function seat(z0,b){let p,l,fov;
   if(api.cam==="def"){const z=Math.max(-121,Math.min(z0-16.6,b.z-14));p=V(b.x*.4,6.9,z);l=V(b.x*.55,.9,z+22);fov=42}
   else if(api.cam==="end"){p=V(0,17,27);l=V(b.x*.6,.5,Math.min(z0,b.z)-4);fov=fovW(p,l,21)}
-  else{p=V(56,33,-50);l=V(b.x*.35,0,mix(z0,b.z,.7)-3);fov=fovW(p,l,29)}
+  else{p=V(56*api.f,33,-50);l=V(b.x*.35,0,mix(z0,b.z,.7)-3);fov=fovW(p,l,29)}
   return{p,l,fov}}
 let flyT=0;function camDead(c,dt,set){const z0=-c.p.yard,bx=dead.bx||0;let p,l,fov=42;
   if(set)({p,l,fov}=set);else
@@ -539,7 +543,7 @@ let flyT=0;function camDead(c,dt,set){const z0=-c.p.yard,bx=dead.bx||0;let p,l,f
   else if(FIXED.includes(api.cam))({p,l,fov}=seat(z0,V(bx,0,z0)));
   else if(c.shot==="coach"){const k=coaches.find(k=>k.team===(c.coach||api.home))||coaches[0],o=k.root.position;p=V(o.x-k.side*4.0,1.8,o.z+1.7);l=V(o.x,1.72,o.z);fov=36}
   else if(c.shot==="huddle"){const a=Math.sin(performance.now()/9000)*.5;p=V(bx*.6+Math.sin(a)*8.5,3.5,z0+8.6+Math.cos(a)*7.2);l=V(bx*.6,.9,z0+7);fov=40}
-  else if(api.cam==="tv"){p=V(31,14,z0+1.5);l=V(bx*.6,.4,z0-2);fov=27}
+  else if(api.cam==="tv"){p=V(31*api.f,14,z0+1.5);l=V(bx*.6,.4,z0-2);fov=27}
   else if(api.cam==="ground"){p=V(bx+2.6,1.55,z0+10.3);l=V(bx-.3,1.15,z0-4);fov=50}
   else{p=V(bx*.4,6.9,z0+16.6);l=V(bx*.55,.9,z0-5.5)}
   if(W/H<1.05)fov*=1.25;const o=p.sub(l).multiplyScalar(api.zoom),s=new T.Spherical().setFromVector3(o);s.theta+=api.yaw;s.phi=clamp(s.phi+api.pitch,.12,1.53);o.setFromSpherical(s).add(l);o.y=Math.max(.35,o.y);if(o.y<16){o.x=clamp(o.x,-37,37);o.z=clamp(o.z,-121,21)}
@@ -566,7 +570,7 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
   if(api.shot&&q)({p,l,fov}=shotCam(q,api.shot,t));
   else if(api.foul&&q&&q.fl&&rigs[q.fl.p]){const u=rigs[q.fl.p].root.position,w=(rigs[q.fl.on]||rigs[q.fl.p]).root.position,mx=(u.x+w.x)/2,mz=(u.z+w.z)/2,dx=w.x-u.x,dz=w.z-u.z,dd=Math.hypot(dx,dz)||1,sd=mx>0?-1:1,nx=-dz/dd,nz=dx/dd,s=(nx*sd+nz*.9)>=0?1:-1;           // ralenti d'une faute : de profil, tout près des deux joueurs
     p=V(mx+nx*s*4.6,2.1,mz+nz*s*4.6);l=V(mx,1.0,mz);fov=38}
-  else if(api.cam==="tv"){p=V(31,14,b.z+1.5);l=V(b.x*.75,.4,b.z-3);fov=27}
+  else if(api.cam==="tv"){p=V(31*api.f,14,b.z+1.5);l=V(b.x*.75,.4,b.z-3);fov=27}
   else if(api.cam==="ground"&&q){const h=q.holder(Math.max(t,0)),i=api.focus!==undefined?api.focus:t<0&&q.qb>=0?q.qb:h>=0?h:q.reach.length?q.reach[0]:q.last>=0?q.last:0,o=rigs[i].root.position;p=V(o.x+2.6,1.55,o.z+5.3);l=V(o.x-.3,1.15,o.z-4);fov=50;if(api.focus!==undefined){p=V(o.x+3.9,2.3,o.z+2.4);l=V(o.x,.95,o.z);fov=34}}
   else if(FIXED.includes(api.cam))({p,l,fov}=seat(z0,b));
   else if(q&&q.ret){const k=clamp(Math.round(q.landT/q.dt),0,q.n-1),far=q.b[k][1]+13,z=t<q.landT?far:mix(far,b.z+13,sm(0,.8,t-q.landT)),d=Math.max(12,z-b.z);p=V(b.x*.7,7,Math.min(z,20.5));l=V(b.x*.85,Math.max(.9,b.y*.8),b.z-(t<q.landT?0:5));fov=clamp(840/d,19,42)}

@@ -328,7 +328,10 @@ class Game(gameclock.RealClock):
 
     # ------------------------------------------------------------------ temps
     def _clock_mode(self):
-        return ai_mod.clock_mode(self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)], self.teams[self.offense].hc.aggressiveness)
+        return ai_mod.clock_mode(self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)], self.teams[self.offense].hc.aggressiveness, self.yard)
+
+    def _chewing(self) -> bool:
+        return ai_mod.chew_clock(self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)], self.yard)
 
     def _hurry(self) -> bool:
         return self._clock_mode() == "hurry"                           # 2-minute drill (fin de mi-temps, ou fin de match en étant mené)
@@ -345,7 +348,8 @@ class Game(gameclock.RealClock):
         if self._hurry() or clock_stops:
             return int(rng.uniform(5, 9)) if clock_stops else int(rng.uniform(14, 24))
         if kind != "penalty" and self._clock_mode() == "milk":                  # 5-minute offense : le snap part avec l'horloge de jeu presque écoulée
-            return int(R.clip(rng.gauss(42.5, 1.5), 38, 44))
+            total = int(R.clip(rng.gauss(42.5, 1.5), 38, 44))
+            return min(total, max(5, self.clock - 3)) if self._chewing() else total       # field goal de la gagne : il reste de quoi le botter
         base = {"run": 41, "pass": 36, "sack": 39, "scramble": 36, "penalty": 8}.get(kind, 30)
         if self._nh and kind != "penalty":                                   # pas de huddle : le snap part plus vite
             base -= NH.RUNOFF_GAIN
@@ -903,7 +907,7 @@ class Game(gameclock.RealClock):
         if self._two_minute_hit:                       # l'avertissement des 2 minutes vient d'arrêter l'horloge : un temps mort ne rendrait que du temps en trop
             return
         for team, on_offense in ((defense, False), (offense, True)):
-            if self.timeouts.get(team, 0) <= 0:
+            if self.timeouts.get(team, 0) <= 0 or on_offense and self._chewing():      # field goal en poche : arrêter l'horloge rendrait du temps à l'adversaire
                 continue
             s = self.state()
             diff = self.score[team] - self.score[self.other(team)]
@@ -1958,6 +1962,9 @@ class Game(gameclock.RealClock):
         if ctrl is not None and hasattr(ctrl, "halftime_plan"):
             return False
         distance = 100 - self.yard + 17
+        if self.real and self.pre["run"] and self.clock <= gameclock.PLAY_CLOCK + 10 and self._chewing():     # horloge qui tourne : le snap du field goal part à 3 secondes
+            self.pre["snap_in"] = min(self.pre["pc"] - 1.0, max(0.0, self.clock - 3.0) + self.pre["hold"])
+            return True
         return ai_mod.kick_before_fourth(s, self.timeouts.get(self.offense, 0), self._fg_probability(off_t.name, distance, off_t.best("K"), self._st_bonus(off_t.name, 0.01)), distance)
 
     def _wants_spike(self, off_t) -> bool:

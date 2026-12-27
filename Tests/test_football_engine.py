@@ -279,6 +279,17 @@ class Timeouts(unittest.TestCase):
         leading = sum(ai.timeout_choice(4, 90, 7, False, 50, 3, 38, 50, random.Random(i)) for i in range(200))
         self.assertEqual(leading, 0)
 
+    def test_timeouts_are_kept_for_the_end(self):
+        for i in range(100):
+            for on_offense in (False, True):
+                self.assertFalse(ai.timeout_choice(4, 300, -3, on_offense, 50, 3, 38, 90, random.Random(i)))      # à 5 minutes : personne
+            self.assertFalse(ai.timeout_choice(4, 150, -3, True, 50, 3, 38, 90, random.Random(i)))                # l'attaque les garde jusqu'à 2 minutes
+
+    def test_field_goal_in_hand_lets_the_clock_run(self):
+        self.assertEqual(ai.clock_mode(4, 100, -2, 50, 70), "milk")          # à portée : on écoule
+        self.assertEqual(ai.clock_mode(4, 100, -2, 50, 50), "hurry")         # trop loin : il faut avancer
+        self.assertEqual(ai.clock_mode(4, 100, -4, 50, 70), "hurry")         # il faut un touchdown
+
     def test_controller_can_call_a_timeout(self):
         class Always:
             def timeout(self, s, game):
