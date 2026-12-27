@@ -524,6 +524,11 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
         auto_fix_roster(save)                                      # effectif confié au GM IA : un poste vidé par les blessures est complété
     from Game import chemistry, memories, rivalries
     stakes = memories.safe(rivalries.stakes, save, rows)                 # contre un rival, le résultat pèse plus lourd sur le moral
+    from Game import traits
+    mine = [g for g, h, a in zip(game_ids, rows["Home"], rows["Away"]) if save.get("team") in (h, a)]
+    if mine:                                                             # vus sous vos yeux : votre effectif et l'adversaire
+        where = dict(zip(players["player_id"], players["position"]))
+        traits.observe(save, [(p, where[p]) for p in chemistry.snap_shares(save["year"], mine) if p in where])
     for text in chemistry.week_update(save, week, players, rows, injuries, staff, building, game_ids, boost, rested, stakes):      # moral, cohésion d'équipe, capitaines
         save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": text})
     if not playoffs:

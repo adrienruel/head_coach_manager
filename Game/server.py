@@ -70,7 +70,7 @@ GET = {
     "/api/state": lambda s, q: full_state(),
     "/api/job": lambda s, q: engine.JOB,
     "/api/roster": lambda s, q: engine.roster_view(s),
-    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True)), "ceremonies": farewell.enabled(s), "prime_time": bool(s.get("prime_time", True)), "rivalries": rivalries.enabled(s), "pressroom": bool(s.get("pressroom", True)), "rituals": bool(s.get("rituals", True)), "owner_whim": bool(s.get("owner_whim", True)), "weekly_report": weekly_report.enabled(s), "record_watch": record_watch.enabled(s), "season_goals": goals.enabled(s), "bidding_calls": bool(s.get("bidding_calls", True))},
+    "/api/match_engine": lambda s, q: {"engine": s.get("match_engine", os.environ.get("FOOTBALL_ENGINE", "new")), "live_engine": s.get("live_engine", "2d"), "memories": bool(s.get("memories", True)), "legends": bool(s.get("legends", True)), "personas": bool(s.get("personas", True)), "special_skills": bool(s.get("special_skills", True)), "player_traits": bool(s.get("player_traits", True)), "ceremonies": farewell.enabled(s), "prime_time": bool(s.get("prime_time", True)), "rivalries": rivalries.enabled(s), "pressroom": bool(s.get("pressroom", True)), "rituals": bool(s.get("rituals", True)), "owner_whim": bool(s.get("owner_whim", True)), "weekly_report": weekly_report.enabled(s), "record_watch": record_watch.enabled(s), "season_goals": goals.enabled(s), "bidding_calls": bool(s.get("bidding_calls", True))},
     "/api/skill_tree": lambda s, q: skill_tree_view(s),
     "/api/skills": lambda s, q: special_skills.view(s),
     "/api/meeting": lambda s, q: gameweek.meeting(s),
@@ -227,6 +227,14 @@ def set_personas(on):
     save["personas"] = bool(on)
     engine.write_save(save)
     return {"personas": save["personas"]}
+
+
+def set_player_traits(on):
+    """Traits de joueurs (Game/traits.py). Coupés, plus aucun effet, chez vous comme chez l'IA."""
+    save = engine.load_save()
+    save["player_traits"] = bool(on)
+    engine.write_save(save)
+    return {"player_traits": save["player_traits"]}
 
 
 def set_special_skills(on):
@@ -555,6 +563,7 @@ POST = {
     "/api/farewell_job": lambda s, b: farewell.offer_job(s, b.get("coach_id")),
     "/api/franchise_vote": lambda s, b: franchise_hof.vote(s, b.get("id")),
     "/api/special_skills": lambda s, b: set_special_skills(b.get("on")),
+    "/api/player_traits": lambda s, b: set_player_traits(b.get("on")),
     "/api/skill_learn": lambda s, b: skill_tree.buy(s, b.get("skill"), b.get("role")),
     "/api/skill_use": lambda s, b: special_skills.use(s, b.get("skill"), b.get("player_id"), b.get("choice")),
     "/api/nickname": lambda s, b: rename_player(s, b.get("player_id"), b.get("nickname")),

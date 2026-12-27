@@ -439,7 +439,7 @@ def age_factor(age):
     return np.where(age < 26, 1.0, np.where(age < 30, 0.6, np.where(age < 33, 0.3, 0.12)))
 
 
-def develop(ratings, potentials, team_of, personal_share, teaching, rng):
+def develop(ratings, potentials, team_of, personal_share, teaching, rng, boost=None):
     """
     Une semaine d'entraînement personnel (fonction pure). ratings / potentials : DataFrames indexés par player_id ;
     team_of : player_id -> équipe (joueurs sous contrat) ; personal_share : équipe -> part personnelle (0-1) ;
@@ -456,6 +456,8 @@ def develop(ratings, potentials, team_of, personal_share, teaching, rng):
     teach = np.array([teaching.get((team_of[p], POSITION_COACH.get(sub.at[p, "position"], "")), 1.0) for p in ids])
     drive = sub["drive"].fillna(60).to_numpy() if "drive" in sub.columns else np.full(len(ids), 60.0)
     common = BASE * pers * age_factor(sub["age"].to_numpy()) * (1.0 + 0.015 * (drive - 60.0)) * teach
+    if boost:
+        common = common * np.array([boost.get(p, 1.0) for p in ids])
     gains = pd.Series(0, index=ids)
     for attr, w in TRAINABLE.items():
         if attr not in sub.columns or attr not in pot.columns:
@@ -503,7 +505,8 @@ def week_development(save, week=None, rng=None):
     if day_calendar.driving(save) and save.get("team") in personal:        # votre équipe : l'entraînement personnel vient des séances de condition physique du calendrier
         personal[save["team"]] = day_plan.PERSONAL_STD * min(1.5, day_plan.personal_share((save.get("day_training") or {}).get("acts_week") or []))
         day_calendar.close_cycle(save)
-    new, gains = develop(rat, potentials, team_of, personal, _teaching_table(), rng)
+    from Game import traits
+    new, gains = develop(rat, potentials, team_of, personal, _teaching_table(), rng, traits.mentoring(rat, team_of, save))
     if not gains:
         return {}
     changed = list(gains)

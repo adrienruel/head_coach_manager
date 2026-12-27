@@ -148,6 +148,10 @@ async function engineCard(){
     <button class="btn ${m.personas?"primary":""}" aria-pressed="${m.personas}" onclick="setPersonas(true)">On</button>
     <button class="btn ${m.personas?"":"primary"}" aria-pressed="${!m.personas}" onclick="setPersonas(false)">Off</button>
     <span class="muted">Players earn tags and nicknames from what they do. Troubled players can turn the page, or fall back.</span></div>
+    <div class="row" style="margin-top:6px"><b>Player traits</b>
+    <button class="btn ${m.player_traits?"primary":""}" aria-pressed="${m.player_traits}" onclick="setTraits(true)">On</button>
+    <button class="btn ${m.player_traits?"":"primary"}" aria-pressed="${!m.player_traits}" onclick="setTraits(false)">Off</button>
+    <span class="muted">Some players have a way of their own: gunslingers, taunters, cold-weather men. Each trait has a price.</span></div>
     <div class="row" style="margin-top:6px"><b>Special skills</b>
     <button class="btn ${m.special_skills?"primary":""}" aria-pressed="${m.special_skills}" onclick="setSkills(true)">On</button>
     <button class="btn ${m.special_skills?"":"primary"}" aria-pressed="${!m.special_skills}" onclick="setSkills(false)">Off</button>
@@ -174,6 +178,7 @@ async function engineCard(){
     <span class="muted">Two to five young men with a story join each draft class, and now and then a coach with a story joins the market. Big promise, no guarantee. Applies to the next class.</span></div></div>`;
 }
 async function setPersonas(on){try{await api("/api/personas",{on});toast(on?"Reputations are back":"Reputations are off");vSeason()}catch(err){toast(err.message,true)}}
+async function setTraits(on){try{await api("/api/player_traits",{on});toast(on?"Player traits are back":"Player traits are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setSkills(on){try{await api("/api/special_skills",{on});toast(on?"Special skills are back":"Special skills are off");vSeason()}catch(err){toast(err.message,true)}}
 async function setLife(k,on){try{await api(`/api/${k}_set`,{on});toast(on?"On":"Off");vSeason()}catch(err){toast(err.message,true)}}
 async function setRivals(on){try{await api("/api/rivalries_set",{on});toast(on?"Rivalries are back":"Rivalries are off");vSeason()}catch(err){toast(err.message,true)}}

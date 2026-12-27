@@ -12,6 +12,7 @@ import pandas as pd
 
 from FootballEngine import callsheet, gameplan, roster, season_tendencies
 from FootballEngine.game import STAT_FIELDS, simulate_game
+from Game import traits
 from Game import weather as WX
 from Game.injury_draw import InjuryDraw
 
@@ -202,11 +203,12 @@ def load_replay(year, game_id):
 def simulate_match(team1_name, team2_name, year, game_id, is_playoff=False, preseason=0):
     home, away = roster.load_team(team1_name), roster.load_team(team2_name)
     history = season_tendencies.load(year)
+    found, big = traits.for_match((home, away), game_id, is_playoff)
     result = simulate_game(home, away, playoff=is_playoff, plans=build_plans(home, away, year, game_id, history), history=history,
                            controllers=build_controllers(home, away, year), preseason=preseason,
                            neutral=str(game_id) == "SB",
                            weather=WX.forecast(team1_name, year, game_id, preseason=preseason, playoff=is_playoff, neutral=str(game_id) == "SB"),
-                           injury_info=InjuryDraw(year, game_id))
+                           injury_info=InjuryDraw(year, game_id), traits=found, big_game=big)
     log, stats = write_game_files(result, year, game_id)
     return {"Home": result.score[team1_name], "Away": result.score[team2_name], "winner": result.winner, "overtime": result.overtime,
             "final_quarter": 5 if result.overtime else 4, "play_log": log, "player_stats": stats}

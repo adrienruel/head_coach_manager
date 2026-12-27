@@ -265,6 +265,9 @@ def week_update(status, players, contexts, rng, measured=None, staff=None, game_
         if staff and weeks and weeks < SEASON_ENDING_WEEKS and not diagnosed:
             weeks = coaching.injury_duration(staff.get(team), weeks)
         if weeks:
+            from Game import traits
+            weeks = traits.plays_hurt(pid, pos, weeks, rng)
+        if weeks:
             injured[i] = weeks
             injury_total[i] = weeks
             injuries.append({"player_id": pid, "weeks": int(weeks), "cause": cause, "part": part, "complication": complication})

@@ -225,7 +225,11 @@ def player_detail(save, player_id):
                                  "hint": personas.hint(player_id, save["team"], save["year"], p.get("drive", 60) or 60) if (detail.get("scouting") or {}).get("tier", 0) >= 4 else None}
         from Game import memories, special_skills
         detail["scenes"] = memories.safe(special_skills.scenes, save, player_id)
+        from Game import traits
+        detail["traits"] = traits.view(save, player_id, p["position"], scouted=(detail.get("scouting") or {}).get("tier", 0))
     else:
+        from Game import traits
+        detail["traits"] = traits.view(save, player_id, p["position"], 0 if pd.isna(p.get("age")) else float(p.get("age")), 0 if pd.isna(p.get("grade")) else float(p.get("grade")))
         from Game import conduct
         detail["conduct"] = conduct.player_history(player_id)                 # dossier public : incidents depuis son arrivée dans la ligue
         detail["suspended_weeks"] = conduct.suspended_weeks().get(player_id, 0)
