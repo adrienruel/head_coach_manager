@@ -24,7 +24,10 @@ from typing import Dict, List, Optional, Tuple
 SLOTS = ("am", "pm", "eve")
 FIELD_SLOTS = ("am", "pm")           # matin et après-midi : le terrain
 EVENING_KINDS = ("workout", "video", "rest")          # ce que le soir accepte
-FIELD_KINDS = ("rest", "situation", "package", "plays")     # ce que le matin et l'après-midi acceptent
+FIELD_KINDS = ("rest", "situation", "package", "plays", "walkthrough", "indiv")     # ce que le matin et l'après-midi acceptent
+WALK_SHARE = 0.15                    # un walkthrough (au pas, sans contact) apprend cette part d'une séance de jeux ; ni charge ni risque
+INDIV_SPEED = 2.0                    # individuel : une technique par poste, travaillée seule, avance deux fois plus vite qu'à travers les jeux
+INDIV_LOAD = 0.5                     # charge d'une séance individuelle, en part d'une séance de jeux
 OPEN_SLOTS_PER_WEEK = 10             # demi-journées de terrain libres d'une semaine de match : lundi, mercredi, jeudi, vendredi, samedi (le mardi, l'équipe a congé ; le dimanche, match) ; autant de soirs libres
 MAX_PLAYS, MIN_PLAYS = 5, 1
 
@@ -94,12 +97,22 @@ def parse(activity: str) -> Tuple[str, List[str]]:
         if arg not in SITUATIONS:
             raise PlanError(f"Unknown situation: {arg}.")
         return kind, [arg]
+    if kind == "walkthrough" and not arg:                       # sans jeu : rien à répéter (feuille et base vides)
+        return kind, []
+    if kind == "indiv":                                          # 'indiv:WR=skill:route:slant,OL=…' ; un poste absent : au choix du staff (auto)
+        from FootballEngine import assignments
+        picks = [s for s in arg.split(",") if "=" in s]
+        for item in picks:
+            pos, _, skill = item.partition("=")
+            if pos not in assignments.WEIGHTS or skill not in assignments.all_skills(pos):
+                raise PlanError(f"Unknown technique: {item}.")
+        return kind, picks
     if kind == "package":
         from Game.playbook_learning import FOCUS_PLAYS
         if arg not in FOCUS_PLAYS and arg not in DEFENSE_FAMILIES:
             raise PlanError(f"Unknown package: {arg}.")
         return kind, [arg]
-    if kind == "plays":
+    if kind in ("plays", "walkthrough"):
         plays = [p for p in arg.split(",") if p]
         if not MIN_PLAYS <= len(plays) <= MAX_PLAYS:
             raise PlanError(f"Choose between {MIN_PLAYS} and {MAX_PLAYS} plays.")
@@ -166,7 +179,7 @@ def effect(activity: str, playbook=None, wear_scale: float = 1.0) -> Dict:
     """
     from Game import playbook_learning as PL
     kind, args = parse(activity)
-    out = {"kind": kind, "learn": {}, "sit": {}, "readiness": {}, "personal": 0.0, "load": 0.0, "rest": False, "video": None}
+    out = {"kind": kind, "learn": {}, "sit": {}, "readiness": {}, "personal": 0.0, "load": 0.0, "rest": False, "video": None, "drill": None}
     if kind == "workout":
         out["personal"] = 1.0 / STD_WORKOUT_SLOTS                              # deux séances de condition physique = l'entraînement personnel d'une semaine type
         out["load"] = WORKOUT_LOAD * wear_scale
@@ -190,6 +203,14 @@ def effect(activity: str, playbook=None, wear_scale: float = 1.0) -> Dict:
         rate = PL.WEEK_RATE * PLAY_SLOT_SHARE * play_boost(len(args))
         out["learn"] = {p: rate for p in args}
         out["load"] = SESSION_LOAD * wear_scale
+    elif kind == "walkthrough":
+        out["rest"] = True                                                     # aux jambes, c'est du repos
+        if args:
+            rate = PL.WEEK_RATE * PLAY_SLOT_SHARE * play_boost(len(args)) * WALK_SHARE
+            out["learn"] = {p: rate for p in args}
+    elif kind == "indiv":
+        out["drill"] = {"rate": PL.WEEK_RATE * PLAY_SLOT_SHARE * INDIV_SPEED, "picks": dict(a.split("=", 1) for a in args)}
+        out["load"] = SESSION_LOAD * INDIV_LOAD * wear_scale
     elif kind == "video":
         out["video"] = args[0]
         if args[0] in GAME_SITUATIONS:
@@ -270,8 +291,8 @@ def recommend(kind: str, days_to_game: Optional[int], days_since_game: Optional[
         film = f"video:{sits[0]}"                                                                                   # pas d'adversaire connu : la vidéo porte sur la situation la plus faible
         cycle = [{"am": "situation:special_teams", "pm": "package:run_inside", "eve": work}, {"am": "package:pass_short", "pm": f"situation:{sits[0]}", "eve": film},
                  {"am": "situation:no_huddle", "pm": "package:pass_intermediate", "eve": work}, {"am": "package:run_outside", "pm": f"situation:{sits[1]}", "eve": "rest"},
-                 {"am": "rest", "pm": "package:pass_short", "eve": work}, {"am": "package:run_inside", "pm": f"situation:{sits[2]}", "eve": film},
-                 {"am": "rest", "pm": "package:pass_intermediate", "eve": work}, {"am": "package:run_outside", "pm": f"situation:{sits[3]}", "eve": "rest"}]
+                 {"am": "walkthrough", "pm": "package:pass_short", "eve": work}, {"am": "package:run_inside", "pm": f"situation:{sits[2]}", "eve": film},
+                 {"am": "walkthrough", "pm": "package:pass_intermediate", "eve": work}, {"am": "package:run_outside", "pm": f"situation:{sits[3]}", "eve": "rest"}]
         return dict(cycle[(weekday or 0) % len(cycle)])
     if days_to_game is not None and days_to_game <= 1:                       # veille de match
         return {"am": "package:pass_short", "pm": "situation:special_teams", "eve": "video:opponent"}
@@ -283,7 +304,8 @@ def recommend(kind: str, days_to_game: Optional[int], days_since_game: Optional[
         return {"am": f"situation:{sit}", "pm": "package:pass_intermediate", "eve": work}
     if days_to_game == 2:
         return {"am": "situation:red_zone", "pm": "package:run_outside", "eve": work}
-    return {"am": "rest", "pm": "package:pass_short", "eve": work}           # semaine sans match (bye) ou jour hors schéma
+    families = ("pass_short", "run_inside", "pass_intermediate", "run_outside", "pass_deep", "protection")     # aucun match proche : une séance de jeux
+    return {"am": "walkthrough", "pm": f"package:{families[(weekday or 0) % len(families)]}", "eve": work}          # par jour, qui change de famille
 
 
 # ------------------------------------------------------------------ charge de la semaine et usure d'équipe (étape 4)
@@ -294,7 +316,7 @@ INTENSITY_RANGE = (0.8, 1.5)
 # Récupération après un match (match de saison ou de pré-saison) : les POST_GAME_DAYS jours qui suivent, le staff met le groupe au repos. Chaque créneau de terrain ou de fitness
 # que vous y mettez à la place use et expose : usure en plus (donc moins d'endurance au prochain match : voir knowledge.endurance_loss), risque de blessure à l'entraînement en hausse.
 POST_GAME_DAYS = 2
-RECOVERY_COST = {"situation": 1.0, "package": 1.0, "plays": 1.0, "workout": 2.5}      # coût d'un créneau dans la fenêtre (repos et vidéo : 0)
+RECOVERY_COST = {"situation": 1.0, "package": 1.0, "plays": 1.0, "indiv": 0.5, "workout": 2.5}      # coût d'un créneau dans la fenêtre (repos et vidéo : 0)
 RECOVERY_WEAR = 0.05                 # charge d'usure (en matchs de titulaire) par unité de récupération manquée : un backfield qui s'entraîne tout le lundi : +0,2 match de charge
 RECOVERY_RISK = 0.06                 # hausse du multiplicateur de blessure à l'entraînement par unité
 RECOVERY_BONUS_SHARE = 0.5           # se reposer plus que le staff rapporte moitié moins qu'un manque coûte

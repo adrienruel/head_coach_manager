@@ -289,29 +289,39 @@ def _week_plays(save):
     stamp = lambda p: os.path.getmtime(p) if os.path.exists(p) else 0      # noqa: E731
     key = (os.getcwd(), save.get("team"), save.get("year"), stamp(PL.BASE_PATH), str((save.get("gameplan") or {}).get("offense")), str(adapter.load_call_sheet(save["year"], save["team"]) if save.get("team") and save.get("year") else None))
     if _WEEK_PLAYS.get("key") != key:
-        _WEEK_PLAYS.update(key=key, plays=[p for p in PL.user_week_plays(save) if p in RUN_PLAYS or p in PASS_CONCEPTS])
+        from FootballEngine import knowledge
+        plays = PL.user_week_plays(save)
+        if not PL.sheet_plays(save):                              # feuille vide : un focus ne doit pas faire oublier la base offense
+            plays = PL.load_base().get(save.get("team"), []) + plays
+        plays = list(dict.fromkeys(knowledge.concept_key(p) for p in plays if p in RUN_PLAYS or p in PASS_CONCEPTS))
+        runs, passes = [p for p in plays if p in RUN_PLAYS], [p for p in plays if p not in RUN_PLAYS]
+        spread = lambda group: [((i + 0.5) / len(group), p) for i, p in enumerate(group)]      # noqa: E731
+        _WEEK_PLAYS.update(key=key, plays=[p for _, p in sorted(spread(runs) + spread(passes), key=lambda x: x[0])])     # chaque séance mêle courses et passes
     return _WEEK_PLAYS["plays"]
 
 
-def _real_session(save, act):
+def _real_session(save, act, day: Optional[dt.date] = None):
     """
     Une séance de jeux du staff porte sur l'attaque que l'équipe joue vraiment, cinq jeux à la fois, et la semaine en fait le tour. Sans ça, il répétait des familles entières de jeux
     dont la plupart ne sont pas dans la base : l'équipe finissait dernière de la ligue en maîtrise de son playbook. Les équipes IA travaillent leur base chaque semaine (playbook_learning._train).
     """
     kind, _, family = (act or "").partition(":")
-    if kind != "package" or family not in _SESSION_ORDER:
+    walk = act == "walkthrough"                                   # le matin, au pas : les jeux de la séance du jour
+    if not walk and (kind != "package" or family not in _SESSION_ORDER):
         return act
-    plays = _week_plays(save)
+    from FootballEngine import knowledge
+    plays = list(dict.fromkeys(knowledge.concept_key(p) for p in _week_plays(save)))     # droite et gauche : un seul concept, une seule place dans la séance
     if len(plays) < 2:
         return act
-    start = _SESSION_ORDER[family] * DP.MAX_PLAYS % len(plays)
-    return "plays:" + ",".join(dict.fromkeys((plays + plays)[start:start + min(DP.MAX_PLAYS, len(plays))]))
+    turn = day.toordinal() if day else _SESSION_ORDER.get(family, 0)                            # une séance de jeux par jour : le lendemain, les jeux suivants
+    start = turn * DP.MAX_PLAYS % len(plays)
+    return ("walkthrough:" if walk else "plays:") + ",".join(dict.fromkeys((plays + plays)[start:start + min(DP.MAX_PLAYS, len(plays))]))
 
 
 def recommended(save, day: dt.date, games, byes=None, avg_wear: Optional[float] = None) -> Optional[Dict[str, str]]:
     """Recommandation du staff pour ce jour (None si le jour est fixé par la NFL) ; les séances de jeux portent sur votre attaque."""
     rec = _recommended(save, day, games, byes, avg_wear)
-    return None if rec is None else {k: _real_session(save, v) for k, v in rec.items()}
+    return None if rec is None else {k: _real_session(save, v, day) for k, v in rec.items()}
 
 
 def _recommended(save, day: dt.date, games, byes=None, avg_wear: Optional[float] = None) -> Optional[Dict[str, str]]:
@@ -324,7 +334,7 @@ def _recommended(save, day: dt.date, games, byes=None, avg_wear: Optional[float]
     since = _distance(day, games, after=True)
     if kind == KIND_BYE:                                              # semaine de bye : pas de match à préparer, on récupère et on garde le jeu en tête
         wear = 30.0 if avg_wear is None else avg_wear
-        return {"am": "rest", "pm": "package:pass_short", "eve": "rest" if wear >= 45.0 else "workout"}
+        return {"am": "walkthrough", "pm": "package:pass_short", "eve": "rest" if wear >= 45.0 else "workout"}
     wear = _avg_wear(save) if avg_wear is None else avg_wear
     return DP.recommend(DP.KIND_OPEN, to_game, since, avg_wear=wear, phase="camp" if phase == PHASE_CAMP else "season", weekday=(day - CAL.camp_open(day.year)).days)
 
@@ -520,6 +530,7 @@ def options(role: Optional[str] = "coach") -> Dict[str, List[Dict[str, str]]]:
     """Choix proposés par l'onglet Calendrier : terrain (matin, après-midi) et soir. Les jeux précis (`plays:a,b`) restent possibles par l'API."""
     from Game.playbook_learning import FOCUS_PLAYS
     field = [{"id": "rest", "label": "Rest", "group": "Rest"}]
+    field += [{"id": "walkthrough", "label": "Walkthrough", "group": "Light"}, {"id": "indiv", "label": "Individual drills (auto)", "group": "Light"}]
     field += [{"id": f"situation:{s}", "label": _label(s), "group": "Situations"} for s in DP.SITUATIONS]
     field += [{"id": f"package:{f}", "label": _label(f), "group": "Play packages"} for f in FOCUS_PLAYS]
     field += [{"id": f"package:{f}", "label": DP.FAMILY_LABEL[f], "group": "Defense packages"} for f in DP.DEFENSE_FAMILIES]
@@ -556,6 +567,36 @@ def _safe_plays(save):
     return memories.safe(_pickable_plays, save) or []          # le calendrier s'ouvre même sans la liste
 
 
+def _safe_skills(save):
+    from Game import memories
+    return memories.safe(_drill_positions, save) or []
+
+
+_DRILL_POSITIONS = ("QB", "RB", "FB", "WR", "TE", "OL", "DL", "LB", "CB", "S")
+
+
+def _drill_positions(save) -> List[Dict]:
+    """Par poste de votre unité : les techniques qu'il peut travailler seul (maîtrise moyenne) et celle que le staff choisirait (auto)."""
+    from FootballEngine import assignments, knowledge
+    from Game import playbook_learning as PL
+    team, role = save.get("team"), role_of(save)
+    if not team or not _can_plan(save):
+        return []
+    players = PL.all_players()
+    mine = players[players["team"] == team]
+    book = PL.Book(players)
+    sheet = PL.sheet_plays(save)
+    out = []
+    for pos in _DRILL_POSITIONS:
+        ids = list(mine.loc[mine["position"] == pos, "player_id"])
+        if not ids or role != "coach" and (pos in knowledge.OFFENSE_POSITIONS) != (role == "oc"):
+            continue
+        skills = [{"id": k, "label": assignments.label(k), "mastery": round(sum(book.get(i, k) for i in ids) / len(ids))} for k in assignments.all_skills(pos)]
+        if skills:
+            out.append({"pos": pos, "players": len(ids), "auto": PL.auto_drill(team, book, pos, ids, sheet), "skills": sorted(skills, key=lambda x: (x["mastery"], x["label"]))})
+    return out
+
+
 def view(save, games=None, byes=None, days: int = 14):
     """Vue de l'onglet Calendrier : le jour courant et les `days` jours suivants (plan, recommandation du staff, nature du jour), le journal récent, les dates clés."""
     games = build_games(save) if games is None else games
@@ -569,7 +610,7 @@ def view(save, games=None, byes=None, days: int = 14):
             "key_dates": {"camp_open": _iso(CAL.camp_open(year)), "end_camp": _iso(target_date(save, "end_camp", games)), "cutdown": _iso(cutdown_day(save)),
                           "week1": _iso(CAL.week1(year, _shift(save)))},
             "bye_weeks": byes, "log": [e for e in (save.get("day_log") or []) if e.get("year") == save.get("year")][-14:],
-            "can_plan": _can_plan(save), "role": role_of(save), "applies_effects": True, "available": True, "options": options(role_of(save)), "slots": list(DP.SLOTS), "plays": _safe_plays(save), "max_plays": DP.MAX_PLAYS, "film": save.get("film") if (save.get("film") or {}).get("year") == save.get("year") else None, "pending": len((save.get("day_training") or {}).get("pending") or [])}
+            "can_plan": _can_plan(save), "role": role_of(save), "applies_effects": True, "available": True, "options": options(role_of(save)), "slots": list(DP.SLOTS), "plays": _safe_plays(save), "max_plays": DP.MAX_PLAYS, "drills": _safe_skills(save), "film": save.get("film") if (save.get("film") or {}).get("year") == save.get("year") else None, "pending": len((save.get("day_training") or {}).get("pending") or [])}
 
 
 def _can_plan(save) -> bool:
@@ -598,14 +639,19 @@ def unit_slot(act: Optional[str], role: str) -> bool:
     if not act or role not in ("oc", "dc"):
         return False
     kind, args = DP.parse(act)
-    if kind in ("package", "plays"):
+    if kind in ("package", "plays", "indiv"):
         return True
+    if kind == "walkthrough":
+        return role == "oc"
     return kind == "situation" and args[0] != "special_teams" and (args[0] != "no_huddle" or role == "oc")      # le no huddle est l'attaque
 
 
 def _unit_choice_ok(act: str, role: str) -> bool:
     kind, args = DP.parse(act)
-    if kind == "plays":
+    if kind == "indiv":
+        from FootballEngine import knowledge
+        return all((a.split("=")[0] in knowledge.OFFENSE_POSITIONS) == (role == "oc") for a in args)
+    if kind in ("plays", "walkthrough"):
         from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
         return role == "oc" and all(p in RUN_PLAYS or p in PASS_CONCEPTS for p in args)
     if kind == "package":

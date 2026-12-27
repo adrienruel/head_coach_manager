@@ -398,6 +398,16 @@ class Book:
                     mm = self.default(pid, mate)
                 levels[k] = min(100.0, mm + (100.0 - mm) * gain * ROUTE_TRANSFER)
 
+    def drill(self, pid, skill, rate, skill_mult=1.0):
+        """Séance individuelle : la technique seule, sans jeu (un tracé profite aussi à sa famille)."""
+        gain = max(0.0, min(0.6, rate * self.tutored.get(pid, 1.0) * SKILL_RATE * skill_mult))
+        for s, is_route, mates in self._steps([skill]):
+            for k, g in [((pid, s), gain * (ROUTE_SPEED if is_route else 1.0))] + [((pid, m), gain * ROUTE_TRANSFER) for m in mates]:
+                m = self.m.get(k)
+                if m is None:
+                    m = self.default(*k)
+                self.m[k] = min(100.0, m + (100.0 - m) * g)
+
     @staticmethod
     def _steps(skills):
         route = assignments.PREFIX + "route:"
@@ -964,6 +974,33 @@ def week_update(save, week, game_ids=(), day_target=None, teams=None):
     book.save()
 
 
+def auto_drill(team, book, position, pids, sheet=()):
+    """La technique que le staff fait travailler à ce poste : la plus faible parmi celles que demandent vos jeux (base et feuille), à défaut parmi toutes."""
+    every = assignments.all_skills(position)
+    if not every or not pids:
+        return None
+    plays = list(load_base().get(team, [])) + list(sheet)
+    used = {s for p in plays for s in assignments.skills_for(position, p)}
+    return min((s for s in every if s in used or not used), key=lambda s: (sum(book.get(p, s) for p in pids) / len(pids), s), default=None)
+
+
+def _run_drill(save, book, team, mine, drill, teaching, sheet):
+    """Séance individuelle : une technique par poste de votre unité (votre choix, sinon celle du staff)."""
+    from Game import day_calendar
+    role = day_calendar.role_of(save)
+    by_pos = defaultdict(list)
+    for pid in mine:
+        if role != ("dc" if pid in book._offense else "oc"):
+            by_pos[book._pos.get(pid, "")].append(pid)
+    for pos, pids in by_pos.items():
+        skill = drill["picks"].get(pos) or auto_drill(team, book, pos, pids, sheet)
+        if not skill:
+            continue
+        for pid in pids:
+            teach = teaching[0] if pid in book._offense else teaching[1]
+            book.drill(pid, skill, drill["rate"] * book.factor(pid) * teach, book.skill_mult(team, pid, teach))
+
+
 def apply_day_activities(save, book, activities):
     """Applique les gains d'apprentissage des demi-journées jouées (`activities`) aux joueurs de votre équipe : jeux travaillés (attaque) et situations (toutes les unités), avec
     la facilité d'apprentissage du joueur, l'enseignement du coordinateur et la complexité du schéma, comme l'entraînement hebdomadaire."""
@@ -985,14 +1022,15 @@ def apply_day_activities(save, book, activities):
     n = 0
     for act in activities:
         eff = DP.effect(act)
-        if not (eff["learn"] or eff["sit"]):
+        if not (eff["learn"] or eff["sit"] or eff["drill"]):
             continue
-        if eff["learn"] and save.pop("lesson_debt", None):               # le head coach a passé cette séance avec un rookie (compétence Teacher)
+        walk = eff["kind"] == "walkthrough"                                     # au pas : ni la leçon manquée ni le travail passif de la défense ne s'y règlent
+        if eff["learn"] and not walk and save.pop("lesson_debt", None):               # le head coach a passé cette séance avec un rookie (compétence Teacher)
             continue
         learn_off = with_sheet({k: r for k, r in eff["learn"].items() if ":" not in k}, on_sheet)
         learn_def = with_sheet({k: r for k, r in eff["learn"].items() if ":" in k}, on_sheet_def)
         # séance d'attaque (jeux, packages) : la défense travaille sa base en même temps (équipes au complet) ; une semaine type de 4 séances = le pas hebdomadaire de la défense
-        passive = bool(eff["learn"]) and any(":" not in k for k in eff["learn"]) and base_def
+        passive = not walk and bool(eff["learn"]) and any(":" not in k for k in eff["learn"]) and base_def
         for pid in mine:
             if passive and pid not in book._offense:
                 mult = book.skill_mult(team, pid, coord_def)
@@ -1017,6 +1055,8 @@ def apply_day_activities(save, book, activities):
                         book.learn(pid, key, sum(rates) / len(rates) * front_dil * f * coord_def, mult)
             for sit, rate in eff["sit"].items():
                 book.learn(pid, SIT.key(sit), rate * f * (coord if offense else coord_def))
+        if eff["drill"]:
+            _run_drill(save, book, team, mine, eff["drill"], (coord, coord_def), on_sheet)
         n += 1
     return n
 

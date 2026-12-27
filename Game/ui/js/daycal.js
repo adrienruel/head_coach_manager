@@ -14,6 +14,8 @@ function dcActLabel(act,opts){
   const o=[...opts.field,...opts.evening].find(x=>x.id===act);
   if(o)return o.label;
   if(act.startsWith("plays:"))return"Plays: "+act.slice(6).split(",").map(x=>x.replace(/_/g," ")).join(", ");
+  if(act.startsWith("walkthrough:"))return"Walkthrough: "+act.slice(12).split(",").map(x=>x.replace(/_/g," ")).join(", ");
+  if(act.startsWith("indiv:")){const d=(DAYCAL.data&&DAYCAL.data.drills)||[];return"Drills: "+act.slice(6).split(",").map(x=>{const[pos,id]=x.split("="),k=((d.find(p=>p.pos===pos)||{}).skills||[]).find(s=>s.id===id);return pos+" "+(k?k.label:(id||"").split(":").pop().replace(/_/g," "))}).join(", ")}
   return act.replace(/[:_]/g," ");
 }
 function dcSelect(day,slot,kind,d){
@@ -22,7 +24,9 @@ function dcSelect(day,slot,kind,d){
   opts.forEach(o=>(groups[o.group]=groups[o.group]||[]).push(o));
   const extra=(known?"":`<option value="${esc(cur)}" selected>${esc(dcActLabel(cur,d.options))}${cur===rec?" ★":""}</option>`)+(rec&&rec!==cur&&!opts.some(o=>o.id===rec)?`<option value="${esc(rec)}">${esc(dcActLabel(rec,d.options))} ★</option>`:"");
   const body=Object.entries(groups).map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(o=>`<option value="${esc(o.id)}" ${o.id===cur?"selected":""}>${esc(o.label)}${o.id===rec?" ★":""}</option>`).join("")}</optgroup>`).join("");
-  const pick=kind==="field"&&(d.plays||[]).length?`<optgroup label="Your plays"><option value="__pick">Pick the plays (up to ${d.max_plays})…</option></optgroup>`:"";
+  const picks=kind!=="field"?[]:[...((d.plays||[]).length?[["plays",`Practice: pick up to ${d.max_plays} plays…`],["walkthrough",`Walkthrough: pick up to ${d.max_plays} plays…`]]:[]),
+    ...((d.drills||[]).length?[["indiv","Individual drills: choose by position…"]]:[])];
+  const pick=picks.length?`<optgroup label="Your choice">${picks.map(([k,t])=>`<option value="__pick:${k}">${esc(t)}</option>`).join("")}</optgroup>`:"";
   const locked=!!(day.locked&&day.locked[slot]), off=!d.can_plan||day.status==="past"||locked;
   const tip=locked&&d.role&&d.role!=="coach"?` title="${d.role==="oc"?"The head coach decides this slot (rest, special teams, fitness or film)":"The head coach decides this slot"}"`:"";
   return `<select${tip} data-date="${day.date}" data-slot="${slot}" data-cur="${esc(cur||"")}" onchange="dcChange('${day.date}','${slot}')" ${off?"disabled":""} aria-label="${esc(slot)} ${esc(day.date)}">${extra}${pick}${body}</select>`;
@@ -51,7 +55,7 @@ async function vDayCal(){
       <span class="chip">${esc(String(d.phase||"").replace("_"," "))}</span>${film}
       <span class="muted ml-auto">${esc(dcWeekday(d.date))}</span></div>
     ${d.role==="oc"||d.role==="dc"?`<p class="muted">As ${d.role==="oc"?"offensive":"defensive"} coordinator you set the focus of your unit when the head coach has it practice. When he chooses rest, special teams, fitness or film, the slot is his (greyed out).</p>`:""}
-    <p class="muted">Three slots a day: morning and afternoon on the field (rest, situations, play packages), evening for film, gym or rest. ★ is the staff pick, used by default and by Skip to… The standard staff week keeps your wear and training risk unchanged; more gym and fewer rests wear the squad more.</p>
+    <p class="muted">Three slots a day: morning and afternoon on the field (walkthrough, rest, situations, play packages, individual drills), evening for film, gym or rest. ★ is the staff pick, used by default and by Skip to… The standard staff week keeps your wear and training risk unchanged; more gym and fewer rests wear the squad more.</p>
     <div class="row g8" style="flex-wrap:wrap"><button class="btn primary" onclick="dcNext()" ${d.can_plan&&!stuck?"":"disabled"}>Next day ▶</button>
       <select id="dcSkip" ${d.can_plan?"":"disabled"} aria-label="Skip to">${skips}</select><button class="btn" onclick="dcSkip()" ${d.can_plan&&!stuck?"":"disabled"}>Skip to…</button>
       <select id="dcDays" onchange="dcDaysChange(this.value)" aria-label="Days shown">${[7,14,21,28].map(n=>`<option value="${n}" ${n===DAYCAL.days?"selected":""}>${n} days</option>`).join("")}</select></div>
@@ -63,19 +67,26 @@ async function vDayCal(){
 async function dcChange(date,slot){
   const get=s=>document.querySelector(`select[data-date="${date}"][data-slot="${s}"]`).value;
   const sel=document.querySelector(`select[data-date="${date}"][data-slot="${slot}"]`);
-  if(sel.value==="__pick"){sel.value=sel.dataset.cur;return dcPick(date,slot,sel.dataset.cur)}
+  if(sel.value.startsWith("__pick:")){const kind=sel.value.slice(7);sel.value=sel.dataset.cur;return dcPick(date,slot,sel.dataset.cur,kind)}
   try{await api("/api/day_plan_set",{date,am:get("am"),pm:get("pm"),eve:get("eve")});toast("Plan saved")}catch(e){toast(e.message,true)}
   vDayCal();
 }
-/* les jeux précis d'une séance : moins il y en a, plus chacun progresse */
-async function dcPick(date,slot,cur){const d=await api("/api/day_calendar");
-  window._dcpick={date,slot,max:d.max_plays,plays:d.plays,chosen:new Set(cur.startsWith("plays:")?cur.slice(6).split(",").map(x=>x.replace(/_right$/,"_left")):[])};dcPickDraw();$("#modal").style.display="flex"}
-function dcPickDraw(){const s=window._dcpick,chip=p=>`<button class="campchip ${s.chosen.has(p.id)?"on":""}" onclick="dcPickToggle('${p.id}')" title="Team mastery ${p.mastery}${p.sheet?" · on your play calling sheet":""}">${p.base?"★ ":""}${esc(p.label)} <b class="${masteryClass(p.mastery)}">${p.mastery}</b></button>`;
-  $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">Plays for this session</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    <p class="muted">Up to ${s.max} plays (${s.chosen.size} chosen). The fewer you pick, the more each one improves. ★ base offense.</p>
-    <p>${s.plays.map(chip).join(" ")}</p><p><button class="btn primary" ${s.chosen.size?"":"disabled"} onclick="dcPickSave()">Practice these plays</button></p>`}
+/* les jeux d'une séance (moins il y en a, plus chacun progresse) ou la technique de chaque poste en individuel */
+async function dcPick(date,slot,cur,kind){const d=await api("/api/day_calendar"),tech=kind==="indiv";
+  const had=cur.startsWith(kind+":")?cur.slice(kind.length+1).split(","):[];
+  window._dcpick={date,slot,kind,max:d.max_plays,list:tech?d.drills:d.plays,chosen:new Set(tech?[]:had.map(x=>x.replace(/_right$/,"_left"))),picks:Object.fromEntries(tech?had.map(x=>x.split("=")):[])};dcPickDraw();$("#modal").style.display="flex"}
+function dcPickDraw(){const s=window._dcpick,tech=s.kind==="indiv",box=$("#modalBox"),top=box.scrollTop;
+  const chip=p=>`<button class="campchip ${s.chosen.has(p.id)?"on":""}" onclick="dcPickToggle('${p.id}')" title="Team mastery ${p.mastery}${p.sheet?" · on your play calling sheet":""}">${p.base?"★ ":""}${esc(p.label)} <b class="${masteryClass(p.mastery)}">${p.mastery}</b></button>`;
+  const row=p=>{const a=p.skills.find(k=>k.id===p.auto);return`<tr><td>${posTag(p.pos)}</td><td class="muted num">${p.players}</td><td><select onchange="dcPickPos('${p.pos}',this.value)" aria-label="Technique for ${p.pos}"><option value="">Auto${a?` (${esc(a.label)}, ${a.mastery})`:""}</option>${p.skills.map(k=>`<option value="${esc(k.id)}" ${s.picks[p.pos]===k.id?"selected":""}>${esc(k.label)} (${k.mastery})</option>`).join("")}</select></td></tr>`};
+  const body=tech?`<table class="scores"><tr><th>Position</th><th class="num">Players</th><th>Technique (team mastery)</th></tr>${s.list.map(row).join("")}</table>`:`<p>${s.list.map(chip).join(" ")}</p>`;
+  const title={plays:"Plays for this practice",walkthrough:"Plays to walk through",indiv:"Individual drills"}[s.kind];
+  const why=tech?"One technique per position, drilled on its own: it improves about twice as fast as through plays, for half the fatigue. Auto: your staff takes the weakest technique your plays need."
+    :`Up to ${s.max} plays (${s.chosen.size} chosen). ${s.kind==="walkthrough"?"At a walking pace: no fatigue and no injury risk, but you learn much less than in a practice.":"The fewer you pick, the more each one improves."} ★ base offense.`;
+  box.innerHTML=`<div class="row jsb"><h2 class="m0">${title}</h2><button class="btn" onclick="closeModal()">Close</button></div>
+    <p class="muted">${why}</p>${body}<p><button class="btn primary" ${tech||s.chosen.size?"":"disabled"} onclick="dcPickSave()">Save this session</button></p>`;box.scrollTop=top}
+function dcPickPos(pos,id){const s=window._dcpick;if(id)s.picks[pos]=id;else delete s.picks[pos]}
 function dcPickToggle(id){const s=window._dcpick;if(s.chosen.has(id))s.chosen.delete(id);else if(s.chosen.size<s.max)s.chosen.add(id);else return toast(`At most ${s.max} plays in a session`,true);dcPickDraw()}
-async function dcPickSave(){const s=window._dcpick,get=x=>x===s.slot?"plays:"+[...s.chosen].join(","):document.querySelector(`select[data-date="${s.date}"][data-slot="${x}"]`).value;
+async function dcPickSave(){const s=window._dcpick,list=s.kind==="indiv"?Object.entries(s.picks).map(x=>x.join("=")):[...s.chosen],get=x=>x===s.slot?s.kind+(list.length?":"+list.join(","):""):document.querySelector(`select[data-date="${s.date}"][data-slot="${x}"]`).value;
   try{await api("/api/day_plan_set",{date:s.date,am:get("am"),pm:get("pm"),eve:get("eve")});closeModal();toast("Plan saved")}catch(e){toast(e.message,true)}
   vDayCal()}
 async function dcClear(date){try{await api("/api/day_plan_clear",{date});toast("Back to the staff plan")}catch(e){toast(e.message,true)}vDayCal()}
