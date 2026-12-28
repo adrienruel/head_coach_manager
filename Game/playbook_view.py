@@ -307,6 +307,12 @@ def _run_routes(play_id, slots, by, los, flip):
         for p in wall:
             if sch.read == "emol" and p is te:                            # l'ailier est lu : le TE le laisse et monte au second rideau
                 line(p, "block", [(p.y + s * 1.6, 1.6), (p.y + s * 0.4, 4.6)], "leaves the end, climbs to a linebacker")
+            elif sch.iso == "fb" and p is te:                             # iso : le tackle a l'ailier, le TE est libéré
+                line(p, "block", [(p.y + s * 0.6, 1.4), (p.y + s * 0.8, 4.6)], "leaves the end to the tackle, climbs to the second level")
+            elif sch.iso == "fb" and p is who["pt"]:
+                line(p, "block", [(p.y + s * 0.6, 1.9)], "blocks the end, leaves the linebacker to the lead blocker")
+            elif sch.iso == "fb" and p.label == "C":
+                line(p, "block", [(p.y + s * 0.2, 1.6), (p.y + s * 0.6, 4.4)], "doubles the tackle with the guard, then one of them climbs to the middle linebacker")
             elif sch.passet:                                              # il recule d'abord comme sur une passe
                 line(p, "block", [(p.y, -2.4), (p.y + (0.5 if p.y > by else -0.5 if p.y < by else 0.0), 0.8)], text)
             elif sch.reach:

@@ -126,8 +126,10 @@ class Engine(unittest.TestCase):
             self.assertEqual(body[0], "DL")
             self.assertGreater(body[1] * s["strong"], 0)          # dl4 est le lineman le plus fort, quel que soit le côté du terrain
 
-    def test_no_run_fit_means_no_assignment(self):
-        self.assertTrue(all(not any(isinstance(v, tuple) for v in s.values()) for s in self.fits(None)))
+    def test_no_run_fit_drawn_means_the_default_gaps(self):
+        seen = [v for s in self.fits(None) for v in s.values() if isinstance(v, tuple)]
+        self.assertTrue(seen)
+        self.assertLessEqual({v[0] for v in seen}, {"gap", "control", "force", "support"})
 
     def test_roam_and_every_technique_run(self):
         for tech in RF.TECHNIQUES:

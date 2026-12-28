@@ -14,8 +14,10 @@ On ne parle jamais de gauche et de droite : le côté fort est celui du tight en
 Les places sont celles de la pression (dl1.., lb1..). L'éditeur dessine le côté fort en haut de l'écran à droite des ordres de ligne ; au snap, si le
 côté fort de l'attaque est de l'autre côté du terrain, tout est retourné : la place dl1 devient le lineman le plus fort ou le plus faible, selon le cas.
 Un linebacker qui blitze par un trou tient ce trou contre la course : le chemin de son rush est son assignation.
-Sans run fit, le moteur joue comme avant : tout le monde va au ballon.
+Toute défense a un run fit : sans run fit dessiné, `default_fits` donne à la ligne, aux linebackers et au safety dans la boîte un trou chacun
+(technique « gap »), quel que soit le front.
 """
+from functools import lru_cache
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import geometry as G
@@ -64,6 +66,84 @@ def strong_side(spots: List[Tuple[str, float]], ball_y: float) -> int:
     if score[1] != score[-1]:
         return 1 if score[1] > score[-1] else -1
     return -1 if ball_y > G.MID else 1
+
+
+ALL_GAPS = tuple(f"{g}_{s}" for g in GAP_NAMES for s in SIDES)
+BOX_DEPTH = 8.0                                        # un safety à moins de 8 yards de la ligne compte dans la boîte
+_OPEN = {"a": 100.0, "b": 100.0, "c": 100.0, "wide": 4.2}       # prix d'un trou laissé libre : l'intérieur d'abord ; le bord trop loin est pour un défenseur arrière (support_fits)
+_MOVE = {"DL": 3.0, "LB": 1.0, "S": 1.0}               # la ligne prend le trou où elle est alignée, les autres se déplacent autour d'elle
+_ROAM = {"DL": 1000.0, "LB": 25.0, "S": 5.0}           # à trop de monde, c'est d'abord le safety qui reste libre
+
+
+def _gap_y(gap: str) -> float:
+    name, side = gap.rsplit("_", 1)
+    return GAP_Y[name] if side == "strong" else -GAP_Y[name]
+
+
+@lru_cache(maxsize=4096)
+def _share(players: tuple, held: frozenset) -> tuple:
+    """Répartition des trous libres : [(groupe, dy)] -> trou (ou None) de chacun, au moindre coût (déplacements + trous laissés libres)."""
+    free = [g for g in ALL_GAPS if g not in held]
+    best = {0: (0.0, ())}
+    for group, dy in players:
+        nxt = {}
+        for mask, (cost, picks) in best.items():
+            options = [(mask, cost + _ROAM[group], None)]
+            options += [(mask | 1 << i, cost + _MOVE[group] * abs(dy - _gap_y(g)), g) for i, g in enumerate(free) if not mask >> i & 1]
+            for m, c, g in options:
+                if m not in nxt or c < nxt[m][0]:
+                    nxt[m] = (c, picks + (g,))
+        best = nxt
+    total = lambda item: item[1][0] + sum(_OPEN[g.rsplit("_", 1)[0]] for i, g in enumerate(free) if not item[0] >> i & 1)
+    return min(best.items(), key=total)[1][1]
+
+
+def two_gap_front(front: Optional[str], spots: List[list]) -> bool:
+    """Ligne à trois en two-gap (3-4, Okie, Tite, Odd stack, 3-3 stack) : la majorité des linemen est en face d'un lineman d'attaque."""
+    line = [dy for _, group, _, dy in spots if group == "DL"]
+    if len(line) != 3 or front in ("mug", "amoeba", "eagle", "goal_line"):
+        return False
+    return sum(_head_up(dy) is not None for dy in line) >= 2
+
+
+def default_fits(spots: List[list], held=(), two_gap: bool = False) -> dict:
+    """Run fit d'un front sans run fit dessiné : spots [[place, groupe, dx, dy]] (côté fort en dy > 0) des défenseurs qui ne blitzent pas,
+    `held` les trous déjà tenus par les rushers. Rend {place: {gaps, tech}} ; un joueur en trop reste libre (absent du résultat).
+    En two-gap, la ligne tient deux trous chacun, les linebackers de bout gardent l'extérieur et ceux de l'intérieur sont libres (roam)."""
+    if two_gap:
+        out = {slot: {"gaps": _two_gaps(dy)[:2], "tech": "control"} for slot, group, _, dy in spots if group == "DL"}
+        for slot, group, _, dy in spots:
+            if group == "LB" and abs(dy) >= GAP_Y["c"]:
+                out[slot] = {"gaps": [f"wide_{'strong' if dy >= 0 else 'weak'}"], "tech": "force"}
+        return out
+    front = [(slot, group, round(dy * 2) / 2) for slot, group, dx, dy in spots if group in ("DL", "LB") or group == "S" and dx <= BOX_DEPTH]
+    front.sort(key=lambda p: ("DL", "LB", "S").index(p[1]))
+    picks = _share(tuple((group, dy) for _, group, dy in front), frozenset(held))
+    return {slot: {"gaps": [gap], "tech": "gap"} for (slot, _, _), gap in zip(front, picks) if gap}
+
+
+SUPPORT_MAX = 15.0                                     # au-delà (déplacement, profondeur, mission), personne ne vient
+_DEEP, _MAN = 4.0, 2.0                                 # une mission profonde ou un homme à suivre : il vient en renfort après les autres
+
+
+def support_fits(backs: List[list], fits: dict, held=()) -> dict:
+    """Renfort de l'arrière sur les trous que la boîte ne tient pas : backs [[place, dx, dy, profond, homme]] des corners et safeties sans trou.
+    L'intérieur d'abord (« gap »), puis chaque bord a son force player (« support ») : le corner en cover 2, le safety en cover 4, le nickel ou le corner du côté sans
+    safety en cover 3. Le safety seul au milieu du terrain reste libre."""
+    taken = set(held) | {g for row in fits.values() for g in row["gaps"]}
+    free = [b for b in backs if not (b[1] > BOX_DEPTH and abs(b[2]) < 3.0)]
+    out = {}
+    for gaps, tech in ((ALL_GAPS[:6], "gap"), (ALL_GAPS[6:], "support")):
+        todo = [g for g in gaps if g not in taken]
+        while todo and free:
+            cost = lambda b, g: abs(b[2] - _gap_y(g)) + 0.5 * b[1] + _DEEP * bool(b[3]) + _MAN * bool(b[4])      # noqa: E731
+            b, g = min(((b, g) for b in free for g in todo), key=lambda x: cost(*x))
+            if cost(b, g) > SUPPORT_MAX:
+                break
+            out[b[0]] = {"gaps": [g], "tech": tech}
+            free.remove(b)
+            todo.remove(g)
+    return out
 
 
 def slots_of(personnel: str) -> List[str]:

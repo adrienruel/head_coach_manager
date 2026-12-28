@@ -9,6 +9,7 @@ Aucune dépendance graphique ni aléatoire : les mêmes entrées donnent toujour
 """
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS
 from FootballEngine import custom_coverage as CC
+from FootballEngine.run_schemes import attached
 from FootballEngine.playbook import CUSTOM_COVERAGE_DEFS
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -321,8 +322,18 @@ def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequenc
     mine = CUSTOM_COVERAGE_DEFS.get(coverage)
     two_high = coverage in TWO_HIGH or bool(mine) and sum(1 for r in mine["players"] if r["who"][0] == "s" and (r["job"].startswith("read_in") or CC.ZONES.get(r["job"], ("", 0))[1] >= 14)) >= 2
     # corners : sur les receveurs extérieurs puis les slots ; un corner dont le joueur a désigné le receveur le suit où qu'il soit (slot, extérieur, tight end, back)
+    family = "man" if coverage in ("cover_1", "man", "two_man") else "zone"
     pinned = pinned_receivers(matchups, dfn, recv) if coverage in ("cover_1", "man", "two_man") else {}
     free_wrs = [w for w in wrs if all(w is not t for t in pinned.values())]
+    apart = [t for t in recv if t.group == "TE" and abs(t.y - ball_y) > 8.0 and not attached(t, off_slots)]        # tight end écarté au large
+    orphan = []
+    if family == "zone" and not mine and len(dfn.cb) >= 2:          # en zone, un corner reste de chaque côté : le TE le plus large de son côté en a un, le slot d'en face est pris plus bas
+        for t in apart:
+            own = [w for w in free_wrs if (w.y > ball_y) == (t.y > ball_y)]
+            other = sorted((w for w in free_wrs if w not in own), key=lambda w: -abs(w.y - ball_y))
+            if not own and len(other) >= 2:
+                free_wrs = [other[0], t] + other[1:]
+                orphan += other[1:2] if len(dfn.cb) == 2 else []         # à trois corners, le troisième prend le slot
     nxt = 0
     for i, p in enumerate(dfn.cb):
         w = pinned.get(id(p))
@@ -345,9 +356,18 @@ def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequenc
     if mine:
         _custom_jobs(mine, dfn, cover, recv, jobs, los, ball_y)
         return out, jobs
-    family = "man" if coverage in ("cover_1", "man", "two_man") else "zone"
+    for t in orphan:                                             # le linebacker extérieur de ce côté s'avance vers le slot (« apex »)
+        near = [s for s in cover if s.group == "LB"]
+        if near:
+            d = min(near, key=lambda s: abs(s.y - t.y))
+            d.y = t.y - 1.5 * t.side
     if family == "man":
         _man_jobs(coverage, cover, recv, jobs, los, ball_y, pinned)
+        for t in apart:                                          # celui qui a le tight end écarté vient se placer en face de lui
+            for s in cover:
+                j = jobs.get(id(s.player))
+                if j and j.kind == "man" and j.target is t.player:
+                    s.x, s.y = min(s.x, los + 6.0), t.y - 0.8 * t.side
         if press:                                                # en press, le défenseur se colle à son receveur
             for s in cover:
                 j = jobs.get(id(s.player))
