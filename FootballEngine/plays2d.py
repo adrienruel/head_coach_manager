@@ -1047,6 +1047,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     # plus proche en largeur (ligne, TE) ; les linebackers sont pris par un bloqueur qui monte au second rideau
     jobs_of = play.jobs
     fb = w.body(off.rbs[1]) if len(off.rbs) > 1 else None                   # bloqueur de tête : le fullback, ou à défaut un TE / H-back en retrait (le « sniffer »)
+    if fb is not None and w.motion and w.motion.get("applied") and abs(fb.y0 - ball_y) > 5.0 and fb.label == w.motion["mover"]:
+        fb = None                                                            # il a quitté le champ arrière en motion (Harry, Hotel) : il bloque dehors, il ne mène plus
     sniffer = fb is None
     if sniffer:
         fb = next((b for b in w.off if b.group == "TE" and b.x0 <= los - 1.2 and b.label not in play.jobs), None)
@@ -1837,7 +1839,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
             to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0, workload: Optional[dict] = None,
             motion: Optional[str] = None, motion_key: str = "", spots: Optional[dict] = None, start: Optional[dict] = None, routes: Optional[dict] = None,
-            show: bool = False, hot: bool = False, rpo: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None) -> R.PassResult:
+            show: bool = False, hot: bool = False, rpo: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None,
+            boot_side: Optional[int] = None) -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
@@ -1910,7 +1913,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             ctx[id(t)] = ctx.get(id(t), 0.0) - (R.DOUBLE_BRACKET * qd if t.id in set(double_receivers) else -R.DOUBLE_SPILL * qd)
     given = routes is not None
     routes = routes or G.concept_routes(concept.id, off_slots)
-    boot_side = G.BOOT_SIDE
+    boot_side = boot_side or G.BOOT_SIDE                    # un jeu du joueur retourné (côté fort) sort de l'autre côté
     if boot and not given and spots is None and not concept.rollout:          # jeu du playbook : le QB sort du côté où vont les routes (un jeu du joueur est dessiné pour G.BOOT_SIDE)
         boot_side, routes = _boot_side(off_slots, routes, ball_y)
     # --- QB : drop, fausse remise, bootleg

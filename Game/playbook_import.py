@@ -104,7 +104,8 @@ Routes (for `changes` and concept roles): {", ".join(f"`{r}`" for r in CC.routes
 ### Concepts: `concepts` (only for calls that no existing play covers)
 Roles say who does what; the game finds the player in each formation. `who`: {", ".join(f"`{k}` ({v})" for k, v in CC.WHO.items())}. Receivers are counted from the sideline in.
 `need`: {", ".join(f"`{k}` ({v})" for k, v in CC.NEEDS.items())}.
-Pass concept: `{{"name", "roles": [{{"who", "route", "need"}}] (1 to {CC.MAX_ROLES}), "depth": "auto"|"short"|"intermediate"|"deep", "play_action": false, "rollout": false, "others": "default" or a route}}`
+Pass concept: `{{"name", "roles": [{{"who", "route", "need"}}] (1 to {CC.MAX_ROLES}), "depth": "auto"|"short"|"intermediate"|"deep", "play_action": false, "rollout": false, "boot": "both"|"left"|"right", "others": "default" or a route}}`
+With `rollout`, the quarterback leaves the pocket toward the side the concept is run to; `boot` restricts that side when the playbook only rolls one way.
 Run concept: `{{"kind": "run", "name", "hole", "scheme", "pullers", "action", "carrier", "roles": [{{"who", "job", "need"}}] (0 to {RUN.MAX_ROLES})}}`
 - `hole`: {", ".join(f"`{k}` ({v[0]})" for k, v in RUN.HOLES.items())}
 - `scheme`: {", ".join(f"`{k}` ({v})" for k, v in RUN.SCHEMES.items())}
@@ -186,7 +187,7 @@ def _play(d: dict, formations: dict, concepts: dict):
         base = _formation_dict(ref, ref, personnel)
     else:
         raise ValueError(f"unknown formation \"{ref}\"")
-    design = {"personnel": base["personnel"], "snap": base["snap"], "spots": base["spots"], "changes": {}}
+    design = {"personnel": base["personnel"], "snap": base["snap"], "spots": base["spots"], "changes": {}, "anchor": "snap"}
     if d.get("concept"):
         concept = concepts.get(str(d["concept"]))
         if concept is None:
@@ -199,14 +200,15 @@ def _play(d: dict, formations: dict, concepts: dict):
     motion = str(d.get("motion") or "")
     wanted = str(d.get("side") or "")
     sides = [s for s in (wanted, "left", "right", "both") if s in ("left", "right", "both")]
-    built = None
+    built, first = None, None
     for side in dict.fromkeys(sides):
         built = CP.build(CP.from_dict({**design, "side": side}))
+        first = first or built
         if built.legal:
             break
     if not built.legal:
-        raise ValueError("; ".join(built.errors))
-    notes = [f"run to the {side} instead of the {wanted}"] if wanted and side != wanted else []
+        raise ValueError("; ".join(first.errors))             # la raison du côté demandé, pas celle du dernier essai
+    notes = [f"run to the {side} instead of the {wanted}"] if wanted and side not in (wanted, "both") else []
     asked = d.get("changes") if isinstance(d.get("changes"), dict) else {}
     kept = {}
     for lab, route in asked.items():

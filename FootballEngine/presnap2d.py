@@ -21,7 +21,35 @@ FOLLOW_FACTOR = 0.92          # part de sa vitesse maximale à laquelle le défe
 ZONE_SHIFT = 0.22             # décalage de la zone par yard parcouru latéralement par le joueur en motion
 ZONE_SHIFT_MAX = 3.5
 FOLLOW_LAG_STEPS = 3          # le défenseur réagit 0,3 s après
+EDGE_GAP = 1.4                # écart entre le bout de la ligne et le joueur qui vient s'y coller
+SLOT_GAP = 5.0                # largeur d'un intervalle où un receveur de plus a la place de jouer
 FRAME_EVERY = 3               # une image pré-snap tous les 0,3 s
+
+
+def places(bodies, mover, los: float, ball_y: float) -> dict:
+    """
+    Les places que la formation offre au joueur en motion, de chaque côté (+1 / -1), en yards depuis le ballon : « edge » (juste au-delà du bout de la ligne, sans
+    monter sur un coéquipier) et « slot » (milieu du premier intervalle d'au moins cinq yards entre la ligne et les receveurs, à défaut le plus large).
+    """
+    out = {"strong": G.strength_side(bodies, ball_y) or -1, "edge": {}, "slot": {}}
+    for sgn in (1, -1):
+        mates = sorted(sgn * (b.y - ball_y) for b in bodies if b is not mover and sgn * (b.y - ball_y) > 0.5 and b.x > los - 3.0)
+        line = max((sgn * (b.y - ball_y) for b in bodies if b is not mover and b.group in ("OL", "TE") and sgn * (b.y - ball_y) > 0 and b.x > los - 3.0), default=4.2)
+        edge = line + EDGE_GAP
+        for y in mates:
+            if abs(y - edge) < EDGE_GAP - 0.01:
+                edge = y + EDGE_GAP
+        sideline = (G.FIELD_W - ball_y if sgn > 0 else ball_y) - 2.0
+        marks = [line] + [y for y in mates if y > line] + [max(line + 1.0, min(line + 12.0, sideline))]
+        gaps = [(a, b) for a, b in zip(marks, marks[1:]) if b > a]
+        a, b = next(((a, b) for a, b in gaps if b - a >= SLOT_GAP), max(gaps, key=lambda g: g[1] - g[0]))
+        out["edge"][sgn], out["slot"][sgn] = min(edge, sideline), (a + b) / 2.0
+    return out
+
+
+def _partner_end(m, partner, mover, los: float):
+    """Où finit le second joueur : à la place du premier (échange), ou quelques yards plus haut (le back devant qui un receveur vient se placer)."""
+    return (min(los - 3.5, partner.x + m.partner_up), partner.y) if m.partner_up else (mover.x, mover.y)
 
 
 def _cast(bodies, m, los: float, ball_y: float):
@@ -34,15 +62,24 @@ def _cast(bodies, m, los: float, ball_y: float):
     why = "no player available"
     for movers, partners in ((m.movers, m.partner),) if m.drawn else ((m.movers, m.partner), (mirror(m.movers), mirror(m.partner))):
         for mover in (by[x] for x in movers if x in by):
+            if m.from_backfield and mover.x > los - 3.0:
+                why = "the back is not in the backfield"
+                continue
+            if m.run_backs and mover.label == "RB" and "FB" in by:          # à deux backs c'est le second qui part : le RB porte le ballon
+                continue
             for partner in ([by[x] for x in partners if x in by and by[x] is not mover] if m.partner else [None]):
                 side = mover.side or (1 if mover.y >= ball_y else -1)
-                moved = {id(mover): M.waypoints(m, mover.x, mover.y, los, ball_y, side, (partner.x, partner.y) if partner else None)[-1]}
+                end = M.waypoints(m, mover.x, mover.y, los, ball_y, side, (partner.x, partner.y) if partner else None, places(bodies, mover, los, ball_y))[-1]
+                if m.settle and abs(end[1] - mover.y) < 1.5:
+                    why = f"{mover.label} is already lined up there"
+                    continue
+                moved = {id(mover): end}
                 if partner:
-                    moved[id(partner)] = (mover.x, mover.y)
+                    moved[id(partner)] = _partner_end(m, partner, mover, los)
                 final = [SimpleNamespace(x=moved.get(id(b), (b.x, b.y))[0], y=moved.get(id(b), (b.x, b.y))[1], group=b.group) for b in bodies]
                 if not G.alignment_problems(final, los, ball_y):
                     return mover, partner, ""
-                why = "illegal formation after the motion"
+                why = why if "already" in why else "illegal formation after the motion"
     return None, None, why
 
 
@@ -144,8 +181,10 @@ def apply(w, motion_id: str, dc_quality: float = 60.0, key: str = "") -> dict:
         info["reason"] = why
         return info
     side = mover.side or (1 if mover.y >= w.ball_y else -1)
-    pts = M.waypoints(m, mover.x0, mover.y0, w.los, w.ball_y, side, (partner.x0, partner.y0) if partner else None)
-    ppts = [(mover.x0, mover.y0)] if partner else []
+    spots = places(w.off, mover, w.los, w.ball_y)
+    pts = M.waypoints(m, mover.x0, mover.y0, w.los, w.ball_y, side, (partner.x0, partner.y0) if partner else None, spots)
+    ppts = [_partner_end(m, partner, mover, w.los)] if partner else []
+    stops = m.kind == "shift" or m.settle
     end = pts[-1]
 
     length = M.path_length(pts, mover.x0, mover.y0)
@@ -206,9 +245,9 @@ def apply(w, motion_id: str, dc_quality: float = 60.0, key: str = "") -> dict:
                     k += 1
                     if k < len(path):
                         tx, ty = path[k]
-                b.steer(tx, ty, factor=m.speed, arrive=(m.kind == "shift" and k >= len(path) - 1))
+                b.steer(tx, ty, factor=m.speed, arrive=(stops and k >= len(path) - 1))
             else:                                                   # fin du chemin : une motion garde sa vitesse jusqu'au snap, un shift s'arrête
-                if m.kind == "shift":
+                if stops:
                     b.steer(*path[-1], factor=m.speed, arrive=True)
                 else:
                     ux, uy = (b.vx / b.speed, b.vy / b.speed) if b.speed > 0.3 else (0.0, sgn)
@@ -242,6 +281,8 @@ def apply(w, motion_id: str, dc_quality: float = 60.0, key: str = "") -> dict:
         if b is not None:
             b.x0, b.y0 = b.x, b.y
             b.side = 1 if b.y >= w.ball_y else -1
+            if b.x < w.los - 3.0 and abs(b.y - w.ball_y) < 1.0:       # venu dans l'axe derrière le QB (House, Haze) : il sort du côté fort, comme le back profond d'un I
+                b.side = spots["strong"]
             b.px, b.py = b.x, b.y
     for d in w.dfn:
         d.x0, d.y0 = d.x, d.y

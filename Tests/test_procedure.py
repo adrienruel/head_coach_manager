@@ -165,7 +165,7 @@ class NamedShifts(unittest.TestCase):
         shift = SH.places("to:trips", start, "11", "shotgun")
         self.assertEqual(LK._spots(CP.moved(start, shift)), LK._spots(end))
         self.assertNotIn("X", shift)
-        self.assertEqual(SH.label("to:trips"), "TO Trips")
+        self.assertEqual(SH.label("to:trips"), "to Trips")
 
     def test_a_rule_follows_the_formation(self):
         save = {"team": "Patriots"}
@@ -175,7 +175,59 @@ class NamedShifts(unittest.TestCase):
             self.assertEqual(p["errors"], [], f)
             end = sorted((g, round(p["aligned"][lab][0], 1), round(p["aligned"][lab][1], 1)) for lab, g, _dx, _dy in d["spots"])
             self.assertEqual(end, sorted((g, round(dx, 1), round(-dy, 1) + 0.0) for _lab, g, dx, dy in d["spots"]), f)
-            self.assertEqual(p["names"]["shift"], "Flip")
+            self.assertTrue(p["names"]["shift"].startswith("Flip"), p["names"])
+
+    def test_a_start_shift_keeps_the_called_formation(self):
+        """« Bounce to Trips » : la formation appelée est celle d'après le shift, et refaire l'aperçu n'y change rien."""
+        save = {"team": "Patriots"}
+        for f, p in (("under_center", "11"), ("trips", "11"), ("ace", "12"), ("i_form", "21")):
+            goal = [[s.label, s.group, s.dx, s.dy] for s in CP.from_formation(f, p)]
+            want = {lab: [dx, dy] for lab, _g, dx, dy in goal}
+            for call, movers in (("from:bounce", 2), ("from:scatter", 3)):
+                shown = PD.preview(save, {"design": design(spots=goal, personnel=p, snap=FORMATIONS[f]["snap"], shift_call=call, side="both", play="deep")})
+                self.assertEqual((shown["errors"], shown["aligned"]), ([], want), (f, call))
+                self.assertEqual(len(shown["design"]["shift"]), movers, (f, call))
+                again = PD.preview(save, {"design": shown["design"]})
+                self.assertEqual((again["aligned"], again["design"]["spots"]), (want, shown["design"]["spots"]), (f, call))
+                self.assertEqual(CP.build(CP.from_dict(shown["design"])).errors, [], (f, call))
+                self.assertEqual(shown["names"]["shift"], f"{call[5:].capitalize()} to {shown['names']['end']}")
+                self.assertTrue(shown["names"]["end"], f)
+
+    def test_where_bounce_and_scatter_start(self):
+        goal = CP.from_formation("under_center", "11")                        # tight end à droite, slot à gauche
+        at = {s.label: s for s in SH.hide("from:bounce", goal)}
+        self.assertTrue(at["Y"].dy > 5 and at["Y"].on_line and at["SL"].dy > at["Y"].dy and not at["SL"].on_line)
+        at = {s.label: s for s in SH.hide("from:scatter", goal)}
+        self.assertTrue(all(-9 < at[lab].dy < -5 for lab in ("Y", "SL", "Z")))
+        with self.assertRaisesRegex(ValueError, "needs a tight end"):
+            SH.hide("from:bounce", CP.from_formation("shotgun", "10"))
+        crowd = [CF.Spot("X", "WR", -0.4, 6.4) if s.label == "X" else s for s in goal]        # la place est prise : il se met à côté
+        self.assertTrue(all((s.dx + 0.4) ** 2 + (s.dy - 6.4) ** 2 >= 1.0 for s in SH.hide("from:bounce", crowd) if s.label != "X"))
+        crowd = [CF.Spot("X", "WR", -0.4, -6.8) if s.label == "X" else s for s in goal]
+        with self.assertRaisesRegex(ValueError, "X already stands"):
+            SH.hide("from:scatter", crowd)
+
+    def test_a_start_shift_plays_on_the_field(self):
+        goal = [[s.label, s.group, s.dx, s.dy] for s in CP.from_formation("under_center", "11")]
+        for call in ("from:bounce", "from:scatter"):
+            d = PD.preview({"team": "Patriots"}, {"design": design(spots=goal, snap="under_center", shift_call=call, side="both", play="deep")})["design"]
+            cp = CP.from_dict(d)
+            for strength in ("left", "right"):
+                b = CP.oriented(cp, strength)
+                off, dfn = units()
+                look = P.presnap_look(off, dfn, cp.snap, "man", BLITZES["none"], False, 30.0, G.MID, motion_key="k", spots=b.spots, start=b.start)
+                at = {p["label"]: i for i, p in enumerate(look["players"]) if p["team"] == "O"}
+                for lab in b.start:
+                    first, last = (look["frames"][k][2 * at[lab] + 1] / look["scale"] - G.MID for k in (0, -1))
+                    self.assertAlmostEqual(first, b.start[lab][1], delta=0.2)
+                    self.assertAlmostEqual(last, b.spots[lab][1], delta=0.3)
+
+    def test_how_a_shift_is_announced(self):
+        twins = [[s.label, s.group, s.dx, s.dy] for s in CP.from_formation("doubles", "11")]
+        shown = PD.preview({"team": "Patriots"}, {"design": design(spots=twins, shift_call="to:trips", side="both", play="deep")})
+        self.assertTrue(shown["names"]["shift"].endswith(" to Trips") and shown["names"]["shift"].startswith(shown["names"]["start"]), shown["names"])
+        self.assertEqual(SH.full_name("to:trips", "Twins", "Trips"), "Twins to Trips")
+        self.assertEqual(SH.full_name("from:bounce", "", "Trips"), "Bounce to Trips")
 
     def test_an_impossible_rule_says_why(self):
         p = PD.preview({"team": "Patriots"}, {"design": design(shift_call="rule:nope")})

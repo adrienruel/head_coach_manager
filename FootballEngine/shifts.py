@@ -1,8 +1,10 @@
 """
-Les shifts, nommés comme sur un tableau de coach. Deux façons de les appeler :
+Les shifts, nommés comme sur un tableau de coach. Trois façons de les appeler :
 
-  - « Doubles TO Trips » (`to:<formation>`) : on part d'une formation, on arrive dans une autre ;
+  - « Twins to Trips » (`to:<formation>`) : on part d'une formation, on arrive dans une autre ;
   - une règle (`rule:<id>`) : « flip », « trade »... Elle s'applique à n'importe quelle formation de départ, donc elle se recalcule quand le départ change.
+
+  - un départ (`from:<id>`) : « Scatter to Trips ». La formation appelée est celle d'ARRIVÉE ; le mot dit d'où les joueurs partent pour la cacher.
 
 Un shift déplacé à la main n'a pas de nom. Dans tous les cas le terrain ne connaît que des places : {étiquette: (dx, dy)}.
 """
@@ -12,8 +14,9 @@ from typing import Dict, List, Optional, Tuple
 from FootballEngine import custom_formation as CF
 from FootballEngine.playbook import FORMATIONS, formation_allowed
 
-TO, RULE = "to:", "rule:"
+TO, RULE, FROM = "to:", "rule:", "from:"
 ON, OFF_LINE = -0.4, -1.2
+H_DEPTH = -1.4                  # aile : juste derrière la ligne
 INLINE = 7.5                    # un TE plus près que ça est collé à la ligne
 RULES = {
     "flip": ("Flip", "The formation turns around: the strong side changes. Each player takes the closest spot, so the wide receivers stay on their side."),
@@ -22,6 +25,44 @@ RULES = {
     "back_over": ("Back over", "The backs move to the other side of the quarterback."),
     "empty": ("Empty", "The running back leaves the backfield and lines up wide, on the side with fewer receivers."),
 }
+
+STARTS = {
+    "bounce": ("Bounce", "The tight end and the H line up as tight ends on the side away from the formation, then shift into it."),
+    "scatter": ("Scatter", "The tight end, the flanker and the H line up in a tight bunch on the right, then shift into the formation."),
+}
+
+
+def _h_back(spots):
+    """Le « H » du playbook : le receveur du slot, sinon le second tight end, sinon le back le plus profond quand il y en a deux."""
+    by = {s.label: s for s in spots}
+    backs = sorted((s for s in spots if s.group == "RB"), key=lambda s: s.dx)
+    return next((by[k] for k in ("SL", "SR", "Y2") if k in by), backs[0] if len(backs) > 1 else None)
+
+
+def hide(call: str, goal) -> tuple:
+    """L'alignement de départ d'un shift `from:` qui arrive dans la formation `goal` ; ValueError avec la raison."""
+    name = call[len(FROM):]
+    if name not in STARTS:
+        raise ValueError(f"unknown shift: {name}")
+    label_, goal = STARTS[name][0], tuple(goal)
+    by, h = {s.label: s for s in goal}, _h_back(goal)
+    te = by.get("Y")
+    if te is None or h is None:
+        raise ValueError(f"{label_} needs a tight end and an H (a slot receiver, a second tight end or a second back)")
+    if name == "bounce":
+        away = -1 if te.dy > 0 else 1
+        free = lambda dx, y: all((s.dx - dx) ** 2 + (s.dy - away * y) ** 2 >= CF.MIN_SPACING ** 2 for s in goal if s is not te and s is not h)      # noqa: E731
+        y = next((v for v in (max(5.2, min(abs(te.dy), INLINE)), 5.2, 5.8, 6.4, 7.0, INLINE) if free(ON, v)), 5.2)          # au bout de la ligne, à côté de qui s'y trouve déjà
+        start = {te.label: (ON, away * y), h.label: (H_DEPTH, away * next((y + 1.4 + k / 5 for k in range(16) if free(H_DEPTH, y + 1.4 + k / 5)), y + 1.4))}
+    else:
+        if "Z" not in by:
+            raise ValueError("Scatter needs a flanker (Z)")
+        start = {te.label: (ON, -6.8), h.label: (H_DEPTH, -5.4), "Z": (H_DEPTH, -8.2)}
+    for lab, (dx, dy) in start.items():
+        hit = next((s.label for s in goal if s.label not in start and (s.dx - dx) ** 2 + (s.dy - dy) ** 2 < CF.MIN_SPACING ** 2), None)
+        if hit:
+            raise ValueError(f"{label_} is not possible with this formation: {hit} already stands where {lab} would start")
+    return _put(goal, start)
 
 
 def _legal_line(spots) -> tuple:
@@ -134,12 +175,23 @@ def places(call: str, spots, personnel: str, snap: str, own=()) -> Dict[str, Tup
 
 
 def label(call: str) -> str:
-    """« Flip » ou « TO Trips »."""
+    """« Flip » ou « to Trips »."""
     if call.startswith(RULE):
         return RULES.get(call[len(RULE):], (call,))[0]
+    if call.startswith(FROM):
+        return STARTS.get(call[len(FROM):], (call,))[0]
     name = call[len(TO):]
     f = FORMATIONS.get(name)
-    return "TO " + (name[3:] if name.startswith("my:") else (f.get("set_label") or f.get("label") or name) if f else name)
+    return "to " + (name[3:] if name.startswith("my:") else (f.get("set_label") or f.get("label") or name) if f else name)
 
 
-__all__ = ["RULES", "RULE", "TO", "apply_rule", "label", "places", "targets"]
+def full_name(call: str, start: str = "", end: str = "") -> str:
+    """Le nom complet, comme on l'annonce : « Twins to Trips » (formation à formation), « Bounce to Trips » (règle, puis formation d'arrivée)."""
+    if not call:
+        return ""
+    if call.startswith(TO):
+        return f"{start} {label(call)}".strip()
+    return f"{label(call)} to {end}" if end else label(call)
+
+
+__all__ = ["full_name", "RULES", "RULE", "TO", "FROM", "STARTS", "apply_rule", "hide", "label", "places", "targets"]

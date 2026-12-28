@@ -146,6 +146,10 @@ Les trois lignes en gras suivent les indications d'Adrien ; le reste est un poin
 
 - **Fait** : lot 1. Code : `FootballEngine/shifts.py` (shifts nommés), `motions.py` (motions dessinées), `presnap2d.py` (`shift`), `custom_play.py` (`shift`, `shift_call`, `anchor`), `Game/play_designer.py`, `Game/ui/js/designer.js`. Tests : `Tests/test_procedure.py`.
 - **Prochain** : lot 2, la maîtrise en trois familles. Il remplace `WEIGHTS` et `FAMILIARITY` en attaque.
-- **À demander à Adrien** : ce que fait le shift « bounce » (qui bouge, vers où), et ses autres règles.
+- **Bounce et Scatter** (playbook d'Adrien, faits) : « Bounce to Trips » nomme le **départ**, la formation appelée est l'arrivée. Bounce : Y et H partent en tight ends du côté opposé. Scatter : Y, Z et H partent en bunch à droite. `shifts.STARTS`, préfixe `from:`.
+- **Noms** (décidé par Adrien) : « Twins to Trips » de formation à formation, « Bounce to Trips » pour un shift à règle (`shifts.full_name`).
+- **À décider avec Adrien** : dans son playbook, « Flip » marche aussi dans ce sens, et seuls Y et H changent de côté ; celui du jeu retourne toute la formation.
+- **Côté fort** : un jeu dessiné est retourné en entier (places, shift, motion, tracés, sens de la course) quand le staff choisit l'autre côté (`custom_play.oriented`), jamais au hasard de la position du ballon.
+- **Motions du playbook** (faites) : hip, zip, hop, harry, hotel, house, haze.
 - **Pas fait** : l'horloge du match ne décompte pas la durée du shift et de la motion ; l'import de playbook ne lit pas les shifts.
 - **Tests en échec, sans lien avec le lot 1** (à revoir au lot 2) : `test_show_blitz` (équilibre), `test_fouls_and_lineup` (faute de 10 yards), `test_review_fixes` (3es tentatives : 33,5 %, minimum 35). `test_punt_calls` (retours) et `test_scenes_2d` (field goal) échouent dans la suite complète et passent seuls.

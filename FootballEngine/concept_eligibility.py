@@ -307,8 +307,8 @@ def _option(look):
     backs = look.runners()
     if not backs:
         return [], NO_BACK
-    if look.snap not in BACKFIELD_QB and len(backs) < 2:
-        return [], "under center the option needs two backs (pitch man)"
+    if look.snap not in BACKFIELD_QB and len(backs) < 2:          # sous le centre avec un seul back : la read option seulement, il n'y a personne pour le pitch
+        return [look.option(side, {backs[0]: "carry"}, (f"read_option_{side}",)) for side in SIDES], ""
     return [look.option(side, {backs[0]: "carry"}) for side in SIDES], ""
 
 

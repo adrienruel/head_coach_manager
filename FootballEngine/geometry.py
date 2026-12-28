@@ -162,10 +162,12 @@ def offense_alignment(off, formation: str, los: float, ball_y: float, spots=None
     strength : « left » / « right » : le choix de l'attaque, il remplace `flip` ; la formation est retournée seulement si son côté fort n'est pas déjà celui-là (rien ne bouge si elle est équilibrée).
     Seuls les joueurs éligibles changent de côté : la ligne offensive reste en place, sauf dans une formation à ligne déséquilibrée (off balanced) dont le tackle fait partie du dessin."""
     out = _offense_alignment(off, formation, los, ball_y, spots)
+    if spots is not None:                       # formation du joueur : déjà orientée (custom_play.oriented), ni miroir ni échange d'étiquettes
+        return out
     if strength in STRENGTHS:
         base = strength_side(out, ball_y)
         flip = base != 0 and base != (1 if strength == "left" else -1)
-    if flip and spots is None:                              # un alignement dessiné par le joueur se joue comme il l'a dessiné : le retourner envoyait les tracés aux mauvais receveurs
+    if flip:
         line_moves = OL_Y_FORMATION.get(formation, OL_Y) != OL_Y
         for s in out:
             if s.group == "OL" and not line_moves:

@@ -35,8 +35,11 @@ function dsgMoPoint(dx,dy){const m=dsgMo(),lab=m?m.label:DSG.mover,half=v=>Math.
 function dsgMoUndo(){const m=dsgMo();if(m)dsgMoSet(m.label,m.pts.slice(1,-1),m.stops)}
 function dsgMoStops(v){const m=dsgMo();DSG.stops=v;if(m)dsgMoSet(m.label,m.pts.slice(1),v);else dsgDraw()}
 function dsgMoBook(v){DSG.mover=null;if(v)DSG.design.motion=v;else delete DSG.design.motion;dsgPreview()}
-function dsgShiftCall(v){const d=DSG.design;d.shift={};if(v)d.shift_call=v;else delete d.shift_call;dsgPreview()}
-function dsgNoShift(lab){delete DSG.design.shift_call;if(lab)delete DSG.design.shift[lab];else DSG.design.shift={};dsgPreview()}
+/* « Bounce to ... » : le départ est calculé depuis la formation d'arrivée ; en le quittant, on revient à cette formation */
+const dsgFrom=()=>(DSG.design.shift_call||"").startsWith("from:");
+function dsgGoal(lab){const d=DSG.design;for(const s of d.spots)if((!lab||s[0]===lab)&&(d.shift||{})[s[0]])[s[2],s[3]]=d.shift[s[0]]}
+function dsgShiftCall(v){const d=DSG.design;if(dsgFrom())dsgGoal();d.shift={};if(v)d.shift_call=v;else delete d.shift_call;dsgPreview()}
+function dsgNoShift(lab){if(dsgFrom())dsgGoal(lab);delete DSG.design.shift_call;if(lab)delete DSG.design.shift[lab];else DSG.design.shift={};dsgPreview()}
 async function dsgSaveProcedure(){try{DSG.meta.my_procedures=(await api("/api/designer_procedure_save",{name:DSG.pname,design:DSG.design})).my_procedures;toast("Procedure saved");dsgDraw()}catch(e){toast(e.message,true)}}
 async function dsgDeleteProcedure(i){try{DSG.meta.my_procedures=(await api("/api/designer_procedure_delete",{name:DSG.meta.my_procedures[i].name})).my_procedures;dsgDraw()}catch(e){toast(e.message,true)}}
 /* une procédure reprise garde le concept en cours : on enchaîne les jeux qui se ressemblent */
@@ -193,7 +196,7 @@ function dsgDrag(){
     const q=at(e),v=DSG.view,s=DSG.design.spots.find(x=>x[0]===g.dataset.lab),shifting=dsgStep()==="shift";g=null;
     let dx=v.top-q.y; const dy=v.W-q.x-v.mid;
     dx=dx>-0.8?-0.4:dx>-2?-1.2:Math.round(dx*2)/2;             // aimanté : sur la ligne, juste en retrait, sinon au demi-yard
-    const y=Math.round(dy*2)/2;if(shifting){delete DSG.design.shift_call;(DSG.design.shift=DSG.design.shift||{})[s[0]]=[dx,y]}else{s[2]=dx;s[3]=y}dsgPreview();
+    const y=Math.round(dy*2)/2;if(shifting){delete DSG.design.shift_call;(DSG.design.shift=DSG.design.shift||{})[s[0]]=[dx,y]}else{if(dsgFrom()&&(DSG.design.shift||{})[s[0]])delete DSG.design.shift_call;s[2]=dx;s[3]=y}dsgPreview();
   };
 }
 function dsgResult(){
@@ -253,7 +256,8 @@ function dsgEditor(){
     <div class="row mb8"><label class="muted">Name <input maxlength="30" value="${esc(c.name)}" onchange="dsgConcept('name',this.value)" style="width:170px"></label>
       <label class="muted">Depth <select onchange="dsgConcept('depth',this.value)">${["auto","short","intermediate","deep"].map(x=>opt(x,x,c.depth)).join("")}</select></label>
       <label class="muted"><input type="checkbox" ${c.play_action?"checked":""} onchange="dsgConcept('play_action',this.checked)"> Play action</label>
-      <label class="muted"><input type="checkbox" ${c.rollout?"checked":""} onchange="dsgConcept('rollout',this.checked)"> QB rolls out (left)</label>
+      <label class="muted"><input type="checkbox" ${c.rollout?"checked":""} onchange="dsgConcept('rollout',this.checked)"> QB rolls out</label>
+      ${c.rollout?`<label class="muted">Rollout side <select onchange="dsgConcept('boot',this.value)">${opt("both","either (follows the concept)",c.boot||"both")}${opt("left","left only",c.boot)}${opt("right","right only",c.boot)}</select></label>`:""}
       <label class="muted" title="${esc((o.protections[c.protection||"auto"]||{}).note||"")}">Protection <select onchange="dsgProtection(this.value)">${Object.entries(o.protections).map(([k,v])=>opt(k,v.label,dsgCustomPro(c)?"custom":c.protection||"auto")).join("")}</select></label>
       ${(()=>{const p=dsgCustomPro(c),cp=o.custom_protection;if(!p)return"";const sel=(k,t)=>`<label class="muted">${t} <select onchange="dsgCustomSet('${k}',this.value)">${Object.entries(cp[k]).map(([v,l])=>opt(v,l,p[k])).join("")}</select></label>`;return sel("line","Line")+sel("back","Back")+sel("te","Tight end")})()}
       <label class="muted">Other players <select onchange="dsgConcept('others',this.value)">${opt("default","default routes",c.others)}${m.routes.map(r=>opt(r,r.replace(/_/g," "),c.others)).join("")}</select></label></div>
@@ -296,12 +300,14 @@ function dsgDraw(){
           <button class="btn primary" onclick="dsgSave()" ${p.routes.length?"":"disabled"}>Save play</button></div>`:(tool==="concept"?`${p.errors.map(e=>`<p class="bad">${esc(e)}</p>`).join("")}`:"");
   /* étapes 1 à 3 */
   const who=Object.keys(d.shift||{}),mo=dsgMo(),book=d.motion&&!mo?(m.motions||[]).find(x=>x.id===d.motion):null,sec=p.seconds||{};
-  const nm=p.names||{},done={start:`${d.personnel}${nm.start?" · "+nm.start:""}`,shift:who.length?nm.shift||(nm.end?"TO "+nm.end:who.join(", ")):"none",motion:mo?mo.label:book?book.label:"none",concept:d.concept?d.concept.name:(cur&&cur.label)||"pick one"};
+  const nm=p.names||{},done={start:`${d.personnel}${nm.start?" · "+nm.start:""}`,shift:who.length?nm.shift||(nm.end?(nm.start?nm.start+" ":"")+"to "+nm.end:who.join(", ")):"none",motion:mo?mo.label:book?book.label:"none",concept:d.concept?d.concept.name:(cur&&cur.label)||"pick one"};
   const stepBar=tool==="play"?`<div class="dsgsteps" role="tablist">${DSG_STEPS.map(([k,l],i)=>`<button role="tab" aria-selected="${k===step}" class="${k===step?"on":""}" onclick="dsgGo('${k}')"><b>${i+1}. ${l}</b><span>${esc(done[k])}</span></button>`).join("")}</div>`:"";
   const NEXT={start:"shift",shift:"motion",motion:"concept"},nextBtn=NEXT[step]?`<p class="row"><button class="btn primary" onclick="dsgGo('${NEXT[step]}')">Next: ${NEXT[step]}</button>${step!=="motion"?`<button class="btn" onclick="dsgGo('concept')">Skip to the concept</button>`:""}</p>`:"";
   const stepBlock=tool!=="play"?"":step==="start"?`<p>Drag your five skill players. ${who.length?"This first alignment does not have to be legal: only the one after the shift does.":"Seven men must be on the line."}</p>${nextBtn}`
-    :step==="shift"?`<div class="row mb8"><label class="muted">${esc(nm.start||"This formation")} <b>TO</b> <select onchange="dsgShiftCall(this.value)">${opt("","—",(d.shift_call||"").startsWith("to:")?d.shift_call:"")}${(m.shift_targets||[]).map(x=>opt(x.id,x.label+(x.mine?" (yours)":""),d.shift_call||"")).join("")}</select></label></div>
+    :step==="shift"?`<div class="row mb8"><label class="muted">${esc(nm.start||"This formation")} <b>to</b> <select onchange="dsgShiftCall(this.value)">${opt("","—",(d.shift_call||"").startsWith("to:")?d.shift_call:"")}${(m.shift_targets||[]).map(x=>opt(x.id,x.label+(x.mine?" (yours)":""),d.shift_call||"")).join("")}</select></label></div>
         <p class="row">${(m.shift_rules||[]).map(x=>`<button class="btn mini ${d.shift_call===x.id?"primary":""}" aria-pressed="${d.shift_call===x.id}" title="${esc(x.text)}" onclick="dsgShiftCall('${d.shift_call===x.id?"":x.id}')">${esc(x.label)}</button>`).join("")}</p>
+        <p class="row"><span class="muted">Start hidden, then shift into this formation:</span> ${(m.shift_starts||[]).map(x=>`<button class="btn mini ${d.shift_call===x.id?"primary":""}" aria-pressed="${d.shift_call===x.id}" title="${esc(x.text)}" onclick="dsgShiftCall('${d.shift_call===x.id?"":x.id}')">${esc(x.label)} to</button>`).join("")}</p>
+        ${dsgFrom()?`<p class="muted fs12">${esc(((m.shift_starts||[]).find(x=>x.id===d.shift_call)||{}).text||"")} The formation you picked is the one after the shift.</p>`:""}
         ${(d.shift_call||"").startsWith("rule:")?`<p class="muted fs12">${esc(((m.shift_rules||[]).find(x=>x.id===d.shift_call)||{}).text||"")} It works from any formation: change step 1 and it follows.</p>`:""}
         <p>Or drag the players yourself. Everyone then stands still for one second.</p>
         ${who.length?`<p>${who.map(x=>`<button class="btn mini" title="Put him back" onclick="dsgNoShift('${x}')">${x} ✕</button>`).join(" ")} <button class="btn mini" onclick="dsgNoShift()">No shift</button></p><p class="muted fs12">Takes about ${sec.shift} s with the pause. The defense has to line up again: a slow or unsure one can be late.</p>`:""}${nextBtn}`

@@ -87,6 +87,8 @@ def sample(play: str, call, n: int, seed: int = 0, tags=(None, None), drill: Opt
             raise ValueError(f"illegal custom play: {built.errors}")
         form, code = custom.snap, custom.personnel
         layout = {"spots": built.spots, "start": built.start, **({} if kind == "run" else {"routes": built.routes})}
+        if kind == "pass" and built.boot_side:
+            layout["boot_side"] = built.boot_side
         if built.concept:
             concept, run_play, key = built.concept, built.concept, built.concept.id
     roster.load_team("Patriots")

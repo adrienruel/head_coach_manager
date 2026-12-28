@@ -60,6 +60,11 @@ def clean(d: dict) -> dict:
     if others != "default" and not allowed(others):
         raise ValueError(f"Route not allowed: {others}")
     out = {"name": name, "depth": depth, "play_action": bool(d.get("play_action")), "rollout": bool(d.get("rollout")), "others": others, "roles": roles}
+    boot = str(d.get("boot") or "both")                            # de quel côté le QB peut sortir ; absent : celui où le concept est joué
+    if boot not in ("both", "left", "right"):
+        raise ValueError(f"Unknown rollout side: {boot}")
+    if boot != "both" and out["rollout"]:
+        out["boot"] = boot
     protection = str(d.get("protection") or "auto")
     if protection != "auto":                                       # absente quand elle est automatique : les concepts déjà créés gardent leur maîtrise
         spec = PROT.parse(protection)                              # ValueError si elle n'existe pas
@@ -178,7 +183,7 @@ def eligibility(d: dict, spots, personnel: str, snap: str) -> CE.Eligibility:
         return CE.Eligibility(reason="play action needs a running back to fake to")
     out, reason = [], ""
     for side in CE.SIDES:
-        if d.get("rollout") and side != ("left" if G.BOOT_SIDE > 0 else "right"):      # le moteur fait toujours sortir le QB du même côté
+        if d.get("rollout") and d.get("boot") not in (None, "both", side):      # le QB sort vers le côté du concept, si son dessin l'y autorise
             continue
         core, why = _assign(d, look, side)
         if core is None:

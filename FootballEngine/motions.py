@@ -8,6 +8,8 @@ l'attaque en tire un indice homme / zone (look["motion"]) que les audibles liron
 
 Chemin : liste de waypoints (profondeur par rapport à la ligne, latéral). Profondeur négative = derrière la ligne. Latéral = yards depuis le ballon, positif du côté
 où le joueur est aligné au départ, négatif de l'autre côté ; la chaîne "s" désigne son latéral de départ (retour à sa place).
+Places lues dans la formation (presnap2d.places) : "edge" = au bout de la ligne, de son côté ; "slot" = dans l'intervalle libre entre la ligne et le receveur, de son
+côté ; "over" = le même intervalle, de l'autre côté. `frame` « strong » / « weak » : le côté se compte depuis le côté fort (un back dans l'axe n'a pas de côté à lui).
 """
 import random
 from dataclasses import dataclass
@@ -46,6 +48,13 @@ class Motion:
     text: str = ""
     drawn: bool = False                        # trajet dessiné par le joueur : le chemin est écrit en (profondeur, latéral) absolu, sans miroir
     like: str = ""                             # ... et la motion du livre qui lui ressemble : mêmes effets, même maîtrise, même souvenir pour la défense
+    frame: str = "own"                         # côté des latéraux : « own » (celui du joueur), « strong » ou « weak » (côté fort de la formation)
+    settle: bool = False                       # arrivé au bout de son chemin, il s'y arrête en attendant le snap (sinon il garde sa vitesse)
+    partner_up: float = 0.0                    # le second joueur avance d'autant de yards au lieu de prendre la place du premier (House, Haze)
+    from_backfield: bool = False               # le joueur doit partir du champ arrière
+    backs: Optional[Tuple[int, ...]] = None    # nombre de running backs du personnel ; None = tous
+    run_backs: int = 0                         # sur une course : nombre minimum de backs (il en reste un pour porter)
+    snaps: Optional[Tuple[str, ...]] = None    # position du QB ; None = toutes
 
 
 NO_BACK = ("empty",)
@@ -72,6 +81,21 @@ MOTIONS: Dict[str, Motion] = {m.id: m for m in (
            text="The running back leaves the backfield and lines up in the slot: a linebacker follows or the defense is stretched."),
     Motion("te_to_wing", "Tight end to the wing", ("Y", "Y2"), ((-1.6, 9.5),), speed=0.5, reveal=0.3, kinds=("run", "pass"),
            text="The tight end walks out to the wing: a run-strength look."),
+    # motions tirées d'un vrai playbook (Hip, Zip, Hop, Harry, Hotel, House, Haze) : le joueur prend une place de la formation et peut y attendre le snap
+    Motion("hip", "Slot to the edge (Hip)", ("SL", "SR", "SL2"), ((-1.4, "edge"),), speed=0.55, reveal=0.35, settle=True,
+           text="The slot tucks in at the end of the line, on his side: he blocks like a second tight end or releases from a tight split."),
+    Motion("zip", "Flanker to the edge (Zip)", ("Z",), ((-1.4, "edge"),), speed=0.6, reveal=0.45, settle=True,
+           text="The flanker comes in to the end of the line, on his side: an extra blocker at the edge, or a release from a tight split."),
+    Motion("hop", "Slot across (Hop)", ("SL", "SR", "SL2"), ((-2.0, 0.0), (-1.4, "over")), speed=0.75, reveal=0.7, settle=True,
+           text="The slot crosses and lines up in the opposite slot: 2x2 becomes 3x1 (or the reverse), and a man defender has to follow."),
+    Motion("harry", "Back to the strong slot (Harry)", ("FB", "RB"), ((-1.4, "slot"),), speed=0.65, reveal=0.6, settle=True, frame="strong", from_backfield=True, run_backs=2,
+           text="A back leaves the backfield for the slot on the strong side: a linebacker follows or the box gets lighter."),
+    Motion("hotel", "Back to the weak slot (Hotel)", ("FB", "RB"), ((-1.4, "slot"),), speed=0.65, reveal=0.6, settle=True, frame="weak", from_backfield=True, run_backs=2,
+           text="A back leaves the backfield for the slot on the weak side: a linebacker follows or the box gets lighter."),
+    Motion("house", "Slot to the backfield (House)", ("SL", "SR", "SL2"), ((-7.0, 0.0),), kind="shift", speed=0.65, reveal=0.5, partner=("RB",), partner_up=3.0, backs=(1,),
+           snaps=("under_center",), text="The slot sets behind the back, who steps up three yards: a one-back look becomes an I before the snap."),
+    Motion("haze", "Flanker to the backfield (Haze)", ("Z",), ((-7.0, 0.0),), kind="shift", speed=0.7, reveal=0.5, partner=("RB",), partner_up=3.0, backs=(1,),
+           snaps=("under_center",), text="The flanker sets behind the back, who steps up three yards: the I formation, from the other side than House."),
 )}
 
 
@@ -106,6 +130,14 @@ def parse_drawn(motion_id: str):
     if not stops and (path[-1][0] > LINE_FREE or len(path) > 1 and path[-1][0] > path[-2][0] + 0.3 or len(path) == 1 and points[0][0] < LINE_FREE and path[0][0] > points[0][0] + 0.3):
         raise ValueError("he cannot be moving toward the line at the snap: end the path sideways or backward, or make him stop")
     return label, points, stops
+
+
+def mirrored(motion_id: Optional[str]) -> Optional[str]:
+    """La même motion quand la formation est retournée : un trajet dessiné change de côté, une motion du livre se lit déjà depuis le joueur ou le côté fort."""
+    if not motion_id or not motion_id.startswith(DRAWN):
+        return motion_id
+    label, points, stops = parse_drawn(motion_id)
+    return drawn(label, [(x, 0.0 - y) for x, y in points], stops)
 
 
 def _like(label: str, points) -> str:
@@ -159,7 +191,7 @@ def forward_free(m: Motion) -> bool:
     return all(d <= -0.5 for d, _ in m.path)
 
 
-def compatible(motion_id: str, formation: Optional[str], personnel: str, kind: str):
+def compatible(motion_id: str, formation: Optional[str], personnel: str, kind: str, snap: Optional[str] = None):
     """(ok, raison) : la motion existe, s'applique à ce type de jeu et à cet alignement. La présence du joueur est vérifiée au snap (presnap2d)."""
     m = get(motion_id)
     if m is None:
@@ -170,20 +202,35 @@ def compatible(motion_id: str, formation: Optional[str], personnel: str, kind: s
         return False, f"{m.name} does not exist from the {formation} formation"
     if m.movers and m.movers[0] in ("RB", "FB") and personnel and int(personnel[0]) == 0:
         return False, f"{m.name} needs a back"
+    n_backs = int(personnel[0]) if personnel else None
+    if m.backs and n_backs is not None and n_backs not in m.backs:
+        return False, f"{m.name} is only for {' or '.join(map(str, m.backs))}-back personnel"
+    if kind == "run" and n_backs is not None and n_backs < m.run_backs:
+        return False, f"{m.name} on a run needs {m.run_backs} backs: one leaves, the other carries"
+    if m.snaps:
+        from FootballEngine.playbook import FORMATIONS
+        snap = snap or (FORMATIONS[formation]["snap"] if formation in FORMATIONS else None)
+        if snap and snap not in m.snaps:
+            return False, f"{m.name} needs the quarterback under center"
     return True, ""
 
 
-def waypoints(m: Motion, x0: float, y0: float, los: float, ball_y: float, side: int, partner_start: Optional[Tuple[float, float]] = None):
-    """Chemin absolu [(x, y)] du joueur en motion. `side` : +1 aligné du côté des y croissants, -1 de l'autre (0 : traité comme +1)."""
+def waypoints(m: Motion, x0: float, y0: float, los: float, ball_y: float, side: int, partner_start: Optional[Tuple[float, float]] = None, places: Optional[dict] = None):
+    """Chemin absolu [(x, y)] du joueur en motion. `side` : +1 aligné du côté des y croissants, -1 de l'autre (0 : traité comme +1).
+    `places` : ce que presnap2d.places lit dans la formation (côté fort, bout de la ligne et intervalle libre de chaque côté)."""
     if m.drawn:
         return [(los + dx, max(1.0, min(52.3, ball_y + dy))) for dx, dy in m.path]
     sgn = 1 if side >= 0 else -1
+    if m.frame != "own" and places:
+        sgn = places["strong"] * (1 if m.frame == "strong" else -1)
     out = []
     for depth, lat in m.path:
         if lat == "s":
             y = y0
         elif lat == "swap":
             y = partner_start[1] if partner_start else ball_y - (y0 - ball_y)
+        elif lat in ("edge", "slot", "over"):
+            y = ball_y + (-sgn * places["slot"][-sgn] if lat == "over" else sgn * places[lat][sgn])
         else:
             y = ball_y + sgn * float(lat)
         out.append((los + depth, y))
@@ -242,6 +289,8 @@ GAINS: Dict[str, Tuple[float, float, float, float]] = {
     "jet": (0.9, 0.4, 0.5, 0.0), "fly": (0.2, 0.4, 0.7, 0.0), "orbit": (0.7, 0.3, 0.3, 0.1), "short_in": (0.3, 0.2, 0.2, 0.1), "short_out": (0.3, 0.3, 0.2, 0.1),
     "across": (0.7, 0.3, 0.4, 0.1), "bunch_shift": (0.4, 0.4, 0.0, 0.2), "trade": (0.2, 0.6, 0.9, 0.0), "return": (0.1, 0.1, 0.0, 0.0), "rb_to_slot": (0.1, 0.6, 0.7, 0.0),
     "te_to_wing": (0.7, 0.2, 0.1, 0.1),
+    "hip": (0.6, 0.2, 0.1, 0.1), "zip": (0.6, 0.2, 0.2, 0.1), "hop": (0.3, 0.4, 0.5, 0.0), "harry": (0.2, 0.5, 0.6, 0.0), "hotel": (0.2, 0.5, 0.6, 0.0),
+    "house": (0.5, 0.2, 0.1, 0.1), "haze": (0.5, 0.2, 0.2, 0.1),
 }
 MOTION_SCALE = 2.0                  # recalage global (calibrage par matchs contrôlés)
 MOTION_READ = 0.04                  # probabilité de lecture du QB en plus pour une lecture parfaite et claire de la couverture
@@ -292,13 +341,13 @@ def abstract_info(motion_id: str, family: str, mastery: float, dc_quality: float
 # Taux de jeux avec motion et vocabulaire de chaque schéma offensif. Repères NFL : la motion est utilisée sur environ 4 jeux sur 10 en moyenne et jusqu'à 6 sur 10 dans les
 # attaques de type Shanahan (PFF 2025 : 64 % en moyenne sur la ligue, les formations hors mêlée comprises) ; ici seuls les mouvements réels comptent.
 SCHEME_USE: Dict[str, dict] = {
-    "Wide Zone (Shanahan)": {"rate": 0.55, "weights": {"orbit": 2.0, "jet": 1.8, "across": 1.6, "short_in": 1.2, "return": 1.0, "rb_to_slot": 1.0, "te_to_wing": 1.0, "fly": 0.8}},
-    "West Coast": {"rate": 0.40, "weights": {"short_in": 1.6, "return": 1.4, "across": 1.4, "rb_to_slot": 1.4, "short_out": 1.0, "jet": 0.8, "orbit": 0.8}},
-    "Air Coryell": {"rate": 0.30, "weights": {"fly": 1.8, "jet": 1.4, "return": 1.0, "short_out": 1.0, "across": 0.8}},
-    "Air Raid / Spread": {"rate": 0.40, "weights": {"trade": 1.8, "bunch_shift": 1.6, "jet": 1.4, "short_out": 1.2, "fly": 1.2, "rb_to_slot": 1.0, "return": 0.8}},
-    "Erhardt-Perkins": {"rate": 0.35, "weights": {"across": 1.6, "short_in": 1.4, "bunch_shift": 1.2, "return": 1.2, "te_to_wing": 1.0, "rb_to_slot": 0.8, "jet": 0.8}},
-    "Power Run": {"rate": 0.20, "weights": {"te_to_wing": 2.0, "across": 1.6, "orbit": 1.2, "short_in": 0.8}},
-    "Option / RPO": {"rate": 0.50, "weights": {"jet": 2.0, "orbit": 1.6, "short_in": 1.0, "across": 1.0, "fly": 0.8, "return": 0.8}},
+    "Wide Zone (Shanahan)": {"rate": 0.55, "weights": {"orbit": 2.0, "jet": 1.8, "across": 1.6, "short_in": 1.2, "return": 1.0, "rb_to_slot": 1.0, "te_to_wing": 1.0, "fly": 0.8, "hip": 1.0, "zip": 1.2, "hop": 0.8, "house": 0.4}},
+    "West Coast": {"rate": 0.40, "weights": {"short_in": 1.6, "return": 1.4, "across": 1.4, "rb_to_slot": 1.4, "short_out": 1.0, "jet": 0.8, "orbit": 0.8, "hop": 1.0, "harry": 0.8, "hotel": 0.8, "zip": 0.6}},
+    "Air Coryell": {"rate": 0.30, "weights": {"fly": 1.8, "jet": 1.4, "return": 1.0, "short_out": 1.0, "across": 0.8, "zip": 0.8, "hop": 0.6}},
+    "Air Raid / Spread": {"rate": 0.40, "weights": {"trade": 1.8, "bunch_shift": 1.6, "jet": 1.4, "short_out": 1.2, "fly": 1.2, "rb_to_slot": 1.0, "return": 0.8, "hop": 1.4, "hotel": 0.6}},
+    "Erhardt-Perkins": {"rate": 0.35, "weights": {"across": 1.6, "short_in": 1.4, "bunch_shift": 1.2, "return": 1.2, "te_to_wing": 1.0, "rb_to_slot": 0.8, "jet": 0.8, "hip": 0.8, "zip": 0.8, "hop": 0.8, "harry": 0.6, "haze": 0.4}},
+    "Power Run": {"rate": 0.20, "weights": {"te_to_wing": 2.0, "across": 1.6, "orbit": 1.2, "short_in": 0.8, "zip": 1.4, "hip": 1.2, "house": 0.8, "haze": 0.8}},
+    "Option / RPO": {"rate": 0.50, "weights": {"jet": 2.0, "orbit": 1.6, "short_in": 1.0, "across": 1.0, "fly": 0.8, "return": 0.8, "zip": 0.8, "hop": 0.6}},
 }
 NO_MOTION_AFTER = 96                  # pas de motion à moins de 4 yards de l'en-but (peu de place) 
 

@@ -504,7 +504,7 @@ def motions_view(team, book, mine, scheme):
     for m in MO.MOTIONS.values():
         out.append({"id": m.id, "label": m.name, "text": m.text, "kind": m.kind, "plays": list(m.kinds), "mover": "/".join(m.movers), "reveal": m.reveal,
                     "in_scheme": m.id in (use.get("weights") or {}), "weight": (use.get("weights") or {}).get(m.id, 0.0), "mastery": avg(MO.mastery_key(m.id)),
-                    "path": [[d, lat if isinstance(lat, (int, float)) else 0.0] for d, lat in m.path]})
+                    "path": [[d, lat if isinstance(lat, (int, float)) else {"edge": 6.0, "slot": 9.0, "over": -9.0}.get(lat, 0.0)] for d, lat in m.path]})
     return {"items": sorted(out, key=lambda i: (-i["weight"], i["label"])), "rate": round(MO.choice_rate(scheme), 2), "timing": avg(MO.TIMING_SKILL), "scheme": scheme}
 
 

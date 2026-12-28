@@ -884,7 +884,7 @@ def _train_motions(save, book):
     l'assignation partagée de timing). Rythme : apprentissage du joueur x enseignement du staff offensif ; un nouveau coordinateur change le vocabulaire (les motions d'avant
     ne sont plus travaillées et s'oublient en intersaison).
     """
-    from FootballEngine import motions, roster
+    from FootballEngine import motions, roster, team_settings
     teach, vocab = {}, {}
     for pid, team in book._team.items():
         if not team or pid not in book.players.index or book._pos.get(pid) not in assignments.MOTION_POSITIONS:
@@ -893,6 +893,8 @@ def _train_motions(save, book):
             oc = (roster.coach_table().get(team) or {}).get("OC")
             use = motions.SCHEME_USE.get(oc.scheme if oc else "")
             vocab[team] = list(use["weights"]) if use else []
+            own = [motions.book_id(p.get("motion")) for p in team_settings.get(team).get("custom_plays") or []]      # les motions de vos propres jeux se répètent aussi
+            vocab[team] += [mid for mid in dict.fromkeys(own) if mid in motions.MOTIONS and mid not in vocab[team]]
             teach[team] = _teaching(team)
         for mid in vocab[team]:
             book.learn(pid, motions.mastery_key(mid), MOTION_WEEK_RATE * book.factor(pid) * teach[team])

@@ -10,11 +10,12 @@ au snap (`anchor` = « snap »). Les jeux d'avant ce découpage (`anchor` = « s
 
 Les étiquettes des joueurs sont celles du moteur (RB, FB, Y, Y2, H, X, Z, SL...) : voir labels().
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import concept_eligibility as CE, concepts as C, custom_concept as CC, custom_formation as CF, custom_run as RUN, geometry as G, plays2d
+from FootballEngine import protections as PROT
 from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, STANDARD_PERSONNEL
 
 
@@ -53,6 +54,10 @@ class Built:
     core: Dict[str, str] = field(default_factory=dict)
     free: List[str] = field(default_factory=list)               # tracés modifiables
     concept: Optional[object] = None                            # PassConcept d'un concept du joueur (None : jeu du livre)
+
+    motion: Optional[str] = None                                # la motion à jouer (un trajet dessiné se retourne avec le jeu)
+    boot_side: Optional[int] = None                             # côté où sort le QB d'un concept avec rollout (+1 gauche ; None : celui du moteur)
+    mirrored: bool = False                                      # retourné pour mettre son côté fort de l'autre côté du terrain
 
     @property
     def legal(self) -> bool:
@@ -191,8 +196,8 @@ def motion_paths(cp: CustomPlay) -> List[dict]:
     if len(m.path) > 1 and (len(gone) == 1 or m.id == "return"):           # le chemin entier d'une motion du livre
         lab = gone[0] if gone else next((x for x in m.movers if x in a), None)
         if lab:
-            pts = MO.waypoints(m, 30.0 + a[lab][0], G.MID + a[lab][1], 30.0, G.MID, 1 if a[lab][1] >= 0 else -1)
-            return [{"label": lab, "pts": [[round(x - 30.0, 2), round(y - G.MID, 2)] for x, y in pts]}]
+            pts = MO.waypoints(m, 30.0 + a[lab][0], G.MID + a[lab][1], 30.0, G.MID, 1 if a[lab][1] >= 0 else -1, places={"strong": 1, "edge": {1: 0.0, -1: 0.0}, "slot": {1: 0.0, -1: 0.0}})      # la dernière place vient de at_snap
+            return [{"label": lab, "pts": [[round(x - 30.0, 2), round(y - G.MID, 2)] for x, y in pts[:-1]] + [list(b[lab])]}]
     return [{"label": lab, "pts": [list(b[lab])]} for lab in gone]
 
 
@@ -227,7 +232,7 @@ def _motion_problem(cp: CustomPlay) -> str:
         crash = _crash(cp, label, points)
         if crash:
             return crash
-    ok, why = MO.compatible(cp.motion, None, cp.personnel, cp.kind)
+    ok, why = MO.compatible(cp.motion, None, cp.personnel, cp.kind, cp.snap)
     if not ok:
         return why
     n = OFF_PERSONNEL[cp.personnel]
@@ -264,10 +269,12 @@ def at_snap(cp: CustomPlay) -> Tuple[CF.Spot, ...]:
     mover, partner, _ = presnap2d._cast(line + bodies, m, 30.0, G.MID)
     if mover is None:
         return cp.aligned
-    end = MO.waypoints(m, mover.x, mover.y, 30.0, G.MID, mover.side or (1 if mover.y >= G.MID else -1), (partner.x, partner.y) if partner else None)[-1]
+    end = MO.waypoints(m, mover.x, mover.y, 30.0, G.MID, mover.side or (1 if mover.y >= G.MID else -1), (partner.x, partner.y) if partner else None,
+                       presnap2d.places(line + bodies, mover, 30.0, G.MID))[-1]
     out = {mover.label: (round(end[0] - 30.0, 2), round(end[1] - G.MID, 2))}
     if partner:
-        out[partner.label] = (round(mover.x - 30.0, 2), round(mover.y - G.MID, 2))
+        px, py = presnap2d._partner_end(m, partner, mover, 30.0)
+        out[partner.label] = (round(px - 30.0, 2), round(py - G.MID, 2))
     return moved(cp.aligned, out)
 
 
@@ -290,12 +297,21 @@ def _fits(cp: CustomPlay, option: CE.Option) -> bool:
         wrong_side = cp.play.endswith(("_left", "_right")) and option.side != "both" and not cp.play.endswith("_" + option.side)
         if option.plays and cp.play not in option.plays:       # le noyau d'une autre course de la famille
             return False
-        return not wrong_side and all(lab == "RB" for lab, job in option.core.items() if job == "carry")     # le moteur donne au RB
+        by_receiver = RUN_PLAYS[cp.play].carrier == "WR"           # jet sweep, reverse : un receveur porte ; sinon le moteur donne au RB
+        return not wrong_side and all(by_receiver or lab == "RB" for lab, job in option.core.items() if job == "carry")
     if C.PLAY_CONCEPT[cp.play] == "screens":                  # l'écran du noyau doit être celui du jeu (au back, bulle, tunnel)
         return bool(set(option.core.values()) & set(plays2d.SCREEN_ROUTES) & set(G.CONCEPT_ROUTES[cp.play].values()))
     if cp.play in plays2d.BOOT_CONCEPTS and option.side != "both":      # le QB sort toujours du même côté (G.BOOT_SIDE)
         return option.side == ("left" if G.BOOT_SIDE > 0 else "right")
     return True
+
+
+def _why_not(cp: CustomPlay, look, report) -> str:
+    """Raison lisible quand la famille de courses est possible mais pas ce jeu-là."""
+    spec = CE.RUN_CORES.get(CE.run_base(cp.play)) if cp.kind == "run" and not cp.concept else None
+    if spec and "lead" in spec.tasks and not CE.Look({s.label: s for s in look}, report, cp.snap).leads():
+        return "this play needs a second back to lead: a fullback or tight end in the backfield, between the tackles (a wing outside does not count)"
+    return "no matching option in this formation"
 
 
 def build(cp: CustomPlay) -> Built:
@@ -339,12 +355,14 @@ def build(cp: CustomPlay) -> Built:
         found = CE.eligibility(look, cp.personnel, cp.snap)[family]
         options = [o for o in found.options if _fits(cp, o)]
     if not 0 <= cp.choice < len(options):
-        out.errors.append(f"{family} is not possible on side {cp.side}: {found.reason or 'no matching option'}")
+        out.errors.append(f"{family} is not possible on side {cp.side}: {found.reason or _why_not(cp, look, report)}")
         return out
     option = options[cp.choice]
     out.spots = {s.label: (s.dx, s.dy) for s in cp.aligned}
     out.start = {s.label: (s.dx, s.dy) for s in cp.spots if s.label in cp.shift}
     out.at = {s.label: (s.dx, s.dy) for s in look}
+    if cp.kind == "pass" and cp.concept and cp.concept["rollout"]:
+        out.boot_side = 1 if cp.side == "left" else -1
     out.core = dict(option.core)
     out.free = [lab for lab in option.free if lab not in report.covered]
 
@@ -375,3 +393,50 @@ def build(cp: CustomPlay) -> Built:
             reads = [lab for lab in option.core if out.routes[lab] != "block"] + [lab for lab in option.free if out.routes[lab] != "block"]
             out.concept = CC.pass_concept(cp.concept, tuple(reads))
     return out
+
+
+def design_strength(cp: CustomPlay) -> int:
+    """Côté fort du jeu tel qu'il est dessiné, une fois le shift joué (+1 gauche, -1 droite, 0 équilibré)."""
+    return G.strength_side([SimpleNamespace(group=s.group, y=s.dy) for s in cp.aligned], 0.0)
+
+
+def _flip_id(play_id: str) -> str:
+    for a, b in (("_left", "_right"), ("_right", "_left")):
+        if play_id.endswith(a):
+            return play_id[:-len(a)] + b
+    return play_id
+
+
+def mirror_path(route: str) -> str:
+    """Un tracé « abs: » (vers la gauche) retourné ; les autres se lisent depuis le côté du receveur."""
+    if not route.startswith("abs:"):
+        return route
+    settle = "!" if route.endswith("!") else ""
+    pts = (p.split(",") for p in route[4:].rstrip("!").split(";"))
+    return "abs:" + ";".join(f"{dx},{0.0 - float(d):g}" for dx, d in pts) + settle
+
+
+def oriented(cp: CustomPlay, strength: Optional[str]) -> Built:
+    """
+    Le jeu monté, côté fort du côté demandé (« left » / « right » ; None : tel que dessiné). Tout se retourne ensemble : places, shift, motion, tracés, sens de la
+    course, protection. Chaque joueur garde son étiquette, donc son rôle.
+    """
+    from FootballEngine import motions as MO
+    built = build(cp)
+    built.motion = cp.motion
+    base = design_strength(cp)
+    if not built.legal or strength not in G.STRENGTHS or base == 0 or base == (1 if strength == "left" else -1):
+        return built
+    concept = built.concept
+    if concept is not None and cp.kind == "run":
+        concept = replace(concept, side=_flip_id(f"_{concept.side}")[1:], aim=None if concept.aim is None else -concept.aim)
+    elif concept is not None and concept.protection.startswith(PROT.CUSTOM + ":"):
+        concept = replace(concept, protection=_flip_id(concept.protection.split(":")[1]).join(concept.protection.split(concept.protection.split(":")[1])))
+    turn = lambda places: {lab: (dx, 0.0 - dy) for lab, (dx, dy) in places.items()}      # noqa: E731
+    return replace(built, spots=turn(built.spots), start=turn(built.start), at=turn(built.at), motion=MO.mirrored(cp.motion), concept=concept, mirrored=True,
+                   boot_side=-(built.boot_side or G.BOOT_SIDE), routes={lab: mirror_path(r) for lab, r in built.routes.items()}, core={lab: mirror_path(r) for lab, r in built.core.items()})
+
+
+def run_id(cp: CustomPlay, built: Built) -> str:
+    """La course de base à jouer sur le terrain pour ce jeu monté."""
+    return _flip_id(cp.play) if built.mirrored else cp.play

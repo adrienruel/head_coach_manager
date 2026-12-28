@@ -47,7 +47,8 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
             "my_formations": TS.get(save["team"]).get("custom_formations") or [], "my_procedures": procedures_view(save), "max_motion": MO.MAX_POINTS,
-            "shift_rules": [{"id": SH.RULE + k, "label": v[0], "text": v[1]} for k, v in SH.RULES.items()], "shift_targets": SH.targets(personnel, TS.get(save["team"]).get("custom_formations") or [])}
+            "shift_rules": [{"id": SH.RULE + k, "label": v[0], "text": v[1]} for k, v in SH.RULES.items()], "shift_starts": [{"id": SH.FROM + k, "label": v[0], "text": v[1]} for k, v in SH.STARTS.items()],
+            "shift_targets": SH.targets(personnel, TS.get(save["team"]).get("custom_formations") or [])}
 
 
 def _same_procedure(a: dict, b: dict) -> bool:
@@ -65,12 +66,12 @@ def procedures_view(save) -> list:
     if not mine:
         return []
     film = ((ST.load(save["year"]) if save.get("year") else {}).get(save["team"]) or {}).get("looks") or {}
-    out = []
+    out, own = [], cfg.get("custom_formations") or []
     for p in mine:
         cp = CP.from_dict({**p, "play": "deep", "side": "both", "anchor": "snap"})
         look = LK.key(LK.formation_id(cp.snap, cp), cp.motion)
         read = LK.labelled(LK.burned({look: film[look]}), save["team"]) if look in film else []
-        out.append({**p, "shift_name": SH.label(p["shift_call"]) if p.get("shift_call") else "", "plays": [x["name"] for x in cfg.get("custom_plays") or [] if _same_procedure(x, p)], "seen": sum(film.get(look, {}).values()),
+        out.append({**p, "shift_name": SH.full_name(p.get("shift_call") or "", _formation_name(cp.spots, cp.snap, own), _formation_name(cp.aligned, cp.snap, own)), "plays": [x["name"] for x in cfg.get("custom_plays") or [] if _same_procedure(x, p)], "seen": sum(film.get(look, {}).values()),
                     "expected": read[0]["play_label"] if read else None})
     return out
 
@@ -211,7 +212,16 @@ def preview(save, body: dict):
     design = dict(body.get("design") or {})
     lost = ""
     own = TS.get(save["team"]).get("custom_formations") or []
-    if design.get("shift_call"):                            # un shift nommé se recalcule : la règle (ou la formation d'arrivée) tient quel que soit le départ
+    if str(design.get("shift_call") or "").startswith(SH.FROM):      # « Bounce to ... » : la formation d'arrivée est celle du joueur, le départ s'en déduit
+        goal = _parse({**design, "motion": None}).aligned
+        try:
+            start = SH.hide(design["shift_call"], goal)
+            moving = {s.label for s, t in zip(start, goal) if (s.dx, s.dy) != (t.dx, t.dy)}
+            design["shift"] = {s.label: [s.dx, s.dy] for s in goal if s.label in moving}
+        except ValueError as e:
+            lost, start, design["shift"] = str(e), goal, {}
+        design["spots"] = [[s.label, s.group, s.dx, s.dy] for s in start]
+    elif design.get("shift_call"):                          # un shift nommé se recalcule : la règle (ou la formation d'arrivée) tient quel que soit le départ
         try:
             first = _parse({**design, "shift": {}, "motion": None})
             design["shift"] = {lab: list(at) for lab, at in SH.places(design["shift_call"], first.spots, first.personnel, first.snap, own).items()}
@@ -226,7 +236,8 @@ def preview(save, body: dict):
     if cp.motion:
         design["motion"] = cp.motion                         # un trajet dessiné repart de la place du joueur
     numbers = {lab: i + 1 for labs in report.numbers.values() for i, lab in enumerate(labs)}
-    out = {"errors": ([lost] if lost else []) + (problems or list(report.errors)), "covered": report.covered, "names": {"start": _formation_name(cp.spots, cp.snap, own), "end": _formation_name(cp.aligned, cp.snap, own), "shift": SH.label(cp.shift_call) if cp.shift_call else ""},
+    before, after = _formation_name(cp.spots, cp.snap, own), _formation_name(cp.aligned, cp.snap, own)
+    out = {"errors": ([lost] if lost else []) + (problems or list(report.errors)), "covered": report.covered, "names": {"start": before, "end": after, "shift": SH.full_name(cp.shift_call, before, after)},
            "at": {s.label: [s.dx, s.dy] for s in look}, "aligned": {s.label: [s.dx, s.dy] for s in cp.aligned},
            "shifts": CP.shift_paths(cp), "paths": CP.motion_paths(cp) if not problems else [], "numbers": numbers, "seconds": CP.timing(cp) if not problems else {"shift": 0, "motion": 0}, "plays": [], "concepts": [], "design": design, "core": {}, "free": [], "routes": [], "choices": 0,
            "mine": {}, "sides": [], "inward": {s.label: -1 if s.dy > 0.1 else 1 if s.dy < -0.1 else (-1 if cp.side == "left" else 1) for s in look}}

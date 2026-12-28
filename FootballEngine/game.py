@@ -648,10 +648,13 @@ class Game(gameclock.RealClock):
         SUBS.apply(def_t, dfn, "defense", dcall.personnel)
         seen_custom = call.custom                               # l'alignement que la défense a vu, même si un audible change le jeu ensuite
         self.show_choice = None                                 # votre réponse à un blitz montré (True : on s'ajuste) ; None : le QB décide
-        if call.strength is None and not call.custom and self.engine == "2d" and call.kind in ("run", "pass"):
+        if call.strength is None and self.engine == "2d" and call.kind in ("run", "pass"):
             picked = self._strength_for(call, off, dfn)                  # le staff décide du côté fort quand l'appel n'en impose pas : avant de s'aligner, sinon la formation montrée bascule au snap
             if picked:
                 call = dataclasses.replace(call, strength=picked)
+        if call.custom and call.motion:                          # un trajet dessiné se retourne avec le jeu
+            from FootballEngine import custom_play
+            call = dataclasses.replace(call, motion=custom_play.oriented(call.custom, call.strength).motion)
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
         if self._recalled(off_t.name):
             return None                                         # temps mort à la ligne : tout le monde revient au banc, on rappelle un jeu
@@ -662,7 +665,7 @@ class Game(gameclock.RealClock):
         built = None
         if call.custom:
             from FootballEngine import custom_play
-            built = custom_play.build(call.custom)
+            built = custom_play.oriented(call.custom, call.strength)
         if call.motion and not PRE.applicable(GEO.offense_alignment(off, formation, self.yard, self.ball_y, built.spots if built else None, strength=call.strength),
                                               call.motion, self.yard, self.ball_y)[0]:
             call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, call.formation, None, strength=call.strength)          # le joueur de la motion n'est pas là ou l'alignement serait illégal : le jeu se joue sans
@@ -726,10 +729,13 @@ class Game(gameclock.RealClock):
             self._layout = {"spots": built.spots, "routes": built.routes, "start": built.start}
             if built.start:
                 ev.offense_call["shift"] = sorted(built.start)                 # les joueurs déplacés avant le snap
+            if call.kind == "pass" and built.boot_side:
+                self._layout["boot_side"] = built.boot_side
             ev.offense_call["custom"] = True
             own_concept = built.concept
             if own_concept:
                 ev.offense_call["concept"] = own_concept.id
+        call_custom = call.custom
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion, strength=call.strength)
         if call.motion:
             ev.offense_call["motion"] = call.motion
@@ -747,7 +753,7 @@ class Game(gameclock.RealClock):
             pcall = ai_mod.OffCall(call.personnel, "pass", RUN_PLAYS[call.play].rpo, None, formation, strength=call.strength)
             self._pass(ev, off, dfn, PASS_CONCEPTS[pcall.play], cov, blitz, pcall, dcall, off_t, def_t, bonus)
         elif call.kind == "run":
-            self._run(ev, off, dfn, own_concept or RUN_PLAYS[self._exec_id(call)], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
+            self._run(ev, off, dfn, own_concept or RUN_PLAYS[custom_play.run_id(call_custom, built) if call_custom else self._exec_id(call)], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
         else:
             self._pass(ev, off, dfn, own_concept or PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
         if rpo:
@@ -1520,7 +1526,12 @@ class Game(gameclock.RealClock):
             return wide
         edge = self._side_duels(off, dfn, play)
         target = max(edge, key=edge.get) if abs(edge["left"] - edge["right"]) >= 1.0 else wide or "left"        # où le staff veut courir : le côté du meilleur duel de ligne, sinon le côté ouvert
-        if play.side in ("left", "right") and play.id.endswith("_right"):
+        weak = play.side in ("left", "right") and play.id.endswith("_right")
+        if call.custom:
+            from FootballEngine import custom_play
+            base = custom_play.design_strength(call.custom)
+            weak = play.id.endswith(("_left", "_right")) and base != 0 and base != (1 if call.custom.side == "left" else -1)
+        if weak:
             return "left" if target == "right" else "right"                 # un jeu côté faible va vers `target` : le côté fort est de l'autre côté
         return target
 
@@ -1721,7 +1732,7 @@ class Game(gameclock.RealClock):
         if not call.custom:
             return {}
         from FootballEngine import custom_play
-        built = custom_play.build(call.custom)
+        built = custom_play.oriented(call.custom, call.strength)
         return {"spots": built.spots, "start": built.start}
 
     def _recalled(self, team: str) -> bool:
