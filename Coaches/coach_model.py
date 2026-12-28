@@ -61,6 +61,7 @@ OFFENSE_SCHEMES = {
     "Wide Zone (Shanahan)": {"run_pass": 40, "pass_depth": 55, "tempo": 50, "trick_plays": 62},
     "Power Run": {"run_pass": 22, "pass_depth": 40, "tempo": 30, "trick_plays": 35, "aggressiveness": 42},
     "Option / RPO": {"run_pass": 35, "pass_depth": 45, "tempo": 68, "trick_plays": 70},
+    "Ruel Offense": {"run_pass": 47, "pass_depth": 48, "tempo": 48, "trick_plays": 55},
 }
 DEFENSE_SCHEMES = {
     "4-3 Under": {"blitz": 45, "man_zone": 35},

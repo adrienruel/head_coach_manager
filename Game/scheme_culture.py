@@ -69,6 +69,16 @@ OFFENSE = {
         "weaknesses": ["QB takes hits and injury risk", "Hard to play from behind", "Needs a mobile QB and athletic receivers"],
         "ideal": "A running QB, fast backs, receivers who block and run well after the catch.",
     },
+    "Ruel Offense": {
+        "tagline": "Few plays, many alignments: win by who lines up where.",
+        "origin": "Coach Ruel's under-center playbook, drawn up for nine-man football in France: a hybrid of the Erhardt-Perkins and Shanahan systems.",
+        "philosophy": "Wide zone and its bootleg are the base, and a handful of concepts are run from any look. The edge comes before the snap: a tight end split wide or in the slot, "
+                      "a back who motions out. The defense keeps a linebacker on a receiver, or changes personnel and gets run over.",
+        "known_for": "Tight ends alone on the outside (TE iso), backs who leave the backfield, the Bounce, Flip and Scatter shifts.",
+        "strengths": ["Creates mismatches with the same personnel on the field", "Small playbook, quickly learned", "Runs and bootlegs look the same"],
+        "weaknesses": ["Needs a tight end who can win outside", "Few answers if the base concepts are stopped", "Less protection when the tight end is split out"],
+        "ideal": "A tight end who runs routes like a receiver, a back who catches, an athletic line, a QB who throws on the move.",
+    },
 }
 
 DEFENSE = {

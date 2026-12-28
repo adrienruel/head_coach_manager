@@ -16,7 +16,7 @@ SCHEME_POSITIONS = {"Vertical Passing": {"QB", "WR"}, "West Coast": {"QB", "TE",
                     "Heavy Blitz": {"DL", "LB"}, "Custom": set(),
                     # modèle complet des coachs (Coaches/coach_model.py)
                     "Air Coryell": {"QB", "WR"}, "Air Raid / Spread": {"QB", "WR"}, "Erhardt-Perkins": {"QB", "TE"},
-                    "Wide Zone (Shanahan)": {"RB", "FB", "OL"}, "Power Run": {"RB", "FB", "OL", "TE"}, "Option / RPO": {"QB", "RB"},
+                    "Wide Zone (Shanahan)": {"RB", "FB", "OL"}, "Power Run": {"RB", "FB", "OL", "TE"}, "Option / RPO": {"QB", "RB"}, "Ruel Offense": {"TE", "RB", "FB"},
                     "4-3 Under": {"DL", "LB"}, "3-4 Base": {"DL", "LB"}, "Tampa 2": {"S", "LB"}, "Cover 3 (Seattle)": {"S", "CB"},
                     "Fangio (Cover 6)": {"S", "CB"}, "Press Man": {"CB"}, "46 Pressure": {"DL", "LB"}, "Multiple (Hybrid)": set(), "Zone Blitz (LeBeau)": {"DL", "LB"}}
 OFFENSE = {"QB", "RB", "FB", "WR", "TE", "OL"}

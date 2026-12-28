@@ -95,7 +95,7 @@ function charSide(side){CHAR.side=side;CHAR.scheme=(side==="offense"?CHAR_SCHEME
 const CHAR_BASE=52, CHAR_MAX=70, CHAR_MIN=40;
 const charPool=()=>MODE==="gm_coach"?30:24;
 const charHasCoach=()=>["coach","gm_coach","career"].includes(MODE), charHasGm=()=>["gm","gm_coach"].includes(MODE);
-const CHAR_SCHEMES=["West Coast","Air Coryell","Air Raid / Spread","Erhardt-Perkins","Wide Zone (Shanahan)","Power Run","Option / RPO"];
+const CHAR_SCHEMES=["West Coast","Air Coryell","Air Raid / Spread","Erhardt-Perkins","Wide Zone (Shanahan)","Power Run","Option / RPO","Ruel Offense"];
 const CHAR_ATTRS={play_calling:"Play call",gameplanning:"Game plan",player_developpement:"Development",teaching:"Teaching",team_chemistry:"Cohesion",discipline:"Discipline"};
 const CHAR_GM_ATTRS={negotiation:"Negotiation (contracts)",trading:"Trading (trades)"};
 const sumVals=o=>Object.values(o).reduce((a,b)=>a+b,0);

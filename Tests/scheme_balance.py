@@ -1,12 +1,12 @@
 """
-Équilibre des systèmes : un schéma offensif (7) ou défensif (9) est-il intrinsèquement meilleur qu'un autre ?
+Équilibre des systèmes : un schéma offensif (8) ou défensif (9) est-il intrinsèquement meilleur qu'un autre ?
 
 Méthode : mêmes équipes et mêmes graines pour tous les schémas ; seuls changent le schéma du coordinateur offensif (équipe A) et celui du coordinateur défensif (équipe B).
 Les deux staffs sont rendus neutres (mêmes notes, mêmes goûts) et la connaissance du playbook est remise à zéro chez tous (sinon un schéma qui ressemble au playbook
 déjà appris de l'équipe l'emporterait). Mesure : points marqués par l'attaque A ; chaque cellule (attaque x défense) est jouée avec les mêmes matchs.
-Un schéma offensif est jugé sur la moyenne de ses points contre les 9 défenses, un schéma défensif sur les points qu'il concède en moyenne aux 7 attaques.
+Un schéma offensif est jugé sur la moyenne de ses points contre les 9 défenses, un schéma défensif sur les points qu'il concède en moyenne aux 8 attaques.
 
-python -m Tests.scheme_balance [paires d'équipes] [graines]      (défaut : 4 x 3 = 12 matchs par cellule, 756 matchs au total)
+python -m Tests.scheme_balance [paires d'équipes] [graines]      (défaut : 4 x 3 = 12 matchs par cellule, 864 matchs au total)
 """
 import copy
 import itertools
@@ -87,6 +87,6 @@ if __name__ == "__main__":
     print("Attaques (points marqués, moyenne sur les 9 défenses) :")
     for k, v in sorted(off.items(), key=lambda x: -x[1]):
         print(f"  {k:24s} {v:5.1f}  ({v - mo:+.1f})")
-    print("Défenses (points concédés, moyenne sur les 7 attaques) :")
+    print("Défenses (points concédés, moyenne sur les 8 attaques) :")
     for k, v in sorted(dfn.items(), key=lambda x: x[1]):
         print(f"  {k:24s} {v:5.1f}  ({v - md:+.1f})")

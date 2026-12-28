@@ -43,7 +43,7 @@ OL_LABELS = ("LT", "LG", "C", "RG", "RT")
 OL_Y = (4.2, 2.1, 0.0, -2.1, -4.2)            # LT à gauche (y croissants)
 QB_SPOT = {"under_center": -1.0, "shotgun": -5.0, "pistol": -4.0, "split_back": -1.0, "heavy": -1.0, "trips": -5.0, "bunch": -5.0,
            "off_balanced": -1.0, "empty": -5.0, "doubles": -5.0, "ace": -1.0, "offset_i": -1.0, "wing": -1.0, "trey": -4.0,
-           "i_form": -1.0, "weak_i": -1.0, "twins": -1.0, "six_ol": -1.0, "tackle_over": -1.0}
+           "i_form": -1.0, "weak_i": -1.0, "twins": -1.0, "six_ol": -1.0, "tackle_over": -1.0, "te_iso": -1.0, "flex": -5.0}
 # backs : (dx, dy) par formation, pour 1 ou 2 backs (le 2e est le fullback / H-back)
 BACKS = {
     "under_center": ((-7.0, 0.0), (-4.5, 0.0)),
@@ -65,6 +65,8 @@ BACKS = {
     "i_form": ((-7.0, 0.0), (-4.5, 0.0)),
     "weak_i": ((-7.0, 0.0), (-4.5, 1.8)),             # fullback décalé du côté faible (gauche)
     "twins": ((-7.0, 0.0), (-4.5, 0.0)),
+    "te_iso": ((-7.0, 0.0), (-4.5, 0.0)),
+    "flex": ((-5.2, -1.8), (-5.2, 1.8)),
 }
 TE_SPOTS = ((-1.0, -6.4, "Y"), (-1.0, 6.4, "Y2"), (-1.6, -7.8, "H"))          # inline droite, inline gauche, wing droite
 # tight ends de formations spéciales : off balanced (tous du côté fort, au-delà du tackle déplacé), wing (TE en aile), trey (TE côté receveurs)
@@ -72,6 +74,8 @@ TE_FORMATION_SPOTS = {
     "off_balanced": ((-1.0, -8.6, "Y"), (-1.0, -11.0, "Y2"), (-1.6, -12.4, "H")),
     "wing": ((-1.0, -6.4, "Y"), (-1.0, 6.4, "Y2"), (-1.6, 7.8, "H")),
     "trey": ((-1.0, 6.4, "Y"), (-1.0, -6.4, "Y2"), (-1.6, -7.8, "H")),
+    "te_iso": ((-0.5, -14.0, "Y"), (-1.3, 6.4, "Y2"), (-1.6, -6.0, "H")),       # Y seul au large
+    "flex": ((-1.3, -8.5, "Y"), (-1.3, 8.5, "Y2"), (-1.6, -5.8, "H")),          # Y (et Y2) dans le slot
 }
 # ligne offensive : le tackle gauche passe à droite quand la ligne est déséquilibrée (LT, LG, C, RG, RT)
 OL_Y_FORMATION = {"off_balanced": (-6.3, 2.1, 0.0, -2.1, -4.2)}
@@ -85,6 +89,8 @@ WR_FORMATION_SPOTS = {
     "doubles": {"X": "wide_left", "Z": "wide_right", "SL": (-1.2, 8.5), "SR": (-1.2, -8.5), "SL2": (-1.2, 13.5)},      # 2x2 : un extérieur et un slot de chaque côté
     "empty": {"X": "wide_left", "Z": "wide_right", "SL": (-1.2, 9.0), "SR": (-1.2, -8.5), "SL2": (-1.2, 14.0)},
     "twins": {"X": "wide_left", "Z": "wide_right", "SL": (-1.2, 8.5), "SR": (-1.2, -10.5), "SL2": (-1.2, 13.5)},       # X et slot à gauche, Z seul à droite
+    "te_iso": {"X": "wide_left", "Z": (-1.2, 10.4), "SL": (-1.2, 6.6), "SR": (-1.2, -8.5), "SL2": (-1.2, 13.5)},      # les receveurs à l'opposé du TE isolé
+    "flex": {"X": "wide_left", "Z": "wide_right", "SL": (-1.2, 8.5), "SR": (-1.2, 11.5), "SL2": (-1.2, 5.5)},
     "trey": {"X": "wide_left", "Z": (-1.2, 10.8), "SL": "wide_right", "SR": (-1.2, -8.5), "SL2": (-1.2, -13.0)},      # TE + 2 WR à gauche
 }
 

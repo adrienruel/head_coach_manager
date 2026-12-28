@@ -19,7 +19,7 @@ os.chdir(ROOT)
 from FootballEngine import roster  # noqa: E402
 from FootballEngine.game import simulate_game  # noqa: E402
 
-GAMES = 60
+GAMES = 120                  # à 60 matchs, le hasard déplaçait l'écart entre moteurs de 0,2 yard par passe : plus que la marge
 
 
 def sample(engine, games=GAMES):

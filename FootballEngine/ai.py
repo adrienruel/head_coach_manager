@@ -530,10 +530,10 @@ class OffenseAI:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
         if kind == "pass":
             base = {"under_center": 0.15, "shotgun": 0.72, "pistol": 0.13, "split_back": 0.05, "heavy": 0.03, "trips": 0.10, "bunch": 0.04,
-                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09, "i_form": 0.04, "weak_i": 0.02, "twins": 0.07, "six_ol": 0.5, "tackle_over": 0.5}
+                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09, "i_form": 0.04, "weak_i": 0.02, "twins": 0.07, "six_ol": 0.5, "tackle_over": 0.5, "te_iso": 0.08, "flex": 0.10}
         else:
             base = {"under_center": 0.42, "shotgun": 0.36, "pistol": 0.22, "split_back": 0.10, "heavy": 0.06,
-                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08, "i_form": 0.10, "weak_i": 0.05, "twins": 0.06, "six_ol": 0.5, "tackle_over": 0.5}
+                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08, "i_form": 0.10, "weak_i": 0.05, "twins": 0.06, "six_ol": 0.5, "tackle_over": 0.5, "te_iso": 0.08, "flex": 0.05}
         if kind == "run" and s.distance <= 2:
             base["under_center"] += 0.35
             base["heavy"] += 0.15
@@ -541,6 +541,7 @@ class OffenseAI:
             base["shotgun"] += 0.25
             base["trips"] += 0.05
         listed, other = self.scheme.get("formations", {}), self.scheme.get("formation_other", 1.0)      # une formation absente du playbook : `formation_other` (1,0 sans table)
+        base = {f: w for f, w in base.items() if f in listed or not FORMATIONS[f].get("book_only")}      # TE iso, Flex : seulement dans un playbook qui les a
         for f in base:
             base[f] *= listed.get(f, other) if listed else 1.0
         table = {f: w for f, w in base.items() if formation_allowed(f, personnel, kind)}
@@ -549,7 +550,8 @@ class OffenseAI:
     def _play_formation(self, play: str, personnel: str, kind: str, default: str) -> str:
         """Formation d'un jeu : le plus souvent tirée dans sa table (plusieurs alignements possibles, pondérés par le goût du playbook), sinon celle
         choisie d'après la situation. L'attaque n'a donc pas un seul visuel par jeu."""
-        table = {f: w * self.scheme.get("formations", {}).get(f, self.scheme.get("formation_other", 0.7)) ** FORMATION_TASTE for f, w in SCH.play_formations(play).items() if formation_allowed(f, personnel, kind)}
+        table = {f: w * self.scheme.get("formations", {}).get(f, self.scheme.get("formation_other", 0.7)) ** FORMATION_TASTE for f, w in SCH.play_formations(play).items() if formation_allowed(f, personnel, kind)
+                 and (not FORMATIONS[f].get("book_only") or f in self.scheme.get("formations", {}))}
         if not table or self.rng.random() > self.scheme.get("formation_variety", 0.75):
             return default
         return _weighted(self.rng, table)

@@ -47,7 +47,7 @@ def philosophy(college):
     if college in PHILOSOPHY:
         return PHILOSOPHY[college]
     h = int(hashlib.sha1(str(college).encode()).hexdigest()[:8], 16)
-    offs, defs = list(schemes.OFFENSE_SCHEMES), list(schemes.DEFENSE_SCHEMES)
+    offs, defs = [W, A, AR, EP, WZ, PR, OP], list(schemes.DEFENSE_SCHEMES)      # liste fixe : un nouveau système ne change pas la philosophie des programmes
     return offs[h % len(offs)], defs[(h // 7) % len(defs)]
 
 

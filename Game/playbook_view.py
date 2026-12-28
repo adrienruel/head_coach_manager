@@ -448,8 +448,10 @@ FORMATION_NOTES = {                   # keys = formation id (alignment), not the
     "trips": "Three receivers on the same side: overloads the zone (+1.4 vs zone). Passes only, 3 WR (10, 11, 20).",
     "bunch": "Three clustered receivers: their routes cross and hinder man coverage (+2.2 vs man), less good vs zone. Passes only, 3 WR.",
     "empty": "No back in the backfield: five receivers. The defense must declare its coverage, but no one helps with protection: the QB faces more pressure. Pass only (10, 11).",
+    "te_iso": "The tight end is split wide, alone, with the receivers on the other side: in man coverage a safety or a linebacker has to follow him outside. In the Ruel Offense and Erhardt-Perkins playbooks. Needs 1 TE.",
+    "flex": "The tight end leaves the line for the slot (both of them with 12): heavy personnel, spread alignment. In the Ruel Offense and Erhardt-Perkins playbooks. Needs 1 TE and 2 WR.",
 }
-SET_ORDER = ("singleback", "i_form", "strong_i", "weak_i", "pro_set", "ace", "heavy", "six_ol", "tackle_over", "wing", "unbalanced", "twins", "trey", "doubles", "trips", "bunch", "empty")
+SET_ORDER = ("singleback", "i_form", "strong_i", "weak_i", "pro_set", "ace", "heavy", "six_ol", "tackle_over", "wing", "unbalanced", "twins", "trey", "te_iso", "flex", "doubles", "trips", "bunch", "empty")
 
 
 def formations():

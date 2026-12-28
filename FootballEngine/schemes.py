@@ -621,6 +621,7 @@ SCHEME_NEEDS = {
     "Wide Zone (Shanahan)": {"needs": {"run_block": 0.40, "rb": 0.25, "qb": 0.20, "te": 0.15}},
     "Power Run": {"needs": {"run_block": 0.45, "rb": 0.30, "te": 0.25}},
     "Option / RPO": {"needs": {"rb": 0.30, "qb": 0.30, "run_block": 0.25, "speed": 0.15}},
+    "Ruel Offense": {"needs": {"te": 0.35, "run_block": 0.25, "qb": 0.20, "rb": 0.20}},
     "4-3 Under": {"needs": {"dl_run": 0.35, "rush": 0.25, "lb": 0.25, "zone_cov": 0.15}},
     "3-4 Base": {"needs": {"lb": 0.35, "dl_run": 0.25, "rush": 0.20, "zone_cov": 0.20}},
     "Tampa 2": {"needs": {"zone_cov": 0.40, "lb": 0.25, "rush": 0.25, "deep_cov": 0.10}},
@@ -640,6 +641,16 @@ def scheme_fit(scheme_name, profile) -> float:
         return 0.0
     z = sum(w * (profile.get(k, 0.0) - UNIT_CENTER.get(k, 0.0)) for k, w in spec["needs"].items())
     return SCHEME_FIT_POINTS * spec.get("scale", 1.0) * max(-SCHEME_FIT_CAP, min(SCHEME_FIT_CAP, z))
+
+
+# Ruel Offense (décembre 2026) : hybride Erhardt-Perkins / Shanahan. Petit livre (vite appris), alignements très variés, plan qui cherche le duel de la semaine.
+OFFENSE_SCHEMES["Ruel Offense"] = {"complexity": 0.9, "plan_adapt": 0.7, "tailor": 0.2, "formation_variety": 0.9}
+# ses alignements se glissent dans la table de chaque jeu de son livre (les systèmes qui ne listent pas ces formations ne les tirent jamais : playbook « book_only »)
+for _pid in (p for p in ("outside_left", "outside_right", "stretch_left", "stretch_right", "crack_toss_left", "crack_toss_right", "duo_left", "duo_right", "trap_left", "trap_right",
+             "power_left", "power_right", "slant", "all_curls", "choice", "smash", "drive", "flood", "dig", "y_option", "deep_cross", "fade", "verticals", "swing",
+             "tunnel_screen", "bubble_screen", "pa_boot", "waggle", "pa_drive", "pa_cross", "yankee") if p in PLAY_FORMATIONS):
+    _run, _pa = _pid in _pb.RUN_PLAYS, _pid in _pb.PASS_CONCEPTS and _pb.PASS_CONCEPTS[_pid].play_action
+    PLAY_FORMATIONS[_pid] = {**PLAY_FORMATIONS[_pid], "te_iso": 2.5 if _run or _pa else 2.0, "flex": 1.0 if _run or _pa else 2.5}
 
 
 # Playbooks des systèmes (décembre 2026) : tables complètes fidèles aux stéréotypes, appliquées en dernier (voir system_playbooks.py)

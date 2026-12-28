@@ -348,6 +348,7 @@ SCHEME_USE: Dict[str, dict] = {
     "Erhardt-Perkins": {"rate": 0.35, "weights": {"across": 1.6, "short_in": 1.4, "bunch_shift": 1.2, "return": 1.2, "te_to_wing": 1.0, "rb_to_slot": 0.8, "jet": 0.8, "hip": 0.8, "zip": 0.8, "hop": 0.8, "harry": 0.6, "haze": 0.4}},
     "Power Run": {"rate": 0.20, "weights": {"te_to_wing": 2.0, "across": 1.6, "orbit": 1.2, "short_in": 0.8, "zip": 1.4, "hip": 1.2, "house": 0.8, "haze": 0.8}},
     "Option / RPO": {"rate": 0.50, "weights": {"jet": 2.0, "orbit": 1.6, "short_in": 1.0, "across": 1.0, "fly": 0.8, "return": 0.8, "zip": 0.8, "hop": 0.6}},
+    "Ruel Offense": {"rate": 0.50, "weights": {"hop": 1.8, "zip": 1.4, "hip": 1.4, "harry": 1.4, "hotel": 1.4, "rb_to_slot": 1.2, "fly": 1.0, "across": 1.0, "orbit": 0.8, "house": 0.8, "haze": 0.6}},
 }
 NO_MOTION_AFTER = 96                  # pas de motion à moins de 4 yards de l'en-but (peu de place) 
 

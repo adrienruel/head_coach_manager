@@ -223,6 +223,12 @@ FORMATIONS.update({
     # Tackle over : un tackle déclaré éligible compte comme tight end (12t, 22t) : bloqueur en ligne, mais il peut recevoir (Nate Solder)
     "tackle_over": {"label": "Tackle over", "run": {"inside": 1.7, "outside": 1.0, "draw": -1.2}, "pressure": 0.2, "play_action": 2.4,
                     "kinds": ("run", "pass"), "min_te": 2, "tackle": True},
+    # TE iso (Ruel Offense) : le tight end seul au large, les receveurs de l'autre côté ; en homme, un safety ou un linebacker doit le suivre dehors, ou un corner sort de sa place
+    "te_iso": {"label": "TE iso", "run": {"inside": 0.6, "outside": 0.6, "draw": -0.6}, "pressure": 0.6, "play_action": 1.8,
+               "kinds": ("run", "pass"), "min_te": 1, "min_wr": 1, "book_only": True},
+    # Flex (Ruel Offense) : le tight end détaché dans le slot (les deux avec 12) ; même personnel qu'une formation lourde, alignement ouvert
+    "flex": {"label": "Flex", "run": {"inside": -0.6, "outside": 0.3, "draw": 1.0}, "pressure": -0.8, "play_action": 0.2,
+             "kinds": ("run", "pass"), "min_te": 1, "min_wr": 2, "book_only": True},
 })
 
 # Une formation est un ALIGNEMENT (I-formation, Strong I, Twins, Trips...) ; le snap (sous le centre, shotgun, pistol) est la profondeur du QB.
@@ -236,6 +242,7 @@ FORMATION_SET_OF: Dict[str, Tuple[str, str, str]] = {
     "trey": ("trey", "Trey (TE + 2 WR)", "pistol"), "doubles": ("doubles", "Doubles (2x2)", "shotgun"), "trips": ("trips", "Trips", "shotgun"),
     "bunch": ("bunch", "Bunch", "shotgun"), "empty": ("empty", "Empty", "shotgun"),
     "six_ol": ("six_ol", "Six OL (jumbo)", "under_center"), "tackle_over": ("tackle_over", "Tackle over", "under_center"),
+    "te_iso": ("te_iso", "TE iso", "under_center"), "flex": ("flex", "Flex (TE in the slot)", "shotgun"),
 }
 for _k, (_sid, _sl, _snap) in FORMATION_SET_OF.items():
     FORMATIONS[_k]["set"], FORMATIONS[_k]["set_label"], FORMATIONS[_k]["snap"] = _sid, _sl, _snap
