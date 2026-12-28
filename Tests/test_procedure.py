@@ -175,7 +175,7 @@ class NamedShifts(unittest.TestCase):
             self.assertEqual(p["errors"], [], f)
             end = sorted((g, round(p["aligned"][lab][0], 1), round(p["aligned"][lab][1], 1)) for lab, g, _dx, _dy in d["spots"])
             self.assertEqual(end, sorted((g, round(dx, 1), round(-dy, 1) + 0.0) for _lab, g, dx, dy in d["spots"]), f)
-            self.assertTrue(p["names"]["shift"].startswith("Flip"), p["names"])
+            self.assertTrue(p["names"]["shift"].startswith("Mirror"), p["names"])
 
     def test_a_start_shift_keeps_the_called_formation(self):
         """« Bounce to Trips » : la formation appelée est celle d'après le shift, et refaire l'aperçu n'y change rien."""
@@ -193,6 +193,27 @@ class NamedShifts(unittest.TestCase):
                 self.assertEqual(shown["names"]["shift"], f"{call[5:].capitalize()} to {shown['names']['end']}")
                 self.assertTrue(shown["names"]["end"], f)
 
+    def test_flip_sends_the_tight_end_and_the_h_to_the_other_side(self):
+        for f, p, movers in (("under_center", "11", {"Y", "SL"}), ("trips", "11", {"Y", "SL"}), ("bunch", "11", {"Y", "SL"}), ("i_form", "21", {"Y"})):
+            goal = [[s.label, s.group, s.dx, s.dy] for s in CP.from_formation(f, p)]
+            want = {lab: [dx, dy] for lab, _g, dx, dy in goal}
+            shown = PD.preview({"team": "Patriots"}, {"design": design(spots=goal, personnel=p, snap=FORMATIONS[f]["snap"], shift_call="from:flip", side="both", play="deep")})
+            self.assertEqual((shown["errors"], shown["aligned"], set(shown["design"]["shift"])), ([], want, movers), f)
+            for lab, _g, _dx, dy in shown["design"]["spots"]:
+                if lab in movers:
+                    self.assertLess(dy * want[lab][1], 0, (f, lab))
+            self.assertEqual(CP.build(CP.from_dict(shown["design"])).errors, [], f)
+            self.assertEqual(shown["names"]["shift"], f"Flip to {shown['names']['end']}")
+            self.assertEqual(PD.preview({"team": "Patriots"}, {"design": shown["design"]})["design"]["spots"], shown["design"]["spots"], f)
+        with self.assertRaisesRegex(ValueError, "hides nothing"):
+            SH.hide("from:flip", CP.from_formation("ace", "12"))
+
+    def test_a_play_saved_with_the_old_flip_still_opens(self):
+        goal = [[s.label, s.group, s.dx, s.dy] for s in CP.from_formation("trips", "11")]
+        shown = PD.preview({"team": "Patriots"}, {"design": design(spots=goal, shift_call="rule:flip", side="both", play="deep")})
+        self.assertEqual(shown["errors"], [])
+        self.assertTrue(shown["design"]["shift"])
+
     def test_where_bounce_and_scatter_start(self):
         goal = CP.from_formation("under_center", "11")                        # tight end à droite, slot à gauche
         at = {s.label: s for s in SH.hide("from:bounce", goal)}
@@ -209,7 +230,7 @@ class NamedShifts(unittest.TestCase):
 
     def test_a_start_shift_plays_on_the_field(self):
         goal = [[s.label, s.group, s.dx, s.dy] for s in CP.from_formation("under_center", "11")]
-        for call in ("from:bounce", "from:scatter"):
+        for call in ("from:flip", "from:bounce", "from:scatter"):
             d = PD.preview({"team": "Patriots"}, {"design": design(spots=goal, snap="under_center", shift_call=call, side="both", play="deep")})["design"]
             cp = CP.from_dict(d)
             for strength in ("left", "right"):

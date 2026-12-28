@@ -2,7 +2,7 @@
 Les shifts, nommés comme sur un tableau de coach. Trois façons de les appeler :
 
   - « Twins to Trips » (`to:<formation>`) : on part d'une formation, on arrive dans une autre ;
-  - une règle (`rule:<id>`) : « flip », « trade »... Elle s'applique à n'importe quelle formation de départ, donc elle se recalcule quand le départ change.
+  - une règle (`rule:<id>`) : « mirror », « trade »... Elle s'applique à n'importe quelle formation de départ, donc elle se recalcule quand le départ change.
 
   - un départ (`from:<id>`) : « Scatter to Trips ». La formation appelée est celle d'ARRIVÉE ; le mot dit d'où les joueurs partent pour la cacher.
 
@@ -19,7 +19,7 @@ ON, OFF_LINE = -0.4, -1.2
 H_DEPTH = -1.4                  # aile : juste derrière la ligne
 INLINE = 7.5                    # un TE plus près que ça est collé à la ligne
 RULES = {
-    "flip": ("Flip", "The formation turns around: the strong side changes. Each player takes the closest spot, so the wide receivers stay on their side."),
+    "flip": ("Mirror", "The whole formation turns around: the strong side changes. Each player takes the closest spot, so the wide receivers stay on their side."),
     "trade": ("Trade", "The tight end changes sides; the receivers step on or off the line to stay legal."),
     "swap": ("Swap", "The two outside receivers change sides."),
     "back_over": ("Back over", "The backs move to the other side of the quarterback."),
@@ -27,6 +27,7 @@ RULES = {
 }
 
 STARTS = {
+    "flip": ("Flip", "The tight end and the H each line up on the opposite side from their spot, then shift into the formation."),
     "bounce": ("Bounce", "The tight end and the H line up as tight ends on the side away from the formation, then shift into it."),
     "scatter": ("Scatter", "The tight end, the flanker and the H line up in a tight bunch on the right, then shift into the formation."),
 }
@@ -47,14 +48,21 @@ def hide(call: str, goal) -> tuple:
     label_, goal = STARTS[name][0], tuple(goal)
     by, h = {s.label: s for s in goal}, _h_back(goal)
     te = by.get("Y")
-    if te is None or h is None:
-        raise ValueError(f"{label_} needs a tight end and an H (a slot receiver, a second tight end or a second back)")
-    if name == "bounce":
+    if te is None or h is None and name != "flip":
+        raise ValueError(f"{label_} needs a tight end" + ("" if name == "flip" else " and an H (a slot receiver, a second tight end or a second back)"))
+    if name in ("flip", "bounce"):
         away = -1 if te.dy > 0 else 1
         free = lambda dx, y: all((s.dx - dx) ** 2 + (s.dy - away * y) ** 2 >= CF.MIN_SPACING ** 2 for s in goal if s is not te and s is not h)      # noqa: E731
         y = next((v for v in (max(5.2, min(abs(te.dy), INLINE)), 5.2, 5.8, 6.4, 7.0, INLINE) if free(ON, v)), 5.2)          # au bout de la ligne, à côté de qui s'y trouve déjà
-        start = {te.label: (ON, away * y), h.label: (H_DEPTH, away * next((y + 1.4 + k / 5 for k in range(16) if free(H_DEPTH, y + 1.4 + k / 5)), y + 1.4))}
-    else:
+        start = {te.label: (ON, away * y)}
+    if name == "flip" and h is not None and abs(h.dy) >= 0.5:            # un H dans l'axe (derrière le F) n'a pas de côté opposé : seul le tight end bouge
+        taken = [(s.dx, s.dy) for s in goal if s is not te and s is not h] + [start[te.label]]
+        side = -1 if h.dy > 0 else 1
+        spot = next((abs(h.dy) + k / 5 for k in range(21) if all((dx - h.dx) ** 2 + (dy - side * (abs(h.dy) + k / 5)) ** 2 >= 1.96 for dx, dy in taken)), abs(h.dy))
+        start[h.label] = (h.dx, side * round(spot, 2))
+    if name == "bounce":
+        start.update({h.label: (H_DEPTH, away * next((y + 1.4 + k / 5 for k in range(16) if free(H_DEPTH, y + 1.4 + k / 5)), y + 1.4))})
+    if name == "scatter":
         if "Z" not in by:
             raise ValueError("Scatter needs a flanker (Z)")
         start = {te.label: (ON, -6.8), h.label: (H_DEPTH, -5.4), "Z": (H_DEPTH, -8.2)}
@@ -62,7 +70,11 @@ def hide(call: str, goal) -> tuple:
         hit = next((s.label for s in goal if s.label not in start and (s.dx - dx) ** 2 + (s.dy - dy) ** 2 < CF.MIN_SPACING ** 2), None)
         if hit:
             raise ValueError(f"{label_} is not possible with this formation: {hit} already stands where {lab} would start")
-    return _put(goal, start)
+    out = _put(goal, start)
+    seen = lambda spots: sorted((s.group, s.on_line, round(s.dy)) for s in spots)      # noqa: E731
+    if seen(out) == seen(goal):
+        raise ValueError(f"{label_} hides nothing here: the two sides look the same")
+    return out
 
 
 def _legal_line(spots) -> tuple:
@@ -175,7 +187,7 @@ def places(call: str, spots, personnel: str, snap: str, own=()) -> Dict[str, Tup
 
 
 def label(call: str) -> str:
-    """« Flip » ou « to Trips »."""
+    """« Trade » ou « to Trips »."""
     if call.startswith(RULE):
         return RULES.get(call[len(RULE):], (call,))[0]
     if call.startswith(FROM):
