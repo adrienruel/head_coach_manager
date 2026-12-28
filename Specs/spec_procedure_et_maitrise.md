@@ -141,3 +141,11 @@ Les trois lignes en gras suivent les indications d'Adrien ; le reste est un poin
 2. **Maîtrise en trois familles** : clés, erreurs, transfert, entraînement, barres, réglage par simulation, conversion des parties en cours (le niveau actuel d'un jeu devient celui de son concept).
 3. **Shifts de l'IA** : le tableau de la section 6.
 4. Plus tard : la défense (front, couverture, blitz ; ajustement au shift).
+
+## 9. Où on en est (28/12/2026)
+
+- **Fait** : lot 1. Code : `FootballEngine/shifts.py` (shifts nommés), `motions.py` (motions dessinées), `presnap2d.py` (`shift`), `custom_play.py` (`shift`, `shift_call`, `anchor`), `Game/play_designer.py`, `Game/ui/js/designer.js`. Tests : `Tests/test_procedure.py`.
+- **Prochain** : lot 2, la maîtrise en trois familles. Il remplace `WEIGHTS` et `FAMILIARITY` en attaque.
+- **À demander à Adrien** : ce que fait le shift « bounce » (qui bouge, vers où), et ses autres règles.
+- **Pas fait** : l'horloge du match ne décompte pas la durée du shift et de la motion ; l'import de playbook ne lit pas les shifts.
+- **Tests en échec, sans lien avec le lot 1** (à revoir au lot 2) : `test_show_blitz` (équilibre), `test_fouls_and_lineup` (faute de 10 yards), `test_review_fixes` (3es tentatives : 33,5 %, minimum 35). `test_punt_calls` (retours) et `test_scenes_2d` (field goal) échouent dans la suite complète et passent seuls.
