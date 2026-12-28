@@ -876,7 +876,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     p_comp = clip(p_comp - Tuning.WR_AIR_CATCH * max(0.0, profile - 1.0), 0.04, 0.95)
     matchups.update(open=round(chosen_o, 1), p_complete=round(p_comp, 3))
     mu, sd, lo, hi = Tuning.AIR[depth]
-    mu *= concept.air_scale * profile * concept.air_mult
+    from FootballEngine.plays2d import _unlearned                  # import tardif : plays2d importe ce module
+    mu *= concept.air_scale * profile * concept.air_mult * _unlearned(chosen, concept.id)[0]       # jeu mal su : route coupée trop court, comme dans le 2D
     hi = int(round(hi * max(1.0, profile)))
     if pressured and depth != "short" and "checkdown" in q.traits:      # sous pression : la sortie courte
         mu *= CHECK_AIR

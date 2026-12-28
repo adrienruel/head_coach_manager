@@ -19,6 +19,7 @@ Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigate
 
 - [ ] **Toss** (toss sweep, crack toss) : le QB lance le ballon en arrière au back parti au large. Vérifier le geste et la trajectoire en 3D, jamais vus à l'écran.
 - [ ] **Traits cachés** : des mots (Exceptional, High, Medium, Weak) au lieu des chiffres avec ±, sur la fiche du joueur.
+- [ ] **Maîtrise plus contrastée** (attaque) : les jeux peu connus baissent, les jeux bien connus montent. En passe rapide, un jeu mal appris raccourcit le tracé, comme en 2D. Regarder si l'écart te convient.
 - [ ] Côté du terrain en 3e et 4e quart, et en prolongation.
 - [ ] **Huddle avant un punt** : il se forme à la ligne de scrimmage, pas là où le ballon tombe (un punt de chaque équipe).
 
@@ -30,5 +31,4 @@ Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigate
 
 ## En attente
 
-- **Maîtrise (plus de variance)** : pas poussée. `test_engine_agreement` échoue avec (écart à 1,20 fois la tolérance). Choix à faire : relever le seuil `UNLEARNED_FROM` dans le moteur 2D vers 40 (passe de justesse, 0,99), réduire le contraste, ou attendre.
 - **Health check** : les saisons simulées après ces correctifs les utilisent, les précédentes non.

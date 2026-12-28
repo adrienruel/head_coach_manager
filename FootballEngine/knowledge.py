@@ -149,6 +149,23 @@ def own_mastery(player, key: str) -> float:
     return unworked(getattr(player, "exp", 0.0), player.a.get("learning", 70.0), getattr(player, "position", ""), key, str(getattr(player, "id", "")))
 
 
+# En attaque, la connaissance du jeu creuse l'écart autour de ce que donnent les techniques : un jeu inconnu se joue mal même avec une bonne technique, un jeu appris
+# s'exécute mieux. (maîtrise propre du jeu, multiplicateur) : réglé pour que la moyenne des actions d'un match reste à peu près la même.
+FAMILIARITY = ((0.0, 0.6), (5.0, 1.0), (30.0, 1.25))
+
+
+def familiarity(position: str, play: str, own: float) -> float:
+    """Multiplicateur de la maîtrise d'un jeu d'attaque selon ce que le joueur connaît du jeu lui-même (1 en défense et hors jeux d'attaque)."""
+    if position not in OFFENSE_POSITIONS or not AS.is_play(play):
+        return 1.0
+    x0, y0 = FAMILIARITY[0]
+    for x1, y1 in FAMILIARITY[1:]:
+        if own < x1:
+            return y0 + (y1 - y0) * max(0.0, own - x0) / (x1 - x0)
+        x0, y0 = x1, y1
+    return y0
+
+
 def mastery_of(player, play: str) -> float:
     """
     Maîtrise d'un jeu par un joueur. Les postes qui ont des assignations partagées (FootballEngine/assignments.py : blocs et protections des OL, tâches des DL)
@@ -170,7 +187,10 @@ def mastery_of(player, play: str) -> float:
     if not skills:
         return own
     w = AS.WEIGHTS[player.position]
-    return w * sum([own_mastery(player, s) for s in skills]) / len(skills) + (1.0 - w) * own
+    mixed = w * sum([own_mastery(player, s) for s in skills]) / len(skills) + (1.0 - w) * own
+    if type(getattr(player, "mastery", None)) is Known:       # module coupé : tout le monde au même niveau
+        return mixed
+    return min(100.0, familiarity(player.position, play, own) * mixed)
 
 
 def def_keys(front, coverage, blitz) -> list:

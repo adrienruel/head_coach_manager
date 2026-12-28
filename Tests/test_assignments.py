@@ -74,7 +74,7 @@ class Mastery(unittest.TestCase):
     def test_a_known_blocking_scheme_carries_over_to_another_play(self):
         ol = player("OL", {"skill:block:gap_power": 95.0})
         qb = player("QB", {"skill:block:gap_power": 95.0})
-        self.assertGreater(K.mastery_of(ol, "trap_left"), 80.0)           # jamais travaillé, mais le schéma est connu
+        self.assertGreater(K.mastery_of(ol, "trap_left"), K.FAMILIARITY[0][1] * 75.0)   # jamais travaillé, mais le schéma est connu (le jeu inconnu reste raboté)
         self.assertLess(K.mastery_of(qb, "trap_left"), 40.0)              # la technique d'un autre poste ne lui sert pas
 
     def test_the_play_itself_still_counts(self):
@@ -85,7 +85,7 @@ class Mastery(unittest.TestCase):
 
     def test_a_play_starts_at_zero_and_techniques_carry_it(self):
         self.assertEqual(K.own_mastery(player("WR"), "slant"), 0.0)
-        self.assertAlmostEqual(K.mastery_of(player("OL"), "power_left"), A.WEIGHTS["OL"] * K.technique_default(3, 70))
+        self.assertAlmostEqual(K.mastery_of(player("OL"), "power_left"), K.FAMILIARITY[0][1] * A.WEIGHTS["OL"] * K.technique_default(3, 70))   # jeu inconnu : les techniques ne servent qu'en partie
 
     def test_defensive_line_ignores_the_coverage(self):
         dl = player("DL", {"skill:dl:one_gap": 90.0, "front:base": 90.0, "cov:cover_3": 0.0})
@@ -106,7 +106,7 @@ class Learning(unittest.TestCase):
         base = b.get("a", "skill:block:gap_power")
         b.learn("a", "power_left", 0.3)
         self.assertGreater(b.get("a", "skill:block:gap_power"), base)
-        self.assertGreater(b.effective("a", "trap_left"), A.WEIGHTS["OL"] * K.technique_default(4, 75))   # profite d'un autre jeu du même schéma
+        self.assertGreater(b.effective("a", "trap_left"), K.FAMILIARITY[0][1] * A.WEIGHTS["OL"] * K.technique_default(4, 75))   # profite d'un autre jeu du même schéma
         b.learn("b", "power_left", 0.3)
         self.assertNotIn(("b", "skill:block:gap_power"), b.m)                             # le QB n'apprend pas un bloc
 

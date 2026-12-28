@@ -429,7 +429,7 @@ class Book:
         if not skills:
             return own
         w = assignments.WEIGHTS[pos]
-        return w * sum(self.get(pid, s) for s in skills) / len(skills) + (1.0 - w) * own
+        return min(100.0, knowledge.familiarity(pos, play, own) * (w * sum(self.get(pid, s) for s in skills) / len(skills) + (1.0 - w) * own))
 
     def skill_mult(self, team, pid, coordinator_teaching):
         """`_skill_mult` de ce joueur, gardé par équipe et par poste : relire les coachs à chaque joueur coûtait des milliers de vérifications de fichiers par semaine."""
