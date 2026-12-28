@@ -44,6 +44,8 @@ class Motion:
     kinds: Tuple[str, ...] = ("run", "pass")
     partner: Tuple[str, ...] = ()              # second joueur qui prend la place du premier (trade)
     text: str = ""
+    drawn: bool = False                        # trajet dessiné par le joueur : le chemin est écrit en (profondeur, latéral) absolu, sans miroir
+    like: str = ""                             # ... et la motion du livre qui lui ressemble : mêmes effets, même maîtrise, même souvenir pour la défense
 
 
 NO_BACK = ("empty",)
@@ -62,8 +64,8 @@ MOTIONS: Dict[str, Motion] = {m.id: m for m in (
            text="The tight end crosses behind the line: a linebacker or safety who follows shows man coverage."),
     Motion("bunch_shift", "Bunch shift", ("SL2", "SL"), ((-1.6, 11.0),), kind="shift", speed=0.5, reveal=0.2, formations=("trips", "bunch", "doubles", "twins", "trey", "empty"),
            text="A receiver shifts into a tighter set and stops: a new formation, almost no information."),
-    Motion("trade", "Trade (swap sides)", ("SL",), ((-1.2, "swap"),), speed=0.65, reveal=0.65, partner=("SR", "SL2", "Z"), formations=("doubles", "twins", "trey", "empty", "trips"),
-           text="Two receivers swap sides: the defender who follows his man reveals the coverage."),
+    Motion("trade", "Trade (swap sides)", ("SL",), ((-1.2, "swap"),), kind="shift", speed=0.65, reveal=0.65, partner=("SR", "SL2", "Z"), formations=("doubles", "twins", "trey", "empty", "trips"),
+           text="Two receivers swap sides, then stop for a second (two men may not be moving at the snap): the defender who follows his man reveals the coverage."),
     Motion("return", "Return motion", ("SL", "SR", "SL2"), ((-1.4, -4.0), (-1.2, "s")), speed=0.6, reveal=0.5,
            text="A receiver goes in motion and comes back: a pure read, nothing changes in the formation."),
     Motion("rb_to_slot", "Back to the slot", ("RB",), ((-1.2, 9.0),), speed=0.7, reveal=0.6, formations=("under_center", "pistol", "shotgun", "split_back", "ace", "doubles", "twins", "trey"), kinds=("pass",),
@@ -73,8 +75,79 @@ MOTIONS: Dict[str, Motion] = {m.id: m for m in (
 )}
 
 
+# ----------------------------------------------------------------------------- motion dessinée par le joueur
+# « path:<étiquette>:<départ>;<point>;...[!] » : points (profondeur, latéral) depuis le ballon, latéral positif à gauche de l'attaque ; « ! » : il s'arrête une seconde avant le snap.
+DRAWN = "path:"
+MAX_POINTS = 3
+LINE_FREE = -1.2                                # derrière la ligne : assez en retrait pour ne pas compter sur la ligne
+_DRAWN: Dict[str, Motion] = {}
+
+
+def drawn(label: str, points, stops: bool = False) -> str:
+    """Identifiant d'une motion dessinée ; `points` : le départ, puis 1 à 3 points."""
+    return f"{DRAWN}{label}:" + ";".join(f"{float(x):g},{float(y):g}" for x, y in points) + ("!" if stops else "")
+
+
+def parse_drawn(motion_id: str):
+    """(étiquette, points, s'arrête) d'une motion dessinée ; ValueError avec la raison."""
+    try:
+        _, label, body = motion_id.split(":", 2)
+        stops = body.endswith("!")
+        points = [tuple(float(v) for v in p.split(",")) for p in body.rstrip("!").split(";")]
+    except ValueError:
+        raise ValueError("unreadable motion")
+    if not label or any(len(p) != 2 or not all(abs(v) < 60 for v in p) for p in points) or not 2 <= len(points) <= MAX_POINTS + 1:
+        raise ValueError(f"a motion has 1 to {MAX_POINTS} points")
+    path = points[1:]
+    if any(not -12.0 <= x <= -0.4 for x, _ in path) or any(x > LINE_FREE for x, _ in path[:-1]):
+        raise ValueError("the man in motion must stay behind the line")
+    if any(abs(y) > 24.0 for _, y in path):
+        raise ValueError("the man in motion must stay on the field")
+    if not stops and (path[-1][0] > LINE_FREE or len(path) > 1 and path[-1][0] > path[-2][0] + 0.3 or len(path) == 1 and points[0][0] < LINE_FREE and path[0][0] > points[0][0] + 0.3):
+        raise ValueError("he cannot be moving toward the line at the snap: end the path sideways or backward, or make him stop")
+    return label, points, stops
+
+
+def _like(label: str, points) -> str:
+    """La motion du livre la plus proche, d'après qui bouge et où il va."""
+    (_, y0), (x1, y1) = points[0], points[-1]
+    crosses = y0 * y1 < 0 and abs(y1) > 1.0
+    if label in ("RB", "FB"):
+        return "rb_to_slot" if abs(y1) > 6.0 and x1 > -4.0 else "orbit"
+    if abs(y1 - y0) < 1.5:
+        return "return"
+    if label in ("Y", "Y2", "H"):
+        return "across" if crosses else "te_to_wing"
+    if crosses:
+        return "fly" if label in ("X", "Z") else "jet"
+    return "short_in" if abs(y1) < abs(y0) else "short_out"
+
+
+def get(motion_id: Optional[str]) -> Optional[Motion]:
+    """Motion du livre ou dessinée ; None si elle n'existe pas."""
+    if not motion_id:
+        return None
+    if motion_id in MOTIONS or not motion_id.startswith(DRAWN):
+        return MOTIONS.get(motion_id)
+    if motion_id not in _DRAWN:
+        try:
+            label, points, stops = parse_drawn(motion_id)
+        except ValueError:
+            return None
+        like = MOTIONS[_like(label, points)]
+        _DRAWN[motion_id] = Motion(motion_id, "Your motion", (label,), tuple(points[1:]), kind="shift" if stops else "motion", speed=like.speed, reveal=like.reveal,
+                                   text=like.text, drawn=True, like=like.id)
+    return _DRAWN[motion_id]
+
+
+def book_id(motion_id: Optional[str]) -> Optional[str]:
+    """La motion du livre qui porte ses effets, sa maîtrise et le souvenir de la défense."""
+    m = get(motion_id)
+    return motion_id if m is None else m.like or m.id
+
+
 def mastery_key(motion_id: str) -> str:
-    return f"{MOTION_KEY}{motion_id}"
+    return f"{MOTION_KEY}{book_id(motion_id) or motion_id}"
 
 
 def is_motion_key(key: str) -> bool:
@@ -88,7 +161,7 @@ def forward_free(m: Motion) -> bool:
 
 def compatible(motion_id: str, formation: Optional[str], personnel: str, kind: str):
     """(ok, raison) : la motion existe, s'applique à ce type de jeu et à cet alignement. La présence du joueur est vérifiée au snap (presnap2d)."""
-    m = MOTIONS.get(motion_id)
+    m = get(motion_id)
     if m is None:
         return False, f"Unknown motion: {motion_id}"
     if kind not in m.kinds:
@@ -102,6 +175,8 @@ def compatible(motion_id: str, formation: Optional[str], personnel: str, kind: s
 
 def waypoints(m: Motion, x0: float, y0: float, los: float, ball_y: float, side: int, partner_start: Optional[Tuple[float, float]] = None):
     """Chemin absolu [(x, y)] du joueur en motion. `side` : +1 aligné du côté des y croissants, -1 de l'autre (0 : traité comme +1)."""
+    if m.drawn:
+        return [(los + dx, max(1.0, min(52.3, ball_y + dy))) for dx, dy in m.path]
     sgn = 1 if side >= 0 else -1
     out = []
     for depth, lat in m.path:
@@ -184,7 +259,7 @@ def timing_quality(late: float) -> float:
 
 def points(motion_id: str, family: str, kind: str, late: float, engine2d: bool = False) -> float:
     """Points d'attaque d'un jeu avec motion (équipe entière) : gain de base du type de jeu, selon la couverture, pondéré par le timing du joueur."""
-    g = GAINS.get(motion_id)
+    g = GAINS.get(book_id(motion_id))
     if g is None:
         return 0.0
     base = g[0] if kind == "run" else g[1]
@@ -204,7 +279,7 @@ def read_effect(man_prob: float, family: str, qb_awareness: float = 70.0) -> flo
 
 def abstract_info(motion_id: str, family: str, mastery: float, dc_quality: float, key: str) -> dict:
     """Ce que le moteur abstrait retient d'une motion (sans corps ni terrain) : retard du joueur, indice homme / zone déduit de la couverture, tromperie du DC."""
-    m = MOTIONS[motion_id]
+    m = get(motion_id)
     dis = disguised(key, dc_quality)
     clue = 0.85 if family == "man" else 0.08
     if dis:

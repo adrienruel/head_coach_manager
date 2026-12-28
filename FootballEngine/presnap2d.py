@@ -32,7 +32,7 @@ def _cast(bodies, m, los: float, ball_y: float):
     by = {b.label: b for b in reversed(bodies) if b.group in ("WR", "TE", "RB")}
     mirror = lambda labels: tuple(G._MIRROR_LABELS.get(x, x) for x in labels)          # noqa: E731
     why = "no player available"
-    for movers, partners in ((m.movers, m.partner), (mirror(m.movers), mirror(m.partner))):
+    for movers, partners in ((m.movers, m.partner),) if m.drawn else ((m.movers, m.partner), (mirror(m.movers), mirror(m.partner))):
         for mover in (by[x] for x in movers if x in by):
             for partner in ([by[x] for x in partners if x in by and by[x] is not mover] if m.partner else [None]):
                 side = mover.side or (1 if mover.y >= ball_y else -1)
@@ -48,17 +48,94 @@ def _cast(bodies, m, los: float, ball_y: float):
 
 def applicable(off_slots, motion_id: str, los: float, ball_y: float):
     """(ok, raison) : le joueur de la motion existe dans cet alignement (`G.offense_alignment`) et l'alignement reste légal une fois qu'il a bougé. Appelé avant le snap par le match."""
-    m = M.MOTIONS.get(motion_id)
+    m = M.get(motion_id)
     if m is None:
         return False, "unknown motion"
     mover, _, why = _cast(list(off_slots), m, los, ball_y)
     return mover is not None, why
 
 
+SHIFT_FACTOR = 0.55          # part de sa vitesse maximale : on change de place en trottant
+SHIFT_MAX_T = 6.0            # au-delà, le ballon part (les joueurs y sont)
+READ_BASE, READ_AWARE = 0.45, 0.012       # secondes avant qu'un défenseur ne bouge à son tour, puis par point d'awareness sous 85
+READ_KNOWN = 0.02            # ... et par point de maîtrise de l'appel sous 70 : une défense qui connaît mal son jeu cherche ses places
+ADJUST_FACTOR = 0.75
+BEHIND = -2.8                # profondeur à laquelle on passe derrière la ligne : devant un QB en shotgun, derrière un QB sous le center
+
+
+def shift_path(start, end, qb_dx: float) -> list:
+    """Trajet d'un shift, relatif au ballon : tout droit, ou par derrière la ligne quand le chemin passe sur un lineman ou sur le QB. Retourne les points, arrivée comprise."""
+    blocked = [(-0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)] + [(qb_dx, 0.0)]
+    n = max(2, int(max(abs(end[0] - start[0]), abs(end[1] - start[1])) * 2))
+    line = [(start[0] + (end[0] - start[0]) * k / n, start[1] + (end[1] - start[1]) * k / n) for k in range(1, n)]
+    if all((x - a) ** 2 + (y - b) ** 2 >= 0.81 for x, y in line for a, b in blocked):
+        return [tuple(end)]
+    edge = max(abs(y) for y in G.OL_Y) + 1.0
+    side = lambda y: max(-edge, min(edge, y))      # noqa: E731
+    pts = [(BEHIND, side(start[1])), (BEHIND, side(end[1])), tuple(end)]
+    return [p for i, p in enumerate(pts) if i == 2 or start[0] > BEHIND or i == 1]
+
+
+def shift(w, start: Dict[str, tuple], def_start, then_motion: bool = False, known: float = 70.0) -> None:
+    """
+    Shift : l'attaque part de `start` ({étiquette: (x, y)}), rejoint l'alignement déjà posé sur `w`, et se fige une seconde. La défense, alignée d'abord sur ce qu'elle voyait
+    (`def_start` : ses places face au premier alignement), se remet en place à son tour. Un défenseur lent à lire ou qui a loin à aller peut ne pas être arrivé au snap : c'est le seul
+    effet, aucun bonus. Aucun tirage. `known` : maîtrise moyenne de l'appel par la défense. `then_motion` : une motion suit, elle laisse à la défense le temps de finir.
+    """
+    goal = {id(b): (b.x, b.y) for b in w.bodies}
+    first = {id(s.player): (s.x, s.y) for s in def_start}
+    movers = [b for b in w.off if b.label in start]
+    wait, legs = {}, {}
+    qb = next((b for b in w.off if b.group == "QB"), None)
+    for b in movers:
+        there, here = goal[id(b)], start[b.label]
+        rel = shift_path((here[0] - w.los, here[1] - w.ball_y), (there[0] - w.los, there[1] - w.ball_y), (qb.x - w.los) if qb else -5.0)
+        legs[id(b)] = [(w.los + x, w.ball_y + y) for x, y in rel[:-1]] + [there]
+        b.place(*start[b.label])
+    for d in w.dfn:
+        at = first.get(id(d.p))
+        if at is not None:
+            d.place(*at)
+            wait[id(d)] = max(0.2, READ_BASE + READ_AWARE * (85.0 - d.attr("awareness")) + READ_KNOWN * (70.0 - known))
+    for b in w.bodies:                                             # `place` donne une vitesse : ils partent arrêtés
+        b.vx = b.vy = 0.0
+    rows, i, hold = [], 0, None
+
+    def snapshot():
+        rows.append([int(round(v * SCALE_TRACE)) for b in w.bodies for v in (b.x, b.y)])
+
+    snapshot()
+    while hold is None or i * DT < hold + M.HOLD_T:
+        for b in movers:
+            if hold is not None or b.dist_to(*goal[id(b)]) < 0.25:
+                b.place(*goal[id(b)])
+                b.vx = b.vy = 0.0
+            else:
+                way = legs[id(b)]
+                while len(way) > 1 and b.dist_to(*way[0]) < 0.7:
+                    way.pop(0)
+                b.steer(*way[0], factor=SHIFT_FACTOR, arrive=len(way) == 1)
+        for d in w.dfn:
+            if i * DT >= wait.get(id(d), 0.0) and d.dist_to(*goal[id(d)]) > 0.2:
+                d.steer(*goal[id(d)], factor=ADJUST_FACTOR, arrive=True)
+        i += 1
+        if i % FRAME_EVERY == 0:
+            snapshot()
+        if hold is None and (i * DT >= SHIFT_MAX_T or all(b.dist_to(*goal[id(b)]) < 0.25 for b in movers)):
+            hold = i * DT
+    for b in w.bodies:
+        if b.team == "O" or then_motion or b.dist_to(*goal[id(b)]) < 0.3:
+            b.place(*goal[id(b)])
+        b.vx = b.vy = 0.0
+        b.x0, b.y0, b.px, b.py = b.x, b.y, b.x, b.y
+    snapshot()
+    w.rec.presnap = rows
+
+
 def apply(w, motion_id: str, dc_quality: float = 60.0, key: str = "") -> dict:
     """Joue la motion sur `w` (monde déjà aligné, avant toute route) ; retourne la description de ce qui s'est passé (`applied` faux : rien n'a bougé)."""
     info = {"id": motion_id, "applied": False}
-    m = M.MOTIONS.get(motion_id)
+    m = M.get(motion_id)
     if m is None:
         info["reason"] = "unknown motion"
         return info
@@ -170,7 +247,8 @@ def apply(w, motion_id: str, dc_quality: float = 60.0, key: str = "") -> dict:
         d.x0, d.y0 = d.x, d.y
         d.px, d.py = d.x, d.y
     mover.info["motion"] = m.id
-    w.rec.presnap = rows
+    before = getattr(w.rec, "presnap", None) or []                 # un shift vient d'être joué : la motion le suit
+    w.rec.presnap = before + rows[1:] if before else rows
     info.update({"applied": True, "mover": mover.label, "mover_id": mover.p.id if mover.p is not None else None, "partner": partner.label if partner else None, "kind": m.kind,
                  "late": round(late, 2), "mastery": round(mastery, 1), "follow_ratio": round(ratio, 2), "clue": round(clue, 3), "reveal": m.reveal,
                  "man_prob": round(0.5 + (clue - 0.5) * m.reveal, 3), "disguised": dis, "end": (round(mover.x, 2), round(mover.y, 2)), "speed": round(mover.speed, 2)})

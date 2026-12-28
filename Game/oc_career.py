@@ -234,7 +234,7 @@ ROUTE_POWERS = {
     "/api/st_depth_set": {"coach_all"}, "/api/st_depth_reset": {"coach_all"},
     "/api/playbook_import": {"offense_plan", "defense_plan", "coach_all"}, "/api/playbook_check": {"offense_plan", "defense_plan", "coach_all"},
 }
-for _r in ("designer_save", "designer_delete", "designer_test", "designer_concept_save", "designer_concept_delete", "designer_formation_save", "designer_formation_delete"):
+for _r in ("designer_save", "designer_delete", "designer_test", "designer_concept_save", "designer_concept_delete", "designer_formation_save", "designer_formation_delete", "designer_procedure_save", "designer_procedure_delete"):
     ROUTE_POWERS[f"/api/{_r}"] = {"offense_plan", "coach_all"}               # les jeux, concepts et formations se dessinent côté attaque
 for _r in ("front", "coverage", "pressure"):
     for _s in ("save", "delete", "test"):

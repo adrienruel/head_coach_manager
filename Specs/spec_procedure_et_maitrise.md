@@ -1,6 +1,6 @@
 # Spec : un jeu = une procédure + un concept, et la maîtrise qui va avec
 
-Statut : proposition du 28/12/2026, rien n'est codé. Attaque seulement ; la défense suivra le même découpage plus tard.
+Statut : lot 1 (éditeur et terrain) codé le 28/12/2026 ; lots 2 à 4 à faire. Attaque seulement ; la défense suivra le même découpage plus tard.
 
 ## 1. Principe
 
@@ -32,6 +32,10 @@ L'éditeur suit l'ordre réel, une étape à la fois, avec le terrain toujours v
 
 1. **Start** : personnel, snap, alignement. Comme aujourd'hui.
 2. **Shift** (facultatif) : on déplace un ou plusieurs joueurs vers un deuxième alignement. Un fantôme montre d'où ils viennent.
+   Trois façons de l'appeler, même mécanique :
+   - **formation TO formation** (« Doubles TO Trips ») : chaque joueur prend la place la plus proche dans la formation d'arrivée ;
+   - **une règle** qui marche depuis n'importe quelle formation et se recalcule si le départ change : Flip, Trade, Swap, Back over, Empty ;
+   - à la main.
 3. **Motion** (facultative) : un joueur, un trajet dessiné (3 points au plus) ou un des raccourcis. Il est encore en mouvement au snap, ou il s'arrête avant.
 4. **Concept** : posé sur l'alignement au snap. Les numéros #1, #2, #3 affichés sont ceux du snap.
 5. **Aperçu et test** : l'action entière se rejoue, shift et motion compris.
@@ -69,7 +73,7 @@ L'éditeur suit l'ordre réel, une étape à la fois, avec le terrain toujours v
 
 | Famille | Clés | Si c'est mal su | Qui |
 |---|---|---|---|
-| **Procédure** | `form:<id>`, `shift:<id>`, `motion:<id>` | mise en place lente, départ en retard, formation ou motion illégale | tous (`form`), ceux qui bougent (`shift`, `motion`) |
+| **Procédure** | `form:<id>`, `shift:<règle>`, `motion:<id>` | mise en place lente, départ en retard, formation ou motion illégale | tous (`form`), ceux qui bougent (`shift`, `motion`) |
 | **Concept** | le jeu, comme aujourd'hui | mauvaise route, bloc oublié, mauvais trou, QB qui saute une lecture | les onze, selon le poste |
 | **Technique** | `skill:…`, comme aujourd'hui | duel perdu : points d'attributs | les onze |
 
@@ -95,6 +99,8 @@ L'erreur est **racontée** : le commentaire et le film du match la nomment (« M
 - Une formation du livre légèrement déplacée (moins d'un yard par joueur) compte comme la même.
 - `learning` joue sur la procédure et le concept ; l'expérience, surtout sur la technique et les formations du livre.
 - Un nouveau coordinateur change les concepts et les procédures. Les techniques restent.
+
+- Un shift « A TO B » n'a pas de clé à lui : il demande de connaître les deux formations, plus une technique commune (se replacer vite). Une règle a sa clé, apprise une fois pour toutes les formations.
 
 ### Entraînement
 

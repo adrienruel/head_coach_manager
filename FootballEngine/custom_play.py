@@ -5,6 +5,9 @@ Le noyau vient de concept_eligibility (par position réelle) et s'impose au jeu 
 Le jeu garde l'identifiant du jeu de base : même maîtrise, mêmes recalages. Seul le moteur 2D tient compte de la formation et des tracés ;
 le moteur abstrait joue le jeu de base.
 
+L'ordre réel : alignement de départ (`spots`), shift facultatif (`shift` : où vont les joueurs déplacés), motion facultative, puis le concept, monté sur l'alignement
+au snap (`anchor` = « snap »). Les jeux d'avant ce découpage (`anchor` = « start ») gardent leur concept monté sur l'alignement de départ.
+
 Les étiquettes des joueurs sont celles du moteur (RB, FB, Y, Y2, H, X, Z, SL...) : voir labels().
 """
 from dataclasses import dataclass, field
@@ -26,6 +29,14 @@ class CustomPlay:
     choice: int = 0                             # plusieurs noyaux possibles du même côté (ex. stick : flat du #3 ou du back)
     concept: Optional[dict] = None              # concept créé par le joueur (custom_concept.clean) ; `play` est alors la passe générique de même profondeur
     motion: Optional[str] = None                # motion enregistrée avec le jeu : avec la formation, c'est la procédure que la défense apprend
+    shift: Dict[str, Tuple[float, float]] = field(default_factory=dict)      # joueur déplacé avant le snap -> sa nouvelle place (dx, dy)
+    shift_call: str = ""                        # nom du shift : « to:trips », « rule:flip » (FootballEngine/shifts.py) ; vide : déplacé à la main
+    anchor: str = "start"                       # alignement sur lequel le concept se monte : « start » (anciens jeux) ou « snap »
+
+    @property
+    def aligned(self) -> Tuple[CF.Spot, ...]:
+        """L'alignement une fois le shift joué (avant la motion)."""
+        return moved(self.spots, self.shift)
 
     @property
     def kind(self) -> str:
@@ -35,7 +46,9 @@ class CustomPlay:
 @dataclass
 class Built:
     errors: List[str] = field(default_factory=list)
-    spots: Dict[str, Tuple[float, float]] = field(default_factory=dict)
+    spots: Dict[str, Tuple[float, float]] = field(default_factory=dict)      # une fois le shift joué : là où le moteur aligne l'attaque
+    start: Dict[str, Tuple[float, float]] = field(default_factory=dict)      # joueurs déplacés par le shift -> leur place d'avant
+    at: Dict[str, Tuple[float, float]] = field(default_factory=dict)         # au snap, motion comprise : là où partent les tracés
     routes: Dict[str, str] = field(default_factory=dict)        # vide pour une course
     core: Dict[str, str] = field(default_factory=dict)
     free: List[str] = field(default_factory=list)               # tracés modifiables
@@ -46,10 +59,22 @@ class Built:
         return not self.errors
 
 
+def moved(spots, shift) -> Tuple[CF.Spot, ...]:
+    """Les joueurs après un shift ({étiquette: (dx, dy)})."""
+    shift = shift or {}
+    return tuple(CF.Spot(s.label, s.group, float(shift[s.label][0]), float(shift[s.label][1])) if s.label in shift else s for s in spots)
+
+
 def to_dict(cp: CustomPlay) -> dict:
     extra = {"concept": cp.concept} if cp.concept else {}
     if cp.motion:
         extra["motion"] = cp.motion
+    if cp.shift:
+        extra["shift"] = {lab: list(at) for lab, at in cp.shift.items()}
+        if cp.shift_call:
+            extra["shift_call"] = cp.shift_call
+    if cp.anchor != "start":
+        extra["anchor"] = cp.anchor
     return {**extra, "play": cp.play, "personnel": cp.personnel, "snap": cp.snap, "side": cp.side, "choice": cp.choice, "changes": dict(cp.changes),
             "spots": [[s.label, s.group, s.dx, s.dy] for s in cp.spots]}
 
@@ -57,12 +82,32 @@ def to_dict(cp: CustomPlay) -> dict:
 def from_dict(d: dict) -> CustomPlay:
     spots = tuple(CF.Spot(str(lab), str(group), float(dx), float(dy)) for lab, group, dx, dy in d["spots"])
     concept = CC.clean(d["concept"]) if d.get("concept") else None
+    shift = {str(lab): (float(at[0]), float(at[1])) for lab, at in (d.get("shift") or {}).items()}
+    if set(shift) - {s.label for s in spots}:
+        raise ValueError(f"unknown player in the shift: {', '.join(sorted(set(shift) - {s.label for s in spots}))}")
+    shift = {s.label: shift[s.label] for s in spots if s.label in shift and (abs(shift[s.label][0] - s.dx) > 0.05 or abs(shift[s.label][1] - s.dy) > 0.05)}
     cp = CustomPlay(CC.base_play(concept) if concept else str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
                     {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0), concept,
-                    str(d["motion"]) if d.get("motion") else None)
+                    _clean_motion(d.get("motion"), moved(spots, shift)), shift, str(d.get("shift_call") or "") if shift else "", "snap" if d.get("anchor") == "snap" else "start")
     if cp.play not in PASS_CONCEPTS and cp.play not in RUN_PLAYS or cp.personnel not in STANDARD_PERSONNEL:
         raise ValueError(f"unknown play or personnel: {cp.play} {cp.personnel}")
     return cp
+
+
+def _clean_motion(motion, aligned) -> Optional[str]:
+    """Une motion dessinée part toujours de la place où le joueur se trouve (elle suit s'il a été déplacé depuis)."""
+    from FootballEngine import motions as MO
+    if not motion:
+        return None
+    motion = str(motion)
+    if not motion.startswith(MO.DRAWN):
+        return motion
+    try:
+        label, points, stops = MO.parse_drawn(motion)
+    except ValueError:
+        return motion                                            # le montage dira pourquoi elle ne passe pas
+    at = {s.label: (s.dx, s.dy) for s in aligned}.get(label)
+    return MO.drawn(label, [at, *points[1:]], stops) if at else motion
 
 
 def clean_formation(d: dict) -> dict:
@@ -75,6 +120,80 @@ def clean_formation(d: dict) -> dict:
     if not name or errors:
         raise ValueError("Illegal formation: " + ("; ".join(errors) or "it needs a name"))
     return {"name": name, "personnel": personnel, "snap": snap, "spots": [[s.label, s.group, s.dx, s.dy] for s in spots]}
+
+
+def clean_procedure(d: dict) -> dict:
+    """Procédure nommée du joueur : départ, shift et motion, sans concept. Refusée si l'un des alignements n'est pas possible."""
+    name = str(d.get("name") or "").strip()[:40]
+    if not name:
+        raise ValueError("Give your procedure a name.")
+    cp = from_dict({**{k: d.get(k) for k in ("personnel", "snap", "spots", "shift", "shift_call", "motion")}, "play": "deep", "side": "both", "anchor": "snap"})
+    problems = procedure_errors(cp)
+    if problems:
+        raise ValueError("Illegal procedure: " + "; ".join(problems))
+    out = to_dict(cp)
+    return {"name": name, **{k: out[k] for k in ("personnel", "snap", "spots", "shift", "shift_call", "motion") if k in out}}
+
+
+def procedure_errors(cp: CustomPlay) -> List[str]:
+    """Ce qui empêche la procédure, étape par étape (sans regarder le concept)."""
+    errors = loose_errors(cp.spots, cp.snap) if cp.shift else []
+    errors += CF.validate(cp.aligned, cp.personnel, cp.snap).errors
+    if {s.label: s.group for s in cp.spots} != labels(cp.personnel):
+        errors.append(f"player labels must be {labels(cp.personnel)}")
+    if errors or not cp.motion:
+        return errors
+    problem = _motion_problem(cp)
+    if problem:
+        return [f"motion not possible: {problem}"]
+    return [f"after the motion: {e}" for e in CF.validate(at_snap(cp), cp.personnel, cp.snap).errors]
+
+
+def timing(cp: CustomPlay) -> Dict[str, float]:
+    """Secondes du shift (pause comprise) et de la motion, pour un joueur moyen : ce que l'horloge y perd."""
+    from FootballEngine import motions as MO
+    from FootballEngine.presnap2d import SHIFT_FACTOR
+    run = lambda pts: sum(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 for (x0, y0), (x1, y1) in zip(pts, pts[1:]))      # noqa: E731
+    out = {"shift": 0.0, "motion": 0.0}
+    if cp.shift:
+        at = {s.label: (s.dx, s.dy) for s in cp.spots}
+        far = max(run([at[p["label"]], *p["pts"]]) for p in shift_paths(cp))
+        out["shift"] = round(far / (MO.NOMINAL_SPEED * SHIFT_FACTOR) + 0.4 + MO.HOLD_T, 1)
+    m = MO.get(cp.motion)
+    if m is not None:
+        a, b = {s.label: s for s in cp.aligned}, {s.label: s for s in at_snap(cp)}
+        if m.drawn:
+            _, pts, _ = MO.parse_drawn(cp.motion)
+            length = run(pts)
+        else:
+            length = max(((a[k].dx - b[k].dx) ** 2 + (a[k].dy - b[k].dy) ** 2) ** 0.5 for k in a)
+        out["motion"] = round(MO.duration(m, length), 1)
+    return out
+
+
+def shift_paths(cp: CustomPlay) -> List[dict]:
+    """Trajet de chaque joueur du shift : [{label, pts}], par derrière la ligne s'il change de côté."""
+    from FootballEngine.presnap2d import shift_path
+    return [{"label": s.label, "pts": [list(p) for p in shift_path((s.dx, s.dy), cp.shift[s.label], G.QB_SPOT[cp.snap])]} for s in cp.spots if s.label in cp.shift]
+
+
+def motion_paths(cp: CustomPlay) -> List[dict]:
+    """Trajet à dessiner : [{label, pts}] depuis la place d'après le shift ; vide sans motion possible."""
+    from FootballEngine import motions as MO
+    m = MO.get(cp.motion)
+    if m is None or _motion_problem(cp):
+        return []
+    a, b = {s.label: (s.dx, s.dy) for s in cp.aligned}, {s.label: (s.dx, s.dy) for s in at_snap(cp)}
+    gone = [lab for lab in a if a[lab] != b[lab]]
+    if m.drawn:
+        label, pts, _ = MO.parse_drawn(cp.motion)
+        return [{"label": label, "pts": [list(p) for p in pts[1:]]}]
+    if len(m.path) > 1 and (len(gone) == 1 or m.id == "return"):           # le chemin entier d'une motion du livre
+        lab = gone[0] if gone else next((x for x in m.movers if x in a), None)
+        if lab:
+            pts = MO.waypoints(m, 30.0 + a[lab][0], G.MID + a[lab][1], 30.0, G.MID, 1 if a[lab][1] >= 0 else -1)
+            return [{"label": lab, "pts": [[round(x - 30.0, 2), round(y - G.MID, 2)] for x, y in pts]}]
+    return [{"label": lab, "pts": [list(b[lab])]} for lab in gone]
 
 
 def labels(personnel: str) -> Dict[str, str]:
@@ -98,16 +217,70 @@ def from_formation(formation: str, personnel: str) -> Tuple[CF.Spot, ...]:
 def _motion_problem(cp: CustomPlay) -> str:
     """Pourquoi la motion du jeu est impossible depuis cette formation ("" : elle est jouable)."""
     from FootballEngine import motions as MO, presnap2d
+    if cp.motion.startswith(MO.DRAWN):
+        try:
+            label, points, _ = MO.parse_drawn(cp.motion)
+        except ValueError as e:
+            return str(e)
+        if label not in {s.label for s in cp.spots}:
+            return f"no {label} in this personnel"
+        crash = _crash(cp, label, points)
+        if crash:
+            return crash
     ok, why = MO.compatible(cp.motion, None, cp.personnel, cp.kind)
     if not ok:
         return why
     n = OFF_PERSONNEL[cp.personnel]
     mk = lambda k: [SimpleNamespace() for _ in range(k)]  # noqa: E731
     unit = SimpleNamespace(ol=mk(5), qb=SimpleNamespace(), rbs=mk(n.rb), tes=mk(n.te), wrs=mk(n.wr))
-    slots = G.offense_alignment(unit, cp.snap, 30.0, G.MID, {s.label: (s.dx, s.dy) for s in cp.spots})
+    slots = G.offense_alignment(unit, cp.snap, 30.0, G.MID, {s.label: (s.dx, s.dy) for s in cp.aligned})
     ok, why = presnap2d.applicable(slots, cp.motion, 30.0, G.MID)
-    return "" if ok else why
+    return "" if ok else "seven men must be on the line at the snap: he cannot leave it" if why.startswith("illegal formation") else why
 
+
+def _crash(cp: CustomPlay, label: str, points) -> str:
+    """Il ne doit s'arrêter ni passer sur personne : le trajet entier est contrôlé, contre les joueurs placés et le QB."""
+    others = {s.label: (s.dx, s.dy) for s in cp.aligned if s.label != label}
+    others["the quarterback"] = (G.QB_SPOT[cp.snap], 0.0)
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        n = max(1, int(max(abs(x1 - x0), abs(y1 - y0)) * 2))
+        for k in range(1, n + 1):
+            x, y = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
+            hit = next((lab for lab, (a, b) in others.items() if (x - a) ** 2 + (y - b) ** 2 < 0.64), None)
+            if hit:
+                return f"{label} runs into {hit}"
+    return ""
+
+
+def at_snap(cp: CustomPlay) -> Tuple[CF.Spot, ...]:
+    """L'alignement au snap : départ, shift, puis motion jouée jusqu'au bout. Sans motion possible, l'alignement d'après le shift."""
+    from FootballEngine import motions as MO, presnap2d
+    m = MO.get(cp.motion)
+    if m is None:
+        return cp.aligned
+    bodies = [SimpleNamespace(label=s.label, group=s.group, x=30.0 + s.dx, y=G.MID + s.dy, side=(s.dy > 0) - (s.dy < 0)) for s in cp.aligned]
+    line = [SimpleNamespace(label=lab, group="OL", x=30.0 - (0.5 if lab == "C" else 0.8), y=G.MID + y, side=0) for lab, y in zip(G.OL_LABELS, G.OL_Y)]
+    line.append(SimpleNamespace(label="QB", group="QB", x=30.0 + G.QB_SPOT[cp.snap], y=G.MID, side=0))
+    mover, partner, _ = presnap2d._cast(line + bodies, m, 30.0, G.MID)
+    if mover is None:
+        return cp.aligned
+    end = MO.waypoints(m, mover.x, mover.y, 30.0, G.MID, mover.side or (1 if mover.y >= G.MID else -1), (partner.x, partner.y) if partner else None)[-1]
+    out = {mover.label: (round(end[0] - 30.0, 2), round(end[1] - G.MID, 2))}
+    if partner:
+        out[partner.label] = (round(mover.x - 30.0, 2), round(mover.y - G.MID, 2))
+    return moved(cp.aligned, out)
+
+
+def loose_errors(spots, snap: str) -> List[str]:
+    """Alignement de départ d'un jeu qui shifte : il n'a pas à être légal, seulement possible (sur le terrain, personne sur personne)."""
+    out = []
+    fixed = [(lab, -0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)] + [("QB", G.QB_SPOT[snap], 0.0)]
+    placed = [(s.label, s.dx, s.dy) for s in spots]
+    for i, (lab, dx, dy) in enumerate(placed):
+        if not CF.MAX_DEPTH <= dx <= CF.LINE_FRONT or abs(dy) > CF.MAX_WIDTH:
+            out.append(f"{lab} starts out of bounds")
+        out += [f"{lab} overlaps {b} before the shift" for b, bx, by in fixed + placed[i + 1:] if (dx - bx) ** 2 + (dy - by) ** 2 < CF.MIN_SPACING ** 2]
+    return out
 
 def _fits(cp: CustomPlay, option: CE.Option) -> bool:
     """L'option du concept correspond-elle à ce que le moteur sait faire avec ce jeu ?"""
@@ -135,8 +308,10 @@ def build(cp: CustomPlay) -> Built:
     if cp.play not in table or not plays2d.supports(cp.kind, cp.play) or (cp.kind == "run" and RUN_PLAYS[cp.play].rpo):
         out.errors.append(f"play cannot be customised: {cp.play}")
         return out
-    report = CF.validate(cp.spots, cp.personnel, cp.snap)
-    if not report.legal:
+    report = CF.validate(cp.aligned, cp.personnel, cp.snap)
+    if cp.shift:
+        out.errors += loose_errors(cp.spots, cp.snap)
+    if not report.legal or out.errors:
         out.errors += report.errors
         return out
     if {s.label: s.group for s in cp.spots} != labels(cp.personnel):
@@ -147,20 +322,29 @@ def build(cp: CustomPlay) -> Built:
         if problem:
             out.errors.append(f"motion not possible: {problem}")
             return out
+    look = cp.aligned                                            # l'alignement sur lequel le concept se monte
+    if cp.anchor == "snap":
+        look = at_snap(cp)
+        report = CF.validate(look, cp.personnel, cp.snap)
+        if not report.legal:
+            out.errors += [f"after the motion: {e}" for e in report.errors]
+            return out
 
     if cp.concept:
         family = cp.concept["name"]
-        found = CC.eligibility(cp.concept, cp.spots, cp.personnel, cp.snap)
+        found = CC.eligibility(cp.concept, look, cp.personnel, cp.snap)
         options = [o for o in found.options if o.side == cp.side]
     else:
         family = C.PLAY_CONCEPT[cp.play]
-        found = CE.eligibility(cp.spots, cp.personnel, cp.snap)[family]
+        found = CE.eligibility(look, cp.personnel, cp.snap)[family]
         options = [o for o in found.options if _fits(cp, o)]
     if not 0 <= cp.choice < len(options):
         out.errors.append(f"{family} is not possible on side {cp.side}: {found.reason or 'no matching option'}")
         return out
     option = options[cp.choice]
-    out.spots = {s.label: (s.dx, s.dy) for s in cp.spots}
+    out.spots = {s.label: (s.dx, s.dy) for s in cp.aligned}
+    out.start = {s.label: (s.dx, s.dy) for s in cp.spots if s.label in cp.shift}
+    out.at = {s.label: (s.dx, s.dy) for s in look}
     out.core = dict(option.core)
     out.free = [lab for lab in option.free if lab not in report.covered]
 
@@ -172,19 +356,19 @@ def build(cp: CustomPlay) -> Built:
         elif not CC.allowed(route):
             out.errors.append(f"route not allowed: {route}")
     if cp.kind == "run" and cp.concept and not out.errors:                 # tâches des cinq joueurs placés, dans le concept monté
-        carrier = RUN.carrier_of(cp.concept, CE.Look({s.label: s for s in cp.spots}, report, cp.snap))
+        carrier = RUN.carrier_of(cp.concept, CE.Look({s.label: s for s in look}, report, cp.snap))
         out.free = [lab for lab in option.free if lab != carrier]
         out.concept = RUN.play(cp.concept, CC.concept_id(cp.concept), cp.side, option.core)
     if cp.kind == "pass" and not out.errors:
-        default = G.concept_routes(cp.play, cp.spots)
-        out.routes = {s.label: default.get(s.label, "hitch") for s in cp.spots}
+        default = G.concept_routes(cp.play, look)
+        out.routes = {s.label: default.get(s.label, "hitch") for s in look}
         if cp.concept and cp.concept["others"] != "default":
             out.routes.update({lab: cp.concept["others"] for lab in option.free})
         out.routes.update({lab: job for lab, job in option.core.items() if CC.allowed(job)})      # carry / lead / fake ne sont pas des routes
         out.routes.update(cp.changes)
         out.routes.update({lab: "block" for lab in report.covered})          # un joueur couvert n'a pas le droit de recevoir
         # un tracé dessiné se résout pour le joueur précis : « vers l'intérieur » d'un back dans l'axe = à l'opposé du côté du concept
-        inward = lambda lab: (-1 if out.spots[lab][1] > 0 else 1) if abs(out.spots[lab][1]) > 0.1 else (-1 if cp.side == "left" else 1)  # noqa: E731
+        inward = lambda lab: (-1 if out.at[lab][1] > 0 else 1) if abs(out.at[lab][1]) > 0.1 else (-1 if cp.side == "left" else 1)  # noqa: E731
         out.routes = {lab: G.absolute_path(r, inward(lab)) for lab, r in out.routes.items()}
         out.core = {lab: G.absolute_path(r, inward(lab)) for lab, r in out.core.items()}
         if cp.concept:

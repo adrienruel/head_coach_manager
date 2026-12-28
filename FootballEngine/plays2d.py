@@ -21,6 +21,7 @@ la séparation réelle du receveur au moment de la lecture, la balle en vol et l
 import itertools
 import math
 import random
+from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import custom_coverage as CC, custom_pressure as CPR
@@ -340,9 +341,19 @@ def _progression(w, off, concept: PassConcept, rng):
     return out
 
 
+def _shift(w, dfn, coverage_id: str, rushers, off_slots, press: bool, matchups, start: Optional[dict], then_motion: bool) -> None:
+    """Shift d'un jeu du joueur (`start` : étiquette -> place avant le shift) : la défense s'aligne d'abord sur ce premier alignement, puis se remet en place (presnap2d.shift)."""
+    if not start:
+        return
+    first = [replace(s, x=w.los + start[s.label][0], y=G.clamp(w.ball_y + start[s.label][1], 2.0, G.FIELD_W - 2.0), side=(start[s.label][1] > 0) - (start[s.label][1] < 0))
+             if s.label in start else s for s in off_slots]
+    seen, _ = G.defense_alignment(dfn, coverage_id, rushers, first, w.los, w.ball_y, press, matchups)
+    PRE.shift(w, {s.label: (s.x, s.y) for s in first if s.label in start}, seen, then_motion, 70.0 if dfn.known is None else dfn.known)
+
+
 def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Blitz], press: bool, los: float, ball_y: float = G.MID,
                  motion: Optional[str] = None, motion_key: str = "", dc_quality: float = 60.0, show: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None,
-                 spots: Optional[dict] = None) -> dict:
+                 spots: Optional[dict] = None, start: Optional[dict] = None) -> dict:
     """
     Alignement des deux équipes juste avant le snap (même géométrie que l'action jouée), au format d'une trace d'une seule frame : ce que
     l'attaque voit en arrivant sur la ligne (coquille à 1 ou 2 safeties, joueurs qui montent pour blitzer, press). Ne tire aucun nombre au
@@ -356,12 +367,11 @@ def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Bli
     sc = SCALE_TRACE
     slots = [(sl, "O") for sl in off_slots] + [(sl, "D") for sl in def_slots]
     frames, info = [[v for sl, _ in slots for v in (int(round(sl.x * sc)), int(round(sl.y * sc)))]], None
-    if motion:
-        import random
+    if motion or start:
         w = World(random.Random(0), los, ball_y, off_slots, def_slots, jobs, False)
-        info = PRE.apply(w, motion, dc_quality, motion_key)
-        if info.get("applied"):
-            frames = w.rec.presnap
+        _shift(w, dfn, coverage_id, rushers, off_slots, press, matchups, start, bool(motion))
+        info = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
+        frames = getattr(w.rec, "presnap", None) or frames
     return {"dt": DT if len(frames) == 1 else round(PRE.FRAME_EVERY * DT, 2), "scale": sc, "los": los, "ball_y": round(ball_y, 2),
             "players": [{"id": sl.player.id if sl.player is not None else None, "name": sl.player.name if sl.player is not None else "",
                          "team": t, "label": sl.label, "group": sl.group} for sl, t in slots],
@@ -947,7 +957,7 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
 def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, dc_quality: float, rng, plan_off: float = 0.0,
            plan_def: float = 0.0, formation: Optional[str] = None, blitz: Optional[Blitz] = None, los: float = 25.0,
            ball_y: float = G.MID, record: bool = True, press: bool = False, motion: Optional[str] = None, motion_key: str = "",
-           spots: Optional[dict] = None, show: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None) -> R.RunResult:
+           spots: Optional[dict] = None, start: Optional[dict] = None, show: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None) -> R.RunResult:
     formation = formation or "under_center"
     inside = play.gap == "inside"
     ctx = (play.fit.get(dfn.personnel.fit_as or dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + run_bonus(play, len(off.rbs))
@@ -972,6 +982,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     _mark_show(w, shown)
     w.run_play = True
     _send(w, dfn, blitz)
+    _shift(w, dfn, cov.id, rushers, off_slots, press, matchups, start, bool(motion))
     w.motion = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
     if w.motion and w.motion.get("applied"):
         ctx += MOT.points(w.motion["id"], cov.family, "run", w.motion["late"], True)
@@ -1825,7 +1836,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             yards_to_goal: int, plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0, formation: Optional[str] = None,
             press: bool = False, read_bonus: float = 0.0, ball_y: float = G.MID, record: bool = True, down: int = 1,
             to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0, workload: Optional[dict] = None,
-            motion: Optional[str] = None, motion_key: str = "", spots: Optional[dict] = None, routes: Optional[dict] = None,
+            motion: Optional[str] = None, motion_key: str = "", spots: Optional[dict] = None, start: Optional[dict] = None, routes: Optional[dict] = None,
             show: bool = False, hot: bool = False, rpo: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None) -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
@@ -1870,6 +1881,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     protect = rb_stays and te_stays
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     _mark_show(w, shown)
+    _shift(w, dfn, cov.id, rushers, off_slots, press, matchups, start, bool(motion))
     w.motion = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
     _send(w, dfn, blitz)
     w.cov_id = cov.id

@@ -8,7 +8,7 @@ import os
 from typing import Dict, List, Optional
 
 PATH = "Teams/team_settings.json"
-FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_concepts", "custom_fronts", "custom_pressures", "custom_coverages", "packages")
+FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_procedures", "custom_concepts", "custom_fronts", "custom_pressures", "custom_coverages", "packages")
 _cache = {"mtime": None, "data": {}}
 MAX_CUSTOM = 30
 MAX_CONCEPTS = 10                  # chacun prend du temps d'entraînement
@@ -133,6 +133,14 @@ def validate(fields: dict) -> dict:
                 raise ValueError(f"A playbook holds at most {MAX_CUSTOM} custom formations.")
             forms = [CP.clean_formation(f) for f in forms]
         out["custom_formations"] = forms
+    if "custom_procedures" in fields:
+        procs = fields["custom_procedures"]
+        if procs is not None:
+            from FootballEngine import custom_play as CP
+            if len(procs) > MAX_CUSTOM:
+                raise ValueError(f"A playbook holds at most {MAX_CUSTOM} procedures.")
+            procs = [CP.clean_procedure(p) for p in procs]
+        out["custom_procedures"] = procs
     return out
 
 

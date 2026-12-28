@@ -1,6 +1,6 @@
 /* ---------- Playbook : le book de votre équipe, avec le schéma de chaque jeu (Game/playbook_view.py) ---------- */
 const GRP_COLOR={OL:"#8793a6",QB:"#f2b84b",RB:"#3ddc97",FB:"#3ddc97",WR:"#2f81ff",TE:"#c586ff",DL:"#ff5c5c",LB:"#ff9f43",CB:"#18c5d9",S:"#e8e8ff"};
-const ROUTE_COLOR={route:"#fff",run:"#3ddc97",block:"#8793a6",pull:"#c58bff",kick:"#ffb84d",lead:"#7fe3ff",read:"#ff5c5c",qb:"#f2b84b",rush:"#ff5c5c",man:"#18c5d9",zone:"#e8e8ff"};
+const ROUTE_COLOR={route:"#fff",run:"#3ddc97",block:"#8793a6",pull:"#c58bff",kick:"#ffb84d",lead:"#7fe3ff",read:"#ff5c5c",qb:"#f2b84b",rush:"#ff5c5c",man:"#18c5d9",zone:"#e8e8ff",motion:"#ff9d5c",shift:"#9fb4ff"};
 
 /* schéma SVG : x = largeur du terrain (0-53,3), y = profondeur en yards (vers le haut = vers l'en-but adverse) */
 function playSvg(d,big){
@@ -23,7 +23,7 @@ function playSvg(d,big){
     if(r.kind==="block"&&r.pts.length===1){const e=r.pts[0];o+=`<line x1="${r.start[0]}" y1="${sy(r.start[1])}" x2="${e[0]}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".35" stroke-opacity=".7"/>`;
       o+=`<line x1="${e[0]-1}" y1="${sy(e[1])}" x2="${e[0]+1}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".6" stroke-opacity=".8"/>`;continue}
     const path=pts.map((p,i)=>(i?"L":"M")+p[0]+" "+sy(p[1])).join("");
-    o+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="${["run","pull","kick","lead"].includes(r.kind)?.55:.4}" stroke-linejoin="round" stroke-opacity="${r.kind==="run"?1:.85}" ${r.kind==="run"?"stroke-dasharray=\"1.6 .9\"":""} marker-end="${r.settle?"":`url(#ar${big?"b":"s"})`}"/>`;
+    o+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="${["run","pull","kick","lead"].includes(r.kind)?.55:.4}" stroke-linejoin="round" stroke-opacity="${r.kind==="run"?1:.85}" ${r.kind==="run"?"stroke-dasharray=\"1.6 .9\"":r.kind==="motion"||r.kind==="shift"?"stroke-dasharray=\".9 .7\"":""} marker-end="${r.settle?"":`url(#ar${big?"b":"s"})`}"/>`;
     if(r.settle){const e=r.pts[r.pts.length-1];o+=`<line x1="${e[0]-1.2}" y1="${sy(e[1])}" x2="${e[0]+1.2}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".7"/>`}
   }
   for(const p of d.players){

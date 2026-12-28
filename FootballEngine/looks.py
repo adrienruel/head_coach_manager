@@ -23,7 +23,7 @@ def formation_id(formation: str, custom=None) -> str:
     if custom is None:
         return formation
     from FootballEngine import custom_play as CP
-    mine = _spots(custom.spots)
+    mine = _spots(custom.aligned)
     from FootballEngine.playbook import FORMATIONS
     for fid, v in FORMATIONS.items():
         if v["snap"] != custom.snap:
@@ -46,6 +46,9 @@ def own_id(snap: str, spots) -> str:
 
 
 def key(formation: str, motion: Optional[str]) -> str:
+    """`formation` : l'alignement une fois le shift joué (deux départs qui arrivent au même endroit se ressemblent). Une motion dessinée compte comme celle du livre qui lui ressemble."""
+    from FootballEngine import motions as MO
+    motion = MO.book_id(motion)
     return f"{formation}+{motion or 'none'}"
 
 
@@ -92,7 +95,7 @@ def labelled(rows: list, team: str) -> list:
     settings = TS.get(team)
     for p in (settings.get("custom_plays") or []) + (settings.get("custom_formations") or []):
         try:
-            spots = tuple(CP.CF.Spot(str(a), str(b), float(c), float(d)) for a, b, c, d in p["spots"])
+            spots = CP.moved(tuple(CP.CF.Spot(str(a), str(b), float(c), float(d)) for a, b, c, d in p["spots"]), p.get("shift"))
             names[own_id(p["snap"], _spots(spots))] = p["name"]
         except (KeyError, TypeError, ValueError):
             continue

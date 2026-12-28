@@ -43,7 +43,7 @@ def own_formations(team_name: str) -> Dict[str, dict]:
     cfg, out = TS.get(team_name), {}
     for p in (cfg.get("custom_formations") or []) + (cfg.get("custom_plays") or []):
         try:
-            spots = LK._spots(CP.CF.Spot(str(a), str(b), float(c), float(d)) for a, b, c, d in p["spots"])
+            spots = LK._spots(CP.moved(tuple(CP.CF.Spot(str(a), str(b), float(c), float(d)) for a, b, c, d in p["spots"]), p.get("shift")))
             out.setdefault(LK.own_id(p["snap"], spots), {"label": p["name"], "personnel": p["personnel"]})
         except (KeyError, TypeError, ValueError):
             continue

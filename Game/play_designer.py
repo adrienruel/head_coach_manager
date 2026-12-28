@@ -4,9 +4,10 @@ teste et enregistre. Les règles sont celles de FootballEngine.custom_play ; les
 appelables en match (live_match). Le test (play_lab) prend quelques dizaines de secondes : il tourne en tâche de fond.
 """
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import Dict, Optional
 
-from FootballEngine.motions import MOTIONS
+from FootballEngine import motions as MO, shifts as SH
 from FootballEngine import run_schemes as RSC
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB, protections as PROT
 from FootballEngine import custom_run as RUN
@@ -33,7 +34,7 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
     return {"personnel": [{"id": k, "label": k} for k in STANDARD_PERSONNEL], "formations": presets(personnel), "formation": formation,
             "start": {"personnel": personnel, "snap": FORMATIONS[formation]["snap"], "spots": spots},
             "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()],
-            "motions": [{"id": m.id, "label": m.name, "kinds": list(m.kinds), "text": m.text} for m in MOTIONS.values()],
+            "motions": [{"id": m.id, "label": m.name, "kinds": list(m.kinds), "text": m.text} for m in MO.MOTIONS.values()],
             "routes": CC.routes(),
             "concept_options": {"who": CC.WHO, "needs": CC.NEEDS, "max_roles": CC.MAX_ROLES, "max_waypoints": G.MAX_WAYPOINTS,
                                 "protections": {"auto": {"label": "Automatic", "note": "The protection the engine gives the concept's depth.", "rollout": False, "fake": False},
@@ -45,7 +46,48 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
             "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
-            "my_formations": TS.get(save["team"]).get("custom_formations") or []}
+            "my_formations": TS.get(save["team"]).get("custom_formations") or [], "my_procedures": procedures_view(save), "max_motion": MO.MAX_POINTS,
+            "shift_rules": [{"id": SH.RULE + k, "label": v[0], "text": v[1]} for k, v in SH.RULES.items()], "shift_targets": SH.targets(personnel, TS.get(save["team"]).get("custom_formations") or [])}
+
+
+def _same_procedure(a: dict, b: dict) -> bool:
+    """Un jeu sort-il de cette procédure ? (mêmes places, même shift, même motion)"""
+    key = lambda d: (d["personnel"], d["snap"], sorted((s[0], round(s[2], 1), round(s[3], 1)) for s in d["spots"]),      # noqa: E731
+                     sorted((k, round(v[0], 1), round(v[1], 1)) for k, v in (d.get("shift") or {}).items()), d.get("motion") or "")
+    return key(a) == key(b)
+
+
+def procedures_view(save) -> list:
+    """Procédures enregistrées : les jeux qui en sortent, et ce qu'une défense qui a vu le film de la saison en attend (FootballEngine/looks.py)."""
+    from FootballEngine import looks as LK, season_tendencies as ST
+    cfg = TS.get(save["team"])
+    mine = cfg.get("custom_procedures") or []
+    if not mine:
+        return []
+    film = ((ST.load(save["year"]) if save.get("year") else {}).get(save["team"]) or {}).get("looks") or {}
+    out = []
+    for p in mine:
+        cp = CP.from_dict({**p, "play": "deep", "side": "both", "anchor": "snap"})
+        look = LK.key(LK.formation_id(cp.snap, cp), cp.motion)
+        read = LK.labelled(LK.burned({look: film[look]}), save["team"]) if look in film else []
+        out.append({**p, "shift_name": SH.label(p["shift_call"]) if p.get("shift_call") else "", "plays": [x["name"] for x in cfg.get("custom_plays") or [] if _same_procedure(x, p)], "seen": sum(film.get(look, {}).values()),
+                    "expected": read[0]["play_label"] if read else None})
+    return out
+
+
+def save_procedure(save, body: dict):
+    d = body.get("design") or {}
+    new = CP.clean_procedure({"name": body.get("name"), **{k: d.get(k) for k in ("personnel", "snap", "spots", "shift", "shift_call", "motion")}})
+    procs = [p for p in TS.get(save["team"]).get("custom_procedures") or [] if p["name"] != new["name"]] + [new]
+    TS.update(save["team"], {"custom_procedures": procs})
+    return {"my_procedures": procedures_view(save)}
+
+
+def delete_procedure(save, body: dict):
+    """Les jeux déjà enregistrés gardent leur procédure : seul le raccourci disparaît."""
+    procs = [p for p in TS.get(save["team"]).get("custom_procedures") or [] if p["name"] != body.get("name")]
+    TS.update(save["team"], {"custom_procedures": procs or None})
+    return {"my_procedures": procedures_view(save)}
 
 
 def concepts_view(save):
@@ -101,7 +143,7 @@ def _routes(built: CP.Built, cp: CP.CustomPlay):
     if cp.kind == "run" and cp.concept:
         return _run_routes(built, cp)
     out = []
-    for lab, (dx, dy) in built.spots.items():
+    for lab, (dx, dy) in built.at.items():
         if cp.kind == "pass":
             name = built.routes.get(lab, "block")
             if name == "block":
@@ -119,15 +161,15 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
     """Concept de course : le porteur vers son trou, les linemen qui tirent, la tâche de chaque joueur."""
     play = built.concept
     line = {lab: (-0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)}
-    carrier = "QB" if play.carrier == "QB" else next((lab for lab, (dx, _dy) in sorted(built.spots.items(), key=lambda s: s[1][0]) if dx < -2.0), None)
+    carrier = "QB" if play.carrier == "QB" else next((lab for lab, (dx, _dy) in sorted(built.at.items(), key=lambda s: s[1][0]) if dx < -2.0), None)
     out = []
     if carrier:
-        start = [G.QB_SPOT[cp.snap], 0.0] if carrier == "QB" else list(built.spots[carrier])
+        start = [G.QB_SPOT[cp.snap], 0.0] if carrier == "QB" else list(built.at[carrier])
         path = [[start[0] - 0.5, -2.0 * (1 if play.aim >= 0 else -1)]] if play.style == "counter" else []
         out.append({"label": carrier, "kind": "run", "pts": path + [[-1.5, play.aim], [5.0, play.aim]]})
     s = 1.0 if play.aim >= 0 else -1.0
     sch = RSC.custom(play.front, play.kick, play.pullers)
-    end = s * max(6.2, max([s * y for _x, y in line.values()] + [s * dy + 0.6 for lab, (dx, dy) in built.spots.items() if lab.startswith("Y") and dx > -2.0]))
+    end = s * max(6.2, max([s * y for _x, y in line.values()] + [s * dy + 0.6 for lab, (dx, dy) in built.at.items() if lab.startswith("Y") and dx > -2.0]))
     for lab, (x, y) in line.items():
         if lab in play.pullers:
             if lab == sch.kick:
@@ -146,7 +188,7 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
         else:
             out.append({"label": lab, "kind": "block", "pts": [[1.8, y + s * 1.0]]})
     for lab, job in play.jobs.items():
-        dx, dy = built.spots[lab]
+        dx, dy = built.at[lab]
         inward = -1.0 if dy > 0 else 1.0
         pts = {"lead": [[-1.0, play.aim], [3.0, play.aim]], "crack": [[dx + 2.0, dy + 3.0 * inward]], "stalk": [[dx + 5.0, dy]],
                "runoff": [[dx + 14.0, dy]], "block": [[dx + 1.5, dy]], "kick": [[-1.4, end - s * 1.6], [1.6, end]]}[job]
@@ -154,16 +196,43 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
     return out
 
 
+def _formation_name(spots, snap: str, own) -> str:
+    """Le nom que le coach lui donnerait : celle du livre, la sienne, sinon rien."""
+    from FootballEngine import looks as LK
+    fid = LK.formation_id(snap, SimpleNamespace(aligned=spots, snap=snap, personnel=next((p for p in STANDARD_PERSONNEL if CP.labels(p) == {s.label: s.group for s in spots}), "11")))
+    if fid in FORMATIONS:
+        return FORMATIONS[fid].get("set_label") or FORMATIONS[fid].get("label") or fid
+    mine = LK._spots(spots)
+    return next((f["name"] for f in own if f["snap"] == snap and LK._spots([CP.CF.Spot(*s) for s in f["spots"]]) == mine), "")
+
+
 def preview(save, body: dict):
     """Légalité de la formation, jeux possibles, et le jeu choisi (noyau, joueurs libres, tracés)."""
     design = dict(body.get("design") or {})
+    lost = ""
+    own = TS.get(save["team"]).get("custom_formations") or []
+    if design.get("shift_call"):                            # un shift nommé se recalcule : la règle (ou la formation d'arrivée) tient quel que soit le départ
+        try:
+            first = _parse({**design, "shift": {}, "motion": None})
+            design["shift"] = {lab: list(at) for lab, at in SH.places(design["shift_call"], first.spots, first.personnel, first.snap, own).items()}
+        except ValueError as e:
+            lost, design["shift"] = str(e), {}
     cp = _parse(design)
-    report = CF.validate(cp.spots, cp.personnel, cp.snap)
-    out = {"errors": list(report.errors), "covered": report.covered, "plays": [], "concepts": [], "design": design, "core": {}, "free": [], "routes": [], "choices": 0,
-           "mine": {}, "sides": [], "inward": {s.label: -1 if s.dy > 0.1 else 1 if s.dy < -0.1 else (-1 if cp.side == "left" else 1) for s in cp.spots}}
-    if not report.legal:
+    problems = CP.procedure_errors(cp)
+    look = cp.spots if cp.anchor == "start" else cp.aligned if problems else CP.at_snap(cp)          # l'alignement qui porte le concept
+    report = CF.validate(look, cp.personnel, cp.snap)
+    if "shift" in design:
+        design["shift"] = {lab: list(at) for lab, at in cp.shift.items()}
+    if cp.motion:
+        design["motion"] = cp.motion                         # un trajet dessiné repart de la place du joueur
+    numbers = {lab: i + 1 for labs in report.numbers.values() for i, lab in enumerate(labs)}
+    out = {"errors": ([lost] if lost else []) + (problems or list(report.errors)), "covered": report.covered, "names": {"start": _formation_name(cp.spots, cp.snap, own), "end": _formation_name(cp.aligned, cp.snap, own), "shift": SH.label(cp.shift_call) if cp.shift_call else ""},
+           "at": {s.label: [s.dx, s.dy] for s in look}, "aligned": {s.label: [s.dx, s.dy] for s in cp.aligned},
+           "shifts": CP.shift_paths(cp), "paths": CP.motion_paths(cp) if not problems else [], "numbers": numbers, "seconds": CP.timing(cp) if not problems else {"shift": 0, "motion": 0}, "plays": [], "concepts": [], "design": design, "core": {}, "free": [], "routes": [], "choices": 0,
+           "mine": {}, "sides": [], "inward": {s.label: -1 if s.dy > 0.1 else 1 if s.dy < -0.1 else (-1 if cp.side == "left" else 1) for s in look}}
+    if out["errors"]:
         return out
-    eligibility = CE.eligibility(cp.spots, cp.personnel, cp.snap)
+    eligibility = CE.eligibility(look, cp.personnel, cp.snap)
     out["concepts"] = [{"label": c.label, "ok": eligibility[cid].eligible, "reason": eligibility[cid].reason} for cid, c in C.CONCEPTS.items()]
     rbs = OFF_PERSONNEL[cp.personnel].rb
     sides = {}
@@ -182,12 +251,12 @@ def preview(save, body: dict):
             sides[play] = found
             out["plays"].append({"id": play, "label": _label(play), "kind": "run" if run else "pass", "concept": C.CONCEPTS[family].label, "sides": found})
     concept_side = cp.side if cp.side in CE.SIDES else "left"
-    out["who"] = CC.players(cp.spots, cp.personnel, cp.snap, concept_side)
+    out["who"] = CC.players(look, cp.personnel, cp.snap, concept_side)
     for c in TS.get(save["team"]).get("custom_concepts") or []:
-        found = CC.eligibility(c, cp.spots, cp.personnel, cp.snap)
+        found = CC.eligibility(c, look, cp.personnel, cp.snap)
         out["mine"][c["name"]] = {"ok": found.eligible, "reason": found.reason}
     if cp.concept:                                          # concept du joueur : ses côtés possibles, pas la liste des jeux du livre
-        found = CC.eligibility(cp.concept, cp.spots, cp.personnel, cp.snap)
+        found = CC.eligibility(cp.concept, look, cp.personnel, cp.snap)
         design["play"] = cp.play
         out["advice"] = RUN.advice(cp.concept) if cp.kind == "run" else []
         sides[cp.play] = {o.side: 1 for o in found.options}
@@ -261,11 +330,17 @@ def diagram(d: dict) -> Optional[dict]:
         built = CP.build(cp)
         if not built.legal:
             return None
-        spots = [(s.label, s.group, s.dx, s.dy) for s in cp.spots]
+        spots = [(s.label, s.group, *built.at[s.label]) for s in cp.spots]
         spots += [(lab, "OL", -0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)] + [("QB", "QB", G.QB_SPOT[cp.snap], 0.0)]
         at = {lab: [round(G.FIELD_W - (G.MID + dy), 1), dx] for lab, _, dx, dy in spots}
         routes = [{"label": r["label"], "kind": "run" if r["kind"] == "run" else "block" if r["kind"] == "block" else "route", "settle": bool(r.get("settle")), "start": at[r["label"]],
                    "pts": [[round(G.FIELD_W - (G.MID + q[1]), 1), round(q[0], 1)] for q in r["pts"]]} for r in _routes(built, cp) if r["label"] in at and r["pts"]]
+        flat = lambda x, y: [round(G.FIELD_W - (G.MID + y), 1), round(x, 1)]      # noqa: E731
+        for p in CP.motion_paths(cp):                                           # la motion, puis le shift : d'où ils viennent
+            x, y = built.spots[p["label"]]
+            routes.append({"label": p["label"], "kind": "motion", "settle": False, "start": flat(x, y), "pts": [flat(*q) for q in p["pts"]]})
+        for p in CP.shift_paths(cp):
+            routes.append({"label": p["label"], "kind": "shift", "settle": False, "start": flat(*built.start[p["label"]]), "pts": [flat(*q) for q in p["pts"]]})
     except (KeyError, TypeError, ValueError):
         return None
     return {"players": [{"label": lab, "group": g, "x": at[lab][0], "y": dx} for lab, g, dx, _ in spots], "routes": routes}

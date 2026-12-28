@@ -704,3 +704,8 @@ body.no-mastery .mst{display:none!important}
 /* palmarès d'un joueur */
 .honors{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip.honor{font-weight:700}.chip.honor small{font-weight:400;opacity:.75;margin-left:6px;font-size:10px}
 .chip.honor.gold{border-color:color-mix(in srgb,#e0a92e 70%,transparent);background:color-mix(in srgb,#e0a92e 24%,var(--chip))}.chip.honor.silver{border-color:color-mix(in srgb,#9fb0c4 70%,transparent);background:color-mix(in srgb,#9fb0c4 24%,var(--chip))}
+/* éditeur de jeu : les étapes dans l'ordre du terrain */
+.dsgsteps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}.dsgsteps button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--line2);border-radius:4px;background:transparent;color:inherit;cursor:pointer;min-width:0}
+.dsgsteps button span{font-size:12px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsgsteps button.on{border-color:var(--accent2);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+@media(max-width:620px){.dsgsteps{grid-template-columns:1fr 1fr}}
+.row[hidden]{display:none}

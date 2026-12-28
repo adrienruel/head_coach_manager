@@ -15,6 +15,8 @@ Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigate
 - [x] **Super Bowl** : remise du trophée puis MVP en 3D, MVP enregistré (saison complète jouée par le robot).
 - [x] **Étiquettes sur la fiche** : MVP, SB MVP, SB Champ, OPOY, DPOY, OROY, DROY, All-Pro, Pro Bowl, avec les années.
 - [x] **All-Pro et Pro Bowl** : à la production de la saison régulière, plus à la note. Nouvelles stats pour juger la ligne (pressions et sacks concédés, duels de course gagnés) et la couverture. Une saison déjà commencée ne les a que pour les matchs joués après la mise à jour.
+- [x] **Créer un jeu en quatre étapes** : formation, shift (« Doubles TO Trips », règles Flip / Trade / Swap / Back over / Empty, ou à la main), motion dessinée, concept posé sur l'alignement au snap ; procédures réutilisables. Joué en 3D dans un match.
+- [x] **Jeux dessinés retournés** : une fois sur deux, le moteur les jouait en miroir et un receveur perdait sa route. Corrigé.
 
 ## À regarder toi-même
 
@@ -28,6 +30,7 @@ Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigate
 
 ## Limites connues
 
+- Shift et motion : leur durée s'affiche dans l'éditeur, mais l'horloge du match ne la décompte pas encore.
 - Field goal de la gagne : commencé à 1:40 ou moins, il part en général à 3 secondes. À 3:20, l'attaque arrive souvent en 4e tentative avant et botte plus tôt, ce qui est normal.
 - Menée de 3 points (le FG ne fait qu'égaliser), l'IA joue comme avant.
 - `test_show_blitz` (équilibre des faux blitz) échoue dans la suite complète et passe seul.

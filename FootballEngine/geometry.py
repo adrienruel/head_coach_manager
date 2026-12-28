@@ -165,8 +165,8 @@ def offense_alignment(off, formation: str, los: float, ball_y: float, spots=None
     if strength in STRENGTHS:
         base = strength_side(out, ball_y)
         flip = base != 0 and base != (1 if strength == "left" else -1)
-    if flip:
-        line_moves = spots is None and OL_Y_FORMATION.get(formation, OL_Y) != OL_Y
+    if flip and spots is None:                              # un alignement dessiné par le joueur se joue comme il l'a dessiné : le retourner envoyait les tracés aux mauvais receveurs
+        line_moves = OL_Y_FORMATION.get(formation, OL_Y) != OL_Y
         for s in out:
             if s.group == "OL" and not line_moves:
                 continue

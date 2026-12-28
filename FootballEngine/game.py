@@ -723,7 +723,9 @@ class Game(gameclock.RealClock):
         if found:
             ev.defense_call["read"] = found
         if call.custom:
-            self._layout = {"spots": built.spots, "routes": built.routes}
+            self._layout = {"spots": built.spots, "routes": built.routes, "start": built.start}
+            if built.start:
+                ev.offense_call["shift"] = sorted(built.start)                 # les joueurs déplacés avant le snap
             ev.offense_call["custom"] = True
             own_concept = built.concept
             if own_concept:
@@ -980,7 +982,7 @@ class Game(gameclock.RealClock):
         from FootballEngine import plays2d
         look = plays2d.presnap_look(off, dfn, self._lined_up(call, formation), dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y,
                                     call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength,
-                                    matchups=self._matchups_of(self.other(team)), spots=self._spots(call))
+                                    matchups=self._matchups_of(self.other(team)), **self._spots(call))
         new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, strength=call.strength), look, self)
         if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
             return call, None
@@ -1107,7 +1109,7 @@ class Game(gameclock.RealClock):
     def _motion_abstract(self, ev, off, def_t, cov, kind: str):
         """Moteur abstrait (ou jeu que la 2D ne joue pas) : la motion apporte ses points d'attaque et la lecture de la couverture, sans corps ni terrain. Retourne (points, lecture du QB en plus)."""
         motion = ev.offense_call.get("motion")
-        m = MO.MOTIONS.get(motion) if motion else None
+        m = MO.get(motion)
         mastery = self._motion_mastery(m, off) if m else None
         if mastery is None:
             return 0.0, 0.0
@@ -1118,7 +1120,7 @@ class Game(gameclock.RealClock):
 
     def _motion_penalty(self, call, off, off_t) -> Optional[PlayEvent]:
         """Faux départ / motion illégale : un joueur qui connaît mal la motion, un staff peu discipliné. Un shift (le joueur se fige) n'y est pas exposé. Moteur 2D seulement."""
-        m = MO.MOTIONS.get(call.motion)
+        m = MO.get(call.motion)
         if m is None or m.kind == "shift":
             return None
         mastery = self._motion_mastery(m, off)
@@ -1321,7 +1323,7 @@ class Game(gameclock.RealClock):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), blitz_of(dcall.blitz), los=self.yard, ball_y=self.ball_y,
                              record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"],
-                             spots=self._layout.get("spots"), strength=ev.offense_call.get("strength"), matchups=self._matchups_of(def_t.name))
+                             spots=self._layout.get("spots"), start=self._layout.get("start"), strength=ev.offense_call.get("strength"), matchups=self._matchups_of(def_t.name))
         else:
             if ev.offense_call.get("motion"):
                 pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
@@ -1706,7 +1708,7 @@ class Game(gameclock.RealClock):
         from FootballEngine import plays2d
         return plays2d.presnap_look(off, dfn, self._lined_up(call, formation), dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y, call.motion, self._motion_key(),
                                     def_t.dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength, matchups=self._matchups_of(def_t.name),
-                                    spots=self._spots(call))
+                                    **self._spots(call))
 
     @staticmethod
     def _lined_up(call, formation: str) -> str:
@@ -1715,11 +1717,12 @@ class Game(gameclock.RealClock):
 
     @staticmethod
     def _spots(call):
-        """Places d'un jeu dessiné par le joueur (None : l'alignement habituel de la formation)."""
+        """Places d'un jeu dessiné par le joueur, avant et après son shift (rien : l'alignement habituel de la formation)."""
         if not call.custom:
-            return None
+            return {}
         from FootballEngine import custom_play
-        return custom_play.build(call.custom).spots
+        built = custom_play.build(call.custom)
+        return {"spots": built.spots, "start": built.start}
 
     def _recalled(self, team: str) -> bool:
         """Le contrôleur vient-il de prendre un temps mort alors que les appels étaient faits ? (lu une seule fois)"""
