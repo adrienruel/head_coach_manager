@@ -10,14 +10,14 @@ from typing import Dict, List, Optional
 
 from FootballEngine.motions import MOTIONS
 from FootballEngine import (concepts as C, custom_concept as CC, custom_coverage as CCV, custom_formation as CF, custom_front as CFR,
-                            custom_play as CP, custom_pressure as CPR, custom_run as RUN, geometry as G, play_lab as LAB, team_settings as TS)
+                            custom_play as CP, custom_pressure as CPR, custom_run as RUN, geometry as G, play_lab as LAB, shifts as SH, team_settings as TS)
 from FootballEngine.playbook import DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, STANDARD_PERSONNEL, formation_allowed
 
 FORMAT = "hcm-playbook"
 CONTEXT_FILE = "head_coach_manager_context.md"
 # section du fichier -> (réglage d'équipe, nom affiché, limite)
 SECTIONS = {"formations": ("custom_formations", "Formation", TS.MAX_CUSTOM), "concepts": ("custom_concepts", "Concept", TS.MAX_CONCEPTS),
-            "plays": ("custom_plays", "Play", TS.MAX_CUSTOM), "fronts": ("custom_fronts", "Front", CFR.MAX_FRONTS),
+            "plays": ("custom_plays", "Play", TS.MAX_PLAYS), "fronts": ("custom_fronts", "Front", CFR.MAX_FRONTS),
             "pressures": ("custom_pressures", "Pressure", CPR.MAX_PRESSURES), "coverages": ("custom_coverages", "Coverage", CCV.MAX_COVERAGES)}
 
 
@@ -52,6 +52,7 @@ def context(save: Optional[dict] = None) -> str:
     forms = "\n".join(f"- `{k}` ({f.get('set_label') or f.get('label') or k}, {f['snap']}): personnel "
                       + ", ".join(p for p in STANDARD_PERSONNEL if formation_allowed(k, p, 'pass') or formation_allowed(k, p, 'run')) for k, f in FORMATIONS.items())
     motions = "\n".join(f"  - `{m.id}` ({', '.join(m.kinds)}): {m.text}" for m in MOTIONS.values())
+    shifts = "\n".join(f"  - `{k}` (\"{v[0]} to <formation>\"): {v[1]}" for k, v in SH.STARTS.items())
     limits = ", ".join(f"{n} {section}" for section, (_f, _l, n) in SECTIONS.items())
     return f"""# Head Coach Manager: convert my playbook
 
@@ -85,12 +86,15 @@ Formations already in the game (usable by their id in a play):
 {forms}
 
 ### Plays: `plays`
-`{{"name", "formation", "play" or "concept", "side", "changes", "motion"}}`
+`{{"name", "formation", "play" or "concept", "side", "changes", "shift", "motion"}}`
 - `formation`: a name from your `formations`, or an id above (then add `"personnel"`).
+- `shift` (optional): several players move, then everyone is set for one second before the snap; only if the playbook calls it. `formation` is always the alignment **after** the shift. `shift` says where the players start:
+{shifts}
+  - or the name / id of another formation of the same personnel and snap: "Twins to Trips" is `"formation": "Trips", "shift": "Twins"`.
 - `play`: an existing play below, when the playbook's play is the same idea. Otherwise `concept`: the name of one of your `concepts`.
 - `side` (optional): `left` or `right`, the side the concept is run to.
 - `changes` (optional, pass plays): `{{label: route}}` for players outside the concept's core, to match the drawing.
-- `motion` (optional): a player moving before the snap, only if the playbook draws it. One of:
+- `motion` (optional): one player moving before the snap (after the shift), only if the playbook draws it. Roles, `side` and `changes` are read on the alignment at the snap, once the motion is over. One of:
 {motions}
 
 Pass plays:
@@ -174,19 +178,43 @@ def _name(d, limit=30) -> str:
     return name
 
 
+def _formation(ref: str, personnel: str, formations: dict) -> dict:
+    if ref in formations:
+        return formations[ref]
+    if ref not in FORMATIONS:
+        raise ValueError(f"unknown formation \"{ref}\"")
+    if personnel not in STANDARD_PERSONNEL:
+        raise ValueError(f"unknown personnel {personnel}")
+    if not (formation_allowed(ref, personnel, "pass") or formation_allowed(ref, personnel, "run")):
+        raise ValueError(f"no {ref.replace('_', ' ')} with {personnel} personnel")
+    return _formation_dict(ref, ref, personnel)
+
+
+def _shift(asked: str, ref: str, base: dict, formations: dict) -> dict:
+    """Départ et places d'arrivée d'un shift : `asked` est « bounce », « flip »..., ou la formation de départ (« Twins » to Trips). La formation du jeu est celle d'arrivée."""
+    goal = tuple(CP.CF.Spot(*s) for s in base["spots"])
+    word = asked.strip()
+    if word.lower().removeprefix(SH.FROM) in SH.STARTS:
+        call = SH.FROM + word.lower().removeprefix(SH.FROM)
+        start = SH.hide(call, goal)
+        end = {s.label: [s.dx, s.dy] for s, t in zip(goal, start) if s != t}
+    else:
+        first = _formation(word, base["personnel"], formations)
+        if (first["personnel"], first["snap"]) != (base["personnel"], base["snap"]):
+            raise ValueError(f"\"{word}\" does not have the same personnel and snap")
+        call = SH.TO + ("my:" if ref in formations else "") + ref
+        start = tuple(CP.CF.Spot(*s) for s in first["spots"])
+        end = {lab: list(at) for lab, at in SH.places(call, start, base["personnel"], base["snap"], list(formations.values())).items()}
+        if not end:
+            raise ValueError(f"\"{word}\" is already the same alignment")
+    return {"spots": [[s.label, s.group, s.dx, s.dy] for s in start], "shift": end, "shift_call": call}
+
+
 def _play(d: dict, formations: dict, concepts: dict):
-    """Jeu enregistrable (format des éditeurs) et remarque éventuelle. Le côté et les retouches impossibles sont ajustés et signalés."""
+    """Jeu enregistrable (format des éditeurs) et remarque éventuelle. Le côté, le shift, la motion et les retouches impossibles sont ajustés et signalés."""
     name = _name(d, 40)
     ref = str(d.get("formation") or "")
-    if ref in formations:
-        base = formations[ref]
-    elif ref in FORMATIONS:
-        personnel = str(d.get("personnel") or "11")
-        if personnel not in STANDARD_PERSONNEL:
-            raise ValueError(f"unknown personnel {personnel}")
-        base = _formation_dict(ref, ref, personnel)
-    else:
-        raise ValueError(f"unknown formation \"{ref}\"")
+    base = _formation(ref, str(d.get("personnel") or "11"), formations)
     design = {"personnel": base["personnel"], "snap": base["snap"], "spots": base["spots"], "changes": {}, "anchor": "snap"}
     if d.get("concept"):
         concept = concepts.get(str(d["concept"]))
@@ -197,18 +225,40 @@ def _play(d: dict, formations: dict, concepts: dict):
         design["play"] = str(d.get("play"))
         if design["play"] not in LAB.supported():
             raise ValueError(f"unknown play \"{design['play']}\"")
-    motion = str(d.get("motion") or "")
+    notes = []
+    if d.get("shift"):
+        try:
+            moved = {**design, **_shift(str(d["shift"]), ref, base, formations)}
+            errors = CP.procedure_errors(CP.from_dict({**moved, "side": "both"}))
+            if errors:
+                raise ValueError(errors[0])
+            design = moved
+        except ValueError as e:
+            notes.append(f"shift {d['shift']} is not possible here ({e}): saved without it")
     wanted = str(d.get("side") or "")
-    sides = [s for s in (wanted, "left", "right", "both") if s in ("left", "right", "both")]
-    built, first = None, None
-    for side in dict.fromkeys(sides):
-        built = CP.build(CP.from_dict({**design, "side": side}))
-        first = first or built
-        if built.legal:
-            break
-    if not built.legal:
-        raise ValueError("; ".join(first.errors))             # la raison du côté demandé, pas celle du dernier essai
-    notes = [f"run to the {side} instead of the {wanted}"] if wanted and side not in (wanted, "both") else []
+    sides = list(dict.fromkeys(s for s in (wanted, "left", "right", "both") if s in ("left", "right", "both")))
+
+    def mount(design):
+        """(côté, jeu monté) du premier côté possible, à commencer par celui demandé ; sinon la raison pour le côté demandé."""
+        first = None
+        for side in sides:
+            built = CP.build(CP.from_dict({**design, "side": side}))
+            first = first or built
+            if built.legal:
+                return side, built
+        raise ValueError("; ".join(first.errors))
+    motion = str(d.get("motion") or "")
+    if motion:                                                    # le concept se monte sur l'alignement au snap : la motion compte dès le choix du côté
+        try:
+            side, built = mount({**design, "motion": motion})
+            design = {**design, "motion": motion}
+        except ValueError as e:
+            side, built = mount(design)
+            notes.append(f"motion {motion} is not possible here ({e}): saved without it")
+    else:
+        side, built = mount(design)
+    if wanted and side not in (wanted, "both"):
+        notes.append(f"run to the {side} instead of the {wanted}")
     asked = d.get("changes") if isinstance(d.get("changes"), dict) else {}
     kept = {}
     for lab, route in asked.items():
@@ -218,11 +268,6 @@ def _play(d: dict, formations: dict, concepts: dict):
         else:
             notes.append(f"{lab} keeps the play's assignment")
     final = {**design, "side": side, "changes": kept}
-    if motion:
-        if CP.build(CP.from_dict({**final, "motion": motion})).legal:
-            final["motion"] = motion
-        else:
-            notes.append(f"motion {motion} is not possible here: saved without it")
     return {"name": name, **CP.to_dict(CP.from_dict(final))}, ", ".join(notes)
 
 

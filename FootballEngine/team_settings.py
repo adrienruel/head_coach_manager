@@ -10,7 +10,8 @@ from typing import Dict, List, Optional
 PATH = "Teams/team_settings.json"
 FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_procedures", "custom_concepts", "custom_fronts", "custom_pressures", "custom_coverages", "packages")
 _cache = {"mtime": None, "data": {}}
-MAX_CUSTOM = 30
+MAX_CUSTOM = 30                    # formations, procédures
+MAX_PLAYS = 60                     # un vrai playbook reprend ses jeux avec plusieurs motions et shifts
 MAX_CONCEPTS = 10                  # chacun prend du temps d'entraînement
 
 
@@ -114,8 +115,8 @@ def validate(fields: dict) -> dict:
         plays = fields["custom_plays"]
         if plays is not None:
             from FootballEngine import custom_play as CP
-            if len(plays) > MAX_CUSTOM:
-                raise ValueError(f"A playbook holds at most {MAX_CUSTOM} custom plays.")
+            if len(plays) > MAX_PLAYS:
+                raise ValueError(f"A playbook holds at most {MAX_PLAYS} custom plays.")
             clean = []
             for p in plays:
                 cp = CP.from_dict(p)

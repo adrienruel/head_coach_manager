@@ -147,9 +147,10 @@ Les trois lignes en gras suivent les indications d'Adrien ; le reste est un poin
 - **Fait** : lot 1. Code : `FootballEngine/shifts.py` (shifts nommés), `motions.py` (motions dessinées), `presnap2d.py` (`shift`), `custom_play.py` (`shift`, `shift_call`, `anchor`), `Game/play_designer.py`, `Game/ui/js/designer.js`. Tests : `Tests/test_procedure.py`.
 - **Prochain** : lot 2, la maîtrise en trois familles. Il remplace `WEIGHTS` et `FAMILIARITY` en attaque.
 - **Flip, Bounce et Scatter** (playbook d'Adrien, faits) : « Bounce to Trips » nomme le **départ**, la formation appelée est l'arrivée. Bounce : Y et H partent en tight ends du côté opposé. Scatter : Y, Z et H partent en bunch à droite. `shifts.STARTS`, préfixe `from:`.
+- **Import** : `shift` sur un jeu (« bounce », « flip », « scatter », ou la formation de départ) ; `formation` est celle d'arrivée. 60 jeux au plus.
 - **Noms** (décidé par Adrien) : « Twins to Trips » de formation à formation, « Bounce to Trips » pour un shift à règle (`shifts.full_name`).
 - **Flip** (décidé par Adrien, comme dans son playbook) : « Flip to Trips », Y part à l'autre bout de la ligne et H en miroir de sa place, puis ils rejoignent la formation appelée. L'ancienne règle, qui retourne toute la formation, s'appelle « Mirror » (identifiant `rule:flip` inchangé).
 - **Côté fort** : un jeu dessiné est retourné en entier (places, shift, motion, tracés, sens de la course) quand le staff choisit l'autre côté (`custom_play.oriented`), jamais au hasard de la position du ballon.
 - **Motions du playbook** (faites) : hip, zip, hop, harry, hotel, house, haze.
-- **Pas fait** : l'horloge du match ne décompte pas la durée du shift et de la motion ; l'import de playbook ne lit pas les shifts.
+- **Pas fait** : l'horloge du match ne décompte pas la durée du shift et de la motion.
 - **Tests en échec, sans lien avec le lot 1** (à revoir au lot 2) : `test_show_blitz` (équilibre), `test_fouls_and_lineup` (faute de 10 yards), `test_review_fixes` (3es tentatives : 33,5 %, minimum 35). `test_punt_calls` (retours) et `test_scenes_2d` (field goal) échouent dans la suite complète et passent seuls.
