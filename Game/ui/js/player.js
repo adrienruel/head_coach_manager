@@ -34,11 +34,13 @@ function heroCard(d){
   return `<div class="hero" style="--gc:${col}"><div class="ovr"><b>${g!=null?Math.round(g):"?"}</b><span>NOTE</span></div>
     <div class="hinfo"><div class="hpos">${esc(i.position)}${i.role?" · "+esc(i.role):""}</div><div class="muted">${i.age} yrs · ${i.exp} yr(s) exp.${d.eval?` · pot. <b>${Math.round(d.eval.potential)}</b>`:""}</div></div>${d.figure?`<img class="pfig" id="pfig" alt="" hidden>`:""}</div>`;
 }
+/* palmarès (Game/hall_of_fame.tags) : une étiquette par honneur, avec les années */
+const honorTags=d=>(d.tags||[]).length?`<div class="honors">${d.tags.map(t=>`<span class="chip honor ${t.key==="probowl"?"":t.key==="allpro"?"silver":"gold"}" title="${esc(t.name)}: ${t.years.join(", ")}">${t.years.length>1?t.years.length+"x ":""}${esc(t.label)}<small>${t.years.length>3?`${t.years[0]}–${t.years[t.years.length-1]}`:t.years.join(", ")}</small></span>`).join("")}</div>`:"";
 async function showPlayer(id){
   try{
     const d=await api("/api/player?id="+id);if(d.retired)return showCareer(id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)}${nickBlock(d,id)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    ${heroCard(d)}${traitBlock(d)}${repBlock(d)}${storyBlock(d)}${lifeBlock(d)}${pressBlock(d)}${saidBlock(d)}${scenesBlock(d,id)}
+    ${heroCard(d)}${honorTags(d)}${traitBlock(d)}${repBlock(d)}${storyBlock(d)}${lifeBlock(d)}${pressBlock(d)}${saidBlock(d)}${scenesBlock(d,id)}
     <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${d.measures?esc(d.measures)+" · ":""}${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive: ${driveLbl(i.drive_estimate)}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted fs12">Values estimated by your scouts (they may differ from reality, especially for mental).</p>`:""}
     ${scoutingBlock(d)}${predraftBlock(d)}

@@ -20,8 +20,7 @@ async function showCareer(pid){
   try{const d=await api("/api/player_career?id="+pid);
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(d.name)} ${d.hall_of_fame?`<span class="chip good">Hall of Fame${d.hall_of_fame_year?" "+d.hall_of_fame_year:""}</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
       <p class="muted">${esc(d.position)} · ${d.seasons} season(s) · career record ${d.score}${d.retired?" · retired":""}</p>
-      ${d.awards.length?`<p>${d.awards.map(a=>`<span class="chip">${a.year} · ${esc(a.title)}</span>`).join(" ")}</p>`:""}
-      ${(d.all_pro_years&&d.all_pro_years.length)||(d.pro_bowl_years&&d.pro_bowl_years.length)?`<p>${(d.all_pro_years||[]).length?`<span class="chip good" title="${d.all_pro_years.join(", ")}">${d.all_pro_years.length}x All-Pro</span> `:""}${(d.pro_bowl_years||[]).length?`<span class="chip" title="${d.pro_bowl_years.join(", ")}">${d.pro_bowl_years.length}x Pro Bowl</span>`:""}</p>`:""}
+      ${honorTags(d)}
       ${d.years.length?"":`<p class="muted">No statistics in the league's books.</p>`}<div class="ox"${d.years.length?"":" hidden"}><table class="scores"><tr><th>Year</th><th>Team</th>${d.columns.map(c=>`<th>${esc(COUNT_LABELS[c]||c)}</th>`).join("")}</tr>
       ${d.years.map(y=>`<tr><td>${y.year}</td><td>${esc(y.team)}</td>${d.columns.map(c=>`<td class="num">${y[c]}</td>`).join("")}</tr>`).join("")}
       <tr class="fw7"><td colspan="2">Career</td>${d.columns.map(c=>`<td class="num">${d.totals[c]}</td>`).join("")}</tr></table></div>
@@ -69,7 +68,8 @@ async function loadAllPro(year){
     const who=(g,c)=>g.players.filter(p=>p.conference===c).map(p=>`<a class="pl" onclick="showCareer('${p.player_id}')">${esc(p.name)}</a> <span class="muted">(${esc(p.team)})</span>`).join(" · ");
     const bowl=(rows)=>`<tr><th></th><th>AFC</th><th>NFC</th></tr>`+rows.map(g=>`<tr><td>${posTag(g.position)}</td><td>${who(g,"AFC")}</td><td>${who(g,"NFC")}</td></tr>`).join("");
     let pb=null;try{pb=((await api("/api/pro_bowl")).history||[]).find(r=>r.year===d.year)}catch(e){}
-    el.innerHTML=`<h2 style="margin-top:12px">All-Pro &amp; Pro Bowl <select onchange="loadAllPro(this.value)">${d.years.slice().reverse().map(y=>`<option value="${y}" ${y===d.year?"selected":""}>${y}</option>`).join("")}</select></h2>
+    const sbs=d.super_bowls||[];
+    el.innerHTML=`${sbs.length?`<h2 style="margin-top:12px">Super Bowls</h2><table class="scores"><tr><th>Year</th><th>Champion</th><th>Runner-up</th><th>Super Bowl MVP</th></tr>${sbs.map(g=>`<tr><td>${g.year}</td><td><b>${esc(g.champion)}</b></td><td class="muted">${esc(g.runner_up)}</td><td>${g.mvp?`<a class="pl" onclick="showCareer('${g.mvp.player_id}')">${esc(g.mvp.name)}</a> ${posTag(g.mvp.position)}`:""}</td></tr>`).join("")}</table>`:""}<h2 style="margin-top:12px">All-Pro &amp; Pro Bowl <select onchange="loadAllPro(this.value)">${d.years.slice().reverse().map(y=>`<option value="${y}" ${y===d.year?"selected":""}>${y}</option>`).join("")}</select></h2>
       <h3 style="margin:8px 0 4px">First-team All-Pro</h3><table class="scores infotab">${block(d.all_pro)}</table>
       <h3 style="margin:8px 0 4px">Pro Bowl <span class="muted fs12 fw4">(per conference, by end-of-season rating at each position: 3 QB, 4 WR, 8 OL, 6 DL...)</span></h3>${pb?`<p>${proBowlLine(pb)}</p>`:""}<table class="scores infotab">${bowl(d.pro_bowl)}</table>`}catch(e){}
 }

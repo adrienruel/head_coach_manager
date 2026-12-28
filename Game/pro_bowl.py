@@ -147,8 +147,9 @@ def match_row(save):
     return {"game_id": GAME_ID, "week": "Pro Bowl", "home": home.name, "away": away.name, "exhibition": "Pro Bowl", "sheets": (home, away), "side": conference_of(save["team"]), "kits": kits(home, away)}
 
 
-def _mvp(stats, winner):
-    best = max(((sum(w * float(v.get(k) or 0) for k, w in MVP_POINTS.items()), pid) for pid, v in stats.items() if v.get("team") == winner), default=None)
+def _mvp(stats, winner, votes=None):
+    """`votes` : {poste: coefficient}, le penchant des votants."""
+    best = max(((sum(w * float(v.get(k) or 0) for k, w in MVP_POINTS.items()) * (votes or {}).get(v.get("position"), 1.0), pid) for pid, v in stats.items() if v.get("team") == winner), default=None)
     if best is None:
         return None
     v = stats[best[1]]

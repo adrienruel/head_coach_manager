@@ -670,7 +670,7 @@ def _trophies(save, year):
     totals, y = _totals(save)
     by = {str(r["player_id"]): r for r in totals.to_dict("records")} if len(totals) and y == year else {}
     for a in out:
-        a["line"] = (awards.get(a["side"]) or {}).get("line", "") if a["coach"] else season_line({**by[a["id"]], "position": a["pos"]}) if a["id"] in by else ""
+        a["line"] = (awards.get(a["side"]) or {}).get("line", "") if a["coach"] or a["side"] == "Super Bowl MVP" else season_line({**by[a["id"]], "position": a["pos"]}) if a["id"] in by else ""
     return {"id": "awards", "title": "The trophies", "line": "They do not give one to the kicker. I have written letters.", "players": out} if out else None
 
 
@@ -775,14 +775,15 @@ def _shown(cwd, year, gid, play_id, stamp):
     if e is None:
         raise ValueError("This play is not in the log.")
     s = e["situation"]
-    kits = view2d.with_numbers(view2d.kit_colors(s["offense"], s["defense"]))
+    home, away = list(e["score"]) if len(e.get("score") or ()) == 2 else (s["offense"], s["defense"])      # le score du journal : l'équipe à domicile d'abord (son nom est peint dans les en-buts)
+    kits = view2d.with_numbers(view2d.kit_colors(home, away))
     data = adapter.load_replay(year, gid)                                 # match regardé en 2D ou en 3D : la vraie action
     play = next((p for p in data["plays"] if p["id"] == play_id), None) if data else None
     if play and play.get("trace"):
-        return {"play": play, "kits": data["kits"], "real": True}
+        return {"play": play, "kits": data["kits"], "real": True, "neutral": str(gid) == "SB"}
     ev = rerun.event(e)
     ev.trace = rerun.trace(e, roster.load_team(s["offense"]), roster.load_team(s["defense"]), (year, gid, play_id))
-    return {"play": view2d.play_view(ev), "kits": kits, "real": False} if ev.trace else None
+    return {"play": view2d.play_view(ev), "kits": kits, "real": False, "neutral": str(gid) == "SB"} if ev.trace else None
 
 
 def show_play(save, gid, play_id):

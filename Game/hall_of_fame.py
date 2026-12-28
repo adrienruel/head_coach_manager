@@ -4,6 +4,7 @@ Hall of Fame : élection annuelle des anciens joueurs.
 Mémoire de la ligue (fichiers de Players/, écrits à la fin de chaque saison par `record_season`) :
   * season_honors.csv  trophées de la saison (MVP, meilleur attaquant / défenseur, rookie) ;
   * champions.csv      vainqueur et finaliste du Super Bowl ;
+  * champion_rosters.csv  l'effectif du vainqueur (les bagues) ;
   * grade_history.csv  note de chaque titulaire en fin de saison avec son rang au poste dans la ligue : permet de juger les postes sans statistiques
                        (ligne offensive, défenseurs de couverture, spécialistes) ;
   * hall_of_fame.csv   membres (année d'intronisation, score, résumé) ;  hof_ballot.csv  nombre de votes subis par chaque candidat.
@@ -20,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 HONORS, CHAMPIONS, GRADES = "Players/season_honors.csv", "Players/champions.csv", "Players/grade_history.csv"
+RINGS = "Players/champion_rosters.csv"                       # tout l'effectif de chaque champion, remplaçants compris
 MEMBERS, BALLOT = "Players/hall_of_fame.csv", "Players/hof_ballot.csv"
 
 # 1re équipe de la saison, d'après l'équipe All-Pro de l'AP 2024-2025 : 1 QB, 1 RB (+ FB), 3 WR, 1 TE, 5 OL (2 T, 2 G, C), 5 DL (3 edge + 2 intérieurs), 2 LB, 3 CB (dont le slot), 2 S, K, P, LS
@@ -28,7 +30,7 @@ ALLPRO_SLOTS = {"QB": 1, "RB": 1, "FB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 5, "
 # (rosters 2026 : 3 QB, 3 RB + 1 FB, 4 WR, 2 TE, 3 T + 3 G + 2 C, 3 edge + 3 intérieurs, 3 OLB + 2 ILB, 4 CB, 3 S, K, P, LS ; 44 joueurs par conférence avec le retourneur et le spécialiste des équipes spéciales)
 PRO_BOWL_SLOTS = {"QB": 3, "RB": 3, "FB": 1, "WR": 4, "TE": 2, "OL": 8, "DL": 6, "LB": 5, "CB": 4, "S": 3, "K": 1, "P": 1, "LS": 1}
 PRO_BOWL_KEEP = 3                                           # on garde les joueurs jusqu'à ce rang (en multiple des places d'une conférence) pour pouvoir les classer par conférence
-POINTS = {"allpro": 8.0, "probowl": 2.5, "starter": 0.8, "ring": 3.0, "MVP": 22.0, "Best offensive player": 10.0, "Best defensive player": 10.0, "Rookie of the Year": 2.0, "Offensive Rookie of the Year": 2.0, "Defensive Rookie of the Year": 2.0}      # « Rookie of the Year » : saisons d'avant les deux trophées
+POINTS = {"allpro": 8.0, "probowl": 2.5, "starter": 0.8, "ring": 3.0, "MVP": 22.0, "Super Bowl MVP": 6.0, "Best offensive player": 10.0, "Best defensive player": 10.0, "Rookie of the Year": 2.0, "Offensive Rookie of the Year": 2.0, "Defensive Rookie of the Year": 2.0}      # « Rookie of the Year » : saisons d'avant les deux trophées
 PRODUCTION_MAX = 30.0
 # lignes (OL, DL) : jugées surtout sur les All-Pro / Pro Bowl et le niveau (note moyenne de leurs saisons de titulaire), peu sur les statistiques de comptage
 LINE_POSITIONS = {"OL": {"honor_factor": 1.3, "production_max": 0.0, "level_max": 18.0}, "DL": {"honor_factor": 1.3, "production_max": 12.0, "level_max": 15.0}}
@@ -66,6 +68,8 @@ def record_season(year, players, awards=None, champion=None, runner_up=None):
     _append(HONORS, ["year", "title", "player_id", "name", "team", "position", "score"], rows, key_year=year)
     if champion:
         _append(CHAMPIONS, ["year", "champion", "runner_up"], [[year, champion, runner_up]], key_year=year)
+        if players is not None and len(players):
+            _append(RINGS, ["year", "team", "player_id"], [[year, champion, p] for p in players[players["team_name"] == champion]["player_id"]], key_year=year)
     if players is not None and len(players):
         p = players.copy()
         p["rank"] = p.groupby("position")["grade"].rank(ascending=False, method="first").astype(int)
@@ -91,7 +95,7 @@ def record_from_save(save, awards):
 def reset():
     """Efface la mémoire de la ligue (Hall of Fame, bulletin, honneurs, champions, notes par saison) : nouvelle ligue, nouveau health check. Retourne le nombre de fichiers supprimés."""
     n = 0
-    for path in (MEMBERS, BALLOT, HONORS, CHAMPIONS, GRADES, "Players/memories.csv", "Players/memory_watch.csv", "Players/farewells.csv", "Coaches/hc_history.csv", "Teams/franchise_hof.csv", "Coaches/rivalries.csv", "Coaches/coach_meetings.csv", "Coaches/staff_history.csv", "Players/game_records.csv", "Players/stories.csv"):
+    for path in (MEMBERS, BALLOT, HONORS, CHAMPIONS, RINGS, GRADES, "Players/memories.csv", "Players/memory_watch.csv", "Players/farewells.csv", "Coaches/hc_history.csv", "Teams/franchise_hof.csv", "Coaches/rivalries.csv", "Coaches/coach_meetings.csv", "Coaches/staff_history.csv", "Players/game_records.csv", "Players/stories.csv"):
         if os.path.exists(path):
             os.remove(path)
             n += 1
@@ -318,6 +322,33 @@ def honor_years(player_id):
     return sorted(int(y) for y in allpro["year"]), sorted(int(y) for y in bowl["year"])
 
 
+# étiquettes de la fiche d'un joueur, de la plus prestigieuse à la plus courante : trophée enregistré -> (étiquette, nom complet)
+TAGS = {"MVP": ("MVP", "Most Valuable Player"), "Super Bowl MVP": ("SB MVP", "Super Bowl MVP"), "ring": ("SB Champ", "Super Bowl champion"),
+        "Best offensive player": ("OPOY", "Offensive Player of the Year"), "Best defensive player": ("DPOY", "Defensive Player of the Year"),
+        "Offensive Rookie of the Year": ("OROY", "Offensive Rookie of the Year"), "Defensive Rookie of the Year": ("DROY", "Defensive Rookie of the Year"),
+        "Rookie of the Year": ("ROY", "Rookie of the Year"), "allpro": ("All-Pro", "First-team All-Pro"), "probowl": ("Pro Bowl", "Pro Bowl")}
+
+
+def ring_years(player_id):
+    """Saisons où il était dans l'effectif du champion. Les titres d'avant l'enregistrement des effectifs : seulement s'il était titulaire (Players/grade_history.csv)."""
+    r = _read(RINGS, ["year", "team", "player_id"])
+    champs = _read(CHAMPIONS, ["year", "champion", "runner_up"])
+    g = _history()
+    g = g[(g["player_id"].astype(str) == str(player_id)) & g["starter"].astype(bool) & ~g["year"].isin(set(r["year"]))]
+    old = set(zip(champs["year"], champs["champion"]))
+    return sorted({int(y) for y in r[r["player_id"].astype(str) == str(player_id)]["year"]} | {int(x.year) for x in g.itertuples() if (x.year, x.team) in old})
+
+
+def tags(player_id):
+    """Palmarès d'un joueur pour sa fiche : [{key, label, name, years}], une étiquette par honneur."""
+    allpro, bowl = honor_years(player_id)
+    won = {"allpro": allpro, "probowl": bowl, "ring": ring_years(player_id)}
+    h = _read(HONORS, ["year", "title", "player_id", "name", "team", "position", "score"])
+    for r in h[h["player_id"].astype(str) == str(player_id)].itertuples():
+        won.setdefault(r.title, []).append(int(r.year))
+    return [{"key": k, "label": label, "name": name, "years": sorted(won[k])} for k, (label, name) in TAGS.items() if won.get(k)]
+
+
 def honor_years_list():
     g = _history()
     return sorted(int(y) for y in g["year"].unique()) if len(g) else []
@@ -329,4 +360,12 @@ def season_teams(year=None):
     if not years:
         return {"years": [], "year": None, "all_pro": [], "pro_bowl": []}
     year = int(year) if year and int(year) in years else years[-1]
-    return {"years": years, **teams_of_year(year)}
+    return {"years": years, **teams_of_year(year), "super_bowls": super_bowls()}
+
+
+def super_bowls():
+    """Tous les Super Bowls de la partie, le plus récent d'abord : champion, finaliste, MVP du match (None pour les saisons d'avant ce trophée)."""
+    honors = _read(HONORS, ["year", "title", "player_id", "name", "team", "position", "score"])
+    best = {int(r.year): {"player_id": str(r.player_id), "name": r.name, "position": r.position} for r in honors[honors["title"] == "Super Bowl MVP"].itertuples(index=False)}
+    games = _read(CHAMPIONS, ["year", "champion", "runner_up"]).sort_values("year", ascending=False)
+    return [{"year": int(r.year), "champion": r.champion, "runner_up": r.runner_up if isinstance(r.runner_up, str) else "", "mvp": best.get(int(r.year))} for r in games.itertuples(index=False)]

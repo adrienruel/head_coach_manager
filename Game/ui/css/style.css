@@ -701,3 +701,6 @@ body.no-mastery .mst{display:none!important}
 .pw td,.pw th{vertical-align:middle}.pw th{text-align:left}.pw th.num{text-align:right}.pw tr.mine td{background:color-mix(in srgb,var(--accent,#ffc72c) 14%,transparent);font-weight:600}.pw .why{max-width:460px;white-space:normal;font-weight:400}
 .pwp polyline{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.65}.pwp circle{fill:currentColor}
 @media(max-width:760px){.pw th:last-child,.pw thead~tbody td:last-child{display:none}}
+/* palmarès d'un joueur */
+.honors{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip.honor{font-weight:700}.chip.honor small{font-weight:400;opacity:.75;margin-left:6px;font-size:10px}
+.chip.honor.gold{border-color:color-mix(in srgb,#e0a92e 70%,transparent);background:color-mix(in srgb,#e0a92e 24%,var(--chip))}.chip.honor.silver{border-color:color-mix(in srgb,#9fb0c4 70%,transparent);background:color-mix(in srgb,#9fb0c4 24%,var(--chip))}

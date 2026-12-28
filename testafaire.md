@@ -11,13 +11,15 @@ Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigate
 - [x] **Substitutions** : match 3D, 25 mises en place, aucun joueur n'entre après la sortie du huddle.
 - [x] **Côté fort qui bascule au snap** : le staff choisissait le côté fort après avoir montré l'alignement (41 % des actions concernées). Il choisit avant.
 - [x] **Scoring summary** : onglet en match (2D et pause 3D), à la fin du match et sur l'écran final 3D.
+- [x] **Nom dans l'en-but** : celui de l'équipe à domicile aux deux bouts ; au Super Bowl et au Pro Bowl, chaque équipe garde le sien.
+- [x] **Super Bowl** : remise du trophée puis MVP en 3D, MVP enregistré (saison complète jouée par le robot).
+- [x] **Étiquettes sur la fiche** : MVP, SB MVP, SB Champ, OPOY, DPOY, OROY, DROY, All-Pro, Pro Bowl, avec les années.
 
 ## À regarder toi-même
 
 - [ ] **Toss** (toss sweep, crack toss) : le QB lance le ballon en arrière au back parti au large. Vérifier le geste et la trajectoire en 3D, jamais vus à l'écran.
 - [ ] **Traits cachés** : des mots (Exceptional, High, Medium, Weak) au lieu des chiffres avec ±, sur la fiche du joueur.
 - [ ] Côté du terrain en 3e et 4e quart, et en prolongation.
-- [ ] Le nom peint dans l'en-but suit l'équipe qui le défend : il change donc de bout à chaque quart.
 
 ## Limites connues
 

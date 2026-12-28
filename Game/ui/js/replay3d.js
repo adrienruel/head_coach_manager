@@ -212,11 +212,14 @@ function ends_(f){api.f=f;look=false;if(St.flip)St.flip(f<0);if(bench){bench.rot
 const rig=(...a)=>{const id=a[0]&&a[0].i,h=id&&a[2]&&a[2].hats&&a[2].hats[id],l=id&&a[2]&&a[2].look&&a[2].look[id];if(h||l)a[2]={...a[2],hat:h||undefined,me:l};const r=S.rig(...a);scene.add(r.root);return r};
 const D={hip:.60,th:.28,sh:.25};
 
-function dressEnds(p,kitO,kitD){[kitO,kitD].forEach((k,i)=>{const m=ends[i].material;if(m.map)m.map.dispose();const name=(i?p.defense:p.offense)||"";m.map=S.canvasTex(1024,188,(g,w,h)=>{g.fillStyle=k.fill;g.fillRect(0,0,w,h);g.fillStyle=k.text;g.font=`800 140px ${S.FONT}`;g.textAlign="center";g.textBaseline="middle";g.fillText(name.toUpperCase(),w/2,h/2+8,w*.86)});m.needsUpdate=true})}
+/* le nom de l'équipe à domicile aux deux bouts ; sur terrain neutre (Super Bowl, Pro Bowl) chaque équipe a le sien, peint pour tout le match : le terrain tourne avec `api.f`, pas la peinture */
+let painted="";
+function dressEnds(){const names=!api.neutral?[api.home,api.home]:api.f>0?[api.home,api.away]:[api.away,api.home],kits=names.map(n=>api.kits[n]||{fill:"#888",text:"#fff"}),key=names.map((n,i)=>[n,kits[i].fill,kits[i].text].join()).join("|");if(key===painted)return;painted=key;
+  names.forEach((n,i)=>{const k=kits[i],m=ends[i].material;if(m.map)m.map.dispose();m.map=S.canvasTex(1024,188,(g,w,h)=>{g.fillStyle=k.fill;g.fillRect(0,0,w,h);g.fillStyle=k.text;g.font=`800 140px ${S.FONT}`;g.textAlign="center";g.textBaseline="middle";g.fillText(String(n||"").toUpperCase(),w/2,h/2+8,w*.86)});m.needsUpdate=true})}
 function load(p,kitO,kitD){
   const turn=!cur||cur.offense!==p.offense||cur.defense!==p.defense,pool=dead?dead.ag:[];
   if(!dead){rigs.forEach(r=>scene.remove(r.root));look=false}rigs=[];
-  cur=p;dress(p,kitO,kitD);Q=p.trace&&p.trace.frames.length?prep(p):null;if(turn||!dead)dressEnds(p,kitO,kitD);
+  cur=p;dress(p,kitO,kitD);Q=p.trace&&p.trace.frames.length?prep(p):null;dressEnds();
   const los=Q?Q.los:p.yard;const kickoff=Q&&(Q.ret||Q.place);losL.visible=!kickoff;tee.visible=!!(Q&&Q.ret&&Q.kick&&Q.kick.t<.05);if(tee.visible)tee.position.set(Q.b[0][0],.05,-los);losL.position.z=-los;fdL.visible=!!(p.dist&&p.down)&&!kickoff;fdL.position.z=-Math.min(100,los+(p.dist||0));
   ball.visible=!!Q;
   /* match en 3D : les figurines déjà en place (temps mort) sont gardées, elles ne réapparaissent pas ailleurs */
@@ -504,7 +507,7 @@ function deadBall(c,dt){
   if(!dead){const near=Q&&!Q.still&&!Q.ret&&!Q.place&&!Q.scene;dead={sp:{k:near&&p.down>0&&!c.hurry?"fetch":"done",t:0,w:0},ag:Q&&!Q.still?Q.pl.map((x,i)=>({id:x.i,g:x.g,team:x.t==="O"?cur.offense:cur.defense,r:rigs[i],from:freeze(rigs[i]),k:0,ph:i,sp:0})):[],key:""};if(!dead.ag.length)rigs.forEach(r=>scene.remove(r.root));rigs=[];Q=null;pop.visible=trail.visible=flagO.visible=tee.visible=ring.visible=false;note.style.display="none"}
   if(cur!==p){const turn=!cur||cur.offense!==p.offense||cur.defense!==p.defense;
     if(turn&&cur&&cur.offense===p.defense){for(const a of dead.ag){const o=a.r.root;o.position.set(-o.position.x,0,-100-o.position.z);o.rotation.y+=PI}ball.position.set(-ball.position.x,ball.position.y,-100-ball.position.z)}
-    cur=p;dress(p,kit(p.offense),kit(p.defense));if(turn){dressEnds(p,kit(p.offense),kit(p.defense));look=false}}
+    cur=p;dress(p,kit(p.offense),kit(p.defense));dressEnds();if(turn)look=false}
   const key=[p.id,p.offense,p.yard,c.target?c.target.id+"/"+c.target.type:"",!!c.hurry,!!c.show,!c.target&&c.units?[...c.units.O,...c.units.D].map(x=>x.i).join():""].join("|");
   if(dead.key!==key){dead.key=key;const q=dead.q=c.target?prep(c.target):null,bx=dead.bx=q?q.b[0][0]:clamp(c.ballX||0,-3.1,3.1);
     let want=q?q.pl.map((x,i)=>({x,team:x.t==="O"?p.offense:p.defense,num:q.num[i],i,at:q.pre?[...q.pre[i][0],q.head[i][0]]:[...q.pos[i][0],q.head[i][0]]})):[];

@@ -47,7 +47,7 @@ async function repRoll(gid,id,btn){
   let d;try{d=await api(`/api/report_play?gid=${encodeURIComponent(gid)}&id=${id}`)}catch(e){if(turn===REP.want&&box.isConnected){box.hidden=true;box.innerHTML="";if(btn){btn.disabled=true;btn.textContent="No footage";toast(e.message,true)}}return}
   if(turn!==REP.want||!box.isConnected)return;
   box.innerHTML=`<div class="rp-tv"><canvas id="r2d" width="880" height="400"></canvas><div id="r3d"></div></div><p class="row my6"><button class="btn" onclick="r2dReview()">↺ Again</button><button class="btn" onclick="R2D.speed=R2D.speed===1?.5:1;this.textContent=R2D.speed===1?'Slow motion':'Full speed';if(!R2D.playing)r2dReview()">Slow motion</button><span id="r2dtools" class="row"></span></p>`;
-  R2D.list=null;R2D.flat=false;R2D.speed=1;r2dShow(d.play,d.kits)}
+  R2D.list=null;R2D.flat=false;R2D.speed=1;r2dShow(d.play,d.kits,d.neutral)}
 
 /* ---------- les séquences ---------- */
 const repTile=g=>{const w=g.hs===g.as?"":g.hs>g.as?g.home:g.away,row=(t,p,r)=>`<div class="${t===w?"w":""}">${repTag(t)}<span>${esc(r)}</span><strong>${p}</strong></div>`;

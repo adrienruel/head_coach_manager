@@ -202,6 +202,8 @@ def player_detail(save, player_id):
               "stats": stats_view.player_log(player_id, save["year"]), "playbook": playbook}
     if not is_prospect:
         detail["history"] = _stats_history(player_id)
+        from Game import hall_of_fame
+        detail["tags"] = hall_of_fame.tags(player_id)                              # palmarès : MVP, titres, All-Pro, Pro Bowl
     if contract:
         from FootballEngine import view2d
         detail["figure"] = view2d.figure(contract["team"], player_id, p["position"])      # portrait : la figurine du match en 3D

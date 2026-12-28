@@ -18,7 +18,7 @@ from FootballEngine.motions import MOTIONS
 from FootballEngine import suggest
 from FootballEngine import looks as LK
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
-from Game import boxscore, gameweek, memories, modes
+from Game import boxscore, gameweek, memories, modes, super_bowl
 from Game import traits
 from Game import weather as WX
 from Game.injury_draw import InjuryDraw
@@ -261,6 +261,7 @@ class LiveMatch:
         self.error = None
         self.result = None
         self.final = None
+        self.sb_mvp = None                                    # MVP du Super Bowl, élu au coup de sifflet final (Game/super_bowl.py)
         self._texts = {}
         from Game import strategy_perks
         strategy_perks.refresh(save)
@@ -303,6 +304,8 @@ class LiveMatch:
                 adapter.write_game_files(self.result, self.year, self.game_id)
                 with open(f"Games/{self.year}/GameLogs/{self.game_id}_live.flag", "w", encoding="utf-8") as f:
                     f.write("1")
+            if str(self.game_id) == super_bowl.GAME_ID:
+                self.sb_mvp = super_bowl.mvp(self.result.stats, self.result.score)
             opp = self.game.other(self.user)
             self.final = recap.game_recap([e.to_dict() for e in self.result.events], self.user, opp,
                                           {self.user: self.result.score[self.user], opp: self.result.score[opp]})
@@ -759,7 +762,7 @@ class LiveMatch:
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
                 "pending": self.pending, "skips": [] if self.finished else self.skips(), "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
-                "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "scoring": boxscore.scoring_summary([e.to_dict() for e in events if e.points], self.game.home.name, self.game.away.name), "final": self.final, "records": self.records_now(events),
+                "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "scoring": boxscore.scoring_summary([e.to_dict() for e in events if e.points], self.game.home.name, self.game.away.name), "final": self.final, "mvp": self.sb_mvp, "neutral": self.game.neutral, "records": self.records_now(events),
                 "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options(self.club)}
 
@@ -842,7 +845,7 @@ class LiveMatch:
 
     def full_replay(self):
         g = self.game
-        return {"home": g.home.name, "away": g.away.name, "final": dict(g.score), "kits": self.kits,
+        return {"home": g.home.name, "away": g.away.name, "final": dict(g.score), "kits": self.kits, "neutral": g.neutral,
                 "plays": [view2d.play_view(e) for e in list(g.events) if e.type not in ("timeout", "injury")]}
 
 
@@ -983,7 +986,7 @@ def replay(save=None, game_id=None):
     if game_id is not None and save is not None:
         data = adapter.load_replay(save["year"], game_id)
         if data is not None:
-            return data
+            return {**data, "neutral": str(game_id) == super_bowl.GAME_ID}
     raise ValueError("No 2D replay for this game (simulated without the 2D engine).")
 
 

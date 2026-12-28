@@ -1178,6 +1178,10 @@ def compute_awards(save):
     from Game import memories, races
     coach = memories.safe(races.coach_of_the_year, save)
     result = game_stats.awards(totals, wins, set(rookies), coach)
+    from Game import super_bowl
+    best = memories.safe(super_bowl.from_files, year)
+    if best:
+        result[super_bowl.TITLE] = best
     import json
     with open(f"Games/{year}/awards.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
@@ -1343,7 +1347,7 @@ def player_career_sheet(save, player_id):
     from Game import hall_of_fame
     inducted = hall_of_fame.induction_year(player_id)
     return {**sheet, "awards": awards, "retired": player_id in retired, "hall_of_fame": inducted is not None, "hall_of_fame_year": inducted,
-            "all_pro_years": hall_of_fame.honor_years(player_id)[0], "pro_bowl_years": hall_of_fame.honor_years(player_id)[1],
+            "tags": hall_of_fame.tags(player_id), "all_pro_years": hall_of_fame.honor_years(player_id)[0], "pro_bowl_years": hall_of_fame.honor_years(player_id)[1],
             "curves": career_stats.player_curves(table, player_id)}
 
 

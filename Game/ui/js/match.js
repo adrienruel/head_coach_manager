@@ -10,7 +10,7 @@ function r2dTools(){const e=document.getElementById("r2dtools");if(!e)return;if(
   e.innerHTML=b("3d","3D",on?"3d":"2d","r2dMode")+b("2d","2D",on?"3d":"2d","r2dMode")+(on?`<span class="muted fs12">Camera</span>`+(R3D.VIEWS||[]).map(([k,l])=>b(k,l,R3D.cam,"r2dCam")).join("")+`<button class="btn" aria-pressed="${RSND.on()}" title="Stadium sound" onclick="RSND.toggle();r2dTools()">${RSND.on()?"🔊":"🔇"}</button>`:"")+(R2D.mode==="3d"&&R3D.ok===false?`<span class="muted fs12">3D is not available in this browser.</span>`:"")}
 function r2dCam(k){R3D.view(k);r2dTools()}
 const r2dKit=t=>R2D.kits[t]||{fill:"#888",trim:"#fff",text:"#fff"};
-function r2dShow(play,kits){r2dTools();R2D.play=play;R2D.kits=kits||R2D.kits;R2D.t=-r2dLead(play);R2D.playing=true;R2D.last=null;if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
+function r2dShow(play,kits,neutral){r2dTools();if(kits)R2D.neutral=!!neutral;R2D.play=play;R2D.kits=kits||R2D.kits;R2D.t=-r2dLead(play);R2D.playing=true;R2D.last=null;if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
 function r2dLoop(ts){
   R2D.raf=null;const cv=document.getElementById("r2d");if(!cv||!R2D.play)return;
   if(R2D.last===null)R2D.last=ts;const dt=Math.min(.1,(ts-R2D.last)/1000);R2D.last=ts;const was=R2D.t;
@@ -19,7 +19,7 @@ function r2dLoop(ts){
   const box=document.getElementById("r3d");
   if(r2dIs3D()&&R3D.ok===null&&!R2D.wait){R2D.wait=true;R3D.load().then(()=>r2dTools())}                 // premier affichage : le 2D tient la place pendant le chargement
   const on=r2dIs3D()&&R3D.ok===true;box.style.display=on?"block":"none";cv.style.display=on?"none":"block";
-  if(on)try{const[home,away]=Object.keys(R2D.kits);Object.assign(R3D,{home,away,kits:R2D.kits});R3D.draw(box,R2D.play,r2dKit(R2D.play.offense),r2dKit(R2D.play.defense),R2D.t,R2D.playing?dt*R2D.speed:dt,e=>was<e&&R2D.t>=e)}catch(e){console.error(e);R3D.ok=false;r2dTools()}
+  if(on)try{const[home,away]=Object.keys(R2D.kits);Object.assign(R3D,{home,away,kits:R2D.kits,neutral:!!R2D.neutral});R3D.draw(box,R2D.play,r2dKit(R2D.play.offense),r2dKit(R2D.play.defense),R2D.t,R2D.playing?dt*R2D.speed:dt,e=>was<e&&R2D.t>=e)}catch(e){console.error(e);R3D.ok=false;r2dTools()}
   else r2dDraw(cv);
   R2D.raf=requestAnimationFrame(r2dLoop);
 }
@@ -70,7 +70,7 @@ async function openFullReplay(gameId){
   try{const data=await api("/api/replay"+(gameId?"?game_id="+encodeURIComponent(gameId):""));
     const all=data.plays,hl=all.filter(p=>p.hl);R2D.full=data;R2D.gameId=gameId;R2D.flat=false;
     const only=!!R2D.onlyHl&&hl.length>0;
-    R2D.list={plays:only?hl:all};R2D.kits=data.kits;R2D.idx=0;
+    R2D.list={plays:only?hl:all};R2D.kits=data.kits;R2D.neutral=!!data.neutral;R2D.idx=0;
     if(!all.some(p=>p.trace)){toast("No 2D action played in this game",true);return}
     const HL={td:"TD",turnover:"Fumble",sack:"Sack",big:"Big gain",onside:"Onside kick"};
     $("#main").innerHTML=r2dCard(`Replay: ${esc(data.away)} @ ${esc(data.home)} (${data.final[data.away]}-${data.final[data.home]})`,
@@ -198,7 +198,7 @@ function renderLive(){
   const wide=!!(l.pending&&!l.finished&&!l.error&&["offense","defense"].includes(l.pending.kind));       // play calling Madden : panneau pleine largeur
   $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row">${l.spectate?"":`<button class="btn" onclick="LU.modal()">Lineup and substitutions</button> `}<button class="btn" onclick="liveAutoRest()">${l.spectate?"Skip to the final score":"Let the staff finish the game"}</button></p>`}</div>${log}</div>`;
   R2D.flat=true;if(shown){R2D.list=rec?{plays:rec}:null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:rec?"rec-"+l.pending.id:shown.id;if(rec&&R2D.shownId!==sid)R2D.idx=0;
-    if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits)}else{r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
+    if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits,l.neutral)}else{r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
     const t=document.getElementById("r2dtext");if(t)t.textContent=look&&!rec?lookReading(look):(()=>{const q=rec&&R2D.play?R2D.play:shown;return (q.head?q.head+" — ":"")+q.text})()}
   watchSchedule();
 }
