@@ -415,6 +415,7 @@ class RunResult:
     matchups: Dict = field(default_factory=dict)
     trace: Optional[Dict] = None          # moteur 2D : positions par pas (jamais relues par la simulation)
     end_y: Optional[float] = None         # moteur 2D : position du ballon en largeur à la fin de l'action
+    work: Optional[Dict] = None           # moteur 2D : qui a gagné ou perdu son bloc (FootballEngine/credit.py)
     fumble: Optional[Fumble] = None       # ballon perdu : ramassage et retour
 
 
@@ -579,6 +580,7 @@ class PassResult:
     tackler: Optional[Player] = None      # moteur 2D : qui a plaqué le receveur / le QB qui s'échappe
     trace: Optional[Dict] = None
     end_y: Optional[float] = None
+    work: Optional[Dict] = None           # moteur 2D : qui a cédé, qui a pressé, passe défendue ou non (FootballEngine/credit.py)
 
 
 ARM_MIX = {"short": (0.75, 0.15, 0.10), "intermediate": (0.68, 0.22, 0.10), "deep": (0.50, 0.40, 0.10)}     # (précision, bras, lecture) du lancer par profondeur

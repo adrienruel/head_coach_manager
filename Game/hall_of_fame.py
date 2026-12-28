@@ -5,7 +5,7 @@ Mémoire de la ligue (fichiers de Players/, écrits à la fin de chaque saison p
   * season_honors.csv  trophées de la saison (MVP, meilleur attaquant / défenseur, rookie) ;
   * champions.csv      vainqueur et finaliste du Super Bowl ;
   * champion_rosters.csv  l'effectif du vainqueur (les bagues) ;
-  * grade_history.csv  note de chaque titulaire en fin de saison avec son rang au poste dans la ligue : permet de juger les postes sans statistiques
+  * grade_history.csv  note de chaque titulaire en fin de saison, et son rang au poste dans la ligue d'après sa production (Game/production.py) : All-Pro et Pro Bowl
                        (ligne offensive, défenseurs de couverture, spécialistes) ;
   * hall_of_fame.csv   membres (année d'intronisation, score, résumé) ;  hof_ballot.csv  nombre de votes subis par chaque candidat.
 
@@ -71,11 +71,12 @@ def record_season(year, players, awards=None, champion=None, runner_up=None):
         if players is not None and len(players):
             _append(RINGS, ["year", "team", "player_id"], [[year, champion, p] for p in players[players["team_name"] == champion]["player_id"]], key_year=year)
     if players is not None and len(players):
-        p = players.copy()
-        p["rank"] = p.groupby("position")["grade"].rank(ascending=False, method="first").astype(int)
+        from Game import production
+        p = production.ranked(players, year)                                    # rang = production de la saison sur le terrain, pas la note
+        p["rank"] = p.groupby("position").cumcount() + 1
         keep = p[p["starter"] | (p["rank"] <= p["position"].map(PRO_BOWL_SLOTS).fillna(1) * PRO_BOWL_KEEP * 2)]
-        rows = [[r.player_id, year, r.team_name, r.position, round(float(r.grade), 1), int(r.rank), bool(r.starter)] for r in keep.itertuples()]
-        _append(GRADES, ["player_id", "year", "team", "position", "grade", "rank", "starter"], rows, key_year=year)
+        rows = [[r.player_id, year, r.team_name, r.position, round(float(r.grade), 1), int(r.rank), bool(r.starter), None if pd.isna(r.production) else round(float(r.production), 1)] for r in keep.itertuples()]
+        _append(GRADES, ["player_id", "year", "team", "position", "grade", "rank", "starter", "production"], rows, key_year=year)
 
 
 def record_from_save(save, awards):

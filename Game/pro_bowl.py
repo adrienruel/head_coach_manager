@@ -2,7 +2,7 @@
 Pro Bowl : l'AFC contre la NFC, la semaine libre entre les finales de conférence et le Super Bowl. Le coach (ou le coordinateur qui appelle ses jeux) peut diriger l'équipe
 de sa conférence en direct, en 2D ou en 3D ; en mode GM il le regarde ; sinon les staffs le jouent tout seuls juste avant le Super Bowl.
 
-Sélection : les mêmes places et le même classement que l'honneur de fin de saison (Game/hall_of_fame.PRO_BOWL_SLOTS, par conférence et par poste, à la note). Un joueur
+Sélection : les mêmes places et le même classement que l'honneur de fin de saison (Game/hall_of_fame.PRO_BOWL_SLOTS, par conférence et par poste, à la production de la saison : Game/production.py). Un joueur
 blessé, suspendu, ou dont l'équipe joue le Super Bowl garde l'honneur mais ne joue pas : le suivant de sa conférence le remplace.
 
 Un match d'exhibition : ni blessure, ni usure, ni statistique de saison, ni moral. Seul le résultat est gardé (save["pro_bowls"], une ligne par saison).
@@ -68,13 +68,14 @@ def _unavailable():
 def selection(save, full=None):
     """{conférence: {"players": lignes retenues pour le match, "absent": [(ligne, raison)]}}."""
     from Game.hall_of_fame import PRO_BOWL_SLOTS
-    full = _players() if full is None else full
+    from Game import production
+    full = production.ranked(_players() if full is None else full, int(save["year"]))
     out_, final = _unavailable(), finalists(save)
     why = lambda r: "in the Super Bowl" if r["Team"] in final else out_.get(str(r["player_id"]))      # noqa: E731
     res = {}
     for conf in CONFERENCES:
         mine, absent = [], []
-        c = full[full["Conference"] == conf].sort_values("grade", ascending=False, kind="stable")
+        c = full[full["Conference"] == conf]
         for pos, n in PRO_BOWL_SLOTS.items():
             ranked = c[c["position"] == pos].to_dict("records")
             absent += [(r, why(r)) for r in ranked[:n] if why(r)]

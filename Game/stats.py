@@ -14,7 +14,8 @@ import pandas as pd
 
 COUNTING = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds",
             "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kick_blocks", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
-            "forced_fum", "fum_rec", "def_td"]
+            "forced_fum", "fum_rec", "def_td",
+            "pass_blocks", "press_allowed", "sacks_allowed", "run_blocks", "run_wins", "pressures", "cov_targets", "cov_cmp", "cov_yds", "cov_td", "pds"]      # FootballEngine/credit.py
 
 
 def season_path(year):
@@ -39,6 +40,10 @@ def stat_line(totals_row):
         return f"{int(r['rec'])} rec. on {int(r['targets'])} targets · {int(r['rec_yds'])} yds · {int(r['rec_td'])} TD"
     if pos in ("DL", "LB", "CB", "S"):
         return f"{int(r['tackles'])} tackles · {int(r['tfl'])} yards lost · {int(r.get('sacks', 0))} sacks · {int(r.get('ints', 0))} INT"
+    if pos == "OL":
+        return f"{int(r.get('sacks_allowed', 0))} sacks and {int(r.get('press_allowed', 0))} pressures allowed · {100 * r.get('run_wins', 0) / max(1, r.get('run_blocks', 0)):.0f}% run blocks won"
+    if pos == "FB":
+        return f"{100 * r.get('run_wins', 0) / max(1, r.get('run_blocks', 0)):.0f}% run blocks won · {int(r['rush_yds'] + r['rec_yds'])} yds"
     if pos == "K":
         return f"{int(r['fgm'])}/{int(r['fga'])} field goals"
     if pos == "LS":
@@ -163,7 +168,8 @@ def award_tables(totals, wins=None, rookies=()):
         return {}
     t = totals.copy()
     num = lambda c: t[c].fillna(0) if c in t.columns else 0.0      # noqa: E731
-    offense = (0.04 * t["pass_yds"] + 4 * t["pass_td"] + 0.1 * t["rush_yds"] + 6 * t["rush_td"] + 0.1 * t["rec_yds"] + 6 * t["rec_td"] + 0.5 * t["rec"])
+    offense = (0.04 * t["pass_yds"] + 4 * t["pass_td"] + 0.1 * t["rush_yds"] + 6 * t["rush_td"] + 0.1 * t["rec_yds"] + 6 * t["rec_td"] + 0.5 * t["rec"]
+               - 2 * num("int_thrown") - 2 * num("fumbles_lost"))
     defense = (t["tackles"] + 2 * t["tfl"] + 5 * num("sacks") + 6 * num("ints") + 4 * num("forced_fum") + 3 * num("fum_rec") + 6 * num("def_td"))
     defense = defense.where(t["position"].isin(["DL", "LB", "CB", "S"]), 0.0)
     ref = offense.groupby(t["position"]).apply(lambda s: s.nlargest(10).mean())

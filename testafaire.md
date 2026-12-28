@@ -14,6 +14,7 @@ Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigate
 - [x] **Nom dans l'en-but** : celui de l'équipe à domicile aux deux bouts ; au Super Bowl et au Pro Bowl, chaque équipe garde le sien.
 - [x] **Super Bowl** : remise du trophée puis MVP en 3D, MVP enregistré (saison complète jouée par le robot).
 - [x] **Étiquettes sur la fiche** : MVP, SB MVP, SB Champ, OPOY, DPOY, OROY, DROY, All-Pro, Pro Bowl, avec les années.
+- [x] **All-Pro et Pro Bowl** : à la production de la saison régulière, plus à la note. Nouvelles stats pour juger la ligne (pressions et sacks concédés, duels de course gagnés) et la couverture. Une saison déjà commencée ne les a que pour les matchs joués après la mise à jour.
 
 ## À regarder toi-même
 

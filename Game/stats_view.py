@@ -4,7 +4,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from Game import career_stats
+from Game import career_stats, production
 from Game import stats as game_stats
 
 # catégorie -> (colonnes affichées (clé, libellé), colonne de tri, filtre minimal)
@@ -14,6 +14,9 @@ CATEGORIES = {
     "Runs": ([("rush_att", "Att"), ("rush_yds", "Yds"), ("ypc", "Avg."), ("rush_td", "TD"), ("fumbles_lost", "Fum.")], "rush_yds", ("rush_att", 1)),
     "Receptions": ([("targets", "Targets"), ("rec", "Rec."), ("rec_yds", "Yds"), ("yac_avg", "Avg."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),
     "Defense": ([("tackles", "Tkl"), ("tfl", "TFL"), ("sacks", "Sacks"), ("ints", "INT"), ("forced_fum", "FF"), ("fum_rec", "FR"), ("def_td", "TD")], "tackles", None),
+    "Coverage": ([("cov_targets", "Targets"), ("cov_cmp", "Cmp allowed"), ("cov_yds", "Yds allowed"), ("cov_avg", "Yds per target"), ("cov_td", "TD allowed"), ("pds", "Passes def."), ("ints", "INT")], "pds", ("cov_targets", 1)),
+    "Pass rush": ([("pressures", "Pressures"), ("sacks", "Sacks"), ("tfl", "TFL")], "pressures", ("pressures", 1)),
+    "Blocking": ([("pass_blocks", "Pass blocks"), ("press_allowed", "Press. allowed"), ("sacks_allowed", "Sacks allowed"), ("run_blocks", "Run blocks"), ("run_win_pct", "Won %"), ("line_value", "Value")], "line_value", ("pass_blocks", 1)),
     "Returns": ([("kr_att", "KR"), ("kr_yds", "KR yds"), ("kr_avg", "KR avg."), ("kr_td", "KR TD"), ("pr_att", "PR"), ("pr_yds", "PR yds"), ("pr_avg", "PR avg."), ("pr_td", "PR TD")],
                 "ret_yds", ("ret_att", 1)),
     "Special teams": ([("st_snaps", "ST snaps"), ("st_tackles", "ST tackles"), ("kick_blocks", "Kicks blocked")], "st_tackles", ("st_tackles", 1)),
@@ -43,6 +46,9 @@ def _derived(totals):
     t = totals.copy()
     t["yac_avg"] = t["rec_yds"] / t["rec"].replace(0, np.nan)
     t["fg_pct"] = 100.0 * t["fgm"] / t["fga"].replace(0, np.nan)
+    t["cov_avg"] = t["cov_yds"] / t["cov_targets"].replace(0, np.nan)
+    t["run_win_pct"] = 100.0 * t["run_wins"] / t["run_blocks"].replace(0, np.nan)
+    t["line_value"] = production.value(t)
     t["punt_avg"] = t["punt_yds"] / t["punts"].replace(0, np.nan)
     t["kr_avg"] = t["kr_yds"] / t["kr_att"].replace(0, np.nan)
     t["pr_avg"] = t["pr_yds"] / t["pr_att"].replace(0, np.nan)
@@ -139,9 +145,9 @@ def player_log(player_id, year):
     keys = {"QB": ["pass_cmp", "pass_att", "pass_yds", "pass_td", "int_thrown", "rush_att", "rush_yds", "rush_td"],
             "RB": ["rush_att", "rush_yds", "rush_td", "rec", "rec_yds", "rec_td", "fumbles_lost"],
             "WR": ["targets", "rec", "rec_yds", "rec_td", "rush_att", "rush_yds"], "TE": ["targets", "rec", "rec_yds", "rec_td"],
-            "K": ["fgm", "fga"], "P": ["punts", "punt_yds", "punt_in20", "punt_tb"], "LS": ["long_snaps", "bad_snaps", "tackles"]}.get(pos, ["tackles", "tfl", "sacks", "ints", "forced_fum", "fum_rec", "def_td"] if pos in ("DL", "LB", "CB", "S") else [])
+            "K": ["fgm", "fga"], "OL": ["pass_blocks", "press_allowed", "sacks_allowed", "run_blocks", "run_wins"], "P": ["punts", "punt_yds", "punt_in20", "punt_tb"], "LS": ["long_snaps", "bad_snaps", "tackles"]}.get(pos, ["tackles", "tfl", "sacks", *(["pressures"] if pos in ("DL", "LB") else []), *([] if pos == "DL" else ["cov_targets", "cov_yds", "pds"]), "ints", "forced_fum", "fum_rec", "def_td"] if pos in ("DL", "LB", "CB", "S") else [])
     labels = {k: l for cols, _, _ in CATEGORIES.values() for k, l in cols}
-    labels.update({"int_thrown": "INT", "punt_yds": "Yds.", "punts": "Punts", "punt_in20": "In 20", "punt_tb": "TB", "fumbles_lost": "Fum.", "long_snaps": "Snaps", "bad_snaps": "Bad snaps"})
+    labels.update({"run_wins": "Run blocks won", "int_thrown": "INT", "punt_yds": "Yds.", "punts": "Punts", "punt_in20": "In 20", "punt_tb": "TB", "fumbles_lost": "Fum.", "long_snaps": "Snaps", "bad_snaps": "Bad snaps"})
     cols = [(k, labels.get(k, k)) for k in keys]
     for k, _ in cols:
         if k not in mine.columns:

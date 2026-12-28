@@ -400,6 +400,7 @@ class World:
         self.rec.duels = self.duels            # ... et pour la trace : la 3D montre qui tient, qui recule, qui se dégage
         self.flags_screen = False
         self.cov_id = ""
+        self.threat = None                     # le rusher arrivé sur le QB (FootballEngine/credit.py)
         self.run_play = False                  # course (et non passe) : yards après contact (T2.RUN_DRIVE)
         self.contact = None                    # plaquage réussi : (x du porteur au contact, plaqueur) ; les yards poussés ensuite sont montrés par _show_fall
         self.st = False                        # retour de coup de pied (FootballEngine/returns2d.py) : duels de blocage génériques
@@ -1257,6 +1258,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             flags.append("bad_read")
         meta["option"] = option
     res = R.RunResult(yards, runner_p, tackler.p if tackler is not None else None, lost, flags, meta, fumble=dropped)
+    res.work = {"blocks": _run_blocks(w)}
     res.motion = w.motion
     res.trace = w.rec.export()
     res.end_y = fin[1]
@@ -2216,7 +2218,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         # pression, sack
         threat = _nearest_free_rusher(w, qb)
         if threat is not None and qb.dist(threat) < T2.PRESS_R and not pressured:
-            pressured = True
+            pressured, w.threat = True, threat
             flags.append("pressure")
             max_after = 1 + (aware >= 88)
             order = order[:min(len(order), i_read + max_after)]
@@ -2235,6 +2237,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                     outcome = "throwaway"
                     break
                 outcome, sacker = "sack", threat
+                w.threat = threat
                 break
             threat.stun = 0.9
             w.mark("escape", player=qbp.id)
@@ -2352,7 +2355,27 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     return _throw_and_catch(w, qb, target_b, qbp, depth, vb, acc_mix, pressured, ctx, flags, reads, matchups, los, boot, concept)
 
 
-def _finish(res, w: World, qb: Body, end_y: Optional[float] = None):
+def _run_blocks(w: World) -> list:
+    """[(bloqueur, a tenu)] : ceux qui ont engagé quelqu'un ; battu s'il a laissé passer son homme au moins une fois."""
+    out = {}
+    for p in w.duels:
+        if p.b.p is not None and p.b.group not in ("QB", "WR"):
+            out[id(p.b)] = (p.b.p, out.get(id(p.b), (None, True))[1] and p.won != "d")
+    return list(out.values())
+
+
+def _protection(w: World, broken: bool) -> Dict:
+    """Le rusher arrivé sur le QB et le bloqueur qu'il a battu (None : personne ne le bloquait)."""
+    d = w.threat
+    if d is None:
+        return {"broken": broken}
+    lost = [p.b for p in w.duels if p.d is d and p.won == "d"]
+    b = lost[-1] if lost else next((o for o in w.off if o.group == "OL" and o.info.get("target") is d), None)
+    return {"broken": broken, "by": d.p, "blame": b.p if b is not None else None}
+
+
+def _finish(res, w: World, qb: Body, end_y: Optional[float] = None, broken: bool = False):
+    res.work = _protection(w, broken)
     _show_fall(w, qb)
     w.mark("end")
     for _ in range(4):
@@ -2788,7 +2811,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
             w.mark("breakup", player=best_d.p.id)
             dpi = rng.random() < R.Tuning.DPI_RATE[depth] * T2.DPI_MULT
             res = R.PassResult("incomplete", 0, qbp, rp, defender, flags + (["dpi"] if dpi else []), reads, matchups, dpi=dpi, air_yards=air)
-            return _finish(res, w, qb, w.ball_y)
+            return _finish(res, w, qb, w.ball_y, broken=True)
         p_c *= 0.88
     if rp is fav:
         p_c += R.FAV_COMP

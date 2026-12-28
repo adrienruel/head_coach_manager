@@ -11,6 +11,7 @@ from typing import Dict, List, Optional
 from Game import weather as WX
 from FootballEngine import ai as ai_mod
 from FootballEngine import audibles as AU
+from FootballEngine import credit as CREDIT
 from FootballEngine import team_settings as TSET
 from FootballEngine import fouls2d as FOUL
 from FootballEngine import substitutions as SUBS
@@ -40,7 +41,7 @@ from FootballEngine import special_teams as ST_
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
                "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kick_blocks", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
-               "forced_fum", "fum_rec", "def_td"]
+               "forced_fum", "fum_rec", "def_td"] + CREDIT.FIELDS
 BLOCK_TD, BLOCK_BACK_MEAN = 0.22, 4.0       # punt bloqué ramassé à ses 25 yards : part ramenée jusqu'à l'en-but (NFL : ~1 sur 4 ou 5), retour moyen sinon
 FG_BLOCK_LOOSE, FG_BLOCK_TD, FG_BLOCK_BACK_MEAN = 0.6, 0.09, 6.0      # field goal bloqué : part ramassée par la défense, part ramenée pour un touchdown, retour moyen sinon
 BLOCK_END_ZONE_TD = 0.55                    # ... bloqué dans l'en-but : part des touchdowns (le reste : safety)
@@ -109,6 +110,7 @@ class Game(gameclock.RealClock):
         self._nh = False                      # le jeu en cours se joue en no huddle (personnel figé, pas d'audible défensif, horloge plus rapide)
         self._last_snap = None                # dernier snap : (équipe en attaque, personnel offensif, personnel défensif, numéro de son événement)
         self._nh_packages = {}
+        self._credit_rng = random.Random(f"credit-{seed}") if seed is not None else random.Random()     # à part aussi (FootballEngine/credit.py)
         form_rng = random.Random(f"day-form-{seed}") if seed is not None else random.Random()     # à part : ne décale pas le tirage du match
         for t in (home, away):                                       # forme du jour : un joueur irrégulier (consistency basse) varie plus
             for lst in t.players.values():
@@ -1336,6 +1338,7 @@ class Game(gameclock.RealClock):
         ev.matchups, ev.flags = res.matchups, list(res.flags)
         ev.yards = yards
         self._bump(res.carrier, off_t.name, rush_att=1, rush_yds=yards, rush_td=int(td))
+        CREDIT.on_run(self, off, dfn, res, yards, off_t.name)
         rotation.carry(res.carrier)
         if res.fumble_lost and not td:
             return self._fumble(ev, res, "run", res.carrier, res.tackler, off_t, def_t)
@@ -1404,6 +1407,7 @@ class Game(gameclock.RealClock):
             return None
         ev.reads, ev.matchups, ev.flags = res.reads, res.matchups, list(res.flags)
         ev.players = {"qb": self._who(res.qb), "target": self._who(res.target), "defender": self._who(res.defender)}
+        CREDIT.on_pass(self, off, dfn, res, off_t.name, def_t.name)
         k = res.kind
         if k == "sack":
             ev.type = "sack"
@@ -1435,6 +1439,7 @@ class Game(gameclock.RealClock):
             td = self.yard + yards >= 100
             self._bump(res.qb, off_t.name, pass_cmp=1, pass_yds=yards, pass_td=int(td))
             self._bump(res.target, off_t.name, rec=1, rec_yds=yards, rec_td=int(td))
+            CREDIT.on_target(self, res, yards, td, def_t.name)
             ev.yards = yards
             if res.trace is not None or res.tackler is not None:                  # moteur 2D : le vrai plaqueur
                 tackler = res.tackler if not td else None
@@ -1451,6 +1456,7 @@ class Game(gameclock.RealClock):
         if k == "interception":
             self._bump(res.qb, off_t.name, int_thrown=1)
             self._bump(res.defender, def_t.name, ints=1)
+            CREDIT.on_target(self, res, 0, False, def_t.name)
             ev.result, ev.turnover, ev.seconds = "interception", True, self._runoff("pass", False)
             self._tick(ev.seconds)
             raw = self.yard + (res.air_yards if res.air_yards else R.Tuning.AIR[concept.depth][0])
@@ -1467,6 +1473,7 @@ class Game(gameclock.RealClock):
                 self._score_touchdown(ev, self.offense)
             return
         # incomplete (ou DPI)
+        CREDIT.on_target(self, res, 0, False, def_t.name)
         ev.result = "incomplete"
         ev.seconds = self._runoff("pass", True)
         self._tick(ev.seconds)
