@@ -73,6 +73,36 @@ class Strength(unittest.TestCase):
         self.assertNotIn("strength", callsheet.validate_entry({"personnel": "11", "kind": "pass", "play": "smash", "formation": "shotgun"}))
 
 
+class ShownIsPlayed(unittest.TestCase):
+    def test_the_offense_does_not_switch_sides_at_the_snap(self):
+        """L'alignement montré avant le snap est celui de l'action : le staff choisit le côté fort avant de s'aligner."""
+        roster.load_team("Patriots")
+        a, b = sorted(roster._LEAGUE["teams"])[:2]
+        seen, moved, plays = [None], 0, 0
+
+        class Coach:
+            def presnap(self, state, call, look, game):
+                seen[0] = look
+        game = Game(roster.load_team(a), roster.load_team(b), seed=3, engine="2d", controllers={a: Coach(), b: Coach()})
+        emit, events = game._emit, []
+
+        def spy(ev, *x, **k):
+            events.append((seen[0], ev))
+            seen[0] = None
+            return emit(ev, *x, **k)
+        game._emit = spy
+        game.play()
+        for look, ev in events:
+            if look is None or not ev.trace or ev.type not in ("run", "pass", "sack") or ev.trace.get("scene"):
+                continue
+            shown = {p["id"]: look["frames"][-1][2 * i + 1] for i, p in enumerate(look["players"]) if p["team"] == "O"}
+            first = {p["id"]: ev.trace["frames"][0][2 * i + 1] for i, p in enumerate(ev.trace["players"])}
+            plays += 1
+            moved += any(abs(y - first[i]) > 30 for i, y in shown.items() if i in first)          # 3 yards en largeur
+        self.assertGreater(plays, 80)
+        self.assertLessEqual(moved, 0.03 * plays)
+
+
 class DefenseAdjusts(unittest.TestCase):
     def setUp(self):
         roster.load_team("Patriots")

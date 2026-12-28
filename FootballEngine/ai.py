@@ -320,6 +320,8 @@ def clock_mode(quarter: int, clock: int, diff: int, aggressiveness: float = 50.0
 
 def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
     """Probabilité de passe d'après la situation seule (aucune information sur le jeu)."""
+    if chew_clock(s.quarter, s.clock, s.diff, s.yard_line) and s.down < 4:          # field goal de la gagne en poche : on court, une passe ratée arrêterait l'horloge
+        return 0.30 if s.down == 3 and s.distance >= 5 and s.clock > 60 else 0.08
     p = PASS_BASE + RUN_PASS_SLOPE * (run_pass - 50)
     if s.down == 1:
         p -= 0.05
@@ -839,6 +841,8 @@ def fourth_down_choice(s: State, hc: Coach, fg_probability: float, fg_distance: 
     desperate = s.quarter == 4 and s.diff < 0 and (left < 240 or (s.diff <= -9 and left < 420))
     if s.quarter >= 5 and s.diff < 0:                                     # prolongation, menée : dégager revient à perdre
         return "fg" if s.diff >= -3 and fg_probability >= 0.45 else "go"
+    if chew_clock(s.quarter, s.clock, s.diff, s.yard_line) and (left <= 40 or fg_probability >= 0.75) and fg_probability >= 0.3:
+        return "fg"                                                       # le field goal donne la victoire : même à 1 yard du but, on le prend
     if desperate and s.diff <= -4:
         return "go" if s.distance <= 12 or fg_probability < 0.3 else "fg"
     if s.quarter == 4 and s.diff == -3 and left < 120 and fg_probability > 0.3:
@@ -918,13 +922,17 @@ def garbage_tier(quarter: int, clock: int, diff: int, now: int = 0) -> int:
     return 2 if lead >= (30 if now == 2 else 35) and left <= 420 else 1
 
 
+TIMEOUT_RUNOFF, TIMEOUT_HURRY = 27, 13          # secondes que l'action a fait couler pour qu'un temps mort en vaille la peine ; en attaque pressée, elle en perd moins
+
+
 def timeout_choice(quarter: int, clock: int, diff: int, on_offense: bool, yard_line: int, timeouts: int, runoff: int, aggressiveness: float, rng) -> bool:
     """
     Faut-il appeler un temps mort juste après une action qui a fait tourner l'horloge ? `diff` : score de l'équipe qui décide moins celui
     de l'adversaire. Les équipes ne s'en servent qu'en fin de mi-temps / de match : pour arrêter l'horloge quand elles ont besoin de temps,
     ou pour garder une fenêtre de jeu à la mi-temps quand le score est serré.
     """
-    if timeouts <= 0 or runoff < 27 or clock <= 0:
+    late = quarter == 4 and diff < 0 and on_offense         # menée avec le ballon : même en 2-minute drill (14 à 24 secondes entre deux snaps), un temps mort en rend une dizaine
+    if timeouts <= 0 or runoff < (TIMEOUT_HURRY if late else TIMEOUT_RUNOFF) or clock <= 0:
         return False
     if quarter == 4:
         if diff < 0:                                        # menée : la défense arrête l'horloge dans les 3 dernières minutes (4 s'il faut deux possessions),

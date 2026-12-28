@@ -28,7 +28,7 @@ class Calls(unittest.TestCase):
         a, b = roster.load_team(A), roster.load_team(B)
 
         def net(punt, ret):
-            rows = [RT.punt_return(x, y, y.best("P"), 70.0, 46, random.Random(i), 0.0, False, (punt, ret)) for i in range(200) for x, y in ((a, b), (b, a))]
+            rows = [RT.punt_return(x, y, y.best("P"), 70.0, 46, random.Random(i), 0.0, False, (punt, ret)) for i in range(600) for x, y in ((a, b), (b, a))]
             return sum(0 if r.fair_catch else r.yards for r in rows) / len(rows)
         balanced = net("balanced", "balanced")
         self.assertGreater(net("balanced", "max_return"), balanced)

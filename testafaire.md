@@ -2,23 +2,28 @@
 
 Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigateur (JS).
 
-## En match
+## Vérifié
 
-- [ ] **Temps morts adverses** : mené d'un score, l'IA ne doit plus les utiliser avant les 3 dernières minutes en défense (4 s'il lui faut deux possessions), 2 en attaque.
-- [ ] **Field goal de la gagne** : l'adversaire à égalité ou mené de 1 ou 2 points, déjà à 35 yards ou moins de ton en-but, sous 4:00 : il doit courir, laisser tourner le chrono et botter à la fin, sans no huddle ni temps mort.
-- [ ] **Retour de punt** : le retourneur ne bloque plus le gunner avant d'avoir le ballon.
-- [ ] **Côté du terrain** : les équipes ne changent plus de côté à chaque possession (seulement aux changements de quart). Vérifier aussi les bancs, les coachs, la chaîne et la caméra TV.
-- [ ] **Substitutions** : plus de changement de joueurs visible après la sortie du huddle.
+- [x] **Temps morts adverses** : 900 matchs simulés. En défense, jamais avant 3:00 (4:00 s'il faut deux possessions) en horloge réelle. En attaque, l'IA menée ne les utilisait jamais : corrigé, elle les prend sous 2:00.
+- [x] **Field goal de la gagne** : l'IA court maintenant presque toujours (elle lançait encore souvent). Corrigé aussi : à 3 secondes, en 4e tentative tout près du but, elle pouvait lancer au lieu de botter.
+- [x] **Retour de punt** : 600 punts, 0 blocage du retourneur avant la réception (142 sans le correctif).
+- [x] **Côté du terrain** : match 3D, 1er et 2e quart, 182 actions. Chaque équipe garde son sens, on change entre les quarts ; caméra TV, bancs et chaîne suivent. 3e et 4e quart pas joués à l'écran (même règle).
+- [x] **Substitutions** : match 3D, 25 mises en place, aucun joueur n'entre après la sortie du huddle.
+- [x] **Côté fort qui bascule au snap** : le staff choisissait le côté fort après avoir montré l'alignement (41 % des actions concernées). Il choisit avant.
+- [x] **Scoring summary** : onglet en match (2D et pause 3D), à la fin du match et sur l'écran final 3D.
 
-Les deux points d'affichage (côté du terrain, substitutions) n'ont **jamais été vérifiés à l'écran**.
+## À regarder toi-même
+
+- [ ] Côté du terrain en 3e et 4e quart, et en prolongation.
+- [ ] Le nom peint dans l'en-but suit l'équipe qui le défend : il change donc de bout à chaque quart.
 
 ## Limites connues
 
-- Field goal de la gagne, simulé sur 150 fins de match : à 1:40 du terme, le FG part en général à 3 secondes de la fin. À 3:20, l'attaque arrive souvent en 4e tentative avant et botte plus tôt, ce qui est normal.
+- Field goal de la gagne : commencé à 1:40 ou moins, il part en général à 3 secondes. À 3:20, l'attaque arrive souvent en 4e tentative avant et botte plus tôt, ce qui est normal.
 - Menée de 3 points (le FG ne fait qu'égaliser), l'IA joue comme avant.
+- `test_show_blitz` (équilibre des faux blitz) échoue dans la suite complète et passe seul.
 
 ## En attente
 
 - **Maîtrise (plus de variance)** : pas poussée. `test_engine_agreement` échoue avec (écart à 1,20 fois la tolérance). Choix à faire : relever le seuil `UNLEARNED_FROM` dans le moteur 2D vers 40 (passe de justesse, 0,99), réduire le contraste, ou attendre.
-- **Suite de tests complète** : pas relancée sur ce code ; seuls les modules touchés l'ont été.
 - **Health check** : les saisons simulées après ces correctifs les utilisent, les précédentes non.

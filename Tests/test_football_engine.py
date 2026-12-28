@@ -285,7 +285,15 @@ class Timeouts(unittest.TestCase):
                 self.assertFalse(ai.timeout_choice(4, 300, -3, on_offense, 50, 3, 38, 90, random.Random(i)))      # à 5 minutes : personne
             self.assertFalse(ai.timeout_choice(4, 150, -3, True, 50, 3, 38, 90, random.Random(i)))                # l'attaque les garde jusqu'à 2 minutes
 
+    def test_trailing_offense_stops_the_clock_in_the_two_minute_drill(self):
+        used = sum(ai.timeout_choice(4, 80, -4, True, 50, 3, 18, 60, random.Random(i)) for i in range(200))
+        self.assertGreater(used, 140)
+        self.assertFalse(any(ai.timeout_choice(4, 80, -4, True, 50, 3, 8, 60, random.Random(i)) for i in range(50)))          # horloge déjà arrêtée : rien à gagner
+        self.assertFalse(any(ai.timeout_choice(4, 80, 4, False, 50, 3, 18, 60, random.Random(i)) for i in range(50)))
+
     def test_field_goal_in_hand_lets_the_clock_run(self):
+        s = ai.State(quarter=4, clock=100, down=1, distance=10, yard_line=72, diff=-2)
+        self.assertLess(ai.situation_pass_prob(s), 0.1)                      # il court
         self.assertEqual(ai.clock_mode(4, 100, -2, 50, 70), "milk")          # à portée : on écoule
         self.assertEqual(ai.clock_mode(4, 100, -2, 50, 50), "hurry")         # trop loin : il faut avancer
         self.assertEqual(ai.clock_mode(4, 100, -4, 50, 70), "hurry")         # il faut un touchdown

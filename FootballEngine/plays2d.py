@@ -341,14 +341,15 @@ def _progression(w, off, concept: PassConcept, rng):
 
 
 def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Blitz], press: bool, los: float, ball_y: float = G.MID,
-                 motion: Optional[str] = None, motion_key: str = "", dc_quality: float = 60.0, show: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None) -> dict:
+                 motion: Optional[str] = None, motion_key: str = "", dc_quality: float = 60.0, show: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None,
+                 spots: Optional[dict] = None) -> dict:
     """
     Alignement des deux équipes juste avant le snap (même géométrie que l'action jouée), au format d'une trace d'une seule frame : ce que
     l'attaque voit en arrivant sur la ligne (coquille à 1 ou 2 safeties, joueurs qui montent pour blitzer, press). Ne tire aucun nombre au
     hasard : regarder l'alignement ne change jamais le résultat. Avec une motion, la trace compte plusieurs images (le mouvement) et `look["motion"]` décrit ce que
     l'attaque en lit (suivi du défenseur, indice homme / zone) ; la même clé donne la même réponse que le jeu lui-même.
     """
-    off_slots = G.offense_alignment(off, formation or "shotgun", los, ball_y, flip=G.formation_flip(los, ball_y), strength=strength)
+    off_slots = G.offense_alignment(off, formation or "shotgun", los, ball_y, spots, flip=G.formation_flip(los, ball_y), strength=strength)
     rushers = _rushers(dfn, blitz)
     def_slots, jobs = G.defense_alignment(dfn, coverage_id, rushers, off_slots, los, ball_y, press, matchups)
     shown = _show(dfn, rushers, def_slots, los, ball_y) if show else []

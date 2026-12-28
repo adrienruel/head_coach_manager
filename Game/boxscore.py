@@ -68,12 +68,16 @@ def _score_text(e):
         return f"{nm('recoverer')} fumble return on the {e['type']}"
     if e.get("touchdown") and e.get("result") == "blocked":
         return f"{nm('recoverer')} blocked {'field goal' if e['type'] == 'field_goal' else 'punt'} return"
+    if e["type"] in ("run", "pass", "sack") and e.get("points") == 2 and not e.get("touchdown"):
+        by = nm("tackler") or nm("defender")
+        return "Safety" + (f", {nm('carrier') or nm('qb')} tackled by {by}" if by and (nm("carrier") or nm("qb")) else "")
     if e["type"] == "field_goal":
         return f"{nm('kicker')} {y}-yd field goal"
     return render_text.describe(recap._Ev(e))
 
 
 def scoring_summary(events, home, away):
+    """Une ligne par score. `id` : l'action ; `xp` : celle du point après touchdown et `pre` la ligne avant lui (le match en 3D ne montre que ce qui a déjà été vu)."""
     out, prev = [], {home: 0, away: 0}
     for e in events:
         sa = e.get("score_after") or {}
@@ -82,11 +86,12 @@ def scoring_summary(events, home, away):
         scorer = next((t for t in (home, away) if int(sa.get(t, 0)) > prev[t]), e["situation"]["offense"])
         prev = {t: int(sa.get(t, 0)) for t in (home, away)}
         if e["type"] in ("extra_point", "two_point") and out:           # le point après touchdown complète la ligne du touchdown
+            out[-1].update(xp=e.get("play_id"), pre={k: out[-1][k] for k in ("text", "home", "away")})
             out[-1]["text"] += " (kick blocked and returned for 2)" if "defense_two" in (e.get("flags") or ()) else " (kick good)" if e["type"] == "extra_point" else " (2-pt good)"
             out[-1]["home"], out[-1]["away"] = prev[home], prev[away]
             continue
         s = e["situation"]
-        out.append({"quarter": int(s["quarter"]), "clock": _clock(s["clock"]), "team": scorer, "text": _score_text(e), "home": prev[home], "away": prev[away]})
+        out.append({"id": e.get("play_id"), "quarter": int(s["quarter"]), "clock": _clock(s["clock"]), "team": scorer, "text": _score_text(e), "home": prev[home], "away": prev[away]})
     return out
 
 

@@ -646,6 +646,10 @@ class Game(gameclock.RealClock):
         SUBS.apply(def_t, dfn, "defense", dcall.personnel)
         seen_custom = call.custom                               # l'alignement que la défense a vu, même si un audible change le jeu ensuite
         self.show_choice = None                                 # votre réponse à un blitz montré (True : on s'ajuste) ; None : le QB décide
+        if call.strength is None and not call.custom and self.engine == "2d" and call.kind in ("run", "pass"):
+            picked = self._strength_for(call, off, dfn)                  # le staff décide du côté fort quand l'appel n'en impose pas : avant de s'aligner, sinon la formation montrée bascule au snap
+            if picked:
+                call = dataclasses.replace(call, strength=picked)
         call, audible = self._presnap(off_t.name, s, call, formation, off, dfn, dcall)
         if self._recalled(off_t.name):
             return None                                         # temps mort à la ligne : tout le monde revient au banc, on rappelle un jeu
@@ -653,10 +657,6 @@ class Game(gameclock.RealClock):
             call, dcall, audible = self._auto_audibles(off_t, def_t, off, call, dcall, audible, human=self._has_presnap(off_t.name) and not self._qb_decides(off_t.name))
         if self.real and self._human(def_t.name) and not self._hold(def_t.name, "defense", lambda: self._look_of(off_t, def_t, call, formation, off, dfn, dcall)):
             return None
-        if call.strength is None and not call.custom and self.engine == "2d" and call.kind in ("run", "pass"):
-            picked = self._strength_for(call, off, dfn)                  # le staff décide du côté fort quand l'appel n'en impose pas
-            if picked:
-                call = dataclasses.replace(call, strength=picked)
         built = None
         if call.custom:
             from FootballEngine import custom_play
@@ -902,7 +902,7 @@ class Game(gameclock.RealClock):
         if not self.real and self.clock <= 0 and self._save_the_clock(ev, offense):
             return
         runoff = ev.seconds + (self.pre["owed"] or 0.0 if self.pre["run"] else 0.0) if self.real else ev.seconds
-        if ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.clock <= 0 or runoff < 27:
+        if ev.touchdown or ev.turnover or self._pending_td or self._pending_kick_by or self.clock <= 0 or runoff < ai_mod.TIMEOUT_HURRY:
             return
         if self._two_minute_hit:                       # l'avertissement des 2 minutes vient d'arrêter l'horloge : un temps mort ne rendrait que du temps en trop
             return
@@ -976,9 +976,9 @@ class Game(gameclock.RealClock):
         if fn is None:
             return call, None
         from FootballEngine import plays2d
-        look = plays2d.presnap_look(off, dfn, formation, dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y,
+        look = plays2d.presnap_look(off, dfn, self._lined_up(call, formation), dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y,
                                     call.motion, self._motion_key(), self.teams[self.other(team)].dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength,
-                                    matchups=self._matchups_of(self.other(team)))
+                                    matchups=self._matchups_of(self.other(team)), spots=self._spots(call))
         new = fn(s, ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, strength=call.strength), look, self)
         if new is None or (new.kind, new.play, new.tag) == (call.kind, call.play, call.tag):
             return call, None
@@ -1697,8 +1697,22 @@ class Game(gameclock.RealClock):
 
     def _look_of(self, off_t, def_t, call, formation, off, dfn, dcall) -> dict:
         from FootballEngine import plays2d
-        return plays2d.presnap_look(off, dfn, formation, dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y, call.motion, self._motion_key(),
-                                    def_t.dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength, matchups=self._matchups_of(def_t.name))
+        return plays2d.presnap_look(off, dfn, self._lined_up(call, formation), dcall.coverage, blitz_of(dcall.blitz), dcall.press, self.yard, self.ball_y, call.motion, self._motion_key(),
+                                    def_t.dc.gameplanning, show=SHOW.is_show(dcall.show, dcall.front), strength=call.strength, matchups=self._matchups_of(def_t.name),
+                                    spots=self._spots(call))
+
+    @staticmethod
+    def _lined_up(call, formation: str) -> str:
+        """Formation réellement jouée par le moteur 2D : un draw part toujours du shotgun."""
+        return "shotgun" if call.kind == "run" and call.play == "draw" and not call.custom else formation
+
+    @staticmethod
+    def _spots(call):
+        """Places d'un jeu dessiné par le joueur (None : l'alignement habituel de la formation)."""
+        if not call.custom:
+            return None
+        from FootballEngine import custom_play
+        return custom_play.build(call.custom).spots
 
     def _recalled(self, team: str) -> bool:
         """Le contrôleur vient-il de prendre un temps mort alors que les appels étaient faits ? (lu une seule fois)"""

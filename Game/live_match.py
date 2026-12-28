@@ -18,7 +18,7 @@ from FootballEngine.motions import MOTIONS
 from FootballEngine import suggest
 from FootballEngine import looks as LK
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
-from Game import gameweek, memories, modes
+from Game import boxscore, gameweek, memories, modes
 from Game import traits
 from Game import weather as WX
 from Game.injury_draw import InjuryDraw
@@ -760,7 +760,7 @@ class LiveMatch:
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
                 "pending": self.pending, "skips": [] if self.finished else self.skips(), "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
-                "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "final": self.final, "records": self.records_now(events),
+                "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "scoring": boxscore.scoring_summary([e.to_dict() for e in events if e.points], self.game.home.name, self.game.away.name), "final": self.final, "records": self.records_now(events),
                 "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options(self.club)}
 

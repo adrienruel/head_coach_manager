@@ -5,6 +5,10 @@ async function showBoxScore(gid,year){
     if(d.error){toast(d.error,true);return}
     BOX={data:d,tab:"box"};drawBoxScore();$("#modal").style.display="flex"}catch(e){toast(e.message,true)}
 }
+/* tableau des scores du match (box score, match en direct) ; `from` : première action pas encore montrée à l'écran, pour ne rien dévoiler */
+function scoringTable(rows,A,H,from){const list=(rows||[]).filter(s=>!from||s.id<from).map(s=>from&&s.xp>=from?{...s,...s.pre}:s);
+  return list.length?`<table class="scores"><tr><th>Q</th><th>Time</th><th>Team</th><th>Play</th><th class="num">${esc(A)}</th><th class="num">${esc(H)}</th></tr>
+      ${list.map(s=>`<tr><td>${s.quarter>4?"OT":s.quarter}</td><td class="muted">${esc(s.clock)}</td><td><b>${esc(s.team)}</b></td><td style="white-space:normal">${esc(s.text)}</td><td class="num">${s.away}</td><td class="num">${s.home}</td></tr>`).join("")}</table>`:`<p class="muted">No scoring yet.</p>`}
 function drawBoxScore(){
   const d=BOX.data,t=BOX.tab,H=d.home,A=d.away;
   const tabs=[["box","Box score"],["team","Team stats"],["players","Player stats"]].map(([k,n])=>`<button class="pbtab ${t===k?"on":""}" onclick="BOX.tab='${k}';drawBoxScore()">${n}</button>`).join("");
@@ -17,8 +21,7 @@ function drawBoxScore(){
     <div class="pbtabs mb8">${tabs}</div>`;
   let body="";
   if(t==="box"){
-    body=`<h3 class="my6">Scoring summary</h3>`+(d.scoring.length?`<table class="scores"><tr><th>Q</th><th>Time</th><th>Team</th><th>Play</th><th class="num">${esc(A)}</th><th class="num">${esc(H)}</th></tr>
-      ${d.scoring.map(s=>`<tr><td>${s.quarter>4?"OT":s.quarter}</td><td class="muted">${esc(s.clock)}</td><td><b>${esc(s.team)}</b></td><td>${esc(s.text)}</td><td class="num">${s.away}</td><td class="num">${s.home}</td></tr>`).join("")}</table>`:`<p class="muted">No scoring.</p>`);
+    body=`<h3 class="my6">Scoring summary</h3>`+scoringTable(d.scoring,A,H);
     const lead=(c,title,key,fmt)=>{const out=[H,A].map(tm=>{const r=((d.players[tm]||{})[c]||[])[0];return r?`<span><b>${esc(tm)}</b> ${esc(r.name)} ${fmt(r)}</span>`:""}).filter(Boolean);return out.length?`<tr><td><b>${title}</b></td><td>${out.join(" · ")}</td></tr>`:""};
     body+=`<h3 style="margin:10px 0 4px">Game leaders</h3><table class="scores">${lead("passing","Passing","yds",r=>`${r.cmp_att}, ${r.yds} yds, ${r.td} TD, ${r.int} INT`)}${lead("rushing","Rushing","yds",r=>`${r.att} att, ${r.yds} yds, ${r.td} TD`)}${lead("receiving","Receiving","yds",r=>`${r.rec} rec, ${r.yds} yds, ${r.td} TD`)}${lead("defense","Defense","tkl",r=>`${r.tkl} tkl${r.sck?`, ${r.sck} sck`:""}${r.int?`, ${r.int} int`:""}`)}</table>`;
   }else if(t==="team"){

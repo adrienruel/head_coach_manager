@@ -50,6 +50,17 @@ class Pieces(unittest.TestCase):
         self.assertEqual(s[0]["text"], "H. Roberts 30-yd pass from M. Kendrick (kick good)")
         self.assertIn("41-yd field goal", s[1]["text"])
         self.assertEqual((s[0]["home"], s[0]["away"]), (7, 0))
+        self.assertEqual((s[0]["pre"]["home"], s[0]["pre"]["text"]), (6, "H. Roberts 30-yd pass from M. Kendrick"))        # avant le point après touchdown
+
+    def test_a_live_game_carries_its_scoring_summary(self):
+        from FootballEngine import roster
+        from FootballEngine.game import Game
+        roster.load_team("Patriots")
+        g = Game(roster.load_team("Bears"), roster.load_team("Packers"), seed=5)
+        g.play()
+        rows = B.scoring_summary([e.to_dict() for e in g.events if e.points], "Bears", "Packers")
+        self.assertEqual((rows[-1]["home"], rows[-1]["away"]), (g.score["Bears"], g.score["Packers"]))
+        self.assertEqual([r["id"] for r in rows], sorted(r["id"] for r in rows))
 
     def test_team_stats_in_nfl_format(self):
         a = B.team_stats(EVENTS, "A", "H")
