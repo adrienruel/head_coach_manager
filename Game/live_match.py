@@ -665,8 +665,7 @@ class LiveMatch:
             if e.type in ("pass", "sack") and "qb" in P:
                 q = row(off, "passing", P["qb"], att=0, cmp=0, yds=0, td=0, int=0, sacked=0)
                 if e.type == "sack":
-                    q["sacked"] += 1
-                    q["yds"] += e.yards
+                    q["sacked"] += 1                           # comme en NFL : le sack est compté à part, il ne retire rien aux yards à la passe du QB (seulement à ceux de l'équipe, « net »)
                     if "defender" in P:
                         row(de, "defense", P["defender"], tkl=0, sck=0, int=0)["sck"] += 1
                 elif caught(e) or e.result in ("incomplete", "interception"):
