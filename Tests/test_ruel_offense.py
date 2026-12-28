@@ -114,6 +114,17 @@ class HipIso(unittest.TestCase):
             self.assertTrue(4.0 < at["Y"] < 8.0 and at["Y2"] > 12.0, at)
             self.assertTrue(at["X"] < 0 and at["Z"] < 0, at)
 
+    def test_someone_lines_up_over_the_split_tight_end(self):
+        off = R.build_off_unit(self.a, PB.OFF_PERSONNEL["12"], "run")
+        for defense in ("4-3", "3-4", "nickel"):
+            dfn = R.build_def_unit(self.b, PB.DEF_PERSONNEL[defense])
+            for coverage in ("cover_1", "cover_2", "cover_3", "cover_4"):
+                for strength in ("left", "right"):
+                    o = G.offense_alignment(off, "h_wide", 30.0, G.MID, strength=strength)
+                    d, _ = G.defense_alignment(dfn, coverage, list(dfn.dl), o, 30.0, G.MID)
+                    h = next(s for s in o if s.label == "Y2")
+                    self.assertTrue([s for s in d if abs(s.y - h.y) <= 1.5 and s.x <= 37.0], (defense, coverage, strength))
+
     def test_the_tackle_has_the_end_and_h_the_linebacker(self):
         for side, tackle, end in (("right", "RT", "LE"), ("left", "LT", "RE")):
             jobs = self.jobs("4-3", side)
