@@ -1020,6 +1020,10 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if pitch and not option["keep"]:                         # pitch : le back court large, à l'extérieur du QB
         mesh = (los - 4.6, ball_y + toward * 5.5)
         t_hand += 0.15
+    toss = option is None and play.id.startswith(("toss_", "crack_toss_"))     # toss : le QB lance le ballon en arrière au back parti au large, pas de remise main à main
+    lat = None                                                                 # ballon en l'air : (départ, arrivée, x, y du lâcher)
+    if toss:
+        mesh = (los - 5.0, ball_y + toward * 3.5)
     jab = None
     if style == "counter" and c.group == "RB":                                    # counter : pas de côté franc à l'opposé du jeu, il plante, puis il coupe
         away = toward * (ball_y - c.y0)                                           # déjà décalé à l'opposé (shotgun) : le pas est plus court
@@ -1116,7 +1120,21 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         t = w.t
         has_ball = w.holder is c
         # attaque
-        if not has_ball:
+        if not has_ball and toss:
+            qb.steer(qb.x - 0.5, qb.y + toward * 0.6, factor=0.45)              # il pivote sur place vers le côté du jeu
+            if lat is None:
+                c.steer(mesh[0], mesh[1], factor=carry_speed_factor(c.vmax), arrive=False)
+                if t >= TOSS_AT:
+                    lat = (t, t + min(0.55, max(0.25, qb.dist(c) / TOSS_SPEED)), qb.x, qb.y)
+                    w.mark("pitch", player=qb.p.id, to=c.p.id)
+            else:
+                c.steer(los - 3.0, aim_y, factor=carry_speed_factor(c.vmax), arrive=False)
+                u = min(1.0, (t - lat[0]) / (lat[1] - lat[0]))
+                w.loose = (lat[2] + (c.x - lat[2]) * u, lat[3] + (c.y - lat[3]) * u, 1.1 + 2.8 * u * (1.0 - u))
+                if u >= 1.0:
+                    w.loose, w.holder = None, c
+                    w.mark("handoff", player=c.p.id)
+        elif not has_ball:
             if style == "draw":
                 qb.steer(los - 7.0, ball_y, factor=0.6)
                 c.steer(mesh[0], mesh[1] - 0.8, factor=0.4)
@@ -1450,6 +1468,7 @@ def _open_hole(w: World, o: Body, c: Body, want: float, los: float) -> float:
     return best
 
 
+TOSS_AT, TOSS_SPEED = 0.5, 12.0         # toss : instant du lâcher (s) et vitesse du ballon (yards/s)
 COUNTER_STEP = 2.2       # counter : largeur du pas de côté du back (yards) à l'opposé du jeu...
 JAB_T = 0.5              # ... et moment où il plante pour repartir
 PASS_SET = 0.6           # draw : temps pendant lequel la ligne montre la passe

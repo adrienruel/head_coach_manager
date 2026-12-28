@@ -14,6 +14,8 @@ Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigate
 
 ## À regarder toi-même
 
+- [ ] **Toss** (toss sweep, crack toss) : le QB lance le ballon en arrière au back parti au large. Vérifier le geste et la trajectoire en 3D, jamais vus à l'écran.
+- [ ] **Traits cachés** : des mots (Exceptional, High, Medium, Weak) au lieu des chiffres avec ±, sur la fiche du joueur.
 - [ ] Côté du terrain en 3e et 4e quart, et en prolongation.
 - [ ] Le nom peint dans l'en-but suit l'équipe qui le défend : il change donc de bout à chaque quart.
 

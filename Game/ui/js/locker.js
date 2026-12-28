@@ -12,7 +12,7 @@ async function vLocker(){
   const caps=new Set(d.captains);
   const rows=d.players.map(p=>`<tr><td><input type="checkbox" ${caps.has(p.player_id)?"checked":""} onchange="toggleCaptain('${p.player_id}',this.checked)" title="Captain"></td>
     <td>${nameLink(p)}</td><td>${posTag(p.position)}</td><td class="num">${p.age}</td><td class="num">${p.exp}</td>
-    <td title="Leadership ~${p.leadership_value}">${p.leadership}</td><td>${p.sensitivity}</td>
+    <td>${p.leadership}</td><td>${p.sensitivity}</td>
     <td class="num"><b style="color:${chemColor(p.morale)}">${p.morale}</b></td><td>${p.trouble?charTag(p.trouble):""}</td></tr>`).join("");
   const reqs=d.requests&&d.requests.length?`<div class="card"><h2 class="mt0">Player requests</h2>${d.requests.map(r=>`<div class="row" style="gap:8px;margin:4px 0"><b>${esc(r.name)}</b> ${posTag(r.position)} <span class="muted">wants to play more${r.share!=null?` (${r.share} % of plays)`:""}</span>${r.says?`<p class="my4" style="flex-basis:100%">${esc(r.says)}</p>`:""}
       <button class="btn primary" onclick="answerRequest('${r.player_id}','promise')" title="Morale +10; he must be a starter within 3 weeks, or he will be furious">Promise playing time</button>

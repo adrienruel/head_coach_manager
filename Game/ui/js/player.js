@@ -39,7 +39,7 @@ async function showPlayer(id){
     const d=await api("/api/player?id="+id);if(d.retired)return showCareer(id);const i=d.info;
     $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0">${esc(i.name)}${nickBlock(d,id)} ${d.character&&d.character.level?charTag(d.character.level)+(d.character.source==="scouting"?` <span class="muted fs11">(scout report)</span>`:""):""}${d.suspended_weeks>0?` <span class="chip bad">⛔ Suspended ${d.suspended_weeks} m.</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
     ${heroCard(d)}${traitBlock(d)}${repBlock(d)}${storyBlock(d)}${lifeBlock(d)}${pressBlock(d)}${saidBlock(d)}${scenesBlock(d,id)}
-    <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${d.measures?esc(d.measures)+" · ":""}${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive ~${i.drive_estimate}</span>`:""}</p>
+    <p class="muted">${esc(i.position)}${i.role_label?" · "+esc(i.role_label)+" ("+esc(i.role)+")":""} · ${d.measures?esc(d.measures)+" · ":""}${i.age} yrs · ${i.exp} years of experience · ${esc(i.type||"")}${i.college?` · ${esc(i.college)}`:""}${i.production!=null?` · production ${num(i.production,0)}`:""}${i.drive_estimate!=null?` · <span title="Work ethic: read in an interview, with a margin of error. A high drive accelerates progress.">Est. drive: ${driveLbl(i.drive_estimate)}</span>`:""}</p>
     ${d.attributes.length?`<p class="muted fs12">Values estimated by your scouts (they may differ from reality, especially for mental).</p>`:""}
     ${scoutingBlock(d)}${predraftBlock(d)}
     ${d.eval?`<p><b>Grade ${gr(d.eval.grade)}</b> · potential <b>${gr(d.eval.potential)}</b> · overall grade ${gr(d.eval.final)} <span class="muted">(seen by your scouts)</span></p>`:""}
@@ -161,6 +161,7 @@ async function vStats(){
 
 
 /* informations débloquées par le calendrier pré-draft (Game/predraft_info.py) */
+const driveLbl=v=>v>=88?"Exceptional":v>=76?"High":v>=58?"Medium":"Weak";          /* estimation du drive en mots, comme les autres traits cachés */
 const ATT_LBL={drive:"Drive",learning:"Learning",consistency:"Consistency",clutch:"Composure"};
 const LVL_COL=v=>({"High":"good","Elite":"good","Very good":"good","Good":"","Correct":"","Medium":"","Weak":"bad","Limited":"bad","RAS":"good","Red flag":"bad"}[v]||"");
 function predraftBlock(d){
@@ -183,10 +184,11 @@ function scoutingBlock(d){
 function hiddenEstBlock(d){                        /* traits cachés lus par vos scouts : la marge dépend de leur note mentale */
   const h=d.hidden_est; if(!h)return "";
   const col={Exceptional:"good",High:"good",Medium:"",Weak:"bad"};
-  const row=(k,n,tip)=>`<span title="${esc(tip)}">${n} <span class="chip ${col[h[k].label]||""}">${esc(h[k].label)}</span> <span class="muted">~${h[k].value} ±${h[k].margin}</span></span>`;
+  const chip=l=>`<span class="chip ${col[l]||""}">${esc(l)}</span>`;
+  const row=(k,n,tip)=>`<span title="${esc(tip)}">${n} ${chip(h[k].label)}</span>`;
   const drive=d.info.drive_estimate;
-  return `<p class="my6"><b>Hidden traits</b> <span class="muted fs12">(scout estimate: the better your scouts' mental rating, the smaller the margin)</span><br>
-    ${drive!=null?`Drive <span class="muted">~${drive}</span> · `:""}${row("consistency","Consistency","How steady his level is from game to game")} · ${row("clutch","Clutch","Performance in big moments (4th quarter, close games)")} · ${row("leadership","Leadership","Weight in the locker room")} · ${row("sensitivity","Sensitivity","How easily his morale moves")}</p>`;
+  return `<p class="my6"><b>Hidden traits</b> <span class="muted fs12">(scout estimate: the better your scouts' mental rating, the more reliable)</span><br>
+    ${drive!=null?`Drive ${chip(driveLbl(drive))} · `:""}${row("consistency","Consistency","How steady his level is from game to game")} · ${row("clutch","Clutch","Performance in big moments (4th quarter, close games)")} · ${row("leadership","Leadership","Weight in the locker room")} · ${row("sensitivity","Sensitivity","How easily his morale moves")}</p>`;
 }
 function hiddenBlock(d){
   const h=d.hidden; if(!h)return "";
