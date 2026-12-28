@@ -11,7 +11,7 @@ import sys
 import zlib
 from itertools import accumulate
 
-from FootballEngine.render_text import describe, headline, setup_text
+from FootballEngine.render_text import describe, headline, play_name, setup_text
 
 GROUP_LETTER = {"QB": "Q", "RB": "R", "FB": "R", "WR": "W", "TE": "T", "OL": "O", "DL": "D", "LB": "L", "CB": "C", "S": "S", "K": "K", "P": "K", "LS": "O"}
 
@@ -142,6 +142,7 @@ def play_view(ev) -> dict:
     if (ev.offense_call or {}).get("audible"):              # jeu changé à la ligne : par le QB (feuille d'audibles) ou par le banc
         info = (ev.offense_call.get("audible_info") or {}).get("offense") or {}
         item["aud"] = "qb" if info.get("result") == "ok" else "coach"
+        item["audible"] = f"{play_name(ev.offense_call['audible'])} → {play_name(ev.offense_call.get('play'))}"
     if ev.trace:
         t = ev.trace
         if t.get("teams"):                                  # retour de coup de pied : l'équipe qui reçoit court vers la droite

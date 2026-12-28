@@ -15,6 +15,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import ai as ai_mod
+from FootballEngine.concepts import PLAY_CONCEPT
 from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, RUN_PLAYS
 
 ENABLED = True               # False : aucun audible dans les matchs (tests, comparaisons)
@@ -172,6 +173,8 @@ def offense_audible(call, dcall, sheet: List[dict], qb_awareness: float, qb_know
         if r["kind"] != call.kind or r["play"] == call.play:
             continue
         if not ((r["trigger"] == "blitz" and blitz_seen) or (r["trigger"] == "man" and saw_man) or (r["trigger"] == "zone" and not saw_man)):
+            continue
+        if PLAY_CONCEPT.get(r["play"]) == "screens" and not blitz_seen:        # sans blitz, la screen ne vaut pas le jeu appelé (mesuré : cover 1, 6,0 yards contre 8,4 pour mesh)
             continue
         alt = ai_mod.OffCall(call.personnel, call.kind, r["play"], None, call.formation, call.motion, strength=call.strength)
         if not _legal(alt) or (call.kind == "run" and not _run_ok(RUN_PLAYS[r["play"]], call.personnel)):

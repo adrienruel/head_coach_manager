@@ -502,6 +502,11 @@ function gather(list,off,c,z0,bx){
   if(off&&c.hurry){let o=0,w=0;return list.map(x=>x.g==="O"?[bx+(o++-2)*1.3,z0+.9,PI]:x.g==="Q"?[bx,z0+5,PI]:x.g==="R"?[bx+1.9,z0+5.4,PI]:x.g==="T"?[bx+4,z0+1.1,PI]:[(w++%2?-1:1)*(w<3?19:11),z0+1.2,PI])}
   const cx=clamp(bx*.6,-6,6),cz=off?z0+8.6:z0-6.8,n=list.length-(off?1:0),R0=off?1.62:2.5;let k=0;
   return list.map(x=>{if(off&&x.g==="Q")return[cx,cz-.95,0];const a=off?(-.40+1.80*(k++/(n-1)))*PI:k++/n*2*PI+.4,r=R0*(off?1:.8+.35*((k*7)%5)/5),px=cx+Math.cos(a)*r,pz=cz+.35+Math.sin(a)*r*.85;return[px,pz,Math.atan2(cx-px,cz-(off?.5:0)-pz)]})}
+/* audible (s : secondes depuis le début) : le QB se redresse, désigne un côté puis l'autre et tape son casque ; l'attaque tourne la tête vers lui */
+function audible(r,o,q,a,s){const span=(a0,a1)=>sm(a0,a0+.18,s)*(1-sm(a1-.18,a1,s)),w=span(0,2.4);if(w<=0)return;
+  if(a.w.i!==q.qb){const m=dead.ag.find(k=>k.w&&k.w.i===q.qb);if(!m)return;const d=Math.atan2(m.r.root.position.x-o.position.x,m.r.root.position.z-o.position.z)-o.rotation.y;r.head.rotation.y=mix(r.head.rotation.y,clamp(Math.atan2(Math.sin(d),Math.cos(d)),-1.1,1.1),span(.25,2.1));return}
+  const lf=span(.2,1.05),rt=span(.95,1.8),tap=span(1.7,2.4),beat=Math.sin(s*16),point=[-1.45+.12*beat,1.15,-.12,0,1],f=freeze(r);
+  limbs(r,0,0,lf>.5?point:null,rt>.5?point:tap>.5?[-2.35,.55,-1.9+.3*beat,.5,1]:null);r.torso.rotation.y=.45*(lf-rt);r.head.rotation.set(-.08,.75*(lf-rt),0);thaw(r,f,w)}
 function deadBall(c,dt){
   const p=c.p,kit=t=>api.kits[t]||{fill:"#888",trim:"#fff",text:"#fff"},z0=-p.yard;
   if(!dead){const near=Q&&!Q.still&&!Q.ret&&!Q.place&&!Q.scene;dead={sp:{k:near&&p.down>0&&!c.hurry?"fetch":"done",t:0,w:0},ag:Q&&!Q.still?Q.pl.map((x,i)=>({id:x.i,g:x.g,team:x.t==="O"?cur.offense:cur.defense,r:rigs[i],from:freeze(rigs[i]),k:0,ph:i,sp:0})):[],key:""};if(!dead.ag.length)rigs.forEach(r=>scene.remove(r.root));rigs=[];Q=null;pop.visible=trail.visible=flagO.visible=tee.visible=ring.visible=false;note.style.display="none"}
@@ -529,7 +534,7 @@ function deadBall(c,dt){
     a.h=mix(a.h||0,hud?1:0,1-Math.exp(-dt*5));const L=a.w.off?(qb?[-.95,.25,-1.3,.5,a.h]:[...knees.slice(0,4),a.h]):[...calm.slice(0,4),a.h];
     limbs(r,a.sp,a.ph,L,L,{lean:a.w.off?(qb?.12:.40)*a.h:.03*a.h});r.head.rotation.set((a.w.off&&!qb?-.30:.04)*a.h+Math.sin(performance.now()/800+a.ph)*.04,Math.sin(performance.now()/1700+a.ph*3)*.12*(q?0:1),0);
     if(a.from&&a.k<1)thaw(r,a.from,sm(.15,1,a.k));
-    if(q&&a.w.i>=0&&here){a.set=Math.min(1,a.set+dt/.55);const f=freeze(r),x=o.position.x,z=o.position.z,h=o.rotation.y;pose(r,q,a.w.i,-(q.pre?q.pT+.4:.5),dt);const k=sm(0,1,a.set);thaw(r,f,k);o.position.x=mix(x,o.position.x,k);o.position.z=mix(z,o.position.z,k);o.rotation.y=turnTo(h,o.rotation.y,k,9*(c.real||dt));if(a.set<1)ready=false}
+    if(q&&a.w.i>=0&&here){a.set=Math.min(1,a.set+dt/.55);const f=freeze(r),x=o.position.x,z=o.position.z,h=o.rotation.y;pose(r,q,a.w.i,-(q.pre?q.pT+.4:.5),dt);const k=sm(0,1,a.set);thaw(r,f,k);o.position.x=mix(x,o.position.x,k);o.position.z=mix(z,o.position.z,k);o.rotation.y=turnTo(h,o.rotation.y,k,9*(c.real||dt));if(a.set<1)ready=false;if(c.aud!=null&&q.pl[a.w.i].t==="O")audible(r,o,q,a,c.aud)}
     return true});
   ball.visible=!c.show;dead.busy=spotter(dt,c,z0,dead.bx,ready&&!!q||c.hurry&&!!q);
   if(!dead.busy){const g=V(dead.bx,.14,z0-(q?.1:0));if(ball.position.distanceTo(g)>1.6)ball.position.copy(g);else ball.position.lerp(g,1-Math.exp(-dt*6));ball.rotation.set(PI/2,0,0)}                // loin : un ballon neuf est posé, il ne traverse pas le terrain tout seul

@@ -3,6 +3,7 @@
    play clock de 40 ou 25 secondes, horloge de jeu qui tourne ou non, huddle, appel du jeu, mise en place, snap, action, puis on recommence.
    Deux états : « dead » (entre deux actions) et « play » (action rejouée par replay3d.js). Les panneaux d'appel sont ceux de match.js. */
 const GD=(()=>{
+const AUD_SECS=2.4;                                               // l'audible : le temps du geste du QB avant le snap
 const HEADSET=15;                                        // casque coupé à :15 : ensuite le QB choisit seul (gameclock.HEADSET_CUT)
 const RUN_TO=22,SNAP_AT=11,RUN_RATE=16;                   // horloge accélérée : après votre appel, elle descend vite jusqu'à :22 (il reste du temps pour changer), puis jusqu'à :11 pour le snap
 const SET_TIME=3.9,SET_NH=3.2,HOLD=2,HUDDLE_LEFT=14;                         // secondes : du huddle à la ligne, sans huddle, puis avant le snap automatique
@@ -150,7 +151,7 @@ function breakHuddle(c){const t=c.go||st.pend&&st.pend.look;c.huddle=0;if(!t)ret
 /* suite d'une réponse : soit une nouvelle décision du même avant-snap, soit l'action est connue et on se met en place */
 function after(c,mine){
   if(st.q.length&&st.q[0].trace&&SCRIM.includes(st.q[0].type)&&st.q[0].q===st.quarter){const p=st.q.shift(),was=c.kind;c.decide=false;c.go=p;c.look=false;c.kind="ready";
-    if(mine&&(was==="presnap"&&(c.setAt!=null||c.pc-c.el<1.2)||was==="set")&&!cutTo(p))return play(p);
+    if(mine&&(was==="presnap"&&(c.setAt!=null||c.pc-c.el<1.2)||was==="set")&&!cutTo(p)){if(!p.aud||st.auto)return play(p);c.phase="line";c.target=p;c.snap=c.el;c.eta=1.6;draw();return}
     c.snap=Math.max(c.el,p.tm?p.tm.used:0);if(cutTo(p)||c.snap-c.el>lead(c)+.4){c.phase="huddle";c.target=null}else{c.phase="line";c.target=p;c.eta=Math.max(1.6,c.snap-c.el-.6)}
     if(mine&&was!=="presnap"&&was!=="set"&&!cutTo(p)&&!st.auto&&c.snap-c.el>2)huddle(c);
     st.skip=st.auto;draw();return}
@@ -284,7 +285,7 @@ function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   const gc=gameClock(c),left=c.pc-c.el,clocked=!c.noclock&&!c.wait;
   if(c.kind==="presnap"&&!c.cut&&left<=HEADSET){c.cut=true;c.held=false;LS.aud_kind=null;if(inc<=dt*1.01&&!c.now)RSND.play("beep");draw()}
   hud(gc,clocked?left:null);halfCard();BCAST.quietCounter(!c.decide&&!c.go);BCAST.tick(dt,c,st.q.length+(c.go?1:0),st.busy||!!st.rp||capEl.classList.contains("on")||!!view.querySelector(".r3ban.on"));board(c.p);
-  if((c.kind==="presnap"||c.kind==="set"&&c.phase==="line"||c.go&&c.phase==="line"&&!cutTo(c.go))&&!c.told){c.told=true;if(c.go&&c.go.aud==="qb"&&c.go.offense===LIVE.user){say("AUDIBLE",c.go.offense,2);COMM.say("The quarterback changes the play at the line.")}else COMM.before(c.p)}
+  if((c.kind==="presnap"||c.kind==="set"&&c.phase==="line"||c.go&&c.phase==="line"&&!cutTo(c.go))&&!c.told){c.told=true;if(!(c.go&&c.go.aud))COMM.before(c.p)}
   if(clocked&&left<=5&&left>0&&k===1){const b=Math.ceil(left);if(b<c.beep){c.beep=b;RSND.play("beep")}}
   /* mise en place : à temps pour le snap prévu */
   if(c.huddle>0){c.huddle-=dt*k;const late=c.huddle<=0;if(late){c.hwait=(c.hwait||0)+dt*k;c.huddle=.001}      // il ne se rompt que quand les remplaçants sont arrivés (3 s au plus)
@@ -293,12 +294,14 @@ function stepDead(dt){const c=st.ctx;if(!c)return;let k=1;
   else if(c.go&&c.phase==="huddle"&&!(c.huddle>0)&&c.snap-c.el<=lead(c)+.4){c.phase="line";c.target=c.go;c.eta=Math.max(1,c.snap-c.el-.8);RSND.play("clap")}
   else if(c.kind==="set"&&!c.go&&!c.kick&&c.phase==="huddle"&&!(c.huddle>0)&&st.pend&&st.pend.look&&c.snap-c.el<=lead(c)+.4){c.phase="line";c.target=st.pend.look;c.eta=Math.max(1,c.snap-c.el-.8);RSND.play("clap")}
   const shot=c.shot||(c.phase==="huddle"&&!c.hurry&&(c.el>3.2||c.huddle>0)&&c.kind!=="defense"&&!c.target?"huddle":"line");
-  const ok=R3D.dead(view,{p:c.p,target:c.target,eta:c.eta,units:upcoming(c),hurry:c.hurry,ballX:c.ballX,shot,show:shot==="show",coach:c.coach,cast:c.cast,joy:c.joy,n:c.n,bare:c.bare,pals:c.pals,sceneKey:c.sceneKey||c.shot,real:dt},dt*Math.min(k,c.phase==="huddle"?1.7:2.2));            // l'horloge peut défiler, les joueurs gardent une allure d'homme
+  const ok=R3D.dead(view,{p:c.p,target:c.target,eta:c.eta,units:upcoming(c),hurry:c.hurry,ballX:c.ballX,shot,show:shot==="show",coach:c.coach,cast:c.cast,joy:c.joy,n:c.n,bare:c.bare,pals:c.pals,aud:c.audAt!=null&&c.go?c.el-c.audAt:null,sceneKey:c.sceneKey||c.shot,real:dt},dt*Math.min(k,c.phase==="huddle"?1.7:2.2));            // l'horloge peut défiler, les joueurs gardent une allure d'homme
   if(c.wait){c.wait-=inc;if(c.wait<=0){st.ctx=null;st.skip=false;next()}return}
   if(st.busy)return;
   /* le quart se termine avant le snap de votre attaque */
   if(c.decide&&c.run&&gc<=0&&(["offense","fourth","presnap"].includes(c.kind)||c.kind==="set"&&LIVE.offense===LIVE.user)){post({action:"auto",expired:true,elapsed:Math.min(c.pc,c.clock+c.hold+1)}).then(y=>{if(y)after(c,true)});return}
-  if(c.go){if(c.phase==="line"&&c.el>=c.snap&&(ok||c.el>c.snap+3||left<=.2)){const p=c.go;c.go=null;play(p)}return}
+  if(c.go){if(c.phase==="line"&&c.el>=c.snap&&(ok||c.el>c.snap+3||left<=.2)){const p=c.go;
+    if(p.aud&&!st.skip){if(c.audAt==null){c.audAt=c.el;c.clock=gc;c.run=false;c.noclock=true;say(p.offense===LIVE.user&&p.audible?`AUDIBLE: ${p.audible}`.toUpperCase():"AUDIBLE",p.offense,AUD_SECS);COMM.say("The quarterback changes the play at the line.");RSND.play("clap")}if(c.el-c.audAt<AUD_SECS)return}
+    c.go=null;play(p)}return}
   if(!c.decide)return;
   if(c.kind==="set"){if(c.kick?c.el>=c.snap-1.5:c.el>=c.snap&&(ok||c.el>c.snap+3||left<=.2))commit(c);return}
   if(c.kind==="offense"&&st.late>=2&&left<=10){st.late=0;toast("No call from you: your coordinator takes this one.");send({action:"auto"});return}     // absent : pas de pénalités à l'infini

@@ -22,6 +22,8 @@ Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigate
 - [ ] **Traits cachés** : des mots (Exceptional, High, Medium, Weak) au lieu des chiffres avec ±, sur la fiche du joueur.
 - [ ] **Maîtrise plus contrastée** (attaque) : les jeux peu connus baissent, les jeux bien connus montent. En passe rapide, un jeu mal appris raccourcit le tracé, comme en 2D. Regarder si l'écart te convient.
 - [ ] Côté du terrain en 3e et 4e quart, et en prolongation.
+- [ ] **Animation d'audible** (3D) : avant le snap, le QB se redresse, désigne les deux côtés et tape son casque ; bandeau « AUDIBLE: MESH → SCREEN ». Jamais vue à l'écran.
+- [ ] **Audible** : le résultat de l'action dit « AUDIBLE: mesh → screen ». Le QB ne passe à une screen que s'il voit un blitz.
 - [ ] **Huddle avant un punt** : il se forme à la ligne de scrimmage, pas là où le ballon tombe (un punt de chaque équipe).
 
 ## Limites connues

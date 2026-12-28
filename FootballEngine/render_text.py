@@ -126,7 +126,9 @@ def setup_text(ev) -> str:
     form = FORMATION_NAMES.get(ev.offense_call.get("formation"), "")
     front = _label(FRONT_NAMES, d.get("front"))
     blitz = d.get("blitz") or "none"
-    return (f"{pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {front + ' ' if front else ''}"
+    was = ev.offense_call.get("audible")                                    # jeu changé à la ligne : dire lequel a remplacé lequel
+    changed = f"AUDIBLE: {play_name(was)} → {play_name(ev.offense_call.get('play'))}. " if was else ""
+    return (changed + f"{pers}{tag}{' ' + form if form else ''} vs {d.get('personnel')} {front + ' ' if front else ''}"
             f"{_label(COVERAGE_NAMES, d.get('coverage'))}{' press' if d.get('press') else ''}{BLITZ_NAMES.get(blitz) if blitz in BLITZ_NAMES else ' + ' + _label({}, blitz)}{_show_text(ev)}"
             + (f", defense expecting {'/'.join(dtags)}" if dtags else ""))
 
