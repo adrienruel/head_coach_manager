@@ -73,9 +73,9 @@ function next(){
     if(p.type==="timeout"){st.q.shift();st.mode="dead";const c=st.ctx=context({...p,type:undefined},{pc:25,run:false,clock:tm.snap,quarter:p.q},0);c.wait=2.8;c.shot="coach";c.coach=p.result;c.kind="timeout";say(`TIMEOUT ${String(p.result).toUpperCase()}`,p.result);RSND.play("whistle");timeouts(p);return}
     if(!p.trace){st.q.shift();st.mode="dead";const c=st.ctx=context(p,{pc:25,run:false,clock:tm.snap,quarter:p.q},0);c.wait=2.6;c.kind="text";if(p.type==="penalty"&&p.foul){c.wait=2.2;say(`${p.foul.name.toUpperCase()}, ${Math.abs(p.yards||0)} YARDS`,p.yards>0?p.defense:p.offense,2.4)}else say(p.text.slice(0,60),p.offense);return}
     /* action que l'utilisateur n'a pas préparée : son avant-snap se déroule tout seul */
-    st.q.shift();st.mode="dead";const scrim=SCRIM.includes(p.type),pp={...p,type:undefined,score:p.before||p.score};
+    st.q.shift();st.mode="dead";const scrim=SCRIM.includes(p.type),kicked=p.type==="punt"&&p.down===0,pp={...p,type:undefined,score:p.before||p.score,...(kicked?{offense:p.defense,defense:p.offense,down:4}:{})};   // punt : l'action est décrite côté receveurs, l'avant-snap se joue côté dégagement (p.yard est le sien)
     if(!scrim){st.ctx=null;return play(p,1.8)}
-    const c=st.ctx=context(pp,{...tm,clock:tm.b,quarter:p.q},Math.min(tail,tm.used));c.go=p;c.snap=Math.max(c.el+.2,tm.used);c.ballX=by(p);c.kind="auto";c.hurry=c.snap<13;st.skip=st.auto;return}
+    const c=st.ctx=context(pp,{...tm,clock:tm.b,quarter:p.q},Math.min(tail,tm.used));c.go=p;c.snap=Math.max(c.el+.2,tm.used);c.ballX=kicked?-by(p):by(p);c.kind="auto";c.hurry=c.snap<13;st.skip=st.auto;return}
   if(st.pend){const l=LIVE,k=st.pend.clk,half=st.pend.kind.startsWith("halftime");if(half&&st.quarter===2){st.quarter=3;say("HALFTIME",null,3.2);RSND.play("whistle");COMM.half(l)}
     if(!half&&k&&k.quarter!==st.quarter){period(k.quarter);return}
     if(st.pend.kind==="watch"){post({action:"next"});idle(l);return}

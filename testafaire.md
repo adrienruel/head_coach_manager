@@ -20,6 +20,7 @@ Correctifs du 28/12. Relancer le serveur (Python), puis Ctrl+F5 dans le navigate
 - [ ] **Toss** (toss sweep, crack toss) : le QB lance le ballon en arrière au back parti au large. Vérifier le geste et la trajectoire en 3D, jamais vus à l'écran.
 - [ ] **Traits cachés** : des mots (Exceptional, High, Medium, Weak) au lieu des chiffres avec ±, sur la fiche du joueur.
 - [ ] Côté du terrain en 3e et 4e quart, et en prolongation.
+- [ ] **Huddle avant un punt** : il se forme à la ligne de scrimmage, pas là où le ballon tombe (un punt de chaque équipe).
 
 ## Limites connues
 
