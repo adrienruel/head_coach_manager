@@ -31,7 +31,7 @@ COVERAGE_NAMES = {"cover_1": "Cover 1", "cover_2": "Cover 2", "cover_3": "Cover 
 FORMATION_NAMES = {"under_center": "singleback under center", "shotgun": "singleback shotgun", "pistol": "singleback pistol", "i_form": "I-formation",
                    "weak_i": "weak I", "twins": "twins", "split_back": "pro set", "heavy": "heavy", "six_ol": "six OL", "tackle_over": "tackle over", "trips": "trips",
                    "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "strong I",
-                   "wing": "wing", "trey": "trey", "te_iso": "TE iso", "flex": "flex"}
+                   "wing": "wing", "trey": "trey", "te_iso": "TE iso", "flex": "flex", "h_wide": "H wide"}
 BLITZ_NAMES = {"none": "", "lb": " + blitz LB", "db": " + blitz DB", "zone": " + zone blitz", "all_out": " + all-out blitz", "dog": " + linebacker dog", "double_a": " + double A-gap blitz",
                "corner": " + corner blitz", "safety": " + safety blitz", "cross": " + cross blitz"}
 

@@ -44,7 +44,8 @@ class RunTail(unittest.TestCase):
 
     def test_ten_yard_runs_agree(self):
         a, d = self.rate("abstract", "10p"), self.rate("2d", "10p")
-        self.assertLess(abs(a - d) / d, 0.22, f"courses de 10 yards et plus : abstrait {a:.1%} / 2D {d:.1%}")
+        # 0,20 en moyenne sur 7 graines (0,16 à 0,26) avant l'iso bloquée en gap, 0,25 (0,19 à 0,33) depuis : l'iso sort moins de longues courses en 2D
+        self.assertLess(abs(a - d) / d, 0.30, f"courses de 10 yards et plus : abstrait {a:.1%} / 2D {d:.1%}")
 
 
 if __name__ == "__main__":

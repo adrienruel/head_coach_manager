@@ -511,6 +511,9 @@ class OffenseAI:
         from FootballEngine import motions as MO
         if rng is None or s.yard_line >= MO.NO_MOTION_AFTER:
             return None
+        feature = self.scheme.get("feature")
+        if feature and formation == feature["formation"] and MO.compatible(feature["motion"], formation, personnel, kind)[0] and rng.random() < feature["share"]:
+            return feature["motion"]                                      # la même procédure sert à d'autres jeux : elle ne doit pas annoncer le jeu phare
         use = MO.SCHEME_USE.get(self.oc.scheme or "")
         if not use or rng.random() >= MO.choice_rate(self.oc.scheme, self.oc.trick_plays, self.oc.tempo):
             return None
@@ -530,10 +533,10 @@ class OffenseAI:
         """Formation selon le type de jeu, la situation, le personnel (trips / bunch : 3 receveurs ; heavy : 3 blocs ; split backs : 2 backs) et le schéma."""
         if kind == "pass":
             base = {"under_center": 0.15, "shotgun": 0.72, "pistol": 0.13, "split_back": 0.05, "heavy": 0.03, "trips": 0.10, "bunch": 0.04,
-                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09, "i_form": 0.04, "weak_i": 0.02, "twins": 0.07, "six_ol": 0.5, "tackle_over": 0.5, "te_iso": 0.08, "flex": 0.10}
+                    "off_balanced": 0.05, "empty": 0.08, "doubles": 0.05, "ace": 0.08, "offset_i": 0.07, "wing": 0.05, "trey": 0.09, "i_form": 0.04, "weak_i": 0.02, "twins": 0.07, "six_ol": 0.5, "tackle_over": 0.5, "te_iso": 0.08, "flex": 0.10, "h_wide": 0.08}
         else:
             base = {"under_center": 0.42, "shotgun": 0.36, "pistol": 0.22, "split_back": 0.10, "heavy": 0.06,
-                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08, "i_form": 0.10, "weak_i": 0.05, "twins": 0.06, "six_ol": 0.5, "tackle_over": 0.5, "te_iso": 0.08, "flex": 0.05}
+                    "off_balanced": 0.09, "ace": 0.11, "offset_i": 0.11, "wing": 0.08, "trey": 0.08, "i_form": 0.10, "weak_i": 0.05, "twins": 0.06, "six_ol": 0.5, "tackle_over": 0.5, "te_iso": 0.08, "flex": 0.05, "h_wide": 0.12}
         if kind == "run" and s.distance <= 2:
             base["under_center"] += 0.35
             base["heavy"] += 0.15
@@ -572,6 +575,9 @@ class OffenseAI:
 
     def call(self, s: State, tend: Tendencies, opp_name: str, opp_dc: Coach, side_strength: Dict[str, float]) -> OffCall:
         rng = self.rng
+        feature = self.scheme.get("feature")                            # jeu phare lié à une procédure (formation + motion), ex. Hip Iso de la Ruel Offense
+        if s.yard_line >= 96:                                           # pas de motion à moins de 4 yards de l'en-but (motions.NO_MOTION_AFTER) : pas de jeu phare non plus
+            feature = None
         known, taste = self._memo("known", self.know, self.oc.play_calling), self._memo("taste", self.oc, self.scheme)
         know_of = lambda pid: known[pid] if pid in known else self._known(pid)      # noqa: E731
         taste_of = lambda table, pid: taste[(table, pid)] if (table, pid) in taste else self._taste(table, pid)      # noqa: E731
@@ -620,7 +626,10 @@ class OffenseAI:
                         weights[pid] = 0.0
             if OFF_PERSONNEL[personnel].rb < 2:                                       # iso, stretch avec fullback : demandent un fullback
                 for pid in ("iso_left", "iso_right", "lead_stretch_left", "lead_stretch_right", "counter_lead_left", "counter_lead_right"):
-                    weights[pid] = 0.0
+                    if not (feature and personnel == feature["personnel"] and pid == f"{feature['play']}_left"):      # ... ou le jeu phare du système : un tight end ramené en motion mène à sa place
+                        weights[pid] = 0.0
+                    else:
+                        weights[pid] *= feature["weight"]
             if s.distance <= 3:
                 for pid in weights:
                     if pid != "qb_sneak":
@@ -633,6 +642,8 @@ class OffenseAI:
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
             play = _weighted(rng, weights)
+            if feature and play == f"{feature['play']}_left" and OFF_PERSONNEL[personnel].rb < 2:
+                return OffCall(personnel, "run", play, None, feature["formation"], feature["motion"])
             form = canonical_formation(self._play_formation(play, personnel, "run", formation), personnel)
             return OffCall(personnel, "run", play, None, form, self._motion("run", personnel, form, s, tend, opp_name, opp_dc))
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag

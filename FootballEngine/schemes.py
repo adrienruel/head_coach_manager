@@ -644,13 +644,16 @@ def scheme_fit(scheme_name, profile) -> float:
 
 
 # Ruel Offense (décembre 2026) : hybride Erhardt-Perkins / Shanahan. Petit livre (vite appris), alignements très variés, plan qui cherche le duel de la semaine.
-OFFENSE_SCHEMES["Ruel Offense"] = {"complexity": 0.9, "plan_adapt": 0.7, "tailor": 0.2, "formation_variety": 0.9}
+OFFENSE_SCHEMES["Ruel Offense"] = {"complexity": 0.9, "plan_adapt": 0.7, "tailor": 0.2, "formation_variety": 0.9,
+                                  # le jeu phare : personnel 12, H au large côté fort, Hip, puis insert dans le trou (iso) ; `share` : part des autres jeux de cette formation joués avec la même motion ; `weight` : poids du jeu en plus avec ce personnel
+                                  "feature": {"play": "iso", "personnel": "12", "formation": "h_wide", "motion": "hip", "share": 0.75, "weight": 4.0}}
 # ses alignements se glissent dans la table de chaque jeu de son livre (les systèmes qui ne listent pas ces formations ne les tirent jamais : playbook « book_only »)
 for _pid in (p for p in ("outside_left", "outside_right", "stretch_left", "stretch_right", "crack_toss_left", "crack_toss_right", "duo_left", "duo_right", "trap_left", "trap_right",
              "power_left", "power_right", "slant", "all_curls", "choice", "smash", "drive", "flood", "dig", "y_option", "deep_cross", "fade", "verticals", "swing",
              "tunnel_screen", "bubble_screen", "pa_boot", "waggle", "pa_drive", "pa_cross", "yankee") if p in PLAY_FORMATIONS):
     _run, _pa = _pid in _pb.RUN_PLAYS, _pid in _pb.PASS_CONCEPTS and _pb.PASS_CONCEPTS[_pid].play_action
-    PLAY_FORMATIONS[_pid] = {**PLAY_FORMATIONS[_pid], "te_iso": 2.5 if _run or _pa else 2.0, "flex": 1.0 if _run or _pa else 2.5}
+    PLAY_FORMATIONS[_pid] = {**PLAY_FORMATIONS[_pid], "te_iso": 2.5 if _run or _pa else 2.0, "flex": 1.0 if _run or _pa else 2.5,
+                             "h_wide": 3.0 if _run or _pa else 1.5}
 
 
 # Playbooks des systèmes (décembre 2026) : tables complètes fidèles aux stéréotypes, appliquées en dernier (voir system_playbooks.py)

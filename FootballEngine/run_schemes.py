@@ -22,7 +22,7 @@ class Scheme:
     keep_aim: Optional[float] = None     # option : point visé (yards vers le côté du jeu) si le QB garde...
     give_aim: Optional[float] = None     # ... et s'il donne ou pitche
     reach: bool = False                  # zone extérieure : chacun accroche l'épaule extérieure de son homme, le back lit et peut recouper
-    iso: str = ""                        # rôle qui prend, seul, le linebacker du trou ; la ligne le lui laisse
+    iso: str = ""                        # rôle qui prend, seul, le linebacker du trou ; la ligne bloque homme sur homme (tackle sur l'ailier, guard sur le tackle), le TE monte
     duo: bool = False                    # deux prises à deux (guard + centre, tackle + TE), puis un bloqueur de chaque monte au linebacker
     quick: bool = False                  # remise immédiate, sans bloqueur de tête : le fullback ferme le bord
     passet: bool = False                 # draw : la ligne montre la passe avant de bloquer
@@ -87,12 +87,30 @@ def custom(front: str, kick: str, pullers: Tuple[str, ...], lead: str = "") -> S
                   reach=front == "outside_zone", iso=(lead or "fb") if front == "gap_lead" else "", passet=front == "draw")
 
 
+ATTACHED = 3.5            # écart maximal (yards) avec son voisin : au-delà, un tight end est écarté, il n'a plus de rôle dans la ligne
+
+
+def attached(m, men) -> bool:
+    """Ce tight end est-il relié à la ligne (de proche en proche) ? Un TE écarté au large ou dans le slot bloque comme un receveur."""
+    line = [o for o in men if o.group in ("OL", "TE") and o is not m]
+    todo, seen = [m], set()
+    while todo:
+        cur = todo.pop()
+        for o in line:
+            if id(o) not in seen and abs(o.y - cur.y) <= ATTACHED:
+                if o.group == "OL":
+                    return True
+                seen.add(id(o))
+                todo.append(o)
+    return False
+
+
 def cast(sch: Scheme, men: List, s: float, ball_y: float, los: float) -> Dict[str, object]:
     """Distribution des rôles sur un alignement (objets avec label, group, x, y) : rôle -> joueur. `s` = +1 si le jeu va à gauche."""
     man = {m.label: m for m in men}
     out = {**man, "pg": man.get("LG" if s > 0 else "RG"), "pt": man.get("LT" if s > 0 else "RT"), "bg": man.get("RG" if s > 0 else "LG"),
            "bt": man.get("RT" if s > 0 else "LT"), "c": man.get("C"), "rb": man.get("RB")}
-    tes = sorted((m for m in men if m.group == "TE"), key=lambda m: -s * (m.y - ball_y))
+    tes = sorted((m for m in men if m.group == "TE" and attached(m, men)), key=lambda m: -s * (m.y - ball_y))
     play_tes = [m for m in tes if s * (m.y - ball_y) > 0]
     out["te"] = play_tes[0] if play_tes else None
     fb = man.get("FB")

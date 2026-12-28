@@ -73,7 +73,7 @@ OFFENSE: Dict[str, dict] = {
     "Erhardt-Perkins": {
         "personnel": {"12": 1.6, "11": 1.0, "21": 1.3, "22": 1.1, "13": 0.9, "10": 0.5, "20": 0.5, "12t": 1.2, "22t": 1.1, "12j": 1.0, "21j": 1.0, "22j": 1.0},
         "formations": {"off_balanced": 1.6, "ace": 1.5, "trey": 1.5, "twins": 1.5, "bunch": 1.3, "trips": 1.2, "offset_i": 1.1, "split_back": 1.0, "heavy": 1.0,
-                       "wing": 1.0, "empty": 1.0, "doubles": 1.0, "i_form": 1.0, "weak_i": 1.0, "under_center": 1.0, "shotgun": 1.0, "pistol": 1.0, "tackle_over": 1.3, "six_ol": 1.0, "te_iso": 0.7, "flex": 0.7},
+                       "wing": 1.0, "empty": 1.0, "doubles": 1.0, "i_form": 1.0, "weak_i": 1.0, "under_center": 1.0, "shotgun": 1.0, "pistol": 1.0, "tackle_over": 1.3, "six_ol": 1.0, "te_iso": 0.7, "flex": 0.7, "h_wide": 0.7},
         "runs": {"power": 1.6, "iso": 1.5, "dive": 1.4, "trap": 1.5, "counter": 1.3, "inside": 1.4, "duo": 1.4, "wham": 1.4, "gt_counter": 1.3, "power_1b": 1.2,
                  "buck": 1.0, "outside": 0.9, "draw": 1.0, "zone_slice": 1.0, "counter_lead": 1.0, "qb_sneak": 1.0},
         "option": {"rpo_slant": 0.8, "rpo_stick": 0.8},
@@ -141,10 +141,10 @@ OFFENSE: Dict[str, dict] = {
     # --- Ruel Offense : hybride Erhardt-Perkins / Shanahan. Peu de jeux, joués de beaucoup d'alignements ; la zone extérieure et son bootleg pour socle ; l'avantage vient de
     #     qui est aligné où (tight end isolé au large ou dans le slot, back qui sort en motion) : la défense garde un linebacker sur un receveur ou change de personnel.
     "Ruel Offense": {
-        "personnel": {"12": 3.4, "11": 1.0, "21": 1.8, "22": 0.6, "13": 0.6, "10": 0.15, "20": 0.2},
-        "formations": {"te_iso": 9.0, "flex": 6.0, "under_center": 2.0, "twins": 2.0, "i_form": 1.6, "trey": 1.4, "ace": 1.0, "wing": 0.9, "bunch": 1.2, "trips": 1.0,
+        "personnel": {"12": 7.0, "11": 0.9, "21": 1.5, "22": 0.6, "13": 0.6, "10": 0.15, "20": 0.2},
+        "formations": {"h_wide": 20.0, "te_iso": 7.0, "flex": 5.0, "under_center": 2.0, "twins": 2.0, "i_form": 1.6, "trey": 1.4, "ace": 1.0, "wing": 0.9, "bunch": 1.2, "trips": 1.0,
                        "shotgun": 0.6, "empty": 0.8, "pistol": 0.2, "doubles": 0.2, "split_back": 0.3, "off_balanced": 0.2, "offset_i": 0.3, "weak_i": 0.2, "heavy": 0.2},
-        "runs": {"outside": 2.2, "stretch": 3.4, "crack_toss": 2.2, "duo": 2.0, "trap": 1.8, "power": 1.0, "iso": 1.0, "qb_sneak": 1.0},
+        "runs": {"outside": 2.2, "stretch": 3.4, "crack_toss": 2.2, "duo": 2.0, "trap": 1.8, "power": 1.0, "iso": 3.0, "qb_sneak": 1.0},
         "option": {"read_option": 1.0},
         "short": {"slant": 1.8, "all_curls": 1.1, "choice": 3.2, "smash": 2.0, "swing": 0.8},
         "intermediate": {"drive": 3.6, "flood": 3.0, "dig": 2.0, "y_option": 2.6},
@@ -152,7 +152,7 @@ OFFENSE: Dict[str, dict] = {
         "screen": {"tunnel_screen": 0.7, "bubble_screen": 0.9},
         "play_action": {"pa_boot": 3.6, "waggle": 2.0, "pa_drive": 2.2, "pa_cross": 2.2, "yankee": 1.8},
         "trick": {"reverse": 0.9},
-        "signature": ["outside_left", "outside_right", "pa_boot", "drive", "choice"],
+        "signature": ["iso_left", "outside_left", "outside_right", "pa_boot", "drive"],
     },
 }
 

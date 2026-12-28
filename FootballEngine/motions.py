@@ -82,8 +82,8 @@ MOTIONS: Dict[str, Motion] = {m.id: m for m in (
     Motion("te_to_wing", "Tight end to the wing", ("Y", "Y2"), ((-1.6, 9.5),), speed=0.5, reveal=0.3, kinds=("run", "pass"),
            text="The tight end walks out to the wing: a run-strength look."),
     # motions tirées d'un vrai playbook (Hip, Zip, Hop, Harry, Hotel, House, Haze) : le joueur prend une place de la formation et peut y attendre le snap
-    Motion("hip", "Slot to the edge (Hip)", ("SL", "SR", "SL2"), ((-1.4, "edge"),), speed=0.55, reveal=0.35, settle=True,
-           text="The slot tucks in at the end of the line, on his side: he blocks like a second tight end or releases from a tight split."),
+    Motion("hip", "Slot to the edge (Hip)", ("SL", "SR", "SL2", "Y2"), ((-1.4, "edge"),), speed=0.55, reveal=0.35, settle=True,
+           text="The slot tucks in at the end of the line, on his side: he blocks like a second tight end, releases from a tight split, or (a tight end) inserts into the hole as the lead blocker of an iso."),
     Motion("zip", "Flanker to the edge (Zip)", ("Z",), ((-1.4, "edge"),), speed=0.6, reveal=0.45, settle=True,
            text="The flanker comes in to the end of the line, on his side: an extra blocker at the edge, or a release from a tight split."),
     Motion("hop", "Slot across (Hop)", ("SL", "SR", "SL2"), ((-2.0, 0.0), (-1.4, "over")), speed=0.75, reveal=0.7, settle=True,

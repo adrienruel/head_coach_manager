@@ -307,6 +307,12 @@ def _run_routes(play_id, slots, by, los, flip):
         for p in wall:
             if sch.read == "emol" and p is te:                            # l'ailier est lu : le TE le laisse et monte au second rideau
                 line(p, "block", [(p.y + s * 1.6, 1.6), (p.y + s * 0.4, 4.6)], "leaves the end, climbs to a linebacker")
+            elif sch.iso == "fb" and p is te:                             # iso : le tackle a l'ailier, le TE est libéré
+                line(p, "block", [(p.y + s * 0.6, 1.4), (p.y + s * 0.8, 4.6)], "leaves the end to the tackle, climbs to the second level")
+            elif sch.iso == "fb" and p is who["pt"]:
+                line(p, "block", [(p.y + s * 0.6, 1.9)], "blocks the end, leaves the linebacker to the lead blocker")
+            elif sch.iso == "fb" and p.label == "C":
+                line(p, "block", [(p.y + s * 0.2, 1.6), (p.y + s * 0.6, 4.4)], "doubles the tackle with the guard, then one of them climbs to the middle linebacker")
             elif sch.passet:                                              # il recule d'abord comme sur une passe
                 line(p, "block", [(p.y, -2.4), (p.y + (0.5 if p.y > by else -0.5 if p.y < by else 0.0), 0.8)], text)
             elif sch.reach:
@@ -450,8 +456,9 @@ FORMATION_NOTES = {                   # keys = formation id (alignment), not the
     "empty": "No back in the backfield: five receivers. The defense must declare its coverage, but no one helps with protection: the QB faces more pressure. Pass only (10, 11).",
     "te_iso": "The tight end is split wide, alone, with the receivers on the other side: in man coverage a safety or a linebacker has to follow him outside. In the Ruel Offense and Erhardt-Perkins playbooks. Needs 1 TE.",
     "flex": "The tight end leaves the line for the slot (both of them with 12): heavy personnel, spread alignment. In the Ruel Offense and Erhardt-Perkins playbooks. Needs 1 TE and 2 WR.",
+    "h_wide": "Y at the end of the line, the second tight end (the H) split wide on the same side, both receivers on the other. The home of the Hip Iso: the H comes back in motion, then inserts into the hole ahead of the back. Personnel 12.",
 }
-SET_ORDER = ("singleback", "i_form", "strong_i", "weak_i", "pro_set", "ace", "heavy", "six_ol", "tackle_over", "wing", "unbalanced", "twins", "trey", "te_iso", "flex", "doubles", "trips", "bunch", "empty")
+SET_ORDER = ("singleback", "i_form", "strong_i", "weak_i", "pro_set", "ace", "heavy", "six_ol", "tackle_over", "wing", "unbalanced", "twins", "trey", "h_wide", "te_iso", "flex", "doubles", "trips", "bunch", "empty")
 
 
 def formations():

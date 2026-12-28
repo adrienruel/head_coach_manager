@@ -252,7 +252,8 @@ def _task(look: Look, task: str, side: str) -> List[Dict[str, str]]:
     if task == "lead?":
         return [{lab: "lead" for lab in second}]
     if task == "lead":                                  # le fullback mène : il fait partie du noyau
-        return [{lab: "lead" for lab in second}] if second else []
+        wing = [lab for side_ in (side, other) for lab in look.edge(side_) if look.spots[lab].group == "TE" and look.spots[lab].dx <= -1.2]
+        return [{lab: "lead" for lab in second}] if second else [{lab: "lead"} for lab in wing[:1]]      # sans second back : un tight end en aile (ou ramené en motion) s'insère
     if task == "wham":                                  # le TE ou le H-back du côté faible, sinon le fullback
         return [{lab: "wham"} for lab in (look.edge(other)[:1] or second)]
     if task == "helper":                                # le bloqueur qui accompagne le guard : H-back / TE du côté opposé, ou le champ arrière

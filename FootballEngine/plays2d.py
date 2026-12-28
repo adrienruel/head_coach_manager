@@ -174,7 +174,7 @@ class T2:
                                  # courses ajoutées (décembre 2026), calées sur le moteur abstrait au niveau du jeu (compare2d.calibrate_runs)
                                  "power_left": 14.4, "power_right": 15.7, "toss_left": 8.8, "toss_right": 4.4, "read_option_left": 3.2, "read_option_right": -1.8,
                                  # deuxième série (décembre 2026), 700 courses par jeu
-                                 "dive": -3.7, "trap_left": -4.9, "trap_right": -6.2, "iso_left": -3.1, "iso_right": -3.7, "stretch_left": 2.6,
+                                 "dive": -3.7, "trap_left": -4.9, "trap_right": -6.2, "iso_left": -0.4, "iso_right": -0.6, "stretch_left": 2.6,
                                  "stretch_right": 0.1, "buck_left": 17.0, "buck_right": 6.9, "triple_option_left": 4.4, "triple_option_right": 3.2,
                                  "qb_power_left": 15.1, "qb_power_right": 16.3,
                                  # spread (décembre 2026) : recalés (calib_runs3)
@@ -1051,7 +1051,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         fb = None                                                            # il a quitté le champ arrière en motion (Harry, Hotel) : il bloque dehors, il ne mène plus
     sniffer = fb is None
     if sniffer:
-        fb = next((b for b in w.off if b.group == "TE" and b.x0 <= los - 1.2 and b.label not in play.jobs), None)
+        fb = next((b for b in w.off if b.group == "TE" and b.x0 <= los - 1.2 and RSC.attached(b, w.off) and b.label not in play.jobs), None)      # un TE écarté ne mène pas
     if fb is not None and fb.label in jobs_of:
         fb = None
     if sniffer and fb is not None and len(off.rbs) < play.min_rb <= len(off.rbs) + 1:     # un jeu qui demande un fullback n'est pas mal exécuté avec un sniffer
@@ -1067,6 +1067,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if sch is not None:
         taken, used, lu = _scheme_front(w, sch, line, box, c, hole_y, toward, ball_y, los)
         read_d = read_d if custom else lu
+        if sniffer and fb is not None and sch.iso == "fb" and abs(fb.y0 - ball_y) > 5.0:             # insert : parti du bout de la ligne, il passe derrière elle puis entre dans le trou
+            fb.info.update(lead=True, climb=False, pull_to=aim_y, hole=aim_y)
         line = [o for o in line if id(o) not in used]
         box = [d for d in box if id(d) not in taken]
     gap_front = sch is not None and sch.front == "gap"
@@ -1381,6 +1383,28 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
         if lbs:
             give(who[sch.iso], min(lbs, key=lambda d: d.dist_to(los + 4.0, aim_y)))
             who[sch.iso].info["target"].info["kept"] = who[sch.iso]
+    if sch.iso == "fb" or sch.iso and sch.front == "gap":                  # iso / lead : homme sur homme devant (tackle sur l'ailier, guard sur le tackle), le TE et le centre sont libérés vers le second rideau
+        ours = {id(o) for o in o_line}
+        over = who["c"] is not None and any(d.group == "DL" and abs(d.y - who["c"].y) < 0.6 for d in front)          # nose sur le centre : il est pour lui, les guards montent
+        for role in ("pt", "bt") + (("c", "pg", "bg") if over else ("pg", "bg", "c")) + ("te",):
+            o = who[role]
+            if o is None or id(o) in used or id(o) not in ours:
+                continue
+            near = free(front, lambda d: abs(d.y - o.y) <= (3.4 if role == "te" else 2.4 if d.group == "DL" else 1.6))
+            if near:                                                       # à distance égale, le tackle prend celui qui est dehors : l'autre est pour le guard
+                give(o, min(near, key=lambda d: abs(d.y - o.y) - (0.8 if role == "pt" and side(d) > side(o) else 0.0)))
+            elif role == "te":
+                out = free(second, lambda d: side(d) > s * (aim_y - ball_y) - 1.0 and abs(d.y - o.y) <= 5.0)
+                if out:
+                    give(o, max(out, key=side), True)
+            elif role in ("pg", "bg", "c"):
+                lbs = free(second, lambda d: d.group == "LB" and abs(d.y - o.y) <= 5.0)
+                mate = who["pg"]
+                if role == "c" and mate is not None and mate.info.get("target") in front:      # il aide d'abord le guard du côté du jeu sur son tackle, puis l'un des deux monte
+                    give(o, mate.info["target"])
+                    o.info["combo"] = mate.info["combo"] = True
+                elif lbs:
+                    give(o, min(lbs, key=lambda d: d.dist_to(los + 4.0, aim_y)), True)
     if sch.quick and who["fb"] is not None and marks["back_emol"] is not None:
         give(who["fb"], marks["back_emol"])
     if sch.reach:

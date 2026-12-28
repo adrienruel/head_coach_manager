@@ -229,6 +229,9 @@ FORMATIONS.update({
     # Flex (Ruel Offense) : le tight end détaché dans le slot (les deux avec 12) ; même personnel qu'une formation lourde, alignement ouvert
     "flex": {"label": "Flex", "run": {"inside": -0.6, "outside": 0.3, "draw": 1.0}, "pressure": -0.8, "play_action": 0.2,
              "kinds": ("run", "pass"), "min_te": 1, "min_wr": 2, "book_only": True},
+    # H wide (Ruel Offense) : personnel 12, Y en bout de ligne, H au large du même côté, les deux receveurs à l'opposé. En Hip, H revient au bout de la ligne : bloqueur d'insert, ou leurre
+    "h_wide": {"label": "H wide", "run": {"inside": 0.6, "outside": 0.6, "draw": -0.8}, "pressure": 0.4, "play_action": 1.9,
+               "kinds": ("run", "pass"), "min_te": 2, "min_wr": 2, "max_rb": 1, "book_only": True},
 })
 
 # Une formation est un ALIGNEMENT (I-formation, Strong I, Twins, Trips...) ; le snap (sous le centre, shotgun, pistol) est la profondeur du QB.
@@ -243,6 +246,7 @@ FORMATION_SET_OF: Dict[str, Tuple[str, str, str]] = {
     "bunch": ("bunch", "Bunch", "shotgun"), "empty": ("empty", "Empty", "shotgun"),
     "six_ol": ("six_ol", "Six OL (jumbo)", "under_center"), "tackle_over": ("tackle_over", "Tackle over", "under_center"),
     "te_iso": ("te_iso", "TE iso", "under_center"), "flex": ("flex", "Flex (TE in the slot)", "shotgun"),
+    "h_wide": ("h_wide", "H wide (12)", "under_center"),
 }
 for _k, (_sid, _sl, _snap) in FORMATION_SET_OF.items():
     FORMATIONS[_k]["set"], FORMATIONS[_k]["set_label"], FORMATIONS[_k]["snap"] = _sid, _sl, _snap

@@ -310,7 +310,7 @@ def _why_not(cp: CustomPlay, look, report) -> str:
     """Raison lisible quand la famille de courses est possible mais pas ce jeu-là."""
     spec = CE.RUN_CORES.get(CE.run_base(cp.play)) if cp.kind == "run" and not cp.concept else None
     if spec and "lead" in spec.tasks and not CE.Look({s.label: s for s in look}, report, cp.snap).leads():
-        return "this play needs a second back to lead: a fullback or tight end in the backfield, between the tackles (a wing outside does not count)"
+        return "this play needs a second back to lead: a fullback, or a tight end off the line (wing, or brought back by a Hip motion)"
     return "no matching option in this formation"
 
 

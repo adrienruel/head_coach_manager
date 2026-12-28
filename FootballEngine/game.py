@@ -1333,6 +1333,8 @@ class Game(gameclock.RealClock):
         else:
             if ev.offense_call.get("motion"):
                 pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
+            if play.min_rb == 2 and len(off.rbs) == 1 and ev.offense_call.get("motion") == "hip" and len(off.tes) > 1:
+                pa += 1.5                                           # insert : le tight end ramené en motion tient le rôle du fullback (même règle que la 2D)
             pd_ += R.Tuning.MATCH_RUN_DEF
             res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                                 ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard)
