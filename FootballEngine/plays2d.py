@@ -1007,7 +1007,7 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
         for d in cands:
             if d is not None and d.info.get("kept") is d and w.t < READ_TIME and kind == "run":          # le défenseur que le QB lit : personne ne le touche
                 continue
-            if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else 1.35) or d in skip:
+            if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else LEAD_CONTACT if o.info.get("turned") and d.group in ("LB", "S") else 1.35) or d in skip:
                 continue
             if d.pair is not None and d.pair.help >= 1:
                 continue
@@ -1573,7 +1573,7 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
         spread = 0.9 * s * (1 if k == 0 else -1) if len(sch.wraps) > 1 and abs(aim_y - ball_y) > 6.0 else 0.0      # deux guards qui tirent : l'un dehors, l'autre dedans
         o.info["lead"] = True
         if o.group == "OL":
-            hole = aim_y + spread - (2.0 * s if abs(aim_y - ball_y) > 6.0 else 0.0)
+            hole = aim_y + spread - s * (2.0 if abs(aim_y - ball_y) > 6.0 else WRAP_IN)
             o.info.update(climb=False, pull_to=hole, hole=hole)
         used.add(id(o))
     if sch.seal and who.get(sch.seal) is not None and id(who[sch.seal]) not in used:
@@ -1734,10 +1734,14 @@ def _meets(w: World, o: Body, c: Body, hole: float, los: float, out: float = 0.0
                and -0.5 < out * (d.y - o.y) and -4.5 < out * (d.y - hole) < 5.0 and d.dist(o) < MEET_R]
         return min(men, key=lambda d: d.dist(o) + 0.5 * d.dist(c), default=None)
     men = [d for d in w.dfn if d.pair is None and d.state != "down" and d.group in ("LB", "S") and id(d) not in mates and los - 1.5 < d.x < los + 4.5
-           and abs(d.y - hole) < 2.8 and d.x > o.x and d.dist(o) < MEET_R]
+           and -MEET_IN < (1.0 if hole >= w.ball_y else -1.0) * (d.y - hole) < 2.8 and d.x > o.x and d.dist(o) < MEET_R]          # il a les yeux vers l'intérieur : c'est de là que le linebacker arrive
     return min(men, key=lambda d: d.dist(o) + 0.5 * d.dist(c), default=None)
 
 
+WRAP_IN = 1.0            # il entre par le côté intérieur du trou, entre le linebacker et le back (yards en dedans du point visé)
+MEET_IN = 3.8            # ... et jusqu'où il regarde à l'intérieur de son trou
+LEAD_CONTACT = 1.75      # un bloqueur de tête qui arrive lancé prend son homme à cette distance (1,35 sur la ligne)
+MEET_IN_FRONT = 0.7      # il vise ce point entre le linebacker et le porteur (yards devant le linebacker)
 MEET_R = 4.0             # distance (yards) à laquelle il voit arriver son linebacker
 
 
@@ -1773,7 +1777,8 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
         meet = None if wide else _meets(w, o, c, pull_to, los)
         if meet is not None:                                        # un linebacker monte dans son trou : il le prend tout de suite, sans attendre d'avoir passé la ligne
             o.info["target"] = meet
-            o.steer(meet.x, meet.y, arrive=False, acc_mult=PULL_ACC)
+            ux, uy = _unit(c.x - meet.x, c.y - meet.y)
+            o.steer(meet.x + MEET_IN_FRONT * ux, meet.y + MEET_IN_FRONT * uy, arrive=False, acc_mult=PULL_ACC)
             return
         if o.x < los + 0.4 and not wide:                            # il traverse la ligne dans le trou
             stuck = any(b is not o and b is not c and b.pair is not None and abs(b.y - pull_to) < CLOGGED and los - 1.0 < b.x < los + 2.2 for b in w.bodies)
