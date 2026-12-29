@@ -106,10 +106,10 @@ class T2:
     EVADE_R, EVADE = 6.5, 1.1                # le porteur s'écarte des défenseurs libres à moins de 6,5 yards devant lui
     DIVE_R, DIVE = 2.1, -1.0
     FALL_FRONT, FALL_SIDE = 1.08, 1.1        # yards gagnés en tombant (face au plaqueur / plaqué de côté)
-    RUN_DRIVE = 2.5                         # course : yards de plus en poussant sur le plaqueur avant de tomber
+    RUN_DRIVE = 2.9                         # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.145, 11.0       # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.16, 11.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
@@ -460,7 +460,7 @@ class World:
             px_, py_ = -uy, ux
             if py_ * (p.d.y - p.b.y) < 0:
                 px_, py_ = -px_, -py_
-            if not self.st:                                    # il passe à côté de lui en courant (_slip), il n'apparaît pas derrière
+            if self.run_play and not self.st:                  # il passe à côté de lui en courant (_slip), il n'apparaît pas derrière
                 p.d.info["slip"] = (p.b, ux * 0.4 + px_ * 0.9, uy * 0.4 + py_ * 0.9, self.t + 0.6, ux, uy)
                 p.d.vx, p.d.vy = p.d.vx * 0.5, p.d.vy * 0.5
             else:
@@ -539,7 +539,6 @@ LINE_PULL = 4.0           # inside zone : de combien un linebacker moyen se déc
 OVERRUN, OVERRUN_AT = 0.7, 0.25          # linebacker qui se trompe de trou : part des fois où c'est en débordant avec la ligne, et déplacement moyen de la ligne (yards) qui l'emporte
 HELD_PACE = 6.0           # vitesse maximale (yards par seconde) d'un défenseur tenu dans un bloc
 SLIP_OUT = 6.0            # ... et l'élan (yards par seconde) avec lequel il en sort
-SLIP_RUSH, SLIP_RUSH_OUT = 6.5, 3.5          # ... et un rusher sur une passe : il contourne plus large et doit reprendre appui
 SLIP_PACE = 7.0           # yards par seconde auxquels un défenseur qui s'est dégagé passe à côté de son bloqueur
 QB_GRAB = 2.5             # QB qui tend le ballon, un défenseur sur lui : il ne se défend pas
 
@@ -557,16 +556,16 @@ def _caught_early(w: World, qb: Body, los: float) -> Optional[Body]:
     return None
 
 
-def _slip(d: Body, t: float, run: bool):
+def _slip(d: Body, t: float):
     """Il vient de battre son bloqueur : il fait le tour de lui en courant, puis il est libre."""
     b, ox, oy, until, ux, uy = d.info["slip"]
     x, y = b.x + ox, b.y + oy
     far = math.hypot(x - d.x, y - d.y)
-    step = (SLIP_PACE if run else SLIP_RUSH) * DT
+    step = SLIP_PACE * DT
     if far <= step or t > until or d.state == "down" or d.pair is not None:
         d.info["slip"] = None
         if d.pair is None and d.state != "down":
-            d.vx, d.vy = (ux * SLIP_OUT, uy * SLIP_OUT) if run else (ux * SLIP_RUSH_OUT, uy * SLIP_RUSH_OUT)            # dégagé, il a son élan vers le ballon
+            d.vx, d.vy = ux * SLIP_OUT, uy * SLIP_OUT            # dégagé, il a son élan vers le ballon
         return
     d.x, d.y = d.px, d.py                                       # le pas qu'il vient de faire est remplacé par celui-ci
     far = math.hypot(x - d.x, y - d.y) or 1e-6
@@ -578,7 +577,7 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
     rng = w.rng
     for d in w.dfn:
         if d.info.get("slip"):
-            _slip(d, w.t, w.run_play)
+            _slip(d, w.t)
     for p in list(w.pairs):
         b, d = p.b, p.d
         if p.grab is not None and w.t >= p.grab:                 # il ne peut pas s'accrocher plus longtemps
@@ -793,7 +792,8 @@ def _through_arm(c: Body, d: Body) -> float:
 
 
 HIT, HIT_EVEN = 0.3, -0.6         # choc : ce que change chaque yard par seconde d'élan de plus que le plaqueur, et l'écart d'élan d'un choc moyen
-PILE_NEAR = 3.4            # un défenseur libre à cette distance finit le plaquage avec les autres
+DRAG_MAX = 5.5            # personne ne traîne un plaqueur plus loin (yards)
+PILE_NEAR = 2.7            # un défenseur libre à cette distance finit le plaquage avec les autres
 BROKE = 0.55              # part de sa vitesse que garde un coureur qui casse un plaquage
 HIT_MIN, HIT_MAX = 0.1, 2.4       # un choc perdu : il tombe sur place ; un choc gagné : il emmène le plaqueur
 
@@ -862,7 +862,7 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
             if "peanut" in d.p.traits and rng.random() < R.PEANUT_SLIP:           # coup de poing manqué : le porteur avance encore
                 fall += R.PEANUT_YARDS
             w.contact = (c.x, d)
-            c.x += max(-1.0, min(3.5 + 1.5 * drive, fall))
+            c.x += max(-1.0, min(DRAG_MAX, 3.5 + 1.5 * drive, fall))
             return d
         if d.pair is not None and w.run_play and not w.st:       # encore bloqué, il l'a accroché d'un bras : le porteur s'en sort, mais ralenti, et les autres se referment sur lui
             d.info["tried"] = w.t + 0.8

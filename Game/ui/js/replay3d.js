@@ -133,6 +133,19 @@ function spectacular(q,p,i,k,gap){if(i<0||p.replay&&!p.spec)return null;const y=
   if(!kind)return null;const zt=SPEC[kind],k0=Math.round(q.th.t/q.dt),z=q.b[k][2];const a=q.pos[i][k],b=q.pos[i][Math.max(0,k-2)],L=Math.hypot(a[0]-b[0],a[1]-b[1])||1,F=kind==="dive"?1.25/L:0;if(F)q.reach=q.reach.filter(x=>x!==i);
   for(let j=k0;j<=k;j++){const u=(j-k0)/Math.max(1,k-k0);q.b[j]=[q.b[j][0]+(a[0]-b[0])*F*u*u*u,q.b[j][1]+(a[1]-b[1])*F*u*u*u,q.b[j][2]+(zt-z)*u*u*u]}
   p.spec=kind;return{k:kind,i,side:Math.sign(q.pos[i][k][0])||1}}
+/* passe ratée : qui l'a touchée, où elle repart, et sa vie jusqu'à l'arrêt (hops : instant, x, z, hauteur du sommet, comme un ballon perdu). Une passe défendue est claquée loin
+   du groupe, une passe lâchée saute des mains, une passe trop longue continue sur sa lancée. Le résultat ne change pas. */
+function loose(q,k,z,who){
+  q.cont=[];const c=q.b[k],near=[];for(let i=0;i<q.N;i++)if(q.pl[i].t==="D"&&i!==q.swat&&!q.reach.includes(i)){const d=Math.hypot(q.pos[i][k][0]-c[0],q.pos[i][k][1]-c[1]);if(d<2.6)near.push([d,i])}
+  near.sort((a,b)=>a[0]-b[0]);q.cont=near.slice(0,1).map(x=>x[1]);                          // celui qui arrive en second passe un bras, il ne regarde pas
+  if(!q.dead||q.fum||q.six)return;
+  const k0=clamp(Math.round(q.th.t/q.dt),0,q.n-1),a=q.b[k0],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1,f=[(c[0]-a[0])/L,(c[1]-a[1])/L],h=hash(q.p.id+"|loose"),kind=q.dead.type;
+  const w=who(q.dead),tx=kind==="breakup"?q.swat:kind==="drop"?(w>=0?w:q.reach.find(i=>q.pl[i].t==="O")):-1;q.touch=tx===undefined?-1:tx;q.drop=kind==="drop"?q.touch:-1;
+  let sd=h%2?1:-1;if(kind==="breakup"&&q.touch>=0){const r=q.reach.find(i=>q.pl[i].t==="O"),o=r===undefined?q.pos[q.touch][k]:q.pos[r][k],x=(o[0]-c[0])*-f[1]+(o[1]-c[1])*f[0];if(Math.abs(x)>.15)sd=x>0?-1:1}
+  const u=kind==="breakup"?[-f[1]*sd*.85+f[0]*.35,f[0]*sd*.85+f[1]*.35]:kind==="drop"?[f[0]*.5-f[1]*sd*.5,f[1]*.5+f[0]*sd*.5]:f,g=kind==="breakup"?[2.6,1.1,.5,.25]:kind==="drop"?[.9,.6,.35,.2]:[2.2,1.3,.7,.3],
+    ap=kind==="breakup"?[.35,.42,.16,.05]:kind==="drop"?[.62,.30,.12,.04]:[.05,.45,.18,.05],dur=kind==="incomplete"?[.38,.42,.28,.2]:kind==="drop"?[.62,.36,.24,.18]:[.55,.42,.28,.2];
+  let t=q.landT,x=c[0],y=c[1];const H=[[t,x,y,ap[0]]];g.forEach((d,i)=>{const b=((h>>(i*3))%7-3)*.16*(i?1:0),ux=u[0]-u[1]*b,uy=u[1]+u[0]*b;t+=dur[i];x+=ux*d;y+=uy*d;H.push([t,x,y,i<3?ap[i+1]:0])});
+  q.inc={t:q.landT,hops:H,z:clamp(z,1.1,2.5)}}
 function acting(q,tr,who,mk,land){
   const n=q.n,dt=q.dt,N=q.N,p=q.p,gap=(i,j,k)=>Math.hypot(q.pos[i][k][0]-q.pos[j][k][0],q.pos[i][k][1]-q.pos[j][k][1]);
   const hm=q.ho||mk("fake"),hb=who(hm);q.toss=q.pit&&q.ho&&q.qb>=0&&who(q.ho)>=0?{t:q.pit.t,got:q.ho.t,qb:q.qb,rb:who(q.ho)}:null;
@@ -147,8 +160,10 @@ function acting(q,tr,who,mk,land){
     /* ballon haut : il saute ; ballon trop loin devant lui : il plonge */
     if(q.reach.length&&z>2.2)q.hop=clamp((z-2)*.55,.12,.7);
     q.spec=q.got&&q.got.type==="catch"&&!q.scene?spectacular(q,p,who(q.got),k,gap):null;if(q.spec)q.hop=0;
-    if(q.dead&&q.dead.type==="incomplete"){let b=-1,d=4.2;for(let i=0;i<N;i++)if(q.pl[i].t==="O"&&q.pl[i].g!=="O"&&i!==q.qb){const x=Math.hypot(q.pos[i][k][0]-q.b[k][0],q.pos[i][k][1]-q.b[k][1]);if(x<d){d=x;b=i}}if(b>=0&&d>1.1){q.dive=b;q.reach=q.reach.filter(i=>i!==b)}}
-    const u=q.dead&&q.dead.type==="breakup"?who(q.dead):-1;if(u>=0){q.swat=u;q.swatA=clamp(z*1.05+.35,1.2,2.75);q.reach=q.reach.filter(i=>i!==u)}}
+    if(q.dead&&q.dead.type==="incomplete"){let b=-1,d=4.2;for(let i=0;i<N;i++)if(q.pl[i].t==="O"&&q.pl[i].g!=="O"&&i!==q.qb){const x=Math.hypot(q.pos[i][k][0]-q.b[k][0],q.pos[i][k][1]-q.b[k][1]);if(x<d){d=x;b=i}}if(b>=0&&d>1.1){if(z<1.5||d>2.4){q.dive=b;q.reach=q.reach.filter(i=>i!==b)}else if(!q.reach.includes(b))q.reach.push(b)}}
+    const u=q.dead&&q.dead.type==="breakup"?who(q.dead):-1;if(u>=0){q.swat=u;q.swatA=clamp(z*1.05+.35,1.2,2.75);q.reach=q.reach.filter(i=>i!==u)}
+    q.reachA=clamp(.95+z*.72,2.0,2.7);                                                        // les mains montent à la hauteur du ballon
+    loose(q,k,z,who)}
   /* plaquage manqué : le porteur le repousse de la main, ou fait un tour sur lui-même */
   q.miss.forEach((m,j)=>{const k=clamp(Math.round(m.t/dt),0,n-1),c=q.h[k];if(c<0||c===m.p||m.p<0)return;const dx=q.pos[m.p][k][0]-q.pos[c][k][0],dz=q.pos[m.p][k][1]-q.pos[c][k][1],v=[q.pos[c][Math.min(n-1,k+2)][0]-q.pos[c][Math.max(0,k-2)][0],q.pos[c][Math.min(n-1,k+2)][1]-q.pos[c][Math.max(0,k-2)][1]];
     const h=hash(m.p+"|"+p.id)+j,vl=Math.hypot(v[0],v[1])||1,fr=(v[0]*dx+v[1]*dz)/vl/(Math.hypot(dx,dz)||1),fast=vl/(4*dt)>5.5;
@@ -305,13 +320,20 @@ function pose(r,q,i,t,dt){
     if(g>0){to(hi,[-1.25,-1.75],g);to(lo,[-.42,-1.75],g);if(l)oL=mix(oL,.75,g);else oR=mix(oR,.75,g);lean=mix(lean,.26,g)}
     if(f>0){to(aL,[-.62,-1.95],f);to(aR,[-.80,-1.9],f);oL=mix(oL,-.05,f);oR=mix(oR,-.05,f);lean=mix(lean,.44,f)}}
   let air=0;if(q.hop&&(q.reach.includes(i)||i===q.swat)){const d=(t-q.landT)/.34;if(Math.abs(d)<1){air=q.hop*(1-d*d);to(L,[-.35,.9],1-d*d);to(G,[.15,.55],1-d*d)}}
+  if((i===q.swat||i===q.touch||q.cont&&q.cont.includes(i))&&q.th&&q.dead&&t>q.landT-.4&&i!==q.dive){       // il se tourne vers le ballon, et fait le pas qui lui manque pour le toucher
+    const l=q.landT,B=flight(q,l,V()),o=q.pos[i][clamp(Math.round(l/q.dt),0,q.n-1)],dx=B.x-o[0],dz=B.z-o[1],d=Math.hypot(dx,dz)||1,c=sm(l-.4,l-.1,t),g=Math.max(-.35,Math.min(d-.72,1.3))*sm(l-.4,l-.02,t)*(i===q.swat||i===q.touch?1:.4)*(1-.6*sm(l+.5,l+1.2,t));
+    r.root.rotation.y=angMix(r.root.rotation.y,Math.atan2(dx,dz),c*(1-sm(l+.35,l+.8,t)));if(d>.05){r.root.position.x+=dx/d*g;r.root.position.z+=dz/d*g}}
   if(i===q.swat){const c=sm(q.landT-.34,q.landT-.08,t)*(1-sm(q.landT+.06,q.landT+.34,t)),w=sm(q.landT-.05,q.landT+.06,t);to(aR,[-q.swatA+w*.9,-.08],c);to(aL,[-.7,-.8],c);oR+=.12*c;yaw=mix(yaw,.35,c);hx=mix(hx,-.3,c)}
   for(const m of q.moves)if(m.p===i){if(m.spin){const c=clamp((t-m.t+.22)/.5,0,1);if(c>0&&c<1)r.root.rotation.y+=m.side*2*PI*c*c*(3-2*c)}
     else if(m.how==="juke"){if(Math.abs(t-m.t)<.5){const P=PO();RMOV.juke(m,t,P);setP(P)}}
     else if(m.how==="hurdle"){const d=(t-m.t)/.36;if(Math.abs(d)<1){const j=1-d*d;air=.95*j;to(L,[-1.35,1.25],j);to(G,[.35,1.35],j);to(aL,[-1.9,-.5],j);oL=mix(oL,.9,j);lean=mix(lean,.28,j);hx=mix(hx,-.2,j)}}                                                          // il saute par-dessus
     else if(m.how==="truck"){const c=sm(m.t-.26,m.t-.04,t)*(1-sm(m.t+.14,m.t+.42,t));if(c>0){lean=mix(lean,.98,c);yaw=mix(yaw,-m.side*.45,c);to(aL,[-.9,-1.7],c);oL=mix(oL,.35,c);hx=mix(hx,-.45,c)}}                                                                           // l'épaule en avant
     else{const c=sm(m.t-.3,m.t-.08,t)*(1-sm(m.t+.12,m.t+.36,t));if(c>0){const l=m.side>0;to(l?aL:aR,[-1.5,-.08],c);if(l)oL=mix(oL,.75,c);else oR=mix(oR,.75,c);yaw=mix(yaw,m.side*.3,c);stiff=l?0:c}}}
-  if(q.reach.includes(i)&&!(q.spec&&q.spec.i===i)){const c=sm(q.landT-.42,q.landT-.1,t)*(1-sm(q.landT+.05,q.landT+.3,t));to(aL,[-2.15,-.35],c);to(aR,[-2.15,-.35],c);hx=mix(hx,-.35,c);yaw*=1-c}
+  if(q.reach.includes(i)&&!(q.spec&&q.spec.i===i)){const c=sm(q.landT-.42,q.landT-.1,t)*(1-sm(q.landT+.05,q.landT+.3,t));const A=q.reachA||2.15;to(aL,[-A,-.30],c);to(aR,[-A,-.30],c);hx=mix(hx,-.35-.12*(A-2),c);yaw*=1-c}
+  if(q.cont&&q.cont.includes(i)&&q.th){const c=sm(q.landT-.30,q.landT-.06,t)*(1-sm(q.landT+.10,q.landT+.45,t)),l=i%2;if(c>0){to(l?aL:aR,[-(q.reachA||2.15)*.92,-.15],c);to(l?aR:aL,[-.8,-.7],c);hx=mix(hx,-.25,c);lean=mix(lean,.22,c)}}
+  if(q.inc&&t>q.landT+.30){const d=t-q.landT,rec=q.drop>=0?q.drop:q.dive===undefined||q.dive<0?q.reach.find(j=>q.pl[j].t==="O"):-1;                       // la réaction dit le résultat : mains au casque pour le receveur, « no good » des deux bras pour celui qui l'a claquée
+    if(i===rec){const c=sm(.40,.75,d)*(1-sm(1.9,2.4,d));to(aL,[-2.35,-2.0],c);to(aR,[-2.35,-2.0],c);oL=mix(oL,.30,c);oR=mix(oR,.30,c);hx=mix(hx,.28,c);lean=mix(lean,.16,c)}
+    else if(i===q.swat){const c=sm(.40,.65,d)*(1-sm(1.7,2.1,d)),x=Math.sin(d*11);to(aL,[-1.15,-.35],c);to(aR,[-1.15,-.35],c);oL=mix(oL,.35+.55*x,c);oR=mix(oR,.35-.55*x,c);hx=mix(hx,-.12,c)}}
   const sc=q.spec;let spread_=0;if(sc&&sc.i===i){const l=q.landT,d=t-l;
     if(sc.k==="one"){const c=sm(l-.34,l-.08,t)*(1-sm(l+.10,l+.38,t)),j=Math.abs(d)<.36?1-(d/.36)**2:0;air=.42*j;to(L,[-.55,1.15],j);to(G,[.35,.65],j);to(aR,[-2.75,-.06],c);oR=mix(oR,.30,c);to(aL,[-.35,-.55],c);oL=mix(oL,1.15,c);lean=mix(lean,-.12,c);yaw=mix(yaw,-.35,c);hx=mix(hx,-.5,c);spread_=c}             // une main
     else if(sc.k==="moss"){const c=sm(l-.38,l-.08,t)*(1-sm(l+.14,l+.42,t)),j=Math.abs(d)<.44?1-(d/.44)**2:0;air=.86*j;to(L,[-.95,1.45],j);to(G,[.25,1.05],j);to(aL,[-2.95,-.12],c);to(aR,[-2.95,-.12],c);oL=mix(oL,.02,c);oR=mix(oR,.02,c);hx=mix(hx,-.55,c);lean=mix(lean,-.05,c);spread_=c}                                 // au-dessus du défenseur
@@ -430,7 +452,7 @@ function anchor(q,t){const o=ball.position,hand=i=>{const r=rigs[i];r.root.updat
     const u=sm(.40,.60,t);o.lerpVectors(H,spot,u);ball.rotation.set(mix(PI/2,.12,u),0,0);return"pose"}
   if(q.star>=0&&q.party===0&&!q.sk&&h===q.star){const k=t-q.end-(q.duck?1.25:.55)-.52;if(k>0){hand(h);const r=rigs[h].root,a=r.rotation.y+.5,u=Math.min(1,k/.11),v=k-.11;if(v<0){o.set(mix(o.x,r.position.x+Math.sin(a)*.8,u),mix(2.1,.14,u),mix(o.z,r.position.z+Math.cos(a)*.8,u));return"spike"}
     const y=v<.9?2.4*4*(v/.9)*(1-v/.9):v<1.35?.7*4*((v-.9)/.45)*(1-(v-.9)/.45):0,d=.8+Math.min(v,1.6)*1.5;o.set(r.position.x+Math.sin(a)*d,.14+y,r.position.z+Math.cos(a)*d);ball.rotation.set(Math.min(v,1.6)*15,.4,Math.min(v,1.6)*6);return"spike"}}
-  const lb=q.loose(t)?q.fum:q.bnc&&t>=q.bnc.t?q.bnc:null;if(lb){loosePos(q,t,o,lb,lb===q.fum?1.1:0);const H=lb.hops,d=t-lb.t,E=H[H.length-1][0]-lb.t,s=Math.min(d,E),w=s-.35*s*s/Math.max(E,.1);let k=0;while(k<H.length-2&&t>=H[k+1][0])k++;ball.rotation.set(PI/2+w*15,.8+k*1.1+w*2,w*(k%2?-9:7));return"libre"}                              // il tourne sur lui-même et repart de travers à chaque rebond
+  const lb=q.loose(t)?q.fum:q.bnc&&t>=q.bnc.t?q.bnc:q.inc&&t>=q.inc.t?q.inc:null;if(lb){loosePos(q,t,o,lb,lb===q.fum?1.1:lb===q.inc?q.inc.z:0);const H=lb.hops,d=t-lb.t,E=H[H.length-1][0]-lb.t,s=Math.min(d,E),w=s-.35*s*s/Math.max(E,.1);let k=0;while(k<H.length-2&&t>=H[k+1][0])k++;ball.rotation.set(PI/2+w*15,.8+k*1.1+w*2,w*(k%2?-9:7));return"libre"}                              // il tourne sur lui-même et repart de travers à chaque rebond
   if(q.fum&&h===q.fum.rb&&t<q.fum.rec+.28){two(h);return"ramasse"}
   if(h>=0){const qbHold=h===q.qb&&!(q.scr&&t>=q.scr.t)&&!(q.how!=="tackled"&&!q.th&&t>q.end);
     if(qbHold){if(q.th&&t>q.th.t-.40){hand(h);ball.rotation.set(1.2,rigs[h].root.rotation.y,0);return"bras"}two(h);return"deux"}
@@ -439,6 +461,7 @@ function anchor(q,t){const o=ball.position,hand=i=>{const r=rigs[i];r.root.updat
     const p=V();hand(h);rigs[h].torso.getWorldPosition(p);o.lerp(p,.25);ball.rotation.y=rigs[h].root.rotation.y;return"porteur"+h}
   flown(q,t,o);const n=flown(q,Math.min(q.T,t+.04),V()).sub(o);
   if(q.got&&q.th&&t>q.landT-.2&&t<q.landT){const i=q.pl.findIndex(x=>x.i===q.got.player);if(i>=0){const f=o.clone(),H=V();if(q.spec&&q.spec.k==="one")H.copy(hand(i));else{const e=ball.rotation.clone();two(i);H.copy(o);ball.rotation.copy(e)}const w=sm(q.landT-.2,q.landT-.01,t);if(f.distanceTo(H)<5)o.lerpVectors(f,H,w);else o.copy(f)}}  /* la fin du vol rejoint les mains, pas les pieds */
+  if(q.inc&&q.touch>=0&&t>q.landT-.22&&t<q.landT){const f=o.clone(),H=V(),e=ball.rotation.clone();if(q.drop>=0)two(q.touch);else hand(q.touch);H.copy(o);ball.rotation.copy(e);const w=sm(q.landT-.22,q.landT-.01,t);if(f.distanceTo(H)<3.2)o.lerpVectors(f,H,w);else o.copy(f);q.inc.z=clamp(H.y,1.0,2.6)}          // la main qui le claque, ou celles qui le lâchent, le touchent vraiment
   if(n.lengthSq()>1e-5){ball.quaternion.setFromUnitVectors(V(0,1,0),n.normalize());if(q.th&&t<(q.landT||q.T)||q.kt==="punt"&&!q.blk&&o.y>.5)ball.rotateY(t*28);else ball.rotateX(t*14)}return"fly"}
 function fx(q,t){
   /* option : le défenseur que le quarterback lit, cerclé jusqu'à ce qu'il donne ou garde le ballon */
