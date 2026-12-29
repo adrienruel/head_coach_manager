@@ -921,6 +921,21 @@ def st_shed_value(d: Body) -> float:
     return d.p.mix(strength=.4, awareness=.3, size=.2, block_shedding=.1)
 
 
+REACH_FOOT = 1.5                            # poids de l'écart footwork / dégagement sur un reach block
+REACH_COST = 18.0                           # points perdus par le bloqueur qui doit passer à l'extérieur d'un joueur de bord (la moitié s'il est presque en face)
+
+
+def _is_reach(w: World, o: Body, d: Body) -> bool:
+    """Reach block : course large, un OL ou un TE parti à l'intérieur d'un défenseur de bord posé sur la ligne doit passer à l'extérieur de lui."""
+    return bool(w.wide_run) and o.group in ("OL", "TE") and d.x0 < w.los + 2.6 and w.wide_run * (d.y0 - w.ball_y) > 2.5 and w.wide_run * (d.y0 - o.y0) > 0.2
+
+
+def _reach_edge(w: World, o: Body, d: Body) -> float:
+    """Le footwork du bloqueur (et un peu sa vitesse) contre le dégagement, la vitesse et la force du joueur de bord, qui a le levier."""
+    gap = o.p.mix(run_block_footwork=.8, speed=.2) - d.p.mix(block_shedding=.45, speed=.35, strength=.2)
+    return REACH_FOOT * gap - REACH_COST * min(1.0, 0.5 + 0.5 * w.wide_run * (d.y0 - o.y0))
+
+
 def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside: bool = True, states=None, skip=()):
     """Engagements : un bloqueur au contact de sa cible (ou d'un défenseur libre qui passe devant lui) commence un duel."""
     for o in w.off:
@@ -947,7 +962,7 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
             if kind == "run" and w.st:                          # équipes spéciales : n'importe quel poste bloque et se dégage
                 edge = st_block_value(o) - st_shed_value(d) + T2.RUN_CTX_W * ctx
             elif kind == "run":
-                edge = _block_value_run(o, inside) - _shed_value(d, inside) + T2.RUN_CTX_W * ctx
+                edge = (_block_value_run(o, inside) - _shed_value(d, inside) if not _is_reach(w, o, d) else _reach_edge(w, o, d)) + T2.RUN_CTX_W * ctx
             else:
                 edge = o.p.mix(pass_block_footwork=.5, pass_block_strenght=.5) - d.p.mix(pass_rush_technique=.55, pass_rush_strength=.45) - ctx
             w.engage(o, d, edge, kind)

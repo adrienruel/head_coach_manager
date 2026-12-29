@@ -4,6 +4,7 @@ import random
 import sys
 import unittest
 from dataclasses import replace
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -73,6 +74,34 @@ class ForcePlayer(unittest.TestCase):
         fits = self.fits("4-3", "cover_4")
         self.assertEqual(fits["FS"][0], "support")
         self.assertNotIn("CB1", fits)
+
+
+class ReachBlock(unittest.TestCase):
+    """Le reach block dépend du footwork, et il est plus dur que le même bloc de face."""
+
+    def duel(self, footwork, y0=2.0, wide=1.0):
+        class Man:
+            def __init__(self, **kw):
+                self.kw = kw
+
+            def mix(self, **w):
+                return sum(self.kw.get(k, 80.0) * v for k, v in w.items())
+        body = lambda group, x, y, p: SimpleNamespace(group=group, x0=x, y0=y, p=p)      # noqa: E731
+        w = SimpleNamespace(wide_run=wide, los=30.0, ball_y=0.0)
+        return w, body("OL", 29.0, y0, Man(run_block_footwork=footwork)), body("DL", 31.0, 5.6, Man())
+
+    def test_footwork_decides(self):
+        good, bad = P2._reach_edge(*self.duel(95.0)), P2._reach_edge(*self.duel(65.0))
+        self.assertGreater(good - bad, 30.0)
+
+    def test_harder_than_the_same_block_head_on(self):
+        w, o, d = self.duel(80.0)
+        self.assertLess(P2._reach_edge(w, o, d), P2._block_value_run(o, False) - P2._shed_value(d, False) - 10.0)
+
+    def test_only_from_the_inside_on_a_wide_run(self):
+        self.assertTrue(P2._is_reach(*self.duel(80.0)))
+        self.assertFalse(P2._is_reach(*self.duel(80.0, y0=6.4)))
+        self.assertFalse(P2._is_reach(*self.duel(80.0, wide=0.0)))
 
 
 class RunFront(unittest.TestCase):
