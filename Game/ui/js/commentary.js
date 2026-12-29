@@ -34,7 +34,7 @@ const COMM=(()=>{
     if(p.type==="kickoff"||p.type==="punt"){const k=mark(p,"kick");if(k&&bump(k.t+.3))say(p.type==="punt"?pick("pu",["The punt is away.","A high punt.","They kick it away."]):pick("ko",["And the kick is away.","Here is the kickoff.","The ball is in the air."]),1.8);return}
     const ky=mark(p,"key"),kn=ky&&name(p,ky),kt=ky&&got&&got.player===ky.to;                    // passe : le défenseur lu, pris entre deux routes ; le ballon part là où il n'est pas
     if(ky&&kn&&th&&kt&&ky.ok&&bump(th.t+.08))return say(`${kn} goes with ${name(p,{player:ky.on})||"the first route"}, so ${qb||"the quarterback"} throws to ${name(p,got)||"the other one"}...`,1.6,false);
-    if(ky&&kn&&th&&!ky.ok&&p.flags&&p.flags.includes("qb_misread")&&bump(th.t+.08))return say(`${qb||"The quarterback"} never saw ${kn}...`,1.6,"cut");
+    if(ky&&kn&&th&&!ky.ok&&!got&&bump(th.t+.08))return say(`${qb||"The quarterback"} never saw ${kn}...`,1.6,"cut");
     if(th&&bump(th.t+.08)&&qb){const land=got||int||mark(p,"incomplete","breakup","drop"),far=(land?land.t:th.t)-th.t>1.55;say(far?pick("deep",[`${qb} goes deep...`,`${qb} lets it fly...`,`${qb} is looking for the big one...`]):pick("thr",[`${qb} throws...`,`${qb} gets it out...`,`${qb} fires...`,`${qb} pulls the trigger...`,`Here is the pass from ${qb}...`]),1.6,far?"cut":false)}
     if(got&&bump(got.t+.08)){const w=name(p,got);if(w)say(pick("got",[`Caught by ${w}!`,`${w} has it!`,`${w} makes the catch.`,`Complete to ${w}.`]),1.8,p.hl||p.first?"cut":false)}
     if(int&&bump(int.t+.05))say(pick("int",["Picked off!","It's intercepted!",`${name(p,int)||"The defense"} steps in front of it!`]),2.4,"cut");

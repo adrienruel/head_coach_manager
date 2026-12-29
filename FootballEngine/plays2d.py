@@ -110,7 +110,7 @@ class T2:
     RUN_DRIVE = 2.9                         # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.11, 11.0        # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.155, 11.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
@@ -155,14 +155,14 @@ class T2:
     ZONE_REACT = 0.20
     BALL_REACT = 0.15                        # temps de réaction des défenseurs quand la balle part
     ERR_DIST, ERR_DIST_FROM = 0.30, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+30 % par 10 yards au-delà de 18)
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.46, 0.60, 1.00          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.46, 0.60, 0.92          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     ERR_PRESSURE = 2.0                       # lancer sous pression : imprécision multipliée (1,45 : 53 % de réussite et presque autant de yards que dans une poche propre)
     CATCH_R, PLAY_R = 1.35, 1.25
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.985, 0.004, 0.09
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -1.0, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
     READ_EDGE, READ_P_REF = 0.0, 0.62        # (20 -> 24 avec les plaquages plus sûrs : +10 d awareness rapporte toujours ~0,28 yard par dropback, 39 % de la précision) voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
     QB_CTX, SACK_MOB = 0.2, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
-    INT_SHARE = 0.25
+    INT_SHARE = 0.21
     INT_STRAY = 0.16                        # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur le moteur de ligue : ~0,73 par équipe et par match
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
@@ -539,6 +539,7 @@ LINE_PULL = 4.0           # inside zone : de combien un linebacker moyen se déc
 OVERRUN, OVERRUN_AT = 0.7, 0.25          # linebacker qui se trompe de trou : part des fois où c'est en débordant avec la ligne, et déplacement moyen de la ligne (yards) qui l'emporte
 HELD_PACE = 6.0           # vitesse maximale (yards par seconde) d'un défenseur tenu dans un bloc
 SLIP_OUT = 6.0            # ... et l'élan (yards par seconde) avec lequel il en sort
+RUSH_FIRST, RUSH_LAST, RUSH_TIME = 0.08, 1.7, 1.15      # part du taux de victoire au contact, au plus, et secondes pour atteindre le taux plein
 RUSH_OUT = 4.0            # ... face à une passe : le bloqueur le gêne encore
 SLIP_PACE = 7.0           # yards par seconde auxquels un défenseur qui s'est dégagé passe à côté de son bloqueur
 QB_GRAB = 2.5             # QB qui tend le ballon, un défenseur sur lui : il ne se défend pas
@@ -603,6 +604,7 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
                 lam *= min(1.0, SHED_MIN + (w.t - p.t0) / SHED_TIME)
         else:
             lam = T2.RUSH_RATE * math.exp(-p.edge / T2.RUSH_SCALE)
+            lam *= max(RUSH_FIRST, min(RUSH_LAST, (w.t - p.t0) / RUSH_TIME))          # mains, épaule, contre-mouvement : un duel se gagne avec le temps, pas au premier contact
             if w.t < d.info.get("bite", 0.0):                    # play action : le rusher joue d'abord la course, il ne cherche pas à passer
                 lam = 0.0
         if p.grab is not None:
