@@ -27,6 +27,7 @@ class Scheme:
     quick: bool = False                  # remise immédiate, sans bloqueur de tête : le fullback ferme le bord
     passet: bool = False                 # draw : la ligne montre la passe avant de bloquer
     dive: bool = False                   # triple option : un back plonge d'abord à l'intérieur (le fullback ; seul dans le champ arrière, c'est lui qui reçoit le ballon)
+    closes: bool = True                  # le TE opposé fait un hinge de lui-même quand son voisin tire (jeux du livre) ; dans un jeu dessiné, il faut lui donner la tâche
     pitch: bool = False                  # le back court en position de pitch, à l'extérieur du QB
 
 
@@ -58,7 +59,7 @@ SCHEMES: Dict[str, Scheme] = {
     "triple_option": Scheme("zone", read="emol", keep_aim=5.0, give_aim=13.0, pitch=True, dive=True),
     "speed_option": Scheme("zone", read="emol", keep_aim=4.6, give_aim=12.5, pitch=True),
     "load_option": Scheme("zone", "fb", "emol", read="force", keep_aim=4.6, give_aim=12.0, pitch=True),
-    "power_read": Scheme("gap", wraps=("bg",), read="emol", keep_aim=3.4, give_aim=9.0),
+    "power_read": Scheme("gap", wraps=("bg",), read="emol", keep_aim=1.9, give_aim=9.0),
     "counter_read": Scheme("gap", "bg", "emol", ("bt",), read="back_emol", keep_aim=4.0, give_aim=-8.0),
 }
 
@@ -85,7 +86,7 @@ def custom(front: str, kick: str, pullers: Tuple[str, ...], lead: str = "") -> S
     if front == "counter_pull" and pullers and not kick:
         kick = pullers[0]
     return Scheme("gap" if front in ("gap_power", "counter_pull") else "zone", kick, "emol", tuple(p for p in pullers if p != kick),
-                  reach=front == "outside_zone", iso=(lead or "fb") if front == "gap_lead" else "", passet=front == "draw")
+                  reach=front == "outside_zone", iso=(lead or "fb") if front == "gap_lead" else "", passet=front == "draw", closes=False)
 
 
 ATTACHED = 3.5            # écart maximal (yards) avec son voisin : au-delà, un tight end est écarté, il n'a plus de rôle dans la ligne

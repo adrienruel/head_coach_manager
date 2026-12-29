@@ -117,6 +117,7 @@ Run concept: `{{"kind": "run", "name", "hole", "scheme", "pullers", "action", "c
 - `action`: {", ".join(f"`{k}` ({v})" for k, v in RUN.ACTIONS.items())}
 - `carrier`: {", ".join(f"`{k}` ({v})" for k, v in RUN.CARRIERS.items())}
 - `job`: {", ".join(f"`{k}` ({v})" for k, v in RUN.JOBS.items())}
+- Linemen can also be named in `who`, only for {" and ".join(f"`{k}`" for k in RUN.LINE_JOBS)}: {", ".join(f"`{k}` ({v})" for k, v in RUN.LINE.items())}
 
 ## Defense
 

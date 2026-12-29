@@ -18,7 +18,7 @@ from FootballEngine.playbook import DEPTHS, PASS_CONCEPTS, PassConcept
 
 PREFIX = "custom:"
 MAX_ROLES = 5
-WHO = {"n1": "#1 (outside)", "n2": "#2", "n3": "#3", "back": "Running back", "back2": "Second back", "te": "Tight end / H-back on the edge",
+WHO = {"n1": "#1 (outside)", "n2": "#2", "n3": "#3", "back": "Running back", "back2": "Second back", "te": "Tight end / H-back on the edge", "te2": "Tight end / H-back on the back side",
        "bs1": "Backside #1", "bs2": "Backside #2"}
 NEEDS = {"any": "anywhere", "wide": "split wide", "tight": "close to the formation", "near": "next to the first role (within 7 yards)"}
 
@@ -129,7 +129,7 @@ def _who(look: CE.Look, side: str, who: str) -> Optional[str]:
     pool, i = {"n1": (look.report.numbers[side], 0), "n2": (look.report.numbers[side], 1), "n3": (look.report.numbers[side], 2),
                "bs1": (look.report.numbers[other], 0), "bs2": (look.report.numbers[other], 1),
                "back": (sorted(look.report.backs, key=lambda b: look.spots[b].dx), 0),
-               "back2": (sorted(look.report.backs, key=lambda b: look.spots[b].dx), 1), "te": (look.edge(side), 0)}[who]
+               "back2": (sorted(look.report.backs, key=lambda b: look.spots[b].dx), 1), "te": (look.edge(side), 0), "te2": (look.edge(other), 0)}[who]
     return pool[i] if i < len(pool) else None
 
 
@@ -140,7 +140,7 @@ def players(spots, personnel: str, snap: str, side: str) -> Dict[str, str]:
         return {}
     look = CE.Look({s.label: s for s in spots}, report, snap)
     found = {who: _who(look, side, who) for who in WHO}
-    return {who: lab for who, lab in found.items() if lab}
+    return {**{who: lab for who, lab in found.items() if lab}, **{who: RUN.lineman(who, side) for who in RUN.LINE}}
 
 
 def _assign(d: dict, look: CE.Look, side: str) -> Tuple[Optional[Dict[str, str]], str]:
@@ -148,6 +148,12 @@ def _assign(d: dict, look: CE.Look, side: str) -> Tuple[Optional[Dict[str, str]]
     first = None
     carrier = RUN.carrier_of(d, look) if is_run(d) else None
     for r in d["roles"]:
+        if r["who"] in RUN.LINE:                                         # lineman : toujours là, sauf s'il tire
+            lab = RUN.lineman(r["who"], side)
+            if lab in RUN._pullers(d, side):
+                return None, f"the {RUN.LINE[r['who']].lower()} already pulls"
+            core[lab] = r["job"]
+            continue
         lab = _who(look, side, r["who"])
         title = WHO[r["who"]].lower()
         if lab is None:
