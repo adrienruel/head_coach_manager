@@ -46,12 +46,13 @@ class Look(unittest.TestCase):
             dfn = R.build_def_unit(me.fresh(), DEF_PERSONNEL[front[0]])
             dfn.front = None if front[1] == "base" else front[1]
             kept, fits = [], P._assign_fits
+            loose, P.G.STANCE = P.G.STANCE, {}                      # l'aperçu montre le front tel qu'il est dessiné, sans le petit écart de chaque snap (geometry.stance)
             P._assign_fits = lambda w, *a: (kept.append({b.label: b.info["target"].label for b in w.off if b.info.get("target") is not None}), fits(w, *a))[1]
             try:
                 P.run_2d(R.build_off_unit(me.fresh(), OFF_PERSONNEL["11"], "run"), dfn, built.concept, COVERAGES["cover_3"], (None, None), 70, 70, random.Random(99), formation=cp.snap,
                          los=LOOK.LOS, spots=built.spots, start=built.start, record=False)
             finally:
-                P._assign_fits = fits
+                P._assign_fits, P.G.STANCE = fits, loose
             self.assertEqual({lab: kept[0].get(lab) for lab in shown}, shown, front)
 
     def test_the_editor_shows_the_front_it_is_asked_for(self):

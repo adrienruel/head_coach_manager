@@ -38,6 +38,14 @@ const RMOV=(()=>{
       if(me){to(P.aL,[-2.2,-.4],c);to(P.aR,[-1.9,-.5],c);P.oL=mix(P.oL,1.0,c);P.oR=mix(P.oR,1.0,c);to(P.L,[-1.0,.75],c);to(P.G,[-.45,.7],c);P.hx=mix(P.hx,.3,c)}
       else{to(P.aL,[-1.5,-.5],c);to(P.aR,[-1.5,-.5],c);to(P.L,[-.1,.35],c);to(P.G,[.15,.5],c);P.hx=mix(P.hx,-.45,c)}}
     return P};
+  /* hinge : le pied intérieur se pose, puis le corps s'ouvre et recule, mains prêtes. Wrong arm : il plonge l'épaule extérieure sous le bloqueur, le bras passe par-dessous. s : le côté, en x */
+  api.tech=(q,i,t,P)=>{if(!api.on)return P;const to=(p,b,c)=>{p[0]=mix(p[0],b[0],c);p[1]=mix(p[1],b[1],c)},h=q.hinge[i],r=q.rip[i],duel=q.duels.find(x=>x.b===i),cut=duel?1-sm(duel.t0-.15,duel.t0+.08,t):1;
+    if(h){const a=sm(h.t,h.t+.12,t)*(1-sm(h.t+.24,h.t+.38,t)),b=sm(h.t+.26,h.t+.46,t)*(1-sm(h.end+.1,h.end+.4,t))*cut,l=h.s>0;
+      if(a>0){to(l?P.G:P.L,[-.75,.85],a);to(l?P.L:P.G,[.10,.70],a);P.lean=mix(P.lean,.45,a);to(P.aL,[-1.0,-.9],a);to(P.aR,[-1.0,-.9],a)}
+      if(b>0){const S=Math.sin(t*11);P.lean=mix(P.lean,.30,b);P.hx=mix(P.hx,-.25,b);to(P.L,[-.55-.22*S,1.0],b);to(P.G,[-.55+.22*S,1.0],b);P.oL=mix(P.oL,.30,b);P.oR=mix(P.oR,.30,b);to(P.aL,[-1.25,-.75],b);to(P.aR,[-1.25,-.75],b)}}
+    if(r){const c=sm(r.t-.05,r.t+.18,t)*(1-sm(r.t+.50,r.t+.80,t));if(c>0){const l=r.s>0,out=l?P.aL:P.aR,inn=l?P.aR:P.aL,u=sm(r.t,r.t+.32,t);          // il fait face à l'attaque : son bras gauche est du côté des x positifs
+      P.lean=mix(P.lean,.88,c);P.yaw=mix(P.yaw,-r.s*.75,c);P.hx=mix(P.hx,-.45,c);to(out,[mix(.25,-2.05,u),mix(-1.3,-.35,u)],c);to(inn,[-.35,-1.25],c);to(l?P.L:P.G,[-1.15,1.25],c);to(l?P.G:P.L,[.25,.85],c);P.bodyZ+=-r.s*.10*c}}
+    return P};
   /* geste du porteur sur un plaquage manqué, selon son style (power : l'épaule et le bras tendu ; shifty : crochet, tour sur lui-même, saut) ; fr : le défenseur est-il devant lui ? */
   api.beat=(style,fr,fast,h)=>{const front=fr>.55;
     if(!api.on||!style)return front?(fast&&h%4===0?"hurdle":h%4<3?"truck":"stiff"):h%3===0?"spin":"stiff";

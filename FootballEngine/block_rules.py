@@ -11,6 +11,7 @@ from typing import Dict, List, Optional
 COVER = 1.15              # écart (yards) sous lequel un joueur de ligne adverse est « sur » un lineman
 GAP = (0.35, 3.4)         # un défenseur à cette distance vers l'intérieur : le lineman a l'angle pour le bloquer vers le bas (down, pin)
 NOSE = 0.2                # au-delà, le nose est du côté du jeu : c'est au guard de l'épingler ; en deçà, il est au centre
+PLAYSIDE = 0.3            # à cet écart près (yards), un lineman non couvert aide du côté du jeu ; sinon il aide sur l'homme le plus près de lui
 HELP = 2.9                # il aide sur un homme aligné à moins de cette distance
 BACKER = 6.0              # il monte sur un linebacker aligné à moins de cette distance de côté
 
@@ -198,7 +199,8 @@ def resolve(rules: Dict[str, str], men: List, defense: List, s: float, ball_y: f
                 return True
         return False
     for o in zone:
-        if o.label not in out and not assist(o, (partner(o, 1), partner(o, -1))):
+        far = lambda m: 9.0 if m is None else min((abs(d.y - o.y) for d in (out[m.label].man if m.label in out else None, on(m)) if d is not None), default=9.0)      # noqa: E731
+        if o.label not in out and not assist(o, sorted((partner(o, 1), partner(o, -1)), key=lambda m: far(m) - (PLAYSIDE if m is partner(o, 1) else 0.0))):
             climb(o)
     for rule, step in (("combo_in", -1), ("combo_out", 1)):
         for o in who(rule):

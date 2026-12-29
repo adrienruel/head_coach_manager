@@ -754,7 +754,7 @@ class Game(gameclock.RealClock):
             pcall = ai_mod.OffCall(call.personnel, "pass", RUN_PLAYS[call.play].rpo, None, formation, strength=call.strength)
             self._pass(ev, off, dfn, PASS_CONCEPTS[pcall.play], cov, blitz, pcall, dcall, off_t, def_t, bonus)
         elif call.kind == "run":
-            self._run(ev, off, dfn, own_concept or RUN_PLAYS[custom_play.run_id(call_custom, built) if call_custom else self._exec_id(call)], cov, dcall, off_t, def_t, bonus if rpo else 0.0)
+            self._run(ev, off, dfn, own_concept or RUN_PLAYS[custom_play.run_id(call_custom, built) if call_custom else self._exec_id(call)], cov, dcall, off_t, def_t, rpo)
         else:
             self._pass(ev, off, dfn, own_concept or PASS_CONCEPTS[call.play], cov, blitz, call, dcall, off_t, def_t)
         if rpo:
@@ -1315,10 +1315,10 @@ class Game(gameclock.RealClock):
         return self.FILM_GAIN if any("film_rat" in p.traits for p in unit.everyone()) else 1.0
 
     # --- course
-    def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t, bonus: float = 0.0):
+    def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t, rpo: Optional[dict] = None):
         pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap, self.fit.get(off_t.name), self.fit.get(def_t.name))
         pa, pd_ = pa * self._film(off), pd_ * self._film(dfn)
-        pa += bonus + self.scheme_pts[off_t.name]["off"] + self._counter_flow(off_t.name, play)
+        pa += self.scheme_pts[off_t.name]["off"] + self._counter_flow(off_t.name, play)
         pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
         pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + front_of(dcall.front).run
         pd_ += self._look_points
@@ -1330,8 +1330,10 @@ class Game(gameclock.RealClock):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), blitz_of(dcall.blitz), los=self.yard, ball_y=self.ball_y,
                              record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"],
-                             spots=self._layout.get("spots"), start=self._layout.get("start"), strength=ev.offense_call.get("strength"), matchups=self._matchups_of(def_t.name))
+                             spots=self._layout.get("spots"), start=self._layout.get("start"), strength=ev.offense_call.get("strength"), matchups=self._matchups_of(def_t.name), rpo=rpo)          # la lecture de la RPO se joue sur le terrain : aucun point caché
         else:
+            if rpo:
+                pa += R.Tuning.OPTION_RIGHT if rpo["correct"] else R.Tuning.OPTION_WRONG
             if ev.offense_call.get("motion"):
                 pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
             pd_ += R.Tuning.MATCH_RUN_DEF

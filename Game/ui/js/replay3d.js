@@ -95,6 +95,9 @@ function prep(p){
   q.vel=q.pos.map(a=>a.map((_,k)=>{const u=Math.max(0,k-1),v=Math.min(n-1,k+1),d=(v-u)*dt||1;return[(a[v][0]-a[u][0])/d,(a[v][1]-a[u][1])/d]}));
   q.dist=q.pos.map(a=>{let s=0;return a.map((c,k)=>{if(k)s+=Math.hypot(c[0]-a[k-1][0],c[1]-a[k-1][1]);return s})});
   RMOV.plan(q,tr,i=>i===q.final||i===q.tk||i===q.last||i===q.star||!!q.ct&&(q.ct.by===i||q.ct.help.includes(i))||!!F0||!!q.fl&&(q.fl.p===i||q.fl.on===i));RMOV.moves(q);
+  /* techniques de la course : le hinge (pas intérieur, puis les hanches s'ouvrent), le wrong arm (l'épaule extérieure passe sous le kick-out), le défenseur que le quarterback lit */
+  q.hinge={};q.rip={};for(const m of tr.marks||[]){const i=who(m);if(i<0)continue;if(m.type==="hinge")q.hinge[i]={t:m.t,s:-m.side,end:m.until};if(m.type==="wrong_arm")q.rip[i]={t:m.t,s:-m.side}}
+  {const m=mk("read"),i=who(m);q.read=i<0?null:{i,t1:(q.ho||mk("fake")||{t:1.1}).t+.35}}
   q.head=[];q.back=[];q.eng=[];
   const slew=1-Math.exp(-dt*6.2),turn=8.6*dt;                      // un joueur se tourne vite, jamais d'un coup
   for(let i=0;i<N;i++){const O=q.pl[i].t==="O",g=q.pl[i].g,HH=[],B=[],E=[];let h=O?PI:0;
@@ -111,6 +114,7 @@ function prep(p){
       else if(!O&&i!==hold){const away=Math.cos(vd-toBall)<-.2,live=!q.th||t<q.th.t;if(s<1||away&&live&&!q.ret&&s<5.6){want=toBall;back=s>=.7&&away?1:0}}
       else if(O&&s<.7)want=t<.2?PI:toBall;
       if(q.th&&q.reach.includes(i)&&t>q.th.t&&t>q.landT-.55&&t<q.landT+.02&&s<4.6){const f=q.b[clamp(Math.round((q.landT-.25)/dt),0,n-1)],e=q.pos[q.passer>=0?q.passer:q.qb>=0?q.qb:i][clamp(Math.round(q.th.t/dt),0,n-1)];want=Math.atan2((f[0]+e[0])/2-me[0],(f[1]+e[1])/2-me[1]);back=s>.7&&Math.cos(want-vd)<0?1:0}
+      const hg=q.hinge[i];if(hg&&mate<0&&t<hg.end+.25){want=Math.atan2(t<hg.t+.28?-.35*hg.s:hg.s,-.55);back=t<hg.t+.28?0:1}
       if(q.toss&&i===q.qb&&t>q.toss.t-.3&&t<q.toss.got+.1)want=q.toss.face;
       if(q.mesh&&i===q.qb&&t>q.mesh.t-.55&&t<q.mesh.t+.12){want=q.mesh.face;back=s>.5&&Math.cos(want-vd)<0?1:0}
       if(k){let d=(want-h)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;h+=clamp(d*slew,-turn,turn)}else if(i===q.kk||i===q.hold)h=want;           // avant le snap, chacun fait face à l'adversaire, même s'il part dans l'autre sens
@@ -163,7 +167,7 @@ function posAt(a,t,dt){const[k,u]=at(a.length,t,dt),g=i=>a[clamp(i,0,a.length-1)
   const c=j=>.5*(2*p1[j]+(p2[j]-p0[j])*u+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*u*u+(3*p1[j]-p0[j]-3*p2[j]+p3[j])*u*u*u);return[c(0),c(1)]}
 
 /* ---------- scène ---------- */
-let ring,posts=[],S,St,ch,gang=[],band=null,bandKey="",mates=null,crew=[],coaches=[],bench=null,dressed="",flagO,tee;
+let ring,eye,posts=[],S,St,ch,gang=[],band=null,bandKey="",mates=null,crew=[],coaches=[],bench=null,dressed="",flagO,tee;
 /* qualité : baisse toute seule d'un cran quand l'image ne suit pas (moins de 34 images par seconde), jamais l'inverse ; choix à la main dans la pause du match */
 const QUAL=[{n:"High",pr:1.75,sh:2048},{n:"Medium",pr:1.25,sh:1024},{n:"Low",pr:1,sh:1024},{n:"Very low",pr:.75,sh:0}];
 const G={level:0,auto:true,fps:0,n:0,sum:0,last:0,skip:60};
@@ -185,7 +189,7 @@ function build(){
   tee=new T.Mesh(new T.CylinderGeometry(.07,.17,.10,14),new T.MeshLambertMaterial({color:0xff7a1a}));tee.position.y=.05;tee.castShadow=true;tee.visible=false;scene.add(tee);
   flagO=new T.Mesh(new T.SphereGeometry(.2,8,6),new T.MeshLambertMaterial({color:0xffd80a,emissive:0x6a5600}));flagO.scale.set(1,.45,1.5);flagO.castShadow=true;flagO.visible=false;scene.add(flagO);
   trail=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false}));trail.geometry.setAttribute("position",new T.BufferAttribute(new Float32Array(26*6),3));{const ix=[];for(let i=0;i<25;i++)ix.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2);trail.geometry.setIndex(ix)}trail.frustumCulled=false;scene.add(trail);
-  ring=new T.Mesh(new T.RingGeometry(.62,.80,36),new T.MeshBasicMaterial({color:0xffe14d,transparent:true,depthWrite:false}));ring.rotation.x=-PI/2;ring.visible=false;scene.add(ring);
+  ring=new T.Mesh(new T.RingGeometry(.62,.80,36),new T.MeshBasicMaterial({color:0xffe14d,transparent:true,depthWrite:false}));ring.rotation.x=-PI/2;ring.visible=false;scene.add(ring);eye=new T.Mesh(new T.RingGeometry(.62,.78,36),new T.MeshBasicMaterial({color:0x4fd8ff,transparent:true,depthWrite:false}));eye.rotation.x=-PI/2;eye.visible=false;scene.add(eye);
   const sh=new T.Shape();for(let k=0;k<10;k++){const a=k*PI/5,r=k%2?.12:.28;sh[k?"lineTo":"moveTo"](Math.sin(a)*r,Math.cos(a)*r)}const sg=new T.ShapeGeometry(sh);pop=new T.Group();for(let i=0;i<12;i++)pop.add(new T.Mesh(sg,new T.MeshBasicMaterial({color:i%2?0xffe14d:0xffffff,side:T.DoubleSide,transparent:true})));scene.add(pop);
   canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();api.ok=false});
   const pts=new Map();let pinch=0;
@@ -264,6 +268,7 @@ function pose(r,q,i,t,dt){
   /* duel de ligne (replay_moves.js) : mains accrochées, qui recule, qui se dégage, pancake */
   const PO=()=>({L,G,aL,aR,oL,oR,lean,yaw,hx,bodyZ}),setP=P=>{oL=P.oL;oR=P.oR;lean=P.lean;yaw=P.yaw;hx=P.hx;bodyZ=P.bodyZ};
   if(q.duels.length&&t>0){const P=RMOV.duel(q,i,t,PO());setP(P);if(P.fall){bodyX=mix(bodyX,P.fall.dir*1.42,P.fall.c);bodyY=mix(bodyY,.25+P.fall.low,P.fall.c);const c=posAt(a,clamp(P.freeze+.15,0,q.T),q.dt);if(t>P.freeze+.15){r.root.position.x=c[0];r.root.position.z=c[1]}}}
+  if(t>0&&(q.hinge[i]||q.rip[i])){const P=PO();RMOV.tech(q,i,t,P);setP(P)}
   /* frappe : pied d'appui, balancier, accompagnement */
   let lift=0;if(kd<99){const d=kd,punt=q.kt==="punt",r1=q.leg>0,K=r1?G:L,Sup=r1?L:G,near=r1?aR:aL,opp=r1?aL:aR,on=sm(-.36,-.2,d)*(1-sm(.62,.95,d));
     if(on>0){const c=curve(punt?PUNT:KICK,d);to(K,[c[0],c[1]],on);to(Sup,[mix(-.12,.12,sm(-.15,.2,d)),mix(.42,.10,sm(-.1,.12,d))],on);
@@ -436,6 +441,8 @@ function anchor(q,t){const o=ball.position,hand=i=>{const r=rigs[i];r.root.updat
   if(q.got&&q.th&&t>q.landT-.2&&t<q.landT){const i=q.pl.findIndex(x=>x.i===q.got.player);if(i>=0){const f=o.clone(),H=V();if(q.spec&&q.spec.k==="one")H.copy(hand(i));else{const e=ball.rotation.clone();two(i);H.copy(o);ball.rotation.copy(e)}const w=sm(q.landT-.2,q.landT-.01,t);if(f.distanceTo(H)<5)o.lerpVectors(f,H,w);else o.copy(f)}}  /* la fin du vol rejoint les mains, pas les pieds */
   if(n.lengthSq()>1e-5){ball.quaternion.setFromUnitVectors(V(0,1,0),n.normalize());if(q.th&&t<(q.landT||q.T)||q.kt==="punt"&&!q.blk&&o.y>.5)ball.rotateY(t*28);else ball.rotateX(t*14)}return"fly"}
 function fx(q,t){
+  /* option : le défenseur que le quarterback lit, cerclé jusqu'à ce qu'il donne ou garde le ballon */
+  const rd=q.read,ro=!!rd&&!q.still&&!api.foul&&t>=0&&t<rd.t1;eye.visible=ro;if(ro){const c=rigs[rd.i].root.position;eye.position.set(c.x,.04,c.z);eye.scale.setScalar(1.15+.08*Math.sin(t*10));eye.material.opacity=.85*sm(0,.12,t)*(1-sm(rd.t1-.2,rd.t1,t))}
   /* où le ballon va retomber : un anneau qui se resserre pendant le vol */
   const a0=q.th?q.th.t:q.ret&&q.kick?q.kick.t:1e9,on=!q.still&&!api.foul&&t>a0+.08&&t<q.landT&&q.landT-a0>.55;ring.visible=on;if(on){const b=q.b[clamp(Math.round(q.landT/q.dt),0,q.n-1)],u=(t-a0)/(q.landT-a0);ring.position.set(b[0],.035,b[1]);ring.scale.setScalar(mix(2.1,.9,u));ring.material.opacity=.75*sm(0,.15,u)*(1-sm(.93,1,u))}
 const fz=q.fum&&t>q.fum.t&&t<q.fum.t+.75,k=(t-(fz?q.fum.t:q.end))/.75;pop.visible=!api.foul&&(fz||q.final>=0&&q.how==="tackled")&&k>0&&k<1;
