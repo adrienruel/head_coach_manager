@@ -3232,12 +3232,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             lag = T2.MAN_LAG + T2.MAN_SLOPE * (rr - ms) + T2.CTX_LAG * ctx.get(id(job.target), 0.0)
             if (press and d.group == "CB" or job.press) and r is not None:            # jam à la ligne : le receveur perd du temps... ou passe et laisse son homme derrière
                 jam = d.p.mix(man_coverage=.5, strength=.3, speed=.2) - r.p.mix(route__running=.5, speed=.3, strength=.2)
-                if rng.random() < logistic(jam / 10.0):
-                    r.info["release"] = max(r.info["release"], 0.45 + 0.1 * rng.random())
-                    lag -= 0.10
+                if rng.random() < logistic((jam + JAM_EDGE) / 10.0):
+                    r.info["release"] = max(r.info["release"], JAM_WON + 0.2 * rng.random())
+                    r.info["jam"] = 1.0 if rng.random() < 0.6 else -1.0          # dévié vers la touche le plus souvent
+                    lag -= 0.15
                 else:
                     r.info["release"] = max(r.info["release"], 0.12)
-                    lag += 0.28
+                    lag += JAM_LOST
                     d.info["beaten"] = True
             d.info["lag"] = max(0.05, min(0.95, lag))
         else:
@@ -3742,11 +3743,18 @@ def _option_read(w: World, b: Body):
     b.route += [(b.x + 1.5, b.y + 2.5 * side)]; b.settle = True      # un safety le couvre : il s'assoit dans le trou, loin du linebacker
 
 
+JAM_EDGE = 3.0             # le corner choisit le moment du contact
+JAM_WON, JAM_LOST = 0.60, 0.30          # press : temps que perd un receveur bien bousculé (secondes) ; retard d'un corner qui rate son jam
+
+
 def _route_step(b: Body, t: float):
     b.inside = True                                          # un receveur ne sort pas du terrain en courant sa route
     if t < b.info.get("release", 0.0):
         if b.info.get("check"):
             b.steer(b.x0 + 0.3, b.y0, factor=0.3)
+        elif b.info.get("jam"):                                # pressé : il se bat pour se dégager, le corner dans ses épaules, et sort décalé
+            out = b.info["jam"] * (1.0 if b.y0 >= G.FIELD_W / 2 else -1.0)
+            b.steer(b.x0 + 3.0, G.clamp(b.y0 + 1.6 * out, 1.0, G.FIELD_W - 1.0), factor=0.35, arrive=False)
         else:
             b.hold(0.3)
         return
