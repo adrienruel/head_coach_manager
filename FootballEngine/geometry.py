@@ -29,6 +29,7 @@ class Slot:
     x: float
     y: float
     side: int = 0         # +1 = à gauche du ballon (y croissants), -1 = à droite
+    book: Optional[Tuple[float, float]] = None      # place dessinée, quand il s'est aligné à côté (stance)
 
 
 def clamp(v, lo, hi):
@@ -293,6 +294,7 @@ def stance(slots: Sequence[Slot], los: float, key: str) -> None:
             continue
         if s.group != "DL" and s.x < los + 2.6:                 # monté sur la ligne : il s'aligne sur un homme, comme un joueur de ligne
             dx, dy = STANCE["DL"]
+        s.book = (s.x, s.y)
         loose = clamp(1.0 - STANCE_AWARE * (s.player["awareness"] - 80.0), 0.5, 1.6)
         s.x += clamp(ex, -1.8, 1.8) * dx * loose
         s.y = clamp(s.y + clamp(ey, -1.8, 1.8) * dy * loose, 1.0, FIELD_W - 1.0)

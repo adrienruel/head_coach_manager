@@ -396,7 +396,9 @@ class World:
         self.protect = False                    # le back et le TE restent bloquer : moins de receveurs, donc des défenseurs libres pour aider
         self.off = [Body(s.player, "O", s.label, s.group, s.x, s.y, s.side) for s in off_slots]
         self.dfn = [Body(s.player, "D", s.label, s.group, min(s.x, DEEPEST), s.y, s.side) for s in def_slots]
-        for b in self.dfn:
+        for b, s in zip(self.dfn, def_slots):
+            if s.book is not None:
+                b.info["book"] = s.book
             b.job = jobs.get(id(b.p))
         self.bodies = self.off + self.dfn
         self.by = {id(b.p): b for b in self.bodies}
@@ -418,6 +420,7 @@ class World:
         self.run_play = False                  # course (et non passe) : yards après contact (T2.RUN_DRIVE)
         self.contact = None                    # plaquage réussi : (x du porteur au contact, plaqueur) ; les yards poussés ensuite sont montrés par _show_fall
         self.aim = None                        # course : hauteur du trou visé (levier des blocs)
+        self.zone_side = 0.0                   # inside zone : +1 / -1, le côté vers lequel toute la ligne marche
         self.wide_run = 0.0                    # course large : +1 / -1 selon le côté, 0 à l'intérieur (run fits : les trous glissent avec elle)
         self.st = False                        # retour de coup de pied (FootballEngine/returns2d.py) : duels de blocage génériques
 
@@ -457,7 +460,11 @@ class World:
             px_, py_ = -uy, ux
             if py_ * (p.d.y - p.b.y) < 0:
                 px_, py_ = -px_, -py_
-            p.d.place(p.b.x + ux * 0.4 + px_ * 0.9, p.b.y + uy * 0.4 + py_ * 0.9)
+            if self.run_play and not self.st:                  # il passe à côté de lui en courant (_slip), il n'apparaît pas derrière
+                p.d.info["slip"] = (p.b, ux * 0.4 + px_ * 0.9, uy * 0.4 + py_ * 0.9, self.t + 0.6, ux, uy)
+                p.d.vx, p.d.vy = p.d.vx * 0.5, p.d.vy * 0.5
+            else:
+                p.d.place(p.b.x + ux * 0.4 + px_ * 0.9, p.b.y + uy * 0.4 + py_ * 0.9)
 
     def ball(self) -> Tuple[float, float, float]:
         if self.flight is not None:
@@ -526,9 +533,50 @@ def _hold(w: World, p: Pair, length: float):
     w.mark("clutch", player=p.b.p.id if p.b.p is not None else None, on=p.d.p.id if p.d.p is not None else None, to=round(w.t + length, 1))
 
 
+ZONE_WASH = 1.2           # inside zone : vitesse de côté (yards par seconde) à laquelle un lineman emmène son homme, à duel égal
+LINE_PULL = 4.0           # inside zone : de combien un linebacker moyen se décale par yard de marche de la ligne
+OVERRUN, OVERRUN_AT = 0.7, 0.25          # linebacker qui se trompe de trou : part des fois où c'est en débordant avec la ligne, et déplacement moyen de la ligne (yards) qui l'emporte
+HELD_PACE = 6.0           # vitesse maximale (yards par seconde) d'un défenseur tenu dans un bloc
+SLIP_OUT = 6.0            # ... et l'élan (yards par seconde) avec lequel il en sort
+SLIP_PACE = 7.0           # yards par seconde auxquels un défenseur qui s'est dégagé passe à côté de son bloqueur
+QB_GRAB = 2.5             # QB qui tend le ballon, un défenseur sur lui : il ne se défend pas
+
+
+def _caught_early(w: World, qb: Body, los: float) -> Optional[Body]:
+    """Un défenseur que personne ne bloque arrive sur le QB avant la remise : il le met au sol, presque toujours."""
+    for d in w.dfn:
+        if d.pair is None and d.state != "down" and d.stun <= 0 and not d.info.get("slip") and d.x < los - 0.6 and qb.x < los - 1.2 and closest_approach(qb, d) < CONTACT:
+            if w.rng.random() < logistic(QB_GRAB + (d.attr("tackle") - _break_skill(qb)) / T2.TACKLE_SCALE):
+                w.contact = (qb.x, d)
+                qb.x -= 0.4
+                return d
+            d.stun = T2.MISS_STUN
+            w.mark("missed_tackle", player=d.p.id)
+    return None
+
+
+def _slip(d: Body, t: float):
+    """Il vient de battre son bloqueur : il fait le tour de lui en courant, puis il est libre."""
+    b, ox, oy, until, ux, uy = d.info["slip"]
+    x, y = b.x + ox, b.y + oy
+    far = math.hypot(x - d.x, y - d.y)
+    step = SLIP_PACE * DT
+    if far <= step or t > until or d.state == "down" or d.pair is not None:
+        d.info["slip"] = None
+        if d.pair is None and d.state != "down":
+            d.vx, d.vy = ux * SLIP_OUT, uy * SLIP_OUT            # dégagé, il a son élan vers le ballon
+        return
+    d.x, d.y = d.px, d.py                                       # le pas qu'il vient de faire est remplacé par celui-ci
+    far = math.hypot(x - d.x, y - d.y) or 1e-6
+    d.place(d.x + (x - d.x) / far * min(step, far), d.y + (y - d.y) / far * min(step, far))
+
+
 def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], aim_y: float):
     """Chaque duel avance d'un pas : dégagement (taux par seconde), recul ou pénétration, défenseur tenu devant son bloqueur."""
     rng = w.rng
+    for d in w.dfn:
+        if d.info.get("slip"):
+            _slip(d, w.t)
     for p in list(w.pairs):
         b, d = p.b, p.d
         if p.grab is not None and w.t >= p.grab:                 # il ne peut pas s'accrocher plus longtemps
@@ -574,12 +622,18 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
             lat = 0.0
         if w.wide_run and p.kind == "run" and not w.st and d.group == "DL" and (carrier is None or carrier.x < w.los):          # course large : tout le front court de côté ; un défenseur accroché suit moins, un défenseur qui s'élargit emmène son bloqueur vers la touche
             lat = w.wide_run * max(T2.FLOW_MIN, min(T2.FLOW_MAX, T2.FLOW - T2.FLOW_EDGE * p.edge))
+        if w.zone_side and p.kind == "run" and not w.st and d.group == "DL" and (carrier is None or carrier.x < w.los + 0.5):          # inside zone : les cinq marchent ensemble vers le côté du jeu et emmènent leur homme ; derrière eux, le côté faible s'ouvre
+            wash = ZONE_WASH * max(0.0, min(2.0, 1.0 + p.edge / 12.0))
+            lat = w.zone_side * max(wash, w.zone_side * lat)
         nbx = b.x + ux * v * DT
         nby = b.y + uy * v * DT + lat * DT
         b.place(nbx, nby)
         if p.kind == "run" and not w.st and T2.TURN < 90:
             _turn(p, -ux, -uy, TURN_FREE if d.group != "DL" else max(HALF_MAN, min(1.0, HALF_MAN + p.edge / HALF_WIN)) if w.wide_run and w.wide_run * (d.y0 - b.y0) > -0.4 else 1.0)          # course large : aligné sur le bloqueur ou dehors, il tient la moitié extérieure ; il faut nettement le dominer pour l'enfermer
-            d.place(nbx + p.face[0] * 0.95, nby + p.face[1] * 0.95)
+            tx, ty = nbx + p.face[0] * 0.95, nby + p.face[1] * 0.95
+            far = math.hypot(tx - d.x, ty - d.y)
+            k = min(1.0, HELD_PACE * DT / far) if far > 1e-6 else 1.0            # changé de bloqueur (l'autre est monté) : il glisse vers lui, il n'y saute pas
+            d.place(d.x + (tx - d.x) * k, d.y + (ty - d.y) * k)
         else:
             d.place(nbx - ux * 0.95, nby - uy * 0.95)        # le défenseur reste devant son bloqueur (côté opposé au ballon)
         if p.help and p.kind == "run" and not w.st:
@@ -1156,7 +1210,7 @@ def _reach_edge(w: World, o: Body, d: Body) -> float:
 
 
 DUEL_SD = 7.0             # course : variation d'un duel de bloc d'une action à l'autre (points)
-MISFIT, MISFIT_BY, MISFIT_FOR = 0.25, 3.0, 0.6          # linebacker moyen : part des actions où il se trompe de trou, de combien (yards), et combien de temps après la remise (s)
+MISFIT, MISFIT_BY, MISFIT_FOR = 0.35, 3.5, 0.9          # linebacker moyen : part des actions où il se trompe de trou, de combien (yards), et combien de temps après la remise (s)
 READ_SD = 0.3             # ... et du temps de lecture d'un linebacker (écart relatif)
 
 
@@ -1430,7 +1484,12 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if plan_only:                                                               # aperçu de l'éditeur (run_look) : les blocs sont posés, on ne joue pas l'action
         w.runner = c
         return w
+    real = [(d, d.x0, d.y0) for d in w.dfn]                                     # les trous sont ceux du front appelé, pas ceux du pas de côté de ce snap
+    for d in w.dfn:
+        d.x0, d.y0 = d.info.get("book", (d.x0, d.y0))
     _assign_fits(w, dfn, blitz, aim_y)                                          # run fit de la pression appelée : trous, techniques, roam
+    for d, x, y in real:
+        d.x0, d.y0 = x, y
     flags: List[str] = []
     w.holder = qb
     if style == "sneak":
@@ -1467,6 +1526,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     ahead = ahead or next((b for b in w.off if b.group in ("WR", "TE") and b.info.get("kick") == 1.0 and w.motion and w.motion.get("mover") == b.label), None)      # ... ou le joueur en motion qui vient le faire
     trapped = next((b.info["target"] for b in w.off if b.info.get("kick") and b.info.get("target") is not None and b.info["target"].info.get("trapped")), None) if inside and option is None else None
     zone_in = inside and not gap_front and style == "base" and not (sch is not None and (sch.quick or sch.iso))          # inside zone : le back lit
+    w.zone_side = toward if zone_in and not (sch is not None and sch.duo) else 0.0
     crash = option is not None and option["crash"]
     if option is not None and read_d is not None:
         w.mark("read", player=read_d.p.id, how="crash" if crash else "contain")
@@ -1636,6 +1696,9 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                     continue
                 _run_defender(w, d, seen, t, los, aim_y, has_ball)
                 continue
+            if not has_ball and w.holder is qb and c is not qb and d.pair is None and d.group in ("DL", "LB") and d.x < los + 0.5 and d.dist(qb) < min(3.0, d.dist(c)):          # déjà dans le champ arrière : il va au ballon, et c'est le QB qui l'a
+                _pursue(w, d, qb)
+                continue
             _run_defender(w, d, c, t, los, aim_y, has_ball)
         _update_pairs(w, (los - 2.0, aim_y), c if has_ball else None, aim_y)
         _new_blocks(w, c, "run", ctx, inside)
@@ -1643,7 +1706,12 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         if c.y <= 0.0 or c.y >= G.FIELD_W:
             how = "out_of_bounds"
             break
-        tk = _tackles(w, c, ctx, flags)
+        if not has_ball and w.holder is qb and c is not qb:       # pas encore de remise : on ne plaque que celui qui a le ballon
+            tk = _caught_early(w, qb, los)
+            if tk is not None:
+                c, runner_p = qb, off.qb
+        else:
+            tk = _tackles(w, c, ctx, flags)
         if tk is not None:
             if w.holder is not c:
                 w.holder = c
@@ -1736,8 +1804,8 @@ LOOK = 0.15               # temps entre deux regards du back sur la ligne et les
 LANES_IN, LANES_OUT = (-4, 3), (-6, 2)      # couloirs que le back compare sur une zone, du plus loin derrière au plus loin devant
 LANE_STEP = 1.1           # écart entre deux couloirs que le back compare
 LANE_FREE, LANE_HELD = 2.2, 1.5          # place que ferme un joueur de ligne libre, ou tenu par son bloqueur
-LANE_FAR, LANE_MOVE = 0.09, 0.07          # ce que coûte chaque yard d'écart au point visé, et à l'endroit où il est
-LANE_LB = 1.0             # poids d'un linebacker libre dans la lecture : la ligne d'abord
+LANE_FAR, LANE_MOVE = 0.05, 0.07          # ce que coûte chaque yard d'écart au point visé, et à l'endroit où il est
+LANE_LB = 1.6             # poids d'un linebacker libre dans la lecture : la ligne d'abord
 CUT_BY = 1.2              # passé cette distance de la ligne, il ne change plus d'avis
 
 
@@ -2584,7 +2652,7 @@ TIGHT, TIGHT_AT = 0.25, 4.5          # flux direct : le back court droit devant 
 FAST_FILL = 1.6           # flux rapide : il court à hauteur du back, un peu en retrait, jusqu'à ce que celui-ci remonte
 PRESS_AT = 2.4            # le back arrive à cette distance de la ligne : il attaque...
 PRESS_FILL = 1.3          # ... jusqu'à cette profondeur
-LINE_FLOW = 0.25          # déplacement moyen de la ligne (yards) à partir duquel il lit une course large
+LINE_FLOW = 0.6           # déplacement moyen de la ligne (yards) à partir duquel il lit une course large
 FAST_LAG, FAST_PRESS = 0.3, 5.0           # ... il le voit plus tôt, et monte tout de suite à sa rencontre
 FAST_FLOW = 1.3           # le back court nettement plus de côté que vers l'avant : flux rapide, il ouvre les épaules et court
 
@@ -2639,9 +2707,16 @@ def _keys(w: World, d: Body, c: Body, decoy: Optional[Body], t: float, t_hand: f
         y += (1.0 if pull.y > pull.y0 else -1.0) * PULL_SEE * max(0.05, min(1.0, PULL_AVG + 0.03 * (aw - 75.0)))
     astray = d.info["wrong"] != 0.0 and t < t_hand + MISFIT_FOR * d.info["beat"]
     if astray:                                                                 # il s'est engagé dans le mauvais trou : il y court, il ne glisse pas
+        drawn = w.flow[max(0, len(w.flow) - 1 - int(round(lag / DT)))] if w.flow else 0.0
+        if abs(drawn) > OVERRUN_AT and "over" not in d.info:                     # emporté par le mouvement de la ligne, il déborde le plus souvent du côté où elle va : le côté faible s'ouvre
+            d.info["over"] = w.rng.random() < OVERRUN
+            if d.info["over"]:
+                d.info["wrong"] = math.copysign(d.info["wrong"], drawn)
         y += d.info["wrong"]
     fast = abs(vy) > 2.0 and abs(vy) > FAST_FLOW * max(0.0, vx)
     line = w.flow[max(0, len(w.flow) - 1 - int(round(lag / DT)))] if w.flow else 0.0
+    if getattr(w, "zone_side", 0.0) and x < los - 0.5:                                           # il lit son guard autant que le back : la ligne marche d'un côté, il marche avec elle, parfois trop loin
+        y += LINE_PULL * line * max(0.4, min(1.6, 1.0 - 0.025 * (aw - 75.0)))
     if abs(line) > LINE_FLOW and prey is c:                                    # toute la ligne part de côté : il court avec elle
         fast = True
     if fast:                                                                   # flux rapide : le plus facile à lire
