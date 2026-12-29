@@ -25,7 +25,7 @@ from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import custom_coverage as CC, custom_pressure as CPR
-from FootballEngine import protections as PROT, run_fit as RF
+from FootballEngine import block_rules as BR, protections as PROT, run_fit as RF
 from FootballEngine import route_spacing as RS
 from FootballEngine import run_schemes as RSC
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS, CUSTOM_PRESSURES
@@ -72,7 +72,7 @@ RB_OUTLETS = ("checkdown", "flat", "angle")
 class T2:
     """Constantes du moteur 2D (réglées par FootballEngine.compare2d contre le moteur abstrait et les cibles NFL)."""
     # --- course : duels de blocage
-    RUN_SHED, RUN_SCALE = 0.045, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
+    RUN_SHED, RUN_SCALE = 0.027, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
     RUN_PUSH = 0.07                          # yd/s de recul (ou de pénétration) par point d'écart
     ST_CONTACT = 1.7                         # retours : distance à laquelle un bloqueur prend son homme en terrain ouvert (1,35 en ligne)
     ST_SHED = 0.15                           # retours de coups de pied : taux de dégagement des blocs en terrain ouvert
@@ -81,6 +81,8 @@ class T2:
     LB_FILL = 3.5                            # profondeur (yards au-delà de la ligne) où le linebacker attend le porteur
     LEVER = 4.0                              # points par yard de levier (bloqueur aligné du bon ou du mauvais côté de son homme)
     TURN = 1.6                               # vitesse (rad/s) à laquelle un bloqueur tourne un joueur de ligne hors de son trou, à duel égal
+    FLOW, FLOW_EDGE, FLOW_MIN, FLOW_MAX = 1.8, 0.06, 0.6, 3.0          # course large : vitesse de côté du front (yards par seconde), ce qu'en retire un point d'avantage du bloqueur, minimum et maximum
+    DRIVE_UP = 0.6                           # ... et recule (yards par seconde) : c'est le but de la prise à deux
     DRIVE2 = 1.5                             # double-team : un joueur de ligne pris à deux tourne et se déplace d'autant plus vite
     HINGE_HOLD, HINGE_LATE = 10.0, 2.0                        # hinge bien placé : avantage de l'opposition, où l'écart de force ne compte plus que pour un tiers
     PULL_HIT = 5.0                           # guard qui tire et sort son homme : il arrive lancé
@@ -93,7 +95,7 @@ class T2:
     TAG_RUN_SCALE, TAG_PASS_SCALE = 0.42, 1.0          # poids des tags défensifs (playbook) sur la course et sur la passe en 2D : la géométrie ajoute déjà un effet sur la course
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    RUN_TACKLE = -0.25                        # course : écart au plaquage moyen
+    RUN_TACKLE = -0.5                        # course : écart au plaquage moyen
     TACKLE_BIAS, TACKLE_SCALE = 2.0, 16.0   # 1,5 puis 1,65 : trop de plaquages cassés (courses et réceptions) quand la ligue connaît son playbook ; 2,0 : 4,8 yards par course
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
@@ -377,17 +379,21 @@ def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Bli
 # ----------------------------------------------------------------------------- monde d'une action
 class Pair:
     """Duel de blocage en cours : edge > 0 = le bloqueur gagne."""
-    __slots__ = ("b", "d", "edge", "kind", "t0", "help", "t1", "won", "face")
+    __slots__ = ("b", "d", "edge", "kind", "t0", "help", "t1", "won", "face", "past", "grab")
 
     def __init__(self, b: Body, d: Body, edge: float, kind: str, t0: float):
         self.b, self.d, self.edge, self.kind, self.t0 = b, d, edge, kind, t0
         self.help = 0
+        self.past, self.grab = False, None                      # le défenseur est passé entre son bloqueur et le ballon ; jusqu'à quand le bloqueur s'accroche à lui
         self.t1, self.won, self.face = None, None, None         # quand et par qui le duel a été rompu (trace seulement)
 
 
 class World:
     def __init__(self, rng, los: float, ball_y: float, off_slots, def_slots, jobs, record: bool):
         self.rng, self.los, self.ball_y = rng, los, ball_y
+        self.edge = "squeeze"                   # ce que fait un ailier qui voit le down block : squeeze ou spill (schemes.edge_of)
+        self.flow: List[float] = []             # course : déplacement moyen de la ligne, l'autre clé des linebackers
+        self.trail = {}                         # course : positions du back pas à pas (ce que les linebackers voient, en retard)
         self.protect = False                    # le back et le TE restent bloquer : moins de receveurs, donc des défenseurs libres pour aider
         self.off = [Body(s.player, "O", s.label, s.group, s.x, s.y, s.side) for s in off_slots]
         self.dfn = [Body(s.player, "D", s.label, s.group, min(s.x, DEEPEST), s.y, s.side) for s in def_slots]
@@ -403,7 +409,10 @@ class World:
         self.rest = (los, ball_y)              # où le ballon est posé quand personne ne le tient (après une passe incomplète)
         self.rec = Recorder(self.bodies, los, ball_y, record)
         self.duels: List[Pair] = []            # tous les duels engagés (pour le résumé)
+        self.helps: List[list] = []            # seconds bloqueurs des prises à deux : [bloqueur, défenseur, début, fin, duel] (trace)
+        self.rec.helps = self.helps
         self.rec.duels = self.duels            # ... et pour la trace : la 3D montre qui tient, qui recule, qui se dégage
+        self.holds: List[dict] = []            # bloqueurs dépassés qui se sont accrochés (fouls2d : c'est là que l'arbitre peut siffler un holding)
         self.flags_screen = False
         self.cov_id = ""
         self.threat = None                     # le rusher arrivé sur le QB (FootballEngine/credit.py)
@@ -418,9 +427,10 @@ class World:
 
     def engage(self, b: Body, d: Body, edge: float, kind: str):
         if d.pair is not None:                 # double-team
-            d.pair.edge += (T2.DOUBLE_TEAM if kind == "run" else T2.PASS_DOUBLE) / (1 + d.pair.help)
+            d.pair.edge += (T2.DOUBLE_TEAM * (WIDE_DOUBLE if self.wide_run else 1.0) if kind == "run" else T2.PASS_DOUBLE) / (1 + d.pair.help)
             d.pair.help += 1
             b.pair, b.state = d.pair, "help"
+            self.helps.append([b, d, self.t, None, d.pair])
             return
         p = Pair(b, d, edge, kind, self.t)
         b.pair = d.pair = p
@@ -432,6 +442,9 @@ class World:
         if p in self.pairs:
             self.pairs.remove(p)
         p.t1, p.won = self.t, winner
+        for h in self.helps:
+            if h[4] is p and h[3] is None:
+                h[3] = self.t
         for o in self.off:
             if o.pair is p:
                 o.pair, o.state = None, "block"
@@ -475,37 +488,96 @@ def _unit(dx, dy):
 
 
 # ----------------------------------------------------------------------------- duels de blocage
+HALF_MAN, HALF_WIN = 0.1, 35.0          # reach : vitesse de rotation d'un défenseur qui tient sa moitié extérieure, et avantage de duel qui la fait céder
+SHED_MIN, SHED_TIME = 0.1, 0.6          # premier instant d'un bloc : part de ses chances de se dégager, et temps (s) pour les avoir toutes
+TURN_FREE = 2.5          # un linebacker ou un safety, lancé, se laisse tourner plus vite qu'un joueur de ligne ancré
+
+
+BALL_SHED = 1.8           # un défenseur bloqué se dégage d'autant plus vite quand le porteur est à moins de 2,5 yards
+PAST_COS = -0.25          # il est passé : bloqueur et porteur sont de part et d'autre de lui
+RECOVER = 2.0            # avantage de duel (points) avec lequel un bloqueur dépassé se replace une fois sur deux
+PAST_R = 4.0              # ... et le porteur est à moins de cette distance
+HOLD_FOR, PASS_HOLD_FOR = (0.4, 0.9), (0.25, 0.6)          # durée (s) pendant laquelle un bloqueur battu arrive à retenir son homme
+PASS_HOLD = 0.2           # passe : part des bloqueurs battus en position de s'accrocher
+
+
+def _got_past(p: Pair, c: Body) -> bool:
+    """Le défenseur est-il entre son bloqueur et le porteur ? Le bloqueur n'a alors plus de position : il ne lui reste que les mains."""
+    d = p.d
+    if d.dist(c) > PAST_R:
+        return False
+    ux, uy = _unit(c.x - d.x, c.y - d.y)
+    vx, vy = _unit(p.b.x - d.x, p.b.y - d.y)
+    return ux * vx + uy * vy < PAST_COS
+
+
+def _recovers(p: Pair) -> float:
+    """Chance qu'il se replace avec ses pieds, sans tenir : il domine son duel et il a du footwork."""
+    return logistic((p.edge - RECOVER + 0.25 * (p.b.attr("run_block_footwork") - 75.0)) / 5.0)
+
+
+def _clutches(b: Body) -> float:
+    """Battu, s'accroche-t-il au lieu de lâcher ? Plus souvent s'il a peu de métier."""
+    return max(0.25, min(0.85, 0.55 - 0.01 * (b.attr("awareness") - 75.0)))
+
+
+def _hold(w: World, p: Pair, length: float):
+    p.grab, p.past = w.t + length, True
+    w.holds.append({"by": p.b.p, "on": p.d.p, "t": round(w.t, 2), "for": round(length, 2), "kind": p.kind})
+    w.mark("clutch", player=p.b.p.id if p.b.p is not None else None, on=p.d.p.id if p.d.p is not None else None, to=round(w.t + length, 1))
+
+
 def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], aim_y: float):
     """Chaque duel avance d'un pas : dégagement (taux par seconde), recul ou pénétration, défenseur tenu devant son bloqueur."""
     rng = w.rng
     for p in list(w.pairs):
         b, d = p.b, p.d
+        if p.grab is not None and w.t >= p.grab:                 # il ne peut pas s'accrocher plus longtemps
+            w.release(p, "d")
+            continue
+        if p.kind == "run" and not w.st and carrier is not None and not p.past and w.t > p.t0 + 0.15 and _got_past(p, carrier):
+            p.past = True
+            if rng.random() >= _recovers(p):                     # il est battu : il lâche, ou il s'accroche
+                if rng.random() < _clutches(b):
+                    _hold(w, p, rng.uniform(*HOLD_FOR))
+                else:
+                    w.release(p, "d")
+                    continue
         if p.kind == "run":
             lam = (T2.ST_SHED if w.st else T2.RUN_SHED) * math.exp(-p.edge / T2.RUN_SCALE)
             if carrier is not None and math.hypot(carrier.x - d.x, carrier.y - d.y) < 2.5:
-                lam *= T2.NEAR_SHED
+                lam *= T2.NEAR_SHED if w.st else BALL_SHED       # le ballon passe à côté : il ne lutte plus contre son bloqueur, il se dégage vers le porteur
+            if not w.st:                                         # se défaire d'un bloc prend du temps : lire, mettre les mains, dégager
+                lam *= min(1.0, SHED_MIN + (w.t - p.t0) / SHED_TIME)
         else:
             lam = T2.RUSH_RATE * math.exp(-p.edge / T2.RUSH_SCALE)
             if w.t < d.info.get("bite", 0.0):                    # play action : le rusher joue d'abord la course, il ne cherche pas à passer
                 lam = 0.0
+        if p.grab is not None:
+            lam = 0.0
         if rng.random() < 1.0 - math.exp(-lam * DT):
+            if p.kind == "pass" and not w.st and rng.random() < PASS_HOLD * _clutches(b):          # il a passé l'épaule de son bloqueur, qui le retient par le maillot
+                _hold(w, p, rng.uniform(*PASS_HOLD_FOR))
+                continue
             w.release(p, "d", goal if carrier is None else (carrier.x, carrier.y))
             continue
         gx, gy = goal if carrier is None else (carrier.x, carrier.y)
         ux, uy = _unit(gx - d.x, gy - d.y)                    # le défenseur veut aller vers le ballon
         if p.kind == "run":
-            v = max(-1.6, min(1.6, -p.edge * T2.RUN_PUSH))     # > 0 : le défenseur pénètre ; < 0 : il recule
+            v = max(-1.6 - (T2.DRIVE_UP if p.help else 0.0), min(1.6, -p.edge * T2.RUN_PUSH - (T2.DRIVE_UP if p.help and not w.st and not w.wide_run and d.group == "DL" else 0.0)))          # course large : tout se joue de côté, personne ne recule     # > 0 : le défenseur pénètre ; < 0 : il recule
             lat = 0.0
             if p.edge > 0:                                      # le bloqueur gagnant écarte son homme du couloir
                 lat = (1.0 if d.y > aim_y else -1.0) * min(p.edge, 15.0) * 0.03 * (1.0 + (T2.DRIVE2 if p.help else 0.0))          # à deux, ils le déplacent vraiment
         else:
             v = max(0.0, -p.edge * T2.POCKET_PUSH) if p.edge < 0 else -0.15
             lat = 0.0
+        if w.wide_run and p.kind == "run" and not w.st and d.group == "DL" and (carrier is None or carrier.x < w.los):          # course large : tout le front court de côté ; un défenseur accroché suit moins, un défenseur qui s'élargit emmène son bloqueur vers la touche
+            lat = w.wide_run * max(T2.FLOW_MIN, min(T2.FLOW_MAX, T2.FLOW - T2.FLOW_EDGE * p.edge))
         nbx = b.x + ux * v * DT
         nby = b.y + uy * v * DT + lat * DT
         b.place(nbx, nby)
-        if p.kind == "run" and not w.st and d.group == "DL" and T2.TURN < 90:
-            _turn(p, -ux, -uy)
+        if p.kind == "run" and not w.st and T2.TURN < 90:
+            _turn(p, -ux, -uy, TURN_FREE if d.group != "DL" else max(HALF_MAN, min(1.0, HALF_MAN + p.edge / HALF_WIN)) if w.wide_run and w.wide_run * (d.y0 - b.y0) > -0.4 else 1.0)          # course large : aligné sur le bloqueur ou dehors, il tient la moitié extérieure ; il faut nettement le dominer pour l'enfermer
             d.place(nbx + p.face[0] * 0.95, nby + p.face[1] * 0.95)
         else:
             d.place(nbx - ux * 0.95, nby - uy * 0.95)        # le défenseur reste devant son bloqueur (côté opposé au ballon)
@@ -519,7 +591,7 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
                     o.steer(tx, ty)
 
 
-def _turn(p: Pair, x: float, y: float):
+def _turn(p: Pair, x: float, y: float, k: float = 1.0):
     """
     Le bloqueur cherche à tourner son homme pour se mettre entre lui et le ballon (direction x, y). Un joueur de ligne ancré garde son trou : il ne tourne que peu à peu,
     d'autant plus lentement qu'il domine son duel.
@@ -528,7 +600,7 @@ def _turn(p: Pair, x: float, y: float):
         p.face = _unit(p.d.x - p.b.x, p.d.y - p.b.y)
     now, want = math.atan2(p.face[1], p.face[0]), math.atan2(y, x)
     gap = (want - now + math.pi) % (2.0 * math.pi) - math.pi
-    step = T2.TURN * max(0.15, min(2.0, 1.0 + p.edge / 14.0)) * (1.0 + (T2.DRIVE2 if p.help else 0.0)) * DT
+    step = T2.TURN * max(0.15, min(2.0, 1.0 + p.edge / 14.0)) * (1.0 + (T2.DRIVE2 if p.help else 0.0)) * k * DT
     now += max(-step, min(step, gap))
     p.face = (math.cos(now), math.sin(now))
 
@@ -550,20 +622,28 @@ def _combo(w: World, p: Pair, ux: float, uy: float):
     if not lbs:
         return
     near = min(lbs, key=lambda d: d.dist(p.d))
-    if w.t < COMBO_TIME and near.dist(p.d) > COMBO_NEAR:
+    if w.t < (WIDE_TIME if w.wide_run else ZONE_TIME if mate.info.get("zone") else COMBO_TIME) and near.dist(p.d) > COMBO_NEAR:
         return
     if p.edge < COMBO_LOSING or p.d.x < w.los - COMBO_DEEP:                    # il les bouscule : personne ne peut partir
         mate.info["combo_stay"] = True
         return
-    p.edge -= T2.DOUBLE_TEAM / p.help
+    p.edge -= T2.DOUBLE_TEAM * (WIDE_DOUBLE if w.wide_run else 1.0) / p.help
     p.help -= 1
     goes = min((mate, p.b), key=lambda o: o.dist(near))
+    if mate.info.get("zone") or p.b.info.get("zone"):                          # par-dessus le bloc : le bloqueur extérieur monte ; par-dessous : l'intérieur
+        over = near.y + 0.35 * near.vy - p.d.y
+        goes = max((mate, p.b), key=lambda o: o.y * (1.0 if over >= 0 else -1.0))
     if goes is p.b:                                                            # le premier arrivé monte, l'autre reprend le duel
         p.edge += _block_value_run(mate, True) - _block_value_run(p.b, True)
         p.b, mate.state = mate, "engaged"
     for o in w.off:                                                            # le bloqueur de tête qui le visait prend le suivant
         if o.group == "RB" and o.pair is None and o.info.get("target") is near and near.info.get("kept") is not o:
             o.info["target"] = None
+    for h in w.helps:                                                          # trace : celui qui monte lâche le défenseur
+        if h[4] is p and h[3] is None:
+            h[3] = w.t
+    if goes is not mate:
+        w.helps.append([goes, p.d, p.t0, w.t, p])
     goes.pair, goes.state = None, "block"
     goes.info.update(target=near, climb=False, combo=False, combo_left=round(w.t, 2))
     p.b.info["combo"] = False
@@ -637,9 +717,26 @@ def _walled(w: World, c: Body, d: Body) -> bool:
     return False
 
 
+ARM_FAR = 1.4             # malus de plus quand il ne le touche que du bout du bras
+ARM_R = 1.5               # course : portée du bras d'un défenseur encore bloqué
+DRAG_POWER = 0.011        # ... et ce que change chaque point de puissance du porteur
+DRAG, DRAG_FOR = 0.7, 0.4          # part de sa vitesse que garde un porteur moyen accroché d'un bras, et durée (s)
+
+
+def _through_arm(c: Body, d: Body) -> float:
+    """
+    Part de sa vitesse que garde un porteur accroché d'un bras : sa puissance (trucking, gabarit) contre la prise du défenseur (force, plaquage). Ensuite il repart avec sa
+    propre accélération (sim2d.acceleration : vitesse, agilité, moins le gabarit) : un back puissant perd peu, un back vif perd plus mais relance plus vite.
+    """
+    grip = d.p.mix(strength=.5, tackle=.5) if d.group == "DL" else d.attr("tackle")
+    return max(0.35, min(0.95, DRAG + DRAG_POWER * (c.p.mix(trucking=.75, size=.25) - 76.0) - 0.5 * DRAG_POWER * (grip - 80.0)))
+
+
 def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
     """Plaquages tentés par les défenseurs au contact du porteur ; retourne le plaqueur (None si le porteur reste debout)."""
     rng = w.rng
+    if c.drag > 0.0 and c.info.get("arm") is not None and c.info["arm"].dist(c) > ARM_R:          # sorti de ses bras : plus rien ne le retient, il repart de la vitesse qu'il lui reste
+        c.drag = 0.0
     contacts = []
     for d in w.dfn:
         if d.stun > 0 or d.state == "down" or d.info.get("fooled", 0.0) > w.t:          # parti sur le mauvais joueur : il ne voit pas passer le porteur
@@ -649,8 +746,15 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
             continue
         if d.pair is not None:
             two = d.info.get("fit", ("",))[0] == "control" and w.run_play          # two-gap : il tient son bloqueur à bout de bras et peut se jeter des deux côtés
-            if reach < (T2.TWO_GAP_R if two else T2.HELD_R):
-                contacts.append((d, T2.TACKLE_ARM * (0.5 if two else 1.0)))
+            if w.run_play and SCREEN < 1.0 and d.pair.b.dist(d) < 1.6:                  # son bloqueur est entre lui et le porteur : il ne peut pas passer le bras à travers
+                ax, ay = _unit(c.x - d.x, c.y - d.y)
+                bx, by = _unit(d.pair.b.x - d.x, d.pair.b.y - d.y)
+                if ax * bx + ay * by > SCREEN:
+                    continue
+            if d.pair.grab is not None or d.info.get("tried", 0.0) > w.t:          # tenu par le maillot, ou il vient d'essayer
+                continue
+            if reach < (T2.TWO_GAP_R if two else T2.HELD_R if w.st or not w.run_play else ARM_R):
+                contacts.append((d, T2.TACKLE_ARM * (0.5 if two else 1.0) - (ARM_FAR if reach > T2.TWO_GAP_R or not two and reach > T2.HELD_R else 0.0)))
         elif reach < CONTACT:
             contacts.append((d, 0.0))
         elif reach < T2.DIVE_R and d.info.get("dive", 0.0) <= w.t:      # plongeon : plaquage tenté de plus loin, moins sûr
@@ -661,7 +765,7 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
     br = _break_skill(c)
     sp = c.speed
     hx, hy = (c.vx / sp, c.vy / sp) if sp > 0.5 else (1.0, 0.0)
-    gang = T2.GANG if len(contacts) > 1 else 0.0
+    gang = T2.GANG if len(contacts) > 1 or c.drag > 0.0 else 0.0          # à plusieurs, ou sur un porteur déjà accroché
     for d, extra in sorted(contacts, key=lambda de: -de[0].p.mix(tackle=.8, awareness=.2)):
         tk = d.p.mix(tackle=.75, awareness=.1, speed=.15)
         ux, uy = _unit(d.x - c.x, d.y - c.y)
@@ -686,6 +790,14 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
             w.contact = (c.x, d)
             c.x += max(-1.0, min(3.5 + 1.5 * drive, fall))
             return d
+        if d.pair is not None and w.run_play and not w.st:       # encore bloqué, il l'a accroché d'un bras : le porteur s'en sort, mais ralenti, et les autres se referment sur lui
+            d.info["tried"] = w.t + 0.8
+            c.info["arm"] = d
+            c.drag, c.slow = DRAG_FOR, _through_arm(c, d)
+            if "broken_tackle" not in flags:
+                flags.append("broken_tackle")
+            w.mark("arm", player=d.p.id, on=c.p.id)
+            continue
         d.stun = T2.MISS_STUN
         c.vx *= 0.8
         c.vy *= 0.8
@@ -958,12 +1070,15 @@ def st_shed_value(d: Body) -> float:
 
 
 REACH_FOOT = 1.5                            # poids de l'écart footwork / dégagement sur un reach block
-REACH_COST = 14.0                           # points perdus par le bloqueur qui doit passer à l'extérieur d'un joueur de bord (la moitié s'il est presque en face)
+REACH_COST = 18.0                           # points perdus par le bloqueur qui doit passer à l'extérieur d'un joueur de bord (la moitié s'il est presque en face)
 
 
 def _is_reach(w: World, o: Body, d: Body) -> bool:
     """Reach block : course large, un OL ou un TE parti à l'intérieur d'un défenseur de bord posé sur la ligne doit passer à l'extérieur de lui."""
     return bool(w.wide_run) and o.group in ("OL", "TE") and d.x0 < w.los + 2.6 and w.wide_run * (d.y0 - w.ball_y) > 2.5 and w.wide_run * (d.y0 - o.y0) > 0.2
+
+
+MOMENTUM = 2.0           # points de bloc par yard/s d'élan au-delà d'une allure de trot
 
 
 def _leverage(w: World, o: Body, d: Body) -> float:
@@ -973,6 +1088,9 @@ def _leverage(w: World, o: Body, d: Body) -> float:
     """
     if o.info.get("crack") and d is o.info.get("target"):                       # crack : il arrive de l'extérieur, dans son angle mort
         return T2.CRACK_HIT
+    if o.group == "OL" and o.info.get("turned") and d.x0 >= w.los + 2.6:          # un guard qui a tiré arrive lancé sur un joueur plus léger : plus il va vite vers lui, plus il le déplace
+        ux, uy = _unit(d.x - o.x, d.y - o.y)
+        return MOMENTUM * max(0.0, o.vx * ux + o.vy * uy - 1.5)
     if w.aim is None or o.group not in ("OL", "TE") or d.x0 >= w.los + 2.6:
         return 0.0
     if o.info.get("kick") and (o.group == "OL" or d.info.get("wise")):
@@ -996,6 +1114,11 @@ def _reach_edge(w: World, o: Body, d: Body) -> float:
     return REACH_FOOT * gap - REACH_COST * min(1.0, 0.5 + 0.5 * w.wide_run * (d.y0 - o.y0))
 
 
+DUEL_SD = 7.0             # course : variation d'un duel de bloc d'une action à l'autre (points)
+MISFIT, MISFIT_BY, MISFIT_FOR = 0.25, 3.0, 0.6          # linebacker moyen : part des actions où il se trompe de trou, de combien (yards), et combien de temps après la remise (s)
+READ_SD = 0.3             # ... et du temps de lecture d'un linebacker (écart relatif)
+
+
 def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside: bool = True, states=None, skip=()):
     """Engagements : un bloqueur au contact de sa cible (ou d'un défenseur libre qui passe devant lui) commence un duel."""
     for o in w.off:
@@ -1008,12 +1131,12 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
         tgt = o.info.get("target")
         cands = [tgt] if tgt is not None else []
         if not o.info.get("kick"):                                             # le kick-out garde son homme, sans s'arrêter en route
-            cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < 1.1 and not (w.t < 1.6 and d.info.get("kept"))]      # laissé au kick-out
+            cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < (LEAD_CONTACT if o.info.get("sweep") and d.group != "DL" and d.x > o.x - 0.5 else 1.1) and not (w.t < 1.6 and d.info.get("kept"))]      # laissé au kick-out
         beaten = o.info.get("beaten")
         for d in cands:
             if d is not None and d.info.get("kept") is d and w.t < READ_TIME and kind == "run":          # le défenseur que le QB lit : personne ne le touche
                 continue
-            if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else LEAD_CONTACT if o.info.get("turned") and d.group in ("LB", "S") else 1.35) or d in skip:
+            if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else LEAD_CONTACT if o.info.get("turned") and d.group in ("LB", "S", "CB") else 1.35) or d in skip:
                 continue
             if d.pair is not None and d.pair.help >= 1:
                 continue
@@ -1023,6 +1146,8 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
                 edge = st_block_value(o) - st_shed_value(d) + T2.RUN_CTX_W * ctx
             elif kind == "run":
                 edge = (_block_value_run(o, inside) - _shed_value(d, inside) + _leverage(w, o, d) if not _is_reach(w, o, d) else _reach_edge(w, o, d)) + T2.RUN_CTX_W * ctx
+                if DUEL_SD > 0.0:                                 # le même duel ne se joue jamais deux fois pareil : départ, placement des mains, appuis
+                    edge += w.rng.gauss(0.0, DUEL_SD)
                 if o.info.get("hinge") and d is tgt:
                     edge = _hinge_edge(w, o, d, edge)
             else:
@@ -1035,7 +1160,8 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
 def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, dc_quality: float, rng, plan_off: float = 0.0,
            plan_def: float = 0.0, formation: Optional[str] = None, blitz: Optional[Blitz] = None, los: float = 25.0,
            ball_y: float = G.MID, record: bool = True, press: bool = False, motion: Optional[str] = None, motion_key: str = "",
-           spots: Optional[dict] = None, start: Optional[dict] = None, show: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None) -> R.RunResult:
+           spots: Optional[dict] = None, start: Optional[dict] = None, show: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None,
+           plan_only: bool = False) -> R.RunResult:
     formation = formation or "under_center"
     inside = play.gap == "inside"
     ctx = (play.fit.get(dfn.personnel.fit_as or dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + run_bonus(play, len(off.rbs))
@@ -1049,11 +1175,11 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         lined = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y), strength=strength)
         front, _ = G.defense_alignment(dfn, cov.id, _rushers(dfn, blitz), lined, los, ball_y, press, matchups)
         option = R.option_decision(off, dfn, def_tags[0] if def_tags else None, blitz is not None and bool(blitz.extra_rushers), rng, play.read or "end",
-                                   _option_man(play, dfn, front, ball_y, los), play.id.startswith(R.SWEEP_READS))
+                                   _option_man(play, dfn, front, ball_y, los), _sweeps(play))
     keeps = option["keep"] if option is not None else play.carrier == "QB"
     style = "sneak" if keeps and option is not None else play.style or ("draw" if play.id == "draw" else "counter" if play.id.startswith("counter") else "sneak" if keeps else "base")
     tag1 = def_tags[0] if def_tags else None
-    react_shift = (-0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0) + {"draw": 0.35, "counter": 0.2}.get(style, 0.0)
+    react_shift = (-0.15 if tag1 == "run" else 0.25 if tag1 == "pass" else 0.0) + {"draw": 0.35}.get(style, 0.0)
     if style == "draw":
         formation = "shotgun"
     off_slots = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y), strength=strength)
@@ -1063,6 +1189,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     _mark_show(w, shown)
     w.run_play = True
+    w.edge = getattr(dfn, "edge", None) or "squeeze"
     _send(w, dfn, blitz)
     _shift(w, dfn, cov.id, rushers, off_slots, press, matchups, start, bool(motion))
     w.motion = PRE.apply(w, motion, dc_quality, motion_key) if motion else None
@@ -1071,7 +1198,9 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     qb = w.body(off.qb)
     custom = play.aim is not None                                  # concept de course du joueur
     aim_y, width = (ball_y + play.aim, play.width) if custom else G.run_aim(play.id, ball_y)
-    sch = RSC.custom(play.front, play.kick, play.pullers, next((lab for lab, job in play.jobs.items() if job == "lead"), "")) if custom else RSC.scheme(play.id)
+    sch = RSC.custom(play.front, play.kick, play.pullers, next((lab for lab, job in play.jobs.items() if job == "lead"), ""), quick=play.give == "quick") if custom else RSC.scheme(play.id)
+    if custom and play.opt:
+        sch = RSC.optioned(sch, play)
     toward = 1.0 if aim_y >= ball_y else -1.0                       # côté du jeu
     keep_y = give_y = aim_y
     if sch is not None and option is not None and sch.keep_aim is not None:      # option : le QB et le back n'attaquent pas le même endroit
@@ -1084,68 +1213,93 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         pitch, give_y = False, ball_y + toward * 1.8
         if not option["keep"]:
             aim_y, inside, width = give_y, True, 1.6
-    wr_carry = play.carrier == "WR" and style != "sneak" and bool(off.wrs)
-    if wr_carry:                                                   # jet sweep : le receveur du côté du jeu en motion ; reverse : le receveur de l'autre côté
+    named = next((b for b in w.off if play.runner and b.label == play.runner), None)          # porteur choisi par le joueur : n'importe qui peut avoir le ballon
+    give = play.give or ("reverse" if play.id == "reverse" else "jet" if play.id.startswith("jet_") else "toss" if play.id.startswith(("toss_", "crack_toss_")) else "")
+    wr_carry = (play.carrier == "WR" or give in ("jet", "reverse")) and style != "sneak" and (named is not None or bool(off.wrs))
+    if named is not None and style != "sneak":
+        runner_p = named.p
+    elif wr_carry:                                                   # jet sweep : le receveur du côté du jeu en motion ; reverse : le receveur de l'autre côté
         side = -1.0 if aim_y >= ball_y else 1.0               # le receveur vient de l'autre côté du jeu, en motion derrière le QB
-        runner_p = max(off.wrs, key=lambda p: side * (w.body(p).y - ball_y))
+        loose = [p for p in off.wrs if w.body(p).x0 < los - 0.9] or off.wrs          # un joueur aligné sur la ligne n'a pas le droit de partir en motion
+        runner_p = max(loose, key=lambda p: side * (w.body(p).y - ball_y))
     else:
         runner_p = off.qb if style == "sneak" else off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
     c = w.body(runner_p)
-    shotgun = formation == "shotgun"
+    gun = qb.x0 < los - 3.0                                         # d'après sa place réelle : doubles, trips... sont aussi des formations shotgun, la pistol aussi place le QB en retrait
+    shotgun = gun and abs(c.y0 - qb.y0) >= 1.0 and not wr_carry      # le back est à côté du QB
     t_hand = 0.45 if shotgun else 0.6
-    if wr_carry:                                             # le receveur arrive en motion juste derrière le QB (jet) ou après une fausse remise au back (reverse)
+    ran = wr_carry and named is not None and (c.x0 < los - 2.0 or bool(w.motion) and w.motion.get("applied") and w.motion["mover"] == c.label)          # il est déjà en motion, ou dans le champ arrière : il prend le ballon lancé, d'où il est au snap
+    if ran:
+        t_hand = max(0.2, min(1.2, (abs(c.y - qb.y0) - 0.5) / 7.5)) + (0.25 if give == "reverse" else 0.0)
+        react_shift += 0.3 if give == "reverse" else 0.1
+    elif wr_carry:                                             # le receveur arrive en motion juste derrière le QB (jet) ou après une fausse remise au back (reverse)
         sd = 1.0 if aim_y >= ball_y else -1.0
         lined = (c.x0, c.y0)
-        c.x = c.x0 = los - 1.8
-        c.y = c.y0 = ball_y - sd * 7.0
-        c.vy = sd * 6.0                                      # déjà lancé vers le côté du jeu à la remise
-        t_hand = 0.95 if play.id == "reverse" else 0.5
-        react_shift += 0.3 if play.id == "reverse" else 0.1
+        c.x = c.x0 = qb.x0 + 0.9 if gun else los - 2.2          # shotgun : il passe devant le QB ; sous le centre : derrière lui
+        c.y = c.y0 = ball_y - sd * (JET_FROM if give == "jet" else 7.0)
+        c.vy = sd * (JET_PACE if give == "jet" else 6.0)                                      # déjà lancé vers le côté du jeu à la remise
+        t_hand = 0.6 if give == "reverse" else 0.3
+        react_shift += 0.3 if give == "reverse" else 0.1
         if record:                                           # trace : sa course d'avant-snap, depuis sa place dans l'alignement (sinon il apparaîtrait d'un coup derrière le QB)
-            w.rec.presnap = w.rec.run_up(c, lined, PRE.FRAME_EVERY * DT, 6.0)
-    mesh = (min(c.x0 + (1.2 if shotgun else 2.8), los - 2.6), qb.y0 + 0.3 * (aim_y - ball_y))
+            w.rec.presnap = w.rec.run_up(c, lined, PRE.FRAME_EVERY * DT, 6.0)          # vitesse moyenne de la motion
+    # la remise se fait au contact : contre le QB s'il est en retrait, sinon là où il va porter le ballon en reculant
+    wide_mesh = max(-MESH_SIDE, min(MESH_SIDE, 0.3 * (aim_y - ball_y))) * (1.0 if gun else 1.8 if inside else MESH_OPEN)          # course large sous le centre : le QB ouvre et court à la rencontre du back
+    mesh = ((min(los - 1.9, max(qb.x0 + 0.9, c.x - 0.7)) if gun else los - 2.2) if ran else c.x0 if wr_carry else qb.x0 + 0.6 if shotgun else qb.x0 - 0.2 if gun else los - (MESH_QUICK if sch is not None and (sch.quick or play.id.startswith("dive")) else MESH_DEEP if inside else MESH_WIDE), qb.y0 + (0.0 if wr_carry else wide_mesh))
     if sch is not None and sch.quick:
         t_hand -= 0.15
     if style == "draw":                                      # le QB montre la passe, le RB attend : remise tardive
         t_hand, mesh = 1.0, (los - 5.6, ball_y)
     elif style == "counter":                                 # pas de leurre du côté opposé, puis retour vers le point d'attaque
-        mesh = (min(mesh[0], los - 4.4), ball_y - 1.2 * (1 if aim_y >= ball_y else -1))
-        t_hand += 0.3
+        near = toward * (c.y0 - ball_y) > 1.0                # parti du côté du jeu (shotgun, split back) : son faux départ va vers le QB, il prend le ballon là et repart
+        mesh = (min(mesh[0], los - MESH_COUNTER), ball_y - (-0.5 if near else 0.3 if shotgun else 1.2) * (1 if aim_y >= ball_y else -1))          # en shotgun, l'échange se fait contre le QB, il ne le dépasse pas
+        t_hand += 0.05 if near and shotgun else 0.3
     if pitch and not option["keep"]:                         # pitch : le back court large, à l'extérieur du QB
         mesh = (los - 4.6, ball_y + toward * 5.5)
-        t_hand += 0.15
-    if option is not None and play.id.startswith(R.SWEEP_READS) and not option["keep"]:          # power read, counter read : le back passe devant le QB à plat, déjà lancé vers le large
-        mesh = (max(qb.x0 + 0.6, los - 4.6) if shotgun else los - 4.2, ball_y + (1.2 if aim_y >= ball_y else -1.2))
-    toss = option is None and play.id.startswith(("toss_", "crack_toss_"))     # toss : le QB lance le ballon en arrière au back parti au large, pas de remise main à main
+        t_hand = max(t_hand, 0.6) + 0.15
+    if option is not None and _sweeps(play) and not option["keep"]:          # power read, counter read : le back passe devant le QB à plat, déjà lancé vers le large
+        mesh = (max(qb.x0 + 0.6, los - 4.6) if shotgun else los - 4.2, ball_y + (0.8 if aim_y >= ball_y else -0.8))
+    toss = option is None and give == "toss" and not wr_carry     # toss : le QB lance le ballon en arrière au back parti au large, pas de remise main à main
+    side_pitch = shotgun and option is None and not inside and not toss and c.group == "RB" and toward * (c.y0 - qb.y0) > 0.0 and style not in ("draw", "counter")      # shotgun, course large du côté du back : il est déjà devant le QB, un échange l'arrêterait ; il part au large et le QB lui pitche
+    if side_pitch:
+        mesh = (los - 5.0, ball_y + toward * 4.5)
     lat = None                                                                 # ballon en l'air : (départ, arrivée, x, y du lâcher)
     if toss:
         mesh = (los - 5.0, ball_y + toward * 3.5)
     jab = None
     if style == "counter" and c.group == "RB":                                    # counter : pas de côté franc à l'opposé du jeu, il plante, puis il coupe
         away = toward * (ball_y - c.y0)                                           # déjà décalé à l'opposé (shotgun) : le pas est plus court
-        jab = (c.x0 + 0.5, c.y0 - toward * max(1.2, min(COUNTER_STEP, COUNTER_STEP - away)))
+        jab = (c.x0 + 0.5, c.y0 - toward * (1.2 if away < -1.0 else max(1.2, min(COUNTER_STEP, COUNTER_STEP - away))))
     if jab is not None:
         w.mark("jab", player=c.p.id, side=-toward, plant=round(JAB_T, 2))
-    stretch = (los - (3.4 if option is not None and play.id.startswith(R.SWEEP_READS) else 1.2), aim_y) if not inside else None             # outside : le porteur prend la largeur avant de remonter
     # --- assignations de blocage : les défenseurs les plus proches du point d'attaque d'abord, chacun pris par le bloqueur libre le
     # plus proche en largeur (ligne, TE) ; les linebackers sont pris par un bloqueur qui monte au second rideau
     jobs_of = play.jobs
-    fb = w.body(off.rbs[1]) if len(off.rbs) > 1 else None                   # bloqueur de tête : le fullback, ou à défaut un TE / H-back en retrait (le « sniffer »)
+    fb = next((w.body(p) for p in off.rbs[::-1] if p is not runner_p), None) if len(off.rbs) > 1 else None                   # bloqueur de tête : le fullback, ou à défaut un TE / H-back en retrait (le « sniffer »)
     if fb is not None and w.motion and w.motion.get("applied") and abs(fb.y0 - ball_y) > 5.0 and fb.label == w.motion["mover"]:
         fb = None                                                            # il a quitté le champ arrière en motion (Harry, Hotel) : il bloque dehors, il ne mène plus
     sniffer = fb is None
     if sniffer:
         fb = next((b for b in w.off if b.group == "TE" and b.x0 <= los - 1.2 and RSC.attached(b, w.off) and b.label not in play.jobs), None)      # un TE écarté ne mène pas
-    if fb is not None and fb.label in jobs_of:
+    if fb is not None and (fb.label in jobs_of or fb.label in play.rules):
         fb = None
     if sniffer and fb is not None and len(off.rbs) < play.min_rb <= len(off.rbs) + 1:     # un jeu qui demande un fullback n'est pas mal exécuté avec un sniffer
         ctx += 1.5
     line = [b for b in w.off if ((b.group == "OL" and b.label not in play.pullers and jobs_of.get(b.label) != "hinge") or (b.group == "TE" and b.label not in jobs_of)
                                  or (b is not c and jobs_of.get(b.label) == "block")) and b is not fb]
     box = [d for d in w.dfn if (d.job and d.job.kind == "rush") or d.group in ("DL", "LB") or (d.group == "S" and d.x < los + 8.5)]
-    read_d = w.body(R.read_defender(dfn, play.read)) if custom and play.option and play.read else None      # concept du joueur : le défenseur lu n'a pas de bloqueur
-    if read_d is not None:
+    read_d = _front_men(box, toward, ball_y, los).get(sch.read) if custom and play.opt else w.body(R.read_defender(dfn, play.read)) if custom and play.option and play.read else None      # concept du joueur : le défenseur lu n'a pas de bloqueur
+    if read_d is not None and not play.opt:                          # (option complète : _scheme_front le met de côté lui-même)
         box = [d for d in box if d is not read_d]
+    rules = dict(play.rules) if custom else RSC.rules_of(sch, RSC.cast(sch, [b for b in w.off if b is not c], toward, ball_y, los)) if sch is not None and sch.rules else {}
+    if rules:                                                      # règles lineman par lineman (block_rules) : le front dit ce qu'elles donnent, le schéma s'occupe des autres
+        hole = keep_y if sch is not None and sch.front == "gap" else aim_y
+        busy = {b.label for b in w.off if b is c or b is fb or b.group in ("OL", "TE") and (b.label in play.pullers or b.label in jobs_of) and b.label not in rules}
+        plan = BR.resolve({lab: r for lab, r in rules.items() if lab not in busy}, [b for b in w.off if b is not c], box, toward, ball_y, los, hole, [read_d] if read_d is not None else (), busy)
+        if custom and inside and "kick_end" in rules.values():     # tout le monde ferme vers l'intérieur, un homme est sorti : le trou est entre les deux
+            hole = aim_y = keep_y = give_y = BR.opened(plan, toward, ball_y, los, aim_y)
+        got = _apply_rules(w, plan, box, hole, toward, ball_y, los)
+        line = [o for o in line if o.label not in plan]
+        box = [d for d in box if id(d) not in got]
     hinges = [b for b in w.off if b is not c and jobs_of.get(b.label) == "hinge"]
     for b in sorted(hinges, key=lambda b: toward * (b.y - ball_y) if b.group == "OL" else -99.0):      # consigne du joueur : pas intérieur, puis il ferme le côté opposé. Du plus large au centre, un homme chacun
         front = [d for d in box if d.x < los + 2.6]
@@ -1163,7 +1317,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     hole_y = keep_y if sch is not None and sch.front == "gap" else aim_y          # les bloqueurs ouvrent toujours le même trou, que le QB garde ou donne
     if sch is not None:
         taken, used, lu = _scheme_front(w, sch, line, box, c, hole_y, toward, ball_y, los)
-        read_d = read_d if custom else lu
+        read_d = read_d if custom and not play.opt else lu
         line = [o for o in line if id(o) not in used]
         box = [d for d in box if id(d) not in taken]
     w.aim = hole_y
@@ -1174,6 +1328,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             o.info.update(target=d, climb=False)
             taken.add(id(d))
         box = [d for d in box if id(d) not in taken]
+        if style not in ("draw", "sneak") and not (sch is not None and (sch.passet or sch.iso)) or option is not None:
+            _zone_combos(line, taken, toward, ball_y, los, reach=not inside)
     for d in [] if gap_front else sorted(box, key=lambda d: abs(d.y - aim_y) + 0.35 * max(0.0, d.x - los - 1.0)):
         reach = 3.4 if d.x < los + 2.5 else 5.0
         free = [o for o in line if o.info.get("target") is None and abs(o.y - d.y) <= reach]
@@ -1190,8 +1346,10 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         pull.info["pull_to"] = pull.info["hole"] = aim_y
     for b in (b for b in w.off if b is not c and b.label in jobs_of):
         job = jobs_of[b.label]
-        if job == "lead" or job == "kick" and b.info.get("kick") is None:          # personne à sortir : il entre dans le trou
+        if job in ("lead", "kick") and b.info.get("kick") is None and b.info.get("target") is None:          # personne à sortir : il entre dans le trou
             b.info["lead"] = True
+            if not inside and b.group == "RB":                      # course large : il file vers le bord devant le porteur et prend le premier homme qui se présente
+                b.info["pull_to"] = b.info["hole"] = aim_y - toward * LEAD_IN
         elif job == "runoff":
             b.info["runoff"] = True
         elif job == "crack":                                    # le défenseur de la boîte le plus proche, vers l'intérieur
@@ -1214,6 +1372,9 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             d.info["fill"] = (T2.LB_FILL if d.group == "LB" else T2.S_FILL) - (1.2 if tag1 == "run" else 0.0)          # le safety descendu dans la boîte n'a que la course : il vient la chercher
         else:
             d.react = max(0.2, T2.DB_REACT + (0.15 if d.job and d.job.deep else 0.0) - 0.008 * (aw - 75.0) + react_shift)
+    if plan_only:                                                               # aperçu de l'éditeur (run_look) : les blocs sont posés, on ne joue pas l'action
+        w.runner = c
+        return w
     _assign_fits(w, dfn, blitz, aim_y)                                          # run fit de la pression appelée : trous, techniques, roam
     flags: List[str] = []
     w.holder = qb
@@ -1222,6 +1383,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         if play.max_yards:                                   # sneak : couloir étroit ; le QB qui garde sur une option court dans la largeur du jeu
             width = 0.8
     lane = aim_y
+    cuts, planted = 0, False
     next_lane_t = t_hand
     vision = runner_p["vision"] if runner_p is not off.qb else 60.0
     tackler, how = None, "timeout"
@@ -1234,26 +1396,41 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         for d in w.dfn:
             if d.job is not None and d.job.kind == "rush" and d.x < los + 2.2 and toward * (d.y - ball_y) < -BACK_EDGE and id(d) not in aimed:
                 d.info["chase"] = rng.random() < R.crash_chance(d.attr("awareness"))
+    if w.wide_run and option is None:                                      # course large : l'ailier du côté du jeu fixe le bord au lieu de monter dans le champ arrière ; un ailier indiscipliné monte quand même
+        end = max((d for d in w.dfn if d.job is not None and d.job.kind == "rush" and d.x < los + 2.2 and 3.0 < toward * (d.y - ball_y) < 10.0), key=lambda d: toward * d.y, default=None)
+        if end is not None and rng.random() >= UPFIELD * R.crash_chance(end.attr("awareness")):
+            end.info["sets"] = toward
     decoy_side = -1 if aim_y >= ball_y else 1
+    faker = next((b for b in w.off if b is not c and jobs_of.get(b.label) in ("fake", "fake_away")), None) if decoy is None else None          # il joue une fausse course : les linebackers le suivent le temps de voir où est le ballon
+    fake_y = 0.0
+    if faker is not None:
+        decoy, fake_y = faker, ball_y + toward * (1.4 if jobs_of[faker.label] == "fake" else -FAKE_AWAY)
     to_aim = 1.0 if aim_y >= ball_y else -1.0
     guides = [b for b in w.off if b.info.get("pull_to") is not None and abs(b.info["hole"] - aim_y) < 3.5]
     guide = guides[-1] if guides else None                                 # le porteur suit celui qui entre dans le trou
     ahead = guide or next((b for b in w.off if b.group == "OL" and b.info.get("kick") == 1.0 and sch.on == "emol"), None) if sch is not None else guide      # ... et attend le guard, même s'il ne fait que sortir l'ailier
+    ahead = ahead or next((b for b in w.off if b.group in ("WR", "TE") and b.info.get("kick") == 1.0 and w.motion and w.motion.get("mover") == b.label), None)      # ... ou le joueur en motion qui vient le faire
+    trapped = next((b.info["target"] for b in w.off if b.info.get("kick") and b.info.get("target") is not None and b.info["target"].info.get("trapped")), None) if inside and option is None else None
+    zone_in = inside and not gap_front and style == "base" and not (sch is not None and (sch.quick or sch.iso))          # inside zone : le back lit
     crash = option is not None and option["crash"]
     if option is not None and read_d is not None:
         w.mark("read", player=read_d.p.id, how="crash" if crash else "contain")
-    sweep = option is not None and play.id.startswith(R.SWEEP_READS)
+    sweep = option is not None and _sweeps(play)
+    met = False                                                               # le back est arrivé au point de remise
     # --- avant que le porteur ne passe la ligne
     while w.t < 3.5:
         w.t += DT
         t = w.t
         has_ball = w.holder is c
         # attaque
-        if not has_ball and toss:
+        if jab is not None and not planted and t >= JAB_T:                      # il plante le pied : l'élan du faux départ est perdu, il ne dérive pas
+            planted = True
+            c.vx, c.vy = c.vx * 0.6, c.vy * PLANT
+        if not has_ball and (toss or side_pitch):
             qb.steer(qb.x - 0.5, qb.y + toward * 0.6, factor=0.45)              # il pivote sur place vers le côté du jeu
             if lat is None:
                 c.steer(mesh[0], mesh[1], factor=carry_speed_factor(c.vmax), arrive=False)
-                if t >= TOSS_AT:
+                if t >= (PITCH_AT if side_pitch else TOSS_AT):
                     lat = (t, t + min(0.55, max(0.25, qb.dist(c) / TOSS_SPEED)), qb.x, qb.y)
                     w.mark("pitch", player=qb.p.id, to=c.p.id)
             else:
@@ -1265,22 +1442,43 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                     w.mark("handoff", player=c.p.id)
         elif not has_ball:
             if style == "draw":
-                qb.steer(los - 7.0, ball_y, factor=0.6)
+                qb.steer(los - 6.2, ball_y, factor=0.6)
                 c.steer(mesh[0], mesh[1] - 0.8, factor=0.4)
             else:
-                if sweep:                                                       # il présente le ballon sur place, le back passe devant lui
+                if style == "draw":
+                    pass
+                elif wr_carry:
+                    qb.steer((mesh[0] - 0.8 if ran else qb.x0) if gun else los - 1.5, qb.y0, factor=0.7 if ran else 0.6)          # il s'avance jusqu'à la course du receveur, qui prend le ballon sans changer de direction
+                elif pitch:                                                     # option : il court sur l'ailier lu et l'oblige à le prendre avant de pitcher
+                    qb.steer(los - 3.0, read_d.y - 1.0 * toward if read_d is not None else ball_y + 4.0 * toward, factor=0.9, arrive=False)
+                elif gun and not sweep:                                         # en retrait, il pivote sur place et tend le ballon
+                    qb.steer(qb.x0, qb.y0 + 0.4 * (1 if mesh[1] >= qb.y0 else -1), factor=0.5)
+                elif sweep:                                                       # il présente le ballon sur place, le back passe devant lui
                     qb.steer(mesh[0] - 0.6, ball_y, factor=0.6)
                 else:
-                    qb.steer(mesh[0] - 0.4, mesh[1] + 0.6 * (1 if aim_y >= ball_y else -1), factor=0.7)
+                    qb.steer(mesh[0] - 0.4, mesh[1] + 0.6 * (1 if aim_y >= ball_y else -1), factor=0.7 if inside and style != "counter" else QB_OPEN)
                 if jab is not None and t < JAB_T:
                     c.steer(jab[0], jab[1], factor=0.9, arrive=False, acc_mult=1.6)
                     tx = None
                 else:
-                    tx, ty = (stretch if stretch and c.dist_to(*mesh) < 1.0 else mesh)
+                    tx, ty = mesh
+                    met = met or c.dist_to(*mesh) < 0.7 or c.x > mesh[0] + 0.2
+                    if met and qb.dist(c) > ARM * 0.8:                          # au point de remise avant le QB : il va vers le ballon, il ne part pas sans lui
+                        tx, ty = qb.x + 0.5 * (1 if c.x > qb.x else -1), qb.y + 0.5 * (1 if c.y >= qb.y else -1)
                 if tx is not None:
                     c.steer(tx, ty, factor=(0.85 if t < t_hand else 1.0) * carry_speed_factor(c.vmax), arrive=False, acc_mult=1.8 if jab is not None and t < JAB_T + 0.4 else 1.0)
-            if t >= t_hand and (qb.dist(c) < 2.2 or t >= t_hand + 0.4):
+            gap = qb.dist(c)
+            if lat is None and t >= t_hand and gap > ARM and (pitch or t >= t_hand + 0.5):          # trop loin pour une remise main à main (option, back pas encore là) : un pitch, le ballon vole
+                lat = (t, t + min(0.55, max(0.15, gap / TOSS_SPEED)), qb.x, qb.y)
+                w.mark("pitch", player=qb.p.id, to=c.p.id)
+            if lat is not None:
+                u = min(1.0, (t - lat[0]) / (lat[1] - lat[0]))
+                w.loose = (lat[2] + (c.x - lat[2]) * u, lat[3] + (c.y - lat[3]) * u, 1.1 + 1.6 * u * (1.0 - u))
+            if lat is not None and t >= lat[1] or lat is None and t >= t_hand and gap <= ARM:
+                w.loose = None
                 w.holder = c
+                if style == "counter" and c.vy * toward < 0.0:                  # il coupe au ballon, il ne continue pas dans le mauvais sens
+                    c.vy *= PLANT
                 w.mark("handoff", player=c.p.id)
         else:
             if c is not qb:
@@ -1290,14 +1488,36 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                     qb.steer(qb.x - 1.0, qb.y - (1.0 if aim_y >= ball_y else -1.0), factor=0.5)
             if t >= next_lane_t:
                 follow = guide is not None and inside and guide.info.get("turned")          # il suit son guard dans le trou que celui-ci a choisi
-                lane = _choose_lane(w, c, guide.info["pull_to"] if follow else aim_y, 0.7 if follow else width, vision, los, cutback=inside or sch is not None and sch.reach)
+                if (zone_in or not inside and not gap_front and c.group == "RB" and option is None and not toss and not any(g.info.get("sweep") for g in guides)):
+                    if cuts < 1 and c.x < los - CUT_BY:               # une lecture en approchant, une seule coupe, puis il fonce
+                        new = _zone_read(w, c, aim_y, vision, los, toward, inside)
+                        if abs(new - lane) > 1.0 and abs(new - aim_y) > 1.0:
+                            cuts += 1
+                        lane = new
+                elif gap_front and inside and option is None:                # jeu en gap : le trou est connu (entre le mur des down blocks et le kick-out), il y va et ne corrige que d'un pas
+                    lane = _zone_read(w, c, guide.info["pull_to"] if follow else aim_y, vision, los, toward, inside, gap=True)
+                else:
+                    lead_g = next((g for g in guides if g.info.get("sweep") == "kick"), None) if t > 0.8 else None          # buck sweep : il lit le premier guard ; bloc pris, il coupe à l'intérieur de lui
+                    at = aim_y if lead_g is None else lead_g.y - 1.3 * toward if lead_g.pair is not None else lead_g.info["pull_to"] - 0.3 * toward
+                    lane = _choose_lane(w, c, guide.info["pull_to"] if follow else at, 0.7 if follow else width, vision, los, cutback=inside or sch is not None and sch.reach and not (wr_carry and give == "jet"))          # un jet va chercher le bord : il est lancé, il ne recoupe pas dans la course des linebackers
+                if trapped is not None and c.x < los - 0.4:                            # trap : il passe dans le dos de celui qui trappe, jamais du côté du tackle, qui peut se dégager et l'attraper. Tackle rentré à l'intérieur : le trou est fermé, il en fait le tour
+                    shut = trapped.info.get("wise") and toward * (trapped.y0 - trapped.y) > 0.5 and c.x < los - 1.5
+                    lane = trapped.y + toward * TRAP_ROUND if shut else ball_y + toward * max(-0.9, min(toward * (aim_y - ball_y), toward * (min(trapped.y * toward, trapped.y0 * toward) * toward - ball_y) - TRAP_INSIDE))
+                if inside and read_d is None and c.x < los - 0.6:                     # l'ailier a passé sous le kick-out : le trou est bouché, le ballon rebondit dehors
+                    under = next((d for d in w.dfn if d.info.get("edge") == "spill" and toward * (d.y0 - ball_y) > 0 and toward * (d.y0 - d.y) > 0.9), None)
+                    if under is not None:
+                        lane = under.y0 + toward * SPILL_OUT
                 next_lane_t = t + 0.3
-            ride = 0.4 if decoy is not None and t < RIDE_QB else 1.0
+            ride = 0.4 if decoy is not None and faker is None and t < RIDE_QB else 1.0
+            if zone_in and c is not qb and c.x < los - 1.3:                       # « lentement vers le trou, vite dedans » : il laisse les prises à deux se faire
+                ride *= ZONE_PACE
             if ahead is not None and inside and c.x < los - 0.8 and t < 1.9 and ahead.pair is None and ahead.stun <= 0 and (ahead.x < max(c.x + 0.6, los - 0.6) if ahead is guide else True):      # patience : son guard passe devant
                 ride *= _patience(w, c, ahead, los)
-            elif not inside and guides and c.x < los - 0.5 and t < 2.2:           # course large : il reste derrière le guard de tête, sans s'arrêter
+            elif not inside and guides and not wr_carry and c.x < los - 0.5 and t < 2.2:           # course large : il reste derrière le guard de tête, sans s'arrêter
                 front = max(guides, key=lambda g: toward * g.y)
-                if front.pair is None and front.stun <= 0 and toward * (front.y - c.y) < 1.5:
+                if sch is not None and sch.sweep and front.pair is None and front.stun <= 0 and front.x < c.x + SWEEP_AHEAD:          # buck sweep : patient tant que son premier guard n'est pas devant lui
+                    ride *= SWEEP_RIDE
+                elif front.pair is None and front.stun <= 0 and toward * (front.y - c.y) < 1.5:
                     ride *= WIDE_RIDE
             if c is qb and sch is not None and sch.iso == "rb" and t < 0.35:                 # QB draw : il recule comme pour passer
                 c.steer(c.x0 - 1.2, c.y0, factor=0.6)
@@ -1307,6 +1527,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                 c.steer(los - 3.2, read_d.y + 3.5 * to_aim, factor=carry_speed_factor(c.vmax), arrive=False)
             elif c is qb and guide is not None and t < (0.15 if option is not None else QB_WAIT) and not guide.info.get("turned"):     # QB power : il laisse son guard passer devant (un pas de recul sous le centre), puis il le suit
                 c.steer(min(c.x0, los - 3.2), c.y0 + 0.6 * toward, factor=0.6)
+            elif gap_front and inside and c.x < los - 1.2 and abs(c.y - lane) > max(1.0, BEND * abs(c.vy)):          # jeu en gap : il court d'abord vers son trou, le long de la ligne, et ne remonte qu'en face
+                c.steer(los - 1.2, lane, factor=carry_speed_factor(c.vmax) * ride, arrive=False)
             elif not inside and c.x < los - 0.8 and abs(c.y - aim_y) > 1.5:
                 c.steer(los - 0.6, lane, factor=carry_speed_factor(c.vmax) * ride, arrive=False)
             else:
@@ -1327,10 +1549,14 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                 if not o.info.get("faked") and (t >= 0.5 or t >= 0.2 and _passing(o, c)):
                     o.info["faked"] = True
                     w.mark("fake", player=o.p.id)
-                o.steer(los - 0.5, give_y if give_y != keep_y else ball_y + 1.2 * decoy_side, factor=0.85, arrive=False)
+                o.steer(los - 0.5, fake_y if faker is not None else give_y if give_y != keep_y else ball_y + 1.2 * decoy_side, factor=0.85, arrive=False)
                 continue
             _blocker_move(w, o, c, t, fb, aim_y, los)
         # défense
+        w.flow.append(sum(b.y - b.y0 for b in w.off if b.group == "OL" and b.info.get("pull_to") is None and not b.info.get("kick")) / 5.0)
+        for b in (c, decoy):
+            if b is not None:
+                w.trail.setdefault(id(b), []).append((b.x, b.y, b.vx, b.vy))
         for d in w.dfn:
             if d.pair is not None:
                 continue
@@ -1348,16 +1574,13 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             if d.info.get("chase") is False and t < t_hand + _recognize(d) and d.dist(c) > 2.0:         # il serre le long de la ligne en surveillant le QB, tant qu'il n'a pas vu qui a le ballon
                 d.steer(los + 0.1, d.y0 + 1.6 * toward, factor=0.6)
                 continue
-            if d.group in ("LB", "S") and d is not read_d and (d.job is None or d.job.kind != "rush"):
-                if style == "counter" and jab is not None and d.react <= t < JAB_T + FALSE_STEP * _recognize(d) and d.x < los + 8.5:      # counter : il fait un faux pas du côté où part le back
-                    d.steer(d.x - 0.6, d.y - 2.0 * toward, factor=0.7, arrive=False)
+            if d.group in ("LB", "S") and d is not read_d and (d.job is None or d.job.kind != "rush") and d.x < los + 9.0:      # il joue ce qu'il voit : le back, avec un temps de retard, et les linemen qui tirent
+                seen = _keys(w, d, c, decoy, t, t_hand, los)
+                if t > max(d.react, t_hand + 0.1) and (decoy is None or c is decoy or t > t_hand + _recognize(d)) and _shoots(w, d, c, t, los):
+                    _pursue(w, d, c)
                     continue
-                if sweep and c is not qb and sch.read == "back_emol" and d.react <= t < t_hand + SWEEP_STEP * _recognize(d) and d.x < los + 8.5:       # counter read donné : les linebackers partent avec les deux linemen qui tirent, le ballon va de l'autre côté
-                    d.steer(max(los + 2.5, d.x - 0.6), d.y + 2.0 * toward, factor=0.7, arrive=False)
-                    continue
-                if decoy is not None and c is qb and t < t_hand + (SWEEP_STEP if sweep else FALSE_STEP) * _recognize(d):                      # le QB a gardé : tant qu'il ne l'a pas vu, il joue le back
-                    _run_defender(w, d, decoy, t, los, aim_y, False)
-                    continue
+                _run_defender(w, d, seen, t, los, aim_y, has_ball)
+                continue
             _run_defender(w, d, c, t, los, aim_y, has_ball)
         _update_pairs(w, (los - 2.0, aim_y), c if has_ball else None, aim_y)
         _new_blocks(w, c, "run", ctx, inside)
@@ -1413,9 +1636,51 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     res = R.RunResult(yards, runner_p, tackler.p if tackler is not None else None, lost, flags, meta, fumble=dropped)
     res.work = {"blocks": _run_blocks(w)}
     res.motion = w.motion
+    res.holds = w.holds
     res.trace = w.rec.export()
     res.end_y = fin[1]
     return res
+
+
+def _zone_read(w: World, c: Body, aim_y: float, vision: float, los: float, s: float, inside: bool, gap: bool = False) -> float:
+    """
+    Lecture du back sur une zone : d'abord la ligne, de son point visé vers l'intérieur. Un couloir est ouvert s'il n'y a ni défenseur ni bloc dedans ; un joueur libre
+    sur la ligne compte plus que les linebackers, qu'il laisse à ses bloqueurs. Rien d'ouvert devant : il recoupe. Inside : bang, cutback ou bounce ; outside : bounce,
+    bang ou bend. Une bonne vision voit mieux où le défenseur sera quand il arrivera.
+    """
+    best, best_v = aim_y, -1e9
+    ahead = max(0.0, min(0.7, (los - c.x) / max(3.0, c.vmax * 0.8))) * max(0.0, min(1.0, (vision - 45.0) / 45.0))
+    ks = range(-1, 2) if gap else range(-4, 3) if inside else range(-6, 2)
+    for k in ks:
+        y = aim_y + s * k * LANE_STEP
+        if not 2.0 < y < G.FIELD_W - 2.0:
+            continue
+        closed = 0.0
+        for d in w.dfn:
+            if d.state == "down":
+                continue
+            dx, dy = d.x + d.vx * ahead - (los + 0.3), d.y + d.vy * ahead - y
+            if d.x < los + 2.6:
+                room = LANE_FREE if d.pair is None else LANE_HELD
+                closed += (1.6 if d.pair is None else 1.0) * max(0.0, 1.0 - abs(dy) / room) * max(0.0, 1.0 - max(0.0, abs(dx) - 1.0) / 3.0)
+            elif d.pair is None:
+                closed += LANE_LB * max(0.0, 1.0 - math.hypot(max(0.0, d.x - los - 2.0), dy) / 3.5)
+        for o in w.off:
+            if o is not c and o.pair is not None and o.group in ("OL", "TE") and o.pair.b is o and o.x < los + 2.0:
+                closed += 0.5 * max(0.0, 1.0 - abs(o.y - y) / 0.9)
+        v = -closed - LANE_FAR * abs(y - aim_y) - (0.0 if gap else LANE_MOVE) * abs(y - c.y) + w.rng.gauss(0.0, 0.05 + 0.012 * max(0.0, 100.0 - vision))
+        if v > best_v:
+            best, best_v = y, v
+    return best
+
+
+PLANT = 0.2               # counter : part de son élan de côté qu'il garde après avoir planté
+SPILL_OUT = 1.0           # le back contourne le tas à cette distance de la place de départ de l'ailier
+LANE_STEP = 1.1           # écart entre deux couloirs que le back compare
+LANE_FREE, LANE_HELD = 2.2, 1.5          # place que ferme un joueur de ligne libre, ou tenu par son bloqueur
+LANE_FAR, LANE_MOVE = 0.09, 0.07          # ce que coûte chaque yard d'écart au point visé, et à l'endroit où il est
+LANE_LB = 0.5             # poids d'un linebacker libre dans la lecture : la ligne d'abord
+CUT_BY = 1.2              # passé cette distance de la ligne, il ne change plus d'avis
 
 
 def _choose_lane(w: World, c: Body, aim_y: float, width: float, vision: float, los: float, cutback: bool = True) -> float:
@@ -1447,15 +1712,25 @@ def _choose_lane(w: World, c: Body, aim_y: float, width: float, vision: float, l
 def _patience(w: World, c: Body, guard: Body, los: float) -> float:
     """Le porteur règle sa course sur le guard qui ouvre : il ralentit juste assez pour arriver au trou derrière lui, jamais plus (s'arrêter laisse le temps aux linebackers)."""
     hole = guard.info.get("pull_to")
+    man = guard.info.get("target")
+    if hole is None and guard.group != "OL" and man is not None:              # kick-out venu de motion : le temps d'arriver sur son homme
+        return max(LET_HIM_BY, min(1.0, (los - c.x) / max(3.0, 0.9 * c.vmax) / max(0.05, (guard.dist(man) - 0.8) / max(3.0, 0.8 * guard.vmax))))
     gone = math.hypot(los + 0.5 - guard.x, (hole if hole is not None else guard.y) - guard.y) / max(3.0, 0.75 * guard.vmax)
     mine = (los - c.x) / max(3.0, 0.9 * c.vmax)
     return max(PATIENCE, min(1.0, mine / max(0.05, gone)))
 
 
-TE_FREE = True
+ARM = 1.1                 # distance à laquelle le QB met le ballon dans le ventre du back
+QB_OPEN, MESH_OPEN, MESH_WIDE = 0.95, 2.4, 4.0
+MESH_COUNTER = 4.0
+MESH_DEEP, MESH_QUICK, MESH_SIDE = 3.8, 3.2, 0.9          # sous le centre, profondeur de l'échange, et sur un dive ; écart de côté au plus (en retrait ; un peu moins du double sous le centre)
+SCREEN = 0.5              # cosinus de l'angle sous lequel un bloqueur fait écran entre son homme et le porteur
+UPFIELD = 0.6             # course large : part des ailiers indisciplinés (crash_chance) qui montent au lieu de fixer le bord
+EDGE_OUT = 0.8            # largeur qu'il garde à l'extérieur du back
 BACK_EDGE = 3.0            # à partir de cette largeur (yards), un défenseur de la ligne à l'opposé du jeu a la contain
-FALSE_STEP = 0.45          # part du temps de reconnaissance pendant laquelle un linebacker suit la feinte
-SWEEP_STEP = 1.0           # power read, counter read : le back lancé au large (ou les linemen qui tirent) les emmène jusqu'à ce qu'ils voient le ballon
+CLIMB_LOOK = 0.7           # instant (s) à partir duquel il regarde où va vraiment son linebacker
+CLIMB_LEAD = 1.0           # allure (part de sa vitesse) sur laquelle un lineman qui monte calcule sa rencontre avec le linebacker...
+CLIMB_MAX, CLIMB_STEP = 0.8, 1.2      # ... au plus si loin devant (s), et pas de côté qu'il prend d'avance vers le trou (yards)
 DRAW_DROP = 0.65           # draw : allure du recul des linebackers, qui lisent la passe
 QB_WAIT = 0.4              # QB power : temps qu'il laisse à son guard avant de partir
 WIDE_RIDE = 0.75           # course large : allure du porteur tant qu'il est à la hauteur du guard qui le mène
@@ -1464,13 +1739,18 @@ DIVE_TIME = 1.0           # triple option : durée du plongeon du fullback avant
 DECOY_TIME = 0.95         # option gardée par le QB : temps pendant lequel le back court dans la ligne sans le ballon
 
 
+def _sweeps(play: RunPlay) -> bool:
+    """Le back court large devant le QB (power read, counter read) : la lecture s'inverse."""
+    return play.id.startswith(R.SWEEP_READS) or bool(play.opt) and RSC.OPTIONS[play.opt].sweep
+
+
 def _option_man(play: RunPlay, dfn, slots, ball_y: float, los: float):
     """Le joueur que le QB va lire sur cet alignement (le même que _scheme_front laisse libre) ; None : pas de repère, le poste lu par défaut."""
-    sch = None if play.aim is not None else RSC.scheme(play.id)
+    sch = RSC.optioned(RSC.Scheme(), play) if play.opt else None if play.aim is not None else RSC.scheme(play.id)
     if sch is None or not sch.read:
         return None
     men = [d for d in slots if d.group in ("DL", "LB") or d.group == "S" and d.x < los + 8.5]
-    man = _front_men(men, 1.0 if G.run_aim(play.id, ball_y)[0] >= ball_y else -1.0, ball_y, los).get(sch.read)
+    man = _front_men(men, 1.0 if (play.aim if play.opt else G.run_aim(play.id, ball_y)[0] - ball_y) >= 0.0 else -1.0, ball_y, los).get(sch.read)
     return man.player if man is not None else None
 
 
@@ -1518,6 +1798,74 @@ def _cover_front(line, front, s: float, ball_y: float, gap: bool = False) -> Lis
     return list(best[len(line), len(front)][1])
 
 
+def _zone_combos(line, taken, s: float, ball_y: float, los: float, reach: bool = False):
+    """
+    Zone : un lineman qui n'a personne en face fait une prise à deux avec son voisin couvert, d'abord celui du côté du jeu, puis celui de l'autre côté ; il ne monte pas
+    tout de suite. Qui montera, et quand, dépend du linebacker (_combo).
+    """
+    side = lambda b: s * (b.y0 - ball_y)                                   # noqa: E731
+    free = sorted((o for o in line if o.info.get("target") is None and o.group == "OL"), key=side)
+    doubled = set()
+    for o in free:
+        near = [m for m in line if m is not o and m.info.get("target") is not None and m.info["target"].group == "DL" and not m.info.get("climb")
+                and id(m.info["target"]) not in doubled and abs(m.y0 - o.y0) < 2.6 and abs(m.info["target"].y0 - o.y0) < COMBO_REACH]
+        if not near:
+            continue
+        mate = max(near, key=lambda m: (side(m) > side(o), -abs(m.info["target"].y0 - o.y0)))
+        man = mate.info["target"]
+        doubled.add(id(man))
+        o.info.update(target=man, climb=False, combo=True, zone=True)
+        mate.info.update(combo=True, zone=True)
+
+
+def _apply_rules(w: World, plan, box, hole_y: float, s: float, ball_y: float, los: float) -> set:
+    """Pose sur le terrain ce que block_rules a décidé contre ce front, avec les mêmes gestes que les courses du livre. Rend les défenseurs pris."""
+    got = set()
+    at = {b.label: b for b in w.off}
+    edge = max((b for b in w.off if b.group in ("OL", "TE") and b.x0 > los - 1.6 and s * (b.y0 - ball_y) > 0 and RSC.attached(b, w.off)), key=lambda b: s * b.y0, default=None)
+    first = True
+    for lab, r in plan.items():
+        o, man, how = at[lab], r.man, r.how
+        if how in ("sweep_kick", "sweep_wall") and edge is not None and abs(hole_y - ball_y) > 5.0:          # il sort de la ligne et mène dehors : il lit le bloc du bord (_sweep_guard)
+            hole = edge.y0 + s * (SWEEP_KICK if how == "sweep_kick" else -SWEEP_WALL)
+            o.info.update(sweep="kick" if how == "sweep_kick" else "wall", lead=True, climb=False, pull_to=hole, hole=hole)
+            continue
+        if how in ("lead", "sweep_kick", "sweep_wall"):
+            hole = hole_y - s * (WRAP_IN if first else -0.6)
+            first = False
+            o.info.update(lead=True, climb=False, pull_to=hole, hole=hole)
+            continue
+        if man is None:                                              # personne à sa portée : il part vers le second rideau et prend ce qui vient
+            o.info["climb"] = True
+            continue
+        o.info["target"], o.info["climb"] = man, how == "climb"
+        got.add(id(man))
+        if how == "kick":
+            _sent_to_kick(w, o, man, "back_emol" if s * (man.y - ball_y) < -2.5 else "force" if man.x > los + 2.2 else "dt" if man.group == "DL" and s * (man.y - ball_y) < 2.6 else "emol")
+        elif how == "combo":
+            o.info["combo"] = o.info["zone"] = True
+        elif how == "reach":
+            o.info["reach"] = s
+        elif how == "hinge":
+            o.info.update(hinge=True, inward=1.0 if o.y0 < ball_y else -1.0)
+    pulls = any(r.how in ("lead", "sweep_kick", "sweep_wall", "kick") for r in plan.values())
+    for lab, r in plan.items():                                      # son voisin est parti : il coupe la route de son homme
+        if pulls and r.how == "down" and r.man is not None and abs(r.man.y - at[lab].y) > 0.7:
+            at[lab].info["back"] = True
+    return got
+
+
+def _sent_to_kick(w: World, kicker: Body, man: Body, on: str):
+    """Un bloqueur va sortir cet homme. Laissé libre exprès, un joueur qui a du métier s'en méfie : il ne pénètre pas, puis il ferme (squeeze) ou passe dessous (spill)."""
+    kicker.info["kick"] = -1.0 if on == "back_emol" else 1.0
+    man.info["kept"] = kicker
+    man.info["trapped"] = on == "dt"
+    man.info["upfield"] = on == "emol"
+    if on in ("dt", "emol") and w.rng.random() < (smells_trap if on == "dt" else sees_down)(man.attr("awareness")):
+        man.info["wise"] = True
+        man.info["edge"] = w.edge if on == "emol" else "squeeze"
+
+
 def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float, s: float, ball_y: float, los: float):
     """
     Assignations d'une course du livre (run_schemes.SCHEMES) : le défenseur lu reste libre, le kick-out va chercher son homme, les linemen qui tirent quittent la ligne.
@@ -1544,8 +1892,11 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
         return [d for d in pool if id(d) not in taken and where(d)]
 
     kicker = who.get(sch.kick) if sch.kick else None
+    if kicker is not None and (kicker.info.get("kick") or kicker.info.get("lead")):          # déjà servi par sa règle de bloc
+        used.add(id(kicker))
+        kicker = None
     end = marks["emol"]
-    if TE_FREE and kicker is not None and kicker.group == "TE" and sch.on == "emol" and end is not None and side(kicker) > side(end) + 0.3 and who["pt"] is not None and abs(side(end) - side(who["pt"])) < 2.0:
+    if kicker is not None and kicker.group == "TE" and sch.on == "emol" and end is not None and side(kicker) > side(end) + 0.3 and who["pt"] is not None and abs(side(end) - side(who["pt"])) < 2.0:
         force = free(second, lambda d: side(d) > s * (aim_y - ball_y) - 0.5 and abs(d.y - kicker.y) <= 5.0)          # le TE est déjà dehors, l'ailier en face du tackle : le tackle le sort, le TE monte sur l'homme qui ferme le trou
         if force:
             give(who["pt"], end)
@@ -1564,8 +1915,11 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
             if not (kicker.group == "TE" and sch.on == "emol" and side(kicker) > side(man) - 0.3):          # TE déjà à l'extérieur de l'ailier : il le bloque de sa place, il n'en fait pas le tour
                 kicker.info["kick"] = -1.0 if sch.on == "back_emol" else 1.0
             man.info["kept"] = kicker
-            if (sch.on == "dt" or sch.on == "emol" and kicker.group == "OL") and w.rng.random() < smells_trap(man.attr("awareness")):          # laissé libre exprès : un joueur qui a du métier s'en méfie, ne pénètre pas et attend le bloqueur
+            man.info["trapped"] = sch.on == "dt"
+            man.info["upfield"] = sch.on == "emol"
+            if sch.on in ("dt", "emol") and w.rng.random() < (smells_trap if sch.on == "dt" else sees_down)(man.attr("awareness")):          # laissé libre exprès : un joueur qui a du métier s'en méfie, ne pénètre pas et attend le bloqueur
                 man.info["wise"] = True
+                man.info["edge"] = w.edge if sch.on == "emol" else "squeeze"          # le bloqueur devant lui descend : il le suit vers l'intérieur, puis il ferme (squeeze) ou passe dessous (spill), selon la philosophie
         elif kicker.group != "OL":
             kicker.info["lead"] = True
             used.add(id(kicker))
@@ -1579,7 +1933,11 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
         spread = 0.9 * s * (1 if k == 0 else -1) if len(sch.wraps) > 1 and abs(aim_y - ball_y) > 6.0 else 0.0      # deux guards qui tirent : l'un dehors, l'autre dedans
         o.info["lead"] = True
         if o.group == "OL":
-            hole = aim_y + spread - s * (2.0 if abs(aim_y - ball_y) > 6.0 else WRAP_IN)
+            hole = aim_y + spread - s * ((2.0 if k == 0 else WALL_IN) if abs(aim_y - ball_y) > 6.0 else WRAP_IN)
+            if sch.sweep:                                                  # buck sweep : le premier guard sort et chasse la force dehors, le second tourne juste à l'intérieur du TE et ferme la porte aux linebackers ; le back passe entre les deux
+                edge = who["te"] or who["pt"]
+                hole = edge.y0 + s * (SWEEP_KICK if k == 0 else -SWEEP_WALL)
+                o.info["sweep"] = "kick" if k == 0 else "wall"
             o.info.update(climb=False, pull_to=hole, hole=hole)
         used.add(id(o))
     if sch.seal and who.get(sch.seal) is not None and id(who[sch.seal]) not in used:
@@ -1592,7 +1950,7 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
         if lbs:
             give(who[sch.iso], min(lbs, key=lambda d: d.dist_to(los + 4.0, aim_y)))
             who[sch.iso].info["target"].info["kept"] = who[sch.iso]
-    if sch.iso == "fb" or sch.iso and sch.front == "gap":                  # iso / lead : homme sur homme devant (tackle sur l'ailier, guard sur le tackle), le TE et le centre sont libérés vers le second rideau
+    if sch.iso and (sch.iso.lower() != "rb" or sch.front == "gap"):                  # iso / lead : homme sur homme devant (tackle sur l'ailier, guard sur le tackle), le TE et le centre sont libérés vers le second rideau
         ours = {id(o) for o in o_line}
         over = who["c"] is not None and any(d.group == "DL" and abs(d.y - who["c"].y) < 0.6 for d in front)          # nose sur le centre : il est pour lui, les guards montent
         for role in ("pt", "bt") + (("c", "pg", "bg") if over else ("pg", "bg", "c")) + ("te",):
@@ -1654,12 +2012,19 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
         give(o, d)
         if (sch.closes or o.group == "OL") and o is not who["c"] and side(o) < -2.5 and side(d) < -2.5 and any(b.info.get("pull_to") is not None or b.info.get("kick") for b in o_line if b.group == "OL" and side(o) < side(b) < 0.0):          # hinge : son voisin intérieur est parti, il ferme d'abord ce trou, puis pivote
             o.info["hinge"] = True
-        elif side(o) < 0.5 and side(d) < side(o) - 0.7:                      # back block : le centre (ou le tackle) prend la place de celui qui a tiré
+        elif side(d) < side(o) - 0.7 and (side(o) < 0.5 or any(b.info.get("pull_to") is not None and b.group == "OL" and max(0.0, side(d) - 1.0) < side(b) < side(o) for b in w.off)):          # back block : le centre (ou le tackle) prend la place de celui qui a tiré ; côté du jeu, le tackle descend couper la route de son homme
             o.info["back"] = True
     emol = marks["emol"]
+    left_free = next((b.info["target"] for b in w.off if b.info.get("kick") and b.info.get("target") is not None and b.info["target"].group == "DL" and abs(b.info["target"].y - ball_y) < 2.6), None)
     for o in play:
         if id(o) in used:
             continue
+        if left_free is not None and abs(left_free.y - o.y) < 1.4 and side(left_free) <= side(o) + 0.5:          # trap : le tackle laissé libre est sur lui. Il ne le touche pas et ne lui passe pas devant pour aller aider le centre : il l'évite (par l'extérieur s'il est à l'intérieur de lui, par l'intérieur sinon) et monte
+            lbs = free(second, lambda d: d.group == "LB" and abs(d.y - o.y) <= 5.0)
+            if lbs:
+                give(o, min(lbs, key=lambda d: d.dist_to(los + 4.0, aim_y)), True)
+                o.info["around"] = left_free
+                continue
         double = [d for d in front if id(d) in taken and d is not emol and d is not read_d and (kicker is None or d is not kicker.info.get("target")) and -3.4 <= s * (d.y - o.y) <= 0.7]
         if double:                                                         # prise à deux, puis montée au second rideau
             man = min(double, key=lambda d: abs(d.y - o.y))
@@ -1681,11 +2046,17 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
     return taken, used, read_d
 
 
+def sees_down(awareness: float) -> float:
+    """Chance qu'un ailier lise le down block (« block down, step down ») au lieu de monter dans le champ arrière : 1 sur 4 à 60 d'awareness, 1 sur 2 à 80, 7 sur 10 à 100."""
+    return max(0.1, min(0.8, 0.5 + 0.0115 * (awareness - 80.0)))
+
+
 def smells_trap(awareness: float) -> float:
     """Chance qu'un tackle intérieur laissé libre reconnaisse le trap ou le wham : 1 sur 10 à 60 d'awareness, 3 sur 10 à 80, 1 sur 2 à 100."""
     return max(0.05, min(0.6, 0.01 * (awareness - 50.0)))
 
 
+WALL_IN = 3.6             # buck, pin and pull : le second lineman qui tire monte plus à l'intérieur que le premier et ferme la porte au linebacker qui arrive
 HOLE_REACH = 1.6          # le guard qui tire peut entrer jusqu'à cette distance du trou prévu
 HOLE_DRIFT = 0.4          # ce que coûte chaque yard d'écart au trou prévu
 CLOGGED = 0.8             # un joueur au bloc à moins de cette distance de sa ligne : le guard bute dedans...
@@ -1715,15 +2086,22 @@ def _open_hole(w: World, o: Body, c: Body, want: float, los: float) -> float:
     return best
 
 
+PITCH_AT = 0.3          # shotgun, course large du côté du back : le QB pitche dès qu'il a le ballon en main
 TOSS_AT, TOSS_SPEED = 0.5, 12.0         # toss : instant du lâcher (s) et vitesse du ballon (yards/s)
 COUNTER_STEP = 2.2       # counter : largeur du pas de côté du back (yards) à l'opposé du jeu...
 JAB_T = 0.5              # ... et moment où il plante pour repartir
 PASS_SET = 0.6           # draw : temps pendant lequel la ligne montre la passe
-PULL_ACC = 1.8           # un guard qui tire part lancé : il a pris son appui avant le snap, et il vire sur un pas
-PATIENCE = 0.6           # part de sa vitesse que le porteur garde au moins en attendant le guard qui ouvre
+PULL_ACC = 2.4           # un guard qui tire part lancé : il a pris son appui avant le snap, et il vire sur un pas
+LET_HIM_BY = 0.5         # ... et celle qu'il garde quand le kick-out vient d'une motion : le bloqueur doit lui passer devant
+PATIENCE = 0.8           # part de sa vitesse que le porteur garde au moins en attendant le guard qui ouvre
 READ_TIME = 1.0           # option : temps pendant lequel le défenseur lu joue l'homme qu'il a choisi
 COMBO_TIME = 0.8          # prise à deux : durée avant qu'un des deux bloqueurs monte sur un linebacker...
 HINGE_TIME = 1.1          # hinge : durée pendant laquelle le bloqueur opposé reste en opposition, entre son homme et le ballon
+WIDE_STEP = 0.25         # course large : durée du premier pas de côté de la ligne
+WIDE_DOUBLE = 0.5         # ... et son poids : ils courent de côté, ils ne poussent pas ensemble
+WIDE_TIME = 0.8           # course large : durée de la même prise à deux
+ZONE_TIME = 0.65           # zone : durée de la prise à deux avant que l'un des deux monte
+COMBO_REACH = 2.8         # un lineman libre va aider sur un homme aligné à moins de cette largeur
 COMBO_NEAR = 2.4          # ... ou plus tôt, si le linebacker arrive à cette distance
 COMBO_LOSING = -4.0       # avantage de la prise à deux sous lequel le défenseur gagne : ils restent à deux...
 COMBO_DEEP = 0.8          # ... comme s'il a déjà pénétré d'autant derrière la ligne
@@ -1732,11 +2110,14 @@ COMBO_DEEP = 0.8          # ... comme s'il a déjà pénétré d'autant derrièr
 TURN_IN = 1.6            # il plante son pied assez tôt pour entrer dans le trou, pas à côté (1,0 = freinage pur)
 
 
+PAST_HIM = 1.8           # un ailier monté plus profond que ça s'est sorti tout seul du jeu : le lineman qui tire le laisse et mène le porteur
+
+
 def _meets(w: World, o: Body, c: Body, hole: float, los: float, out: float = 0.0) -> Optional[Body]:
     """Le premier défenseur libre du second rideau qui se présente devant le trou du guard, s'il est déjà près de lui. `out` : course large, vers ce côté (n'importe quel poste, sur sa route)."""
     mates = {id(b.info.get("target")) for b in w.off if b is not o and b.pair is None and (b.info.get("pull_to") is not None or b.info.get("lead"))}
     if out:
-        men = [d for d in w.dfn if d.pair is None and d.state != "down" and id(d) not in mates and d.info.get("kept") is None and los - 4.0 < d.x < los + 4.0
+        men = [d for d in w.dfn if d.pair is None and d.x > los - PAST_HIM and d.state != "down" and id(d) not in mates and d.info.get("kept") is None and los - 4.0 < d.x < los + 4.0
                and -0.5 < out * (d.y - o.y) and -4.5 < out * (d.y - hole) < 5.0 and d.dist(o) < MEET_R]
         return min(men, key=lambda d: d.dist(o) + 0.5 * d.dist(c), default=None)
     men = [d for d in w.dfn if d.pair is None and d.state != "down" and d.group in ("LB", "S") and id(d) not in mates and los - 1.5 < d.x < los + 4.5
@@ -1744,6 +2125,63 @@ def _meets(w: World, o: Body, c: Body, hole: float, los: float, out: float = 0.0
     return min(men, key=lambda d: d.dist(o) + 0.5 * d.dist(c), default=None)
 
 
+SWEEP_RIDE, SWEEP_AHEAD = 0.88, 1.5          # allure du back tant que le premier guard n'est pas passé devant lui, et de combien (yards)
+UNDER_CONTROL = 0.75       # allure du guard à l'approche de son homme, en terrain ouvert
+SWEEP_BEND = 3.0          # à cette distance du trou, le guard quitte sa course le long de la ligne et plonge dedans (yards)
+SWEEP_KICK, SWEEP_WALL = 1.0, 1.4          # buck sweep : le premier guard tourne à cette distance hors du TE, le second à celle-ci à l'intérieur (yards)
+
+
+def _sweep_edge(w: World, s: float) -> Tuple[float, bool]:
+    """Le bloc du bord, celui que les guards lisent : où il se trouve, et si l'ailier est enfermé (True : on passe dehors) ou se bat dehors (False : on tourne dedans)."""
+    p = max((p for p in w.pairs if p.d.group in ("DL", "LB") and p.d.x0 < w.los + 2.6 and s * (p.d.y0 - w.ball_y) > 2.5 and p.b.group in ("OL", "TE")), key=lambda p: s * p.d.y0, default=None)
+    if p is None:
+        return 0.0, True
+    return p.b.y, s * (p.d.y - p.b.y) < 0.25
+
+
+def _sweep_guard(w: World, o: Body, c: Body, t: float, los: float, s: float):
+    """
+    Un guard du buck sweep. Il serre les down blocks et lit le bloc du bord. « kick » : ailier enfermé, il passe dehors et chasse le premier homme vers la touche ; ailier
+    qui se bat dehors, il tourne juste à l'intérieur. « wall » : il suit le premier guard dans l'allée et prend le premier linebacker qui arrive de l'intérieur.
+    """
+    kick = o.info["sweep"] == "kick"
+    if not o.info.get("turned"):
+        if t > 0.5:
+            y, pinned = _sweep_edge(w, s)
+            if y:
+                o.info["pull_to"] = y + s * ((SWEEP_KICK if kick else -0.9) if pinned else (-1.2 if kick else -2.2))
+        mark = o.info["pull_to"]
+        left = s * (mark - o.y)
+        if left > 0.3 and t < 2.4:
+            up = left < SWEEP_BEND                                               # il ne tire pas à plat : dès qu'il approche du trou, il plonge dedans
+            o.steer(los + 0.6 if up else los - (1.4 if kick else SECOND_DEEP), mark + (0.0 if up else 0.5 * s), arrive=False, acc_mult=PULL_ACC)
+            return
+        o.info["turned"] = True
+    mark = o.info["pull_to"]
+    mates = {id(b.info.get("target")) for b in w.off if b is not o and b.pair is None and b.info.get("sweep")}
+    ok = lambda d: d is not None and d.pair is None and d.state != "down" and id(d) not in mates and los - 1.2 < d.x < los + 9.0 and (s * (d.y - mark) > -1.5 if kick else s * (d.y - mark) < 1.5)          # noqa: E731
+    tgt = o.info.get("target")
+    if not ok(tgt) or t > o.info.get("look", 0.0):                              # il garde les yeux ouverts : un homme plus dangereux peut se présenter
+        o.info["look"] = t + 0.3
+        tgt = o.info["target"] = min((d for d in w.dfn if ok(d) and (d.group != "DL" or d.x > los - 0.5)), key=lambda d: d.dist(o) + 0.6 * d.dist(c), default=None)
+    if tgt is None or o.x < los - 0.4 and tgt.x > los + 2.5:                     # il passe d'abord la ligne dans le trou
+        o.steer(max(los + 2.5, o.x + 2.5), mark, arrive=False, acc_mult=PULL_ACC)
+        return
+    k = min(1.5, 0.3 * o.dist(tgt))
+    ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)
+    o.steer(tgt.x + ux * k, tgt.y + uy * k - (0.5 * s if kick else 0.0), factor=UNDER_CONTROL if o.dist(tgt) < 4.0 and o.x > los else 1.0, arrive=False, acc_mult=PULL_ACC)          # près de son homme il se maîtrise, sinon il le dépasse
+
+
+LEAD_IN = 2.5             # back qui mène une course large : il vise ce qu'il faut à l'intérieur du point où va le ballon
+FAKE_AWAY = 6.0           # fausse course à l'opposé : largeur du trou qu'il attaque
+JET_FROM, JET_PACE = 4.5, 7.2          # jet sans motion dessinée : au snap, il est à cette distance du ballon et court déjà à cette vitesse (yards/s)
+BEND = 0.28               # jeu en gap : le back commence à remonter à cette distance du trou (yards par yard/s de vitesse de côté), il tourne en courbe au lieu de freiner en face
+END_BITE = 0.65          # temps pendant lequel un ailier laissé libre monte avant de comprendre
+TRAP_BITE = 0.95         # temps pendant lequel un tackle laissé libre pénètre avant de comprendre
+TRAP_INSIDE = 1.7        # le back passe à cette distance du tackle trappé, à l'intérieur, dans le dos du bloqueur
+TRAP_ROUND = 1.6         # ... et à cette distance dehors quand le tackle a fermé le trou
+SECOND_DEEP = 1.7        # le second lineman qui sort prend plus de profondeur que le premier : il court derrière lui, pas dans ses pieds
+AROUND = 1.3             # largeur à laquelle un guard contourne le tackle laissé libre pour le trap
 WRAP_IN = 1.0            # il entre par le côté intérieur du trou, entre le linebacker et le back (yards en dedans du point visé)
 MEET_IN = 3.8            # ... et jusqu'où il regarde à l'intérieur de son trou
 LEAD_CONTACT = 1.75      # un bloqueur de tête qui arrive lancé prend son homme à cette distance (1,35 sur la ligne)
@@ -1761,6 +2199,9 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
     pull_to = o.info.get("pull_to")
     if pull_to is not None:                                        # il tire : derrière la ligne jusqu'au trou ouvert, il le traverse, puis il bloque au second rideau
         s = 1.0 if pull_to >= o.y0 else -1.0
+        if o.info.get("sweep"):
+            _sweep_guard(w, o, c, t, los, s)
+            return
         wide = abs(o.info["hole"] - w.ball_y) > 6.0
         if wide:                                                   # course large : il mène dehors et prend le premier homme de couleur qui se présente, sans attendre d'avoir tourné
             meet = _meets(w, o, c, pull_to, los, out=s)
@@ -1834,26 +2275,45 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
         o.info["target"] = None
         _escort(w, o, c)
         return
+    if w.wide_run and tgt.group == "DL" and o.group in ("OL", "TE") and tgt.x < los - PAST_HIM and o.dist(tgt) > 1.4 and w.wide_run * (tgt.y0 - w.ball_y) > 0 and c.x < los + 1.0:          # son ailier est monté trop haut : il est hors du jeu, il ne le poursuit pas, il va bloquer devant
+        o.info["target"] = min((d for d in w.dfn if d.pair is None and d.state != "down" and d.x > los - 0.5 and d.dist(o) < 9.0), key=lambda d: d.dist(o) + 0.4 * d.dist(c), default=None)
+        o.info["climb"] = True
+        if o.info["target"] is None:
+            o.steer(los + 3.0, o.y, arrive=False)
+            return
+        tgt = o.info["target"]
     if o.info.get("passet") and t < PASS_SET and tgt.x < los + 2.2 and o.dist(tgt) > 1.35:          # draw : il recule comme sur une passe et laisse venir
         qx = los - 7.0                                                           # il se place entre lui et le QB
         ux, uy = _unit(qx - tgt.x, w.ball_y - tgt.y)
         o.steer(min(los - 0.6, tgt.x + ux * 1.0), tgt.y + uy * 1.0, factor=0.8)
         return
+    if w.wide_run and o.group in ("OL", "TE") and t < WIDE_STEP and not o.info.get("lead") and not o.info.get("kick") and tgt.group == "DL" and w.wide_run * (tgt.y - o.y) > -0.7:          # zone extérieure : toute la ligne part de côté ensemble (pas celui qui descend sur un homme à l'intérieur)
+        o.steer(o.x + 0.25, o.y + 1.5 * w.wide_run, arrive=False)
+        return
     if o.info.get("reach") and tgt.x > o.x - 0.6:                                # zone extérieure : il va chercher l'épaule extérieure de son homme
         o.steer(tgt.x - 0.2, tgt.y + 0.8 * o.info["reach"], arrive=False)
         return
+    if o.info.get("around") is not None:                       # trap : pas extérieur, il laisse passer le tackle qu'un autre vient chercher, puis il monte
+        past = o.info["around"]
+        if o.x < los + 1.2 and past.pair is None:
+            way = 1.0 if o.y0 > past.y0 else -1.0                              # du côté où il est déjà
+            y = past.y + way * AROUND
+            o.steer(o.x + (0.6 if way * (y - o.y) > 0.3 else 1.5), max(way * y, way * o.y) * way, arrive=False)
+            return
+        o.info["around"] = None
     if o.info.get("climb") and t < 0.25:                     # aide sur la ligne avant de monter au 2e rideau
         o.steer(o.x + 0.6, o.y + (0.4 if aim_y > o.y else -0.4), factor=0.6)
         return
-    if o.group == "WR" and t < 0.5 and not o.info.get("crack"):
+    if o.group == "WR" and t < 0.5 and not o.info.get("crack") and not o.info.get("kick") and not (o.info.get("lead") and o.x0 < los - 1.5):          # (arrivé en motion derrière la ligne, il garde son élan)
         o.steer(o.x + 1.0, o.y, factor=0.7)
         return
     if o.info.get("kick"):                                                       # kick-out : il arrive par l'intérieur et chasse son homme vers la touche
         out = 1.0 if tgt.y >= o.y0 else -1.0
-        if o.x < los - 0.2 and out * (tgt.y - o.y) > 2.2 and (o.group == "OL" or o.info["kick"] < 0):          # il longe d'abord la ligne, derrière ses coéquipiers
+        turn = 2.2 + (0.35 * max(0.0, abs(o.vy) - 4.0) if o.group == "WR" else 0.0)          # lancé par sa motion, il tourne plus tôt pour ne pas passer devant son homme
+        if o.x < los - 0.2 and out * (tgt.y - o.y) > turn and (o.group == "OL" or o.info["kick"] < 0 or o.group == "WR" and out * (w.ball_y - o.y0) > 0):          # il longe d'abord la ligne, derrière ses coéquipiers
             o.steer(los - 1.7, tgt.y, arrive=False, acc_mult=PULL_ACC if o.group == "OL" else 1.0)
             return
-        o.steer(tgt.x - 0.3, tgt.y - 0.6 * out, arrive=False, acc_mult=PULL_ACC if o.group == "OL" else 1.0)
+        o.steer(tgt.x - 0.3, tgt.y - 0.6 * out, factor=0.8 if o.group == "WR" and o.dist(tgt) < 2.4 else 1.0, arrive=False, acc_mult=PULL_ACC if o.group != "TE" else 1.0)
         return
     if o.info.get("hinge") and t < HINGE_TIME:                                   # pas glissés vers l'intérieur et en retrait : il s'oppose, entre son homme et le ballon, au lieu d'aller le chercher dehors
         inn = o.info.get("inward") or (1.0 if w.ball_y > tgt.y0 else -1.0)
@@ -1867,11 +2327,25 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
         gone = min(0.35, o.dist(tgt) / 6.0)
         o.steer(min(tgt.x + tgt.vx * gone, los - 0.2), tgt.y + tgt.vy * gone, arrive=False, acc_mult=PULL_ACC)
         return
+    if o.group in ("OL", "TE") and tgt.group in ("LB", "S") and tgt.x0 >= los + 2.6 and c.x < los + 1.0 and o.dist(tgt) > 1.2:          # il monte : il connaît le trou, donc il vise l'endroit où le linebacker va passer, pas celui où il est
+        if t > CLIMB_LOOK:                                                       # arrivé au second rideau : il prend le danger le plus proche, il ne poursuit pas un homme parti ailleurs
+            near = [d for d in w.dfn if d.pair is None and d.state != "down" and d.group in ("LB", "S") and d.dist(o) < 4.5
+                    and (d is tgt or not any(b is not o and b.pair is None and b.info.get("target") is d for b in w.off))]
+            pick = min(near, key=lambda d: d.dist(o) + 0.5 * d.dist(c), default=tgt)
+            if pick is not tgt and pick.dist(o) + 0.5 * pick.dist(c) < tgt.dist(o) + 0.5 * tgt.dist(c) - 1.0:
+                tgt = o.info["target"] = pick
+        eta = min(CLIMB_MAX, o.dist(tgt) / max(3.0, CLIMB_LEAD * o.vmax))
+        flow = max(-CLIMB_STEP, min(CLIMB_STEP, (aim_y - tgt.y) * 0.4))          # et il part du bon côté avant même que l'autre ne bouge
+        gx, gy = _unit(c.x - tgt.x, aim_y - tgt.y)
+        o.steer(max(los + 0.8, tgt.x + tgt.vx * eta + 0.4 * gx), tgt.y + tgt.vy * eta + (flow if abs(tgt.vy) < 1.0 and t < CLIMB_LOOK else 0.4 * gy), arrive=False)
+        return
     ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)
     lead = min(2.0, 0.35 * o.dist(tgt)) if o.info.get("combo_left") else 0.7          # après une prise à deux : il va à la rencontre du linebacker
     o.steer(tgt.x + ux * lead, tgt.y + uy * lead, arrive=False)
 
 
+HIP_SEE = 0.4             # il voit partir l'homme devant lui bien plus vite qu'il ne lit le ballon : part de son temps de reconnaissance
+HIP_REACH = 2.6           # un tackle défensif suit le lineman qui tire s'il était aligné à moins de cette distance de lui (yards)
 FIT_FLOW = 3.0                             # course large : distance au trou à partir de laquelle son défenseur suit le porteur au lieu de l'attendre
 GAP_PLAY = 2.0          # marge (yards) autour de son trou dans laquelle un défenseur suit le porteur
 
@@ -1941,7 +2415,7 @@ def _fit_step(w: World, d: Body, c: Body, t: float, los: float) -> bool:
         if w.wide_run and (c.y - near) * w.wide_run > -FIT_FLOW:             # course large : les trous glissent avec elle, il coule avec le porteur
             return False
         px, py = intercept_point(d, c.x, c.y, c.vx, c.vy, lead=0.8)
-        d.steer(max(px, los + d.info.get("fill", T2.LB_FILL)), min(near + GAP_PLAY, max(near - GAP_PLAY, py)), arrive=False)
+        d.steer(max(px, los + _fill(d)), min(near + GAP_PLAY, max(near - GAP_PLAY, py)), factor=d.info.get("pace", 1.0), arrive=False)
         return True
     if tech == "scrape":                                                     # tient son trou, puis passe par-dessus quand la course s'éloigne
         if away:
@@ -1979,6 +2453,9 @@ def _fit_step(w: World, d: Body, c: Body, t: float, los: float) -> bool:
 CONTAIN_OUT = 1.6          # largeur (yards) que l'ailier garde à l'extérieur du QB
 
 
+CRASH_FOR, CRASH_ACC = 1.3, 1.3          # option : durée pendant laquelle l'ailier qui plonge vise le mesh (s), et son démarrage (il n'attend pas de lire)
+
+
 def _read_step(w: World, d: Body, c: Body, qb: Body, back: Optional[Body], crash: bool, sweep: bool, read: str, t: float, t_hand: float, los: float, ball_y: float) -> bool:
     """
     Le défenseur lu sur une option. Il plonge : il fonce au mesh sur celui qu'il croit porteur, et si le ballon est ailleurs il lui faut le temps de s'en rendre compte.
@@ -1989,6 +2466,13 @@ def _read_step(w: World, d: Body, c: Body, qb: Body, back: Optional[Body], crash
     see = t_hand + 0.1 + _recognize(d)                                         # quand il voit où est vraiment le ballon
     if crash:
         prey = qb if sweep else back
+        if prey is not None and not sweep and read != "dt" and t < CRASH_FOR and prey.x < los + 0.5 and (prey is not qb):          # il plonge dès le snap et coupe la route du back au mesh, il ne court pas derrière lui
+            if t < 0.35 or d.dist(prey) > 1.6:
+                eta = min(0.7, d.dist(prey) / max(4.0, d.vmax))
+                d.steer(min(los - 0.3, prey.x + prey.vx * eta), prey.y + prey.vy * eta, arrive=False, acc_mult=CRASH_ACC)
+                if prey is not c:
+                    d.info["fooled"] = see
+                return True
         if prey is None or prey is c or t > see:                                 # il a choisi le bon : il le poursuit normalement
             return False
         d.info["fooled"] = see
@@ -2016,6 +2500,112 @@ def _recognize(d: Body) -> float:
     return max(0.15, min(0.9, 0.45 - 0.01 * (d.attr("awareness") - 75.0)))
 
 
+class Seen:
+    """Le porteur tel qu'un linebacker le voit : là où il était il y a un instant."""
+    __slots__ = ("x", "y", "vx", "vy")
+
+    def __init__(self, x: float, y: float, vx: float, vy: float):
+        self.x, self.y, self.vx, self.vy = x, y, vx, vy
+
+
+SEE_LAG = 0.40            # retard (s) d'un linebacker moyen sur ce que fait le back
+PULL_AVG = 0.12           # part de ce décalage pour un linebacker à 75 d'awareness
+PULL_SEE = 2.2            # un lineman qui tire vu à temps : de combien il se décale vers là où il va (yards)
+ZONE_PACE = 1.0           # inside zone : allure du back avant sa coupe
+ROCK, TORN = 0.8, 0.35     # contre-pied : part du temps de reconnaissance perdue à reprendre ses appuis ; allure quand ses clés se contredisent
+SHUFFLE = 0.6             # allure tant qu'il lit : pas chassés, épaules carrées
+SQUARE = 0.5
+TIGHT_LAG = 0.5
+TIGHT, TIGHT_AT = 0.25, 4.5          # flux direct : le back court droit devant (part de côté), et distance à laquelle il part à sa rencontre
+FAST_FILL = 1.6           # flux rapide : il court à hauteur du back, un peu en retrait, jusqu'à ce que celui-ci remonte
+PRESS_AT = 2.4            # le back arrive à cette distance de la ligne : il attaque...
+PRESS_FILL = 1.3          # ... jusqu'à cette profondeur
+LINE_FLOW = 0.25          # déplacement moyen de la ligne (yards) à partir duquel il lit une course large
+FAST_LAG, FAST_PRESS = 0.3, 5.0           # ... il le voit plus tôt, et monte tout de suite à sa rencontre
+FAST_FLOW = 1.3           # le back court nettement plus de côté que vers l'avant : flux rapide, il ouvre les épaules et court
+
+
+KICK_READ = 0.6           # temps pour lire un kick-out, en part du temps de reconnaissance
+SHOOT = 0.5               # chance qu'un linebacker moyen tire dans la fenêtre qu'il voit ouverte (un peu plus avec de l'awareness)
+WINDOW = 0.85             # un joueur à moins de cette distance de sa course ferme la fenêtre
+
+
+def _shoots(w: World, d: Body, c: Body, t: float, los: float) -> bool:
+    """
+    Le linebacker tire dans le trou : la course monte vers lui, personne ne vient le bloquer et la voie est libre jusqu'au back. Il n'attend plus derrière la ligne, il
+    traverse pour le plaquer dans le champ arrière. S'il se trompe, il est passé et il n'y a plus personne derrière lui.
+    """
+    if d.info.get("shoot") is not None or d.group != "LB":
+        return bool(d.info.get("shoot"))
+    if c.x > los - 0.8 or c.x < los - 5.5 or abs(d.y - c.y) > 5.0 or not c.vx > max(1.5, 0.8 * abs(c.vy)):          # il court au large : il n'y a pas de trou où tirer, il le suit
+        return False
+    if any(o.info.get("target") is d and o.pair is None and o.dist(d) < 4.5 for o in w.off):          # un bloqueur arrive sur lui : il doit d'abord s'en occuper
+        return False
+    ux, uy = _unit(c.x + 0.35 * c.vx - d.x, c.y + 0.35 * c.vy - d.y)
+    for b in w.bodies:
+        if b is d or b is c or b.group == "QB":
+            continue
+        along = (b.x - d.x) * ux + (b.y - d.y) * uy
+        if 0.5 < along < d.dist(c) and abs((b.x - d.x) * uy - (b.y - d.y) * ux) < WINDOW:
+            return False
+    d.info["shoot"] = w.rng.random() < max(0.1, min(0.9, SHOOT + 0.012 * (d.attr("awareness") - 75.0)))
+    return d.info["shoot"]
+
+
+def _keys(w: World, d: Body, c: Body, decoy: Optional[Body], t: float, t_hand: float, los: float):
+    """
+    Les clés d'un linebacker (et du safety de la boîte) : il ne connaît pas le jeu. Il suit le back avec un temps de retard, donc un faux départ l'emmène du mauvais
+    côté ; s'il voit un lineman tirer (awareness), il se décale avec lui, à raison ou à tort. Le flux règle son allure : il glisse tant qu'il lit, il court si le back
+    part au large, il attaque quand le back arrive à la ligne. Rend le porteur tel qu'il le voit.
+    """
+    d.info["pace"], d.info["press"] = 1.0, True
+    aw = d.attr("awareness")
+    prey = decoy if decoy is not None and c is not decoy and t < t_hand + _recognize(d) else c
+    if prey is c and (c.x > los - 0.3 or d.dist(c) < 2.5):
+        return c
+    past = w.trail.get(id(prey)) or [(prey.x, prey.y, prey.vx, prey.vy)]
+    if "beat" not in d.info:                                                   # une action il lit vite, la suivante il reste sur ses talons
+        d.info["beat"] = math.exp(w.rng.gauss(0.0, READ_SD)) if READ_SD > 0.0 else 1.0
+        wrong = w.rng.random() < max(0.05, min(0.5, MISFIT - 0.008 * (aw - 75.0)))      # il se trompe de trou : il part d'un côté, puis doit revenir
+        d.info["wrong"] = w.rng.choice((-1.0, 1.0)) * MISFIT_BY if wrong else 0.0
+    lag = SEE_LAG * max(0.4, min(1.7, 1.0 - 0.025 * (aw - 75.0))) * d.info["beat"]
+    x, y, vx, vy = past[max(0, len(past) - 1 - int(round(lag / DT)))]
+    pull = next((b for b in w.off if b.group == "OL" and (b.info.get("pull_to") is not None or b.info.get("kick")) and abs(b.y - b.y0) > 0.8), None)
+    if pull is not None and t < t_hand + 0.4 and x < los - 1.0:
+        y += (1.0 if pull.y > pull.y0 else -1.0) * PULL_SEE * max(0.05, min(1.0, PULL_AVG + 0.03 * (aw - 75.0)))
+    if t < t_hand + MISFIT_FOR * d.info["beat"]:
+        y += d.info["wrong"]
+    fast = abs(vy) > 2.0 and abs(vy) > FAST_FLOW * max(0.0, vx)
+    line = w.flow[max(0, len(w.flow) - 1 - int(round(lag / DT)))] if w.flow else 0.0
+    if abs(line) > LINE_FLOW and prey is c:                                    # toute la ligne part de côté : il court avec elle
+        fast = True
+    if fast:                                                                   # flux rapide : le plus facile à lire
+        x, y, vx, vy = past[max(0, len(past) - 1 - int(round(FAST_LAG * lag / DT)))]
+    press = x > los - (FAST_PRESS if fast else PRESS_AT) and (fast or vx > SQUARE * abs(vy))          # il attaque quand le back remonte vers lui, pas tant qu'il longe la ligne
+    tight = not fast and vx > 2.5 and abs(vy) < TIGHT * vx                       # flux direct : il descend tout de suite remplir le trou
+    if tight:
+        x, y, vx, vy = past[max(0, len(past) - 1 - int(round(TIGHT_LAG * lag / DT)))]
+        press = press or x > los - TIGHT_AT
+    d.info["deep"] = FAST_FILL if fast and not vx > SQUARE * abs(vy) else PRESS_FILL
+    way = 1.0 if vy > 1.5 else -1.0 if vy < -1.5 else 0.0
+    if way and d.info.get("way", way) != way:                                  # le back est reparti de l'autre côté : pas de reprise d'appuis (rock step)
+        d.info["rock"] = t + ROCK * _recognize(d)
+    d.info["way"] = way or d.info.get("way", 0.0)
+    torn = pull is not None and way and (pull.y - pull.y0) * way < 0.0 and t < t_hand + _recognize(d)          # le back d'un côté, le lineman qui tire de l'autre : il hésite
+    kick = next((b for b in w.off if b.info.get("kick") == 1.0 and b.dist_to(b.x0, b.y0) > 1.0), None)          # la ligne bloque vers l'intérieur et un homme va sortir l'ailier : le trou est entre les deux, il monte sans attendre le back
+    if kick is not None and not torn and way * (kick.y - kick.y0) >= 0.0 and t > d.react + KICK_READ * _recognize(d) * d.info["beat"]:
+        press = True
+    d.info["press"] = press and not torn
+    d.info["pace"] = TORN if torn or t < d.info.get("rock", 0.0) else 1.0 if fast or press else SHUFFLE
+    return Seen(x, y, vx, vy)
+
+
+def _fill(d: Body) -> float:
+    """Profondeur où un linebacker attend ; il monte plus haut quand il attaque."""
+    deep = d.info.get("fill", T2.LB_FILL)
+    return min(deep, d.info.get("deep", PRESS_FILL)) if d.info.get("press") and "pace" in d.info else deep
+
+
 def _run_defender(w: World, d: Body, c: Body, t: float, los: float, aim_y: float, has_ball: bool):
     d.inside = True
     if d.state == "down":
@@ -2023,12 +2613,35 @@ def _run_defender(w: World, d: Body, c: Body, t: float, los: float, aim_y: float
         return
     job = d.job
     if job is not None and job.kind == "rush":
+        if d.group == "DL" and d.info.get("kept") is None and t > 0.15 + HIP_SEE * _recognize(d):          # « le guard part, je pars avec lui » : personne sur lui et le lineman d'à côté tire, il le suit dans sa poche et arrive sur le porteur
+            gone = min((b for b in w.off if b.group == "OL" and b.info.get("pull_to") is not None and abs(b.y0 - d.y0) < HIP_REACH and abs(b.y - b.y0) > 1.0), key=lambda b: abs(b.y0 - d.y0), default=None)
+            if gone is not None:
+                if has_ball:
+                    _pursue(w, d, c)
+                else:
+                    way = 1.0 if gone.y > gone.y0 else -1.0
+                    d.steer(max(los - 1.2, min(los - 0.3, d.x - 0.5)), gone.y - 0.3 * way, arrive=False)
+                return
+        if d.info.get("trapped") and not d.info.get("wise") and d.pair is None and t < TRAP_BITE and d.dist(c) > 1.8:          # trap : personne ne le bloque, le guard devant lui s'écarte. Il croit avoir gagné et monte droit dans son trou
+            d.steer(los - 1.6, d.y0 + (0.3 if d.y0 > w.ball_y else -0.3), factor=0.85, arrive=True)
+            return
+        if d.info.get("upfield") and not d.info.get("wise") and d.pair is None and t < END_BITE and d.dist(c) > 2.0:          # kick-out : l'ailier que personne ne bloque n'a pas lu le down block, il monte droit dans le champ arrière
+            d.steer(los - 1.4, d.y0, factor=0.8, arrive=True)
+            return
         if d.info.get("fit") and not has_ball and t >= d.info.get("hold", 0.0) and _fit_step(w, d, c, t, los):
             return
         if not has_ball and _rush_path(w, d, t, los):
             return
-        if d.info.get("wise") and t < 1.0 and d.dist(c) > 2.5:                 # il a senti le trap : il reste à la ligne et ferme le trou
-            d.steer(los + 0.1, d.y0 + 0.3 * (d.info["kept"].y - d.y0), factor=0.6)
+        if d.info.get("sets") and c.x < los + 0.3 and d.dist(c) > 1.8:        # il reste à la ligne, à l'extérieur du back, et l'oblige à couper devant lui
+            out = d.info["sets"]
+            d.steer(los + 0.1, out * max(out * d.y0, out * c.y + EDGE_OUT), factor=0.85, arrive=True)
+            return
+        if d.info.get("wise") and t < 1.1 and d.dist(c) > 2.0:                 # il a lu le bloc : il ne monte pas
+            inn = -1.0 if d.y0 > w.ball_y else 1.0
+            if d.info.get("edge") == "spill" and t > 0.25:                     # spill : il passe sous le kick-out et fait un tas dans le trou, le ballon doit rebondir dehors
+                d.steer(los - 0.5, d.y0 + inn * 2.0, factor=0.9, arrive=True)
+            else:                                                              # squeeze : un pas vers l'intérieur derrière le down block, il ferme le trou et garde l'extérieur
+                d.steer(los + 0.1, d.y0 + inn * (1.0 if d.info.get("edge") else 0.3), factor=0.6)
             return
         if d.state == "free" or t > 0.5:
             _pursue(w, d, c)
@@ -2053,7 +2666,7 @@ def _run_defender(w: World, d: Body, c: Body, t: float, los: float, aim_y: float
         return
     if d.group == "LB" and c.x < los + 0.5 and not d.info.get("shoot"):     # flotte vers le ballon et attaque le couloir à 2-3 yards
         px, py = intercept_point(d, c.x, c.y, c.vx, c.vy, lead=0.8)
-        d.steer(max(px, los + d.info.get("fill", T2.LB_FILL)), py, arrive=False)
+        d.steer(max(px, los + _fill(d)), py, factor=d.info.get("pace", 1.0), arrive=False)
         return
     _pursue(w, d, c)
 
@@ -2773,6 +3386,7 @@ def _finish(res, w: World, qb: Body, end_y: Optional[float] = None, broken: bool
             b.hold(0.5)
         w.frame()
     res.motion = getattr(w, "motion", None)
+    res.holds = w.holds
     res.trace = w.rec.export()
     res.end_y = qb.y if end_y is None else end_y
     return res
@@ -3249,6 +3863,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     w.mark("end", how=how)
     w.frame()
     res.motion = getattr(w, "motion", None)
+    res.holds = w.holds
     res.trace = w.rec.export()
     res.end_y = end_y
     return res

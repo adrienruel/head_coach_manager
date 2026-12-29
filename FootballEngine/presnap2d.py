@@ -17,6 +17,7 @@ from FootballEngine import knowledge as KN
 from FootballEngine import motions as M
 from FootballEngine.sim2d import DT, SCALE_TRACE
 
+ON_MARK_MAX = 6.0                    # temps maximal (secondes) laissé à un joueur pour arriver au bout d'un trajet dessiné
 FOLLOW_FACTOR = 0.92          # part de sa vitesse maximale à laquelle le défenseur suit
 ZONE_SHIFT = 0.22             # décalage de la zone par yard parcouru latéralement par le joueur en motion
 ZONE_SHIFT_MAX = 3.5
@@ -225,9 +226,14 @@ def apply(w, motion_id: str, dc_quality: float = 60.0, key: str = "") -> dict:
         rows.append(row)
 
     snapshot()
+    on_mark = m.drawn and not stops                                 # trajet dessiné : le ballon part quand il arrive au dernier point ; parti en retard, il lui manque ce qu'il court pendant ce retard
+    if on_mark:
+        steps = int(round(ON_MARK_MAX / DT))
     for i in range(steps):
         t = i * DT
         moving = i < steps - hold_steps
+        if on_mark and wp[id(mover)] >= len(pts) - 1 and (mover.dist_to(*end) - 0.4 <= late * mover.speed or wp[id(mover)] >= len(pts)):
+            break
         trail.append((mover.x, mover.y))
         for b, path, _ in movers:
             if t < late:

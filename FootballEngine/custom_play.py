@@ -321,7 +321,7 @@ def build(cp: CustomPlay) -> Built:
     if cp.concept and CC.is_run(cp.concept) != (cp.kind == "run"):
         out.errors.append("the concept and its base play do not match")
         return out
-    if cp.play not in table or not plays2d.supports(cp.kind, cp.play) or (cp.kind == "run" and RUN_PLAYS[cp.play].rpo):
+    if cp.play not in table or not plays2d.supports(cp.kind, cp.play) or (cp.kind == "run" and RUN_PLAYS[cp.play].rpo and not (cp.concept or {}).get("rpo")):
         out.errors.append(f"play cannot be customised: {cp.play}")
         return out
     report = CF.validate(cp.aligned, cp.personnel, cp.snap)
@@ -350,6 +350,9 @@ def build(cp: CustomPlay) -> Built:
         family = cp.concept["name"]
         found = CC.eligibility(cp.concept, look, cp.personnel, cp.snap)
         options = [o for o in found.options if o.side == cp.side]
+        if not options and cp.side in CE.SIDES:                              # la raison de ce côté-là, pas celle du premier côté essayé
+            _core, why = CC._assign(cp.concept, CE.Look({s.label: s for s in look}, report, cp.snap), cp.side) if report.legal else (None, "")
+            found.reason = why or found.reason
     else:
         family = C.PLAY_CONCEPT[cp.play]
         found = CE.eligibility(look, cp.personnel, cp.snap)[family]
@@ -374,9 +377,14 @@ def build(cp: CustomPlay) -> Built:
         elif not CC.allowed(route):
             out.errors.append(f"route not allowed: {route}")
     if cp.kind == "run" and cp.concept and not out.errors:                 # tâches des cinq joueurs placés, dans le concept monté
-        carrier = RUN.carrier_of(cp.concept, CE.Look({s.label: s for s in look}, report, cp.snap))
+        carrier = RUN.carrier_of(cp.concept, CE.Look({s.label: s for s in look}, report, cp.snap), cp.side)
         out.free = [lab for lab in option.free if lab != carrier]
-        out.concept = RUN.play(cp.concept, CC.concept_id(cp.concept), cp.side, option.core)
+        out.concept = RUN.play(cp.concept, CC.concept_id(cp.concept), cp.side, option.core, carrier or "")
+        if out.concept.give in ("jet", "reverse") and (cp.motion or "").startswith("path:" + carrier + ":"):
+            from FootballEngine import motions as MO
+            _lab, pts, _stops = MO.parse_drawn(cp.motion)
+            if (pts[-1][1] - pts[-2][1]) * out.concept.aim < 0:
+                out.errors.append(f"{carrier}'s motion takes him away from the play: run it to the other side")
     if cp.kind == "pass" and not out.errors:
         default = G.concept_routes(cp.play, look)
         out.routes = {s.label: default.get(s.label, "hitch") for s in look}
@@ -430,7 +438,8 @@ def oriented(cp: CustomPlay, strength: Optional[str]) -> Built:
     concept = built.concept
     if concept is not None and cp.kind == "run":
         concept = replace(concept, side=_flip_id(f"_{concept.side}")[1:], aim=None if concept.aim is None else -concept.aim,
-                          pullers=tuple(RUN.flipped(x) for x in concept.pullers), kick=RUN.flipped(concept.kick), jobs={RUN.flipped(x): job for x, job in concept.jobs.items()})
+                          pullers=tuple(RUN.flipped(x) for x in concept.pullers), kick=RUN.flipped(concept.kick), jobs={RUN.flipped(x): job for x, job in concept.jobs.items()},
+                          rules={RUN.flipped(x): r for x, r in concept.rules.items()})
     elif concept is not None and concept.protection.startswith(PROT.CUSTOM + ":"):
         concept = replace(concept, protection=_flip_id(concept.protection.split(":")[1]).join(concept.protection.split(concept.protection.split(":")[1])))
     turn = lambda places: {lab: (dx, 0.0 - dy) for lab, (dx, dy) in places.items()}      # noqa: E731

@@ -45,7 +45,7 @@ BACK_LINE, EDGE = 109.2, 0.7      # où s'arrête un joueur qui reste dans le te
 class Body:
     """Un joueur sur le terrain pendant une action."""
     __slots__ = ("p", "team", "label", "group", "x", "y", "vx", "vy", "vmax", "acc", "state", "job", "stun", "pair", "route", "wp",
-                 "settle", "react", "info", "idx", "x0", "y0", "side", "hist", "px", "py", "inside")
+                 "settle", "react", "info", "idx", "x0", "y0", "side", "hist", "px", "py", "inside", "drag", "slow")
 
     def __init__(self, p, team: str, label: str, group: str, x: float, y: float, side: int = 0):
         self.p, self.team, self.label, self.group = p, team, label, group
@@ -56,6 +56,7 @@ class Body:
         self.vmax, self.acc = max_speed(p), acceleration(p)
         self.state = "idle"          # block, engaged, rush, route, cover, zone, pursue, carrier, down, done
         self.job = None              # geometry.Job (défense)
+        self.drag, self.slow = 0.0, 1.0      # porteur accroché par un défenseur encore bloqué : temps restant, et part de sa vitesse qu'il garde
         self.stun = 0.0              # temps restant où le joueur est gêné (plaquage manqué, chute)
         self.pair = None             # duel de blocage en cours
         self.route: List[Tuple[float, float]] = []
@@ -117,6 +118,9 @@ class Body:
         return wx, wy
 
     def _accelerate(self, wx, wy, vmax, acc_mult):
+        if self.drag > 0.0:
+            wx, wy, vmax = wx * self.slow, wy * self.slow, vmax * self.slow
+            self.drag -= DT
         if self.inside:
             wx, wy = self._hold_lines(wx, wy, acc_mult)
         ax, ay = wx - self.vx, wy - self.vy
@@ -201,6 +205,7 @@ class Recorder:
         self.frames: List[List[int]] = []
         self.ball: List[List[int]] = []
         self.marks: List[dict] = []
+        self.helps: list = []                  # seconds bloqueurs des prises à deux
         self.duels: list = []                  # duels de blocage du monde simulé (plays2d.World.duels), lus à la fin seulement
         self.los, self.ball_y = los, ball_y
 
@@ -253,6 +258,8 @@ class Recorder:
             at = {id(b): i for i, b in enumerate(self.bodies)}
             out["duels"] = [[at[id(p.b)], at[id(p.d)], round(p.t0, 1), None if p.t1 is None else round(p.t1, 1), int(round(p.edge)), int(p.won == "d")]
                             for p in self.duels if id(p.b) in at and id(p.d) in at]
+            out["duels"] += [[at[id(b)], at[id(d)], round(t0, 1), None if t1 is None else round(t1, 1), int(round(p.edge)), 0]
+                             for b, d, t0, t1, p in self.helps if id(b) in at and id(d) in at and (t1 is None or t1 - t0 > 0.05)]
         return out
 
 

@@ -6,7 +6,7 @@ Rôles (côté du jeu = playside, l'autre = backside) : pg / pt = guard et tackl
 en retrait), fbte = fullback, sinon le TE du côté du jeu (sans eux le tackle bloque l'ailier sur place) ; te = TE le plus large du côté du jeu ; rb = le back quand le QB porte ; terb = le TE du côté du jeu,
 sinon ce back ; edge / far / bts = pt, bg, bt seulement si l'alignement le permet (voir cast).
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Dict, List, Optional, Tuple
 
 
@@ -23,6 +23,8 @@ class Scheme:
     give_aim: Optional[float] = None     # ... et s'il donne ou pitche
     reach: bool = False                  # zone extérieure : chacun accroche l'épaule extérieure de son homme, le back lit et peut recouper
     iso: str = ""                        # rôle qui prend, seul, le linebacker du trou ; la ligne bloque homme sur homme (tackle sur l'ailier, guard sur le tackle), le TE monte
+    sweep: bool = False                  # buck sweep : le premier guard chasse la force dehors, le second tourne à l'intérieur du TE, le back court entre les deux
+    rules: Tuple[Tuple[str, str], ...] = ()      # (rôle, règle) : ces joueurs lisent le front (block_rules) au lieu de suivre le schéma
     duo: bool = False                    # deux prises à deux (guard + centre, tackle + TE), puis un bloqueur de chaque monte au linebacker
     quick: bool = False                  # remise immédiate, sans bloqueur de tête : le fullback ferme le bord
     passet: bool = False                 # draw : la ligne montre la passe avant de bloquer
@@ -48,8 +50,8 @@ SCHEMES: Dict[str, Scheme] = {
     "lead_stretch": Scheme("zone", "fb", "force", reach=True),
     "draw": Scheme("zone", passet=True),
     "qb_draw": Scheme("zone", iso="rb"),
-    "buck": Scheme("gap", wraps=("pg", "bg")),
-    "pin_pull": Scheme("gap", wraps=("edge", "far")),
+    "buck": Scheme("gap", wraps=("pg", "bg"), sweep=True),
+    "pin_pull": Scheme("zone", reach=True, rules=(("te", "pin_pull"), ("pt", "pin_pull"), ("pg", "pin_pull"), ("c", "pin_pull"), ("bg", "pin_pull"))),
     "zone_slice": Scheme("zone", "fbte", "back_emol"),
     "crack_toss": Scheme("zone", "edge", "corner", crack=True),
     # options : le défenseur lu n'est pas bloqué
@@ -72,13 +74,49 @@ def scheme(play_id: str) -> Optional[Scheme]:
     return SCHEMES.get(base(play_id))
 
 
+def rules_of(sch: Scheme, who: Dict[str, object]) -> Dict[str, str]:
+    """Règles de bloc d'une course du livre, par étiquette (`who` : la distribution de cast)."""
+    return {who[role].label: rule for role, rule in sch.rules if who.get(role) is not None}
+
+
 def option_aim(play_id: str, keep: bool) -> Optional[float]:
     """Point visé d'une option (yards depuis le ballon, vers le côté du jeu) selon que le QB garde ou donne."""
     sch = scheme(play_id)
     return None if sch is None else sch.keep_aim if keep else sch.give_aim
 
 
-def custom(front: str, kick: str, pullers: Tuple[str, ...], lead: str = "") -> Scheme:
+@dataclass(frozen=True)
+class Option:
+    """Une façon de jouer l'option : qui est lu (repère de plays2d._front_men, vu du côté où le QB court), où va le QB s'il garde, et ce que fait le back."""
+    label: str
+    why: str
+    read: str                    # emol, dt, back_emol, force
+    keep: float                  # yards depuis le ballon, côté du QB
+    away: bool = False           # le back court du côté opposé à celui du QB
+    sweep: bool = False          # le back court large devant le QB : c'est l'inverse, on donne quand le défenseur lu rentre
+    pitch: bool = False          # le back suit le QB en position de pitch
+    dive: bool = False           # un premier back plonge d'abord
+
+
+OPTIONS: Dict[str, Option] = {
+    "zone_read": Option("Zone read", "He reads the end away from the run. The end chases the back: he keeps and runs around him. The end stays home: he gives.", "emol", 7.5, away=True),
+    "veer": Option("Veer", "The back hits inside the playside end, who is left alone. The end takes the back: the quarterback goes around him.", "emol", 7.0),
+    "midline": Option("Midline", "He reads a defensive tackle. The tackle takes the back: the quarterback runs right where the tackle was.", "dt", 3.4, away=True),
+    "power_read": Option("Power read", "The back runs wide in front of him, the quarterback has the inside. The end comes in: he gives. The end widens: he keeps behind the puller.", "emol", 1.9, sweep=True),
+    "counter_read": Option("Counter read", "The line pulls one way, the back runs wide the other way. He reads the end the pullers leave behind.", "back_emol", 4.0, away=True, sweep=True),
+    "speed": Option("Speed option (pitch)", "No mesh: he runs right at the end and makes him choose. The end takes him: he pitches to the back.", "emol", 4.6, pitch=True),
+    "load": Option("Load option (pitch)", "A blocker takes the end, he runs at the force player: he keeps inside of him or pitches.", "force", 4.6, pitch=True),
+    "triple": Option("Triple option (pitch)", "A back dives first, then he runs at the end: he keeps, or he pitches to the other back.", "emol", 5.0, pitch=True, dive=True),
+}
+
+
+def optioned(sch: Scheme, play) -> Scheme:
+    """Le schéma d'un concept du joueur avec son option."""
+    o = OPTIONS[play.opt]
+    return replace(sch, read=o.read, keep_aim=o.keep, give_aim=play.give_aim, pitch=o.pitch, dive=o.dive)
+
+
+def custom(front: str, kick: str, pullers: Tuple[str, ...], lead: str = "", quick: bool = False) -> Scheme:
     """
     Schéma d'une course dessinée par le joueur, selon la façon de bloquer choisie (custom_run.SCHEMES) ; ses rôles sont les étiquettes des joueurs, que cast connaît aussi.
     Counter : le premier lineman qui tire sort l'ailier, le suivant entre dans le trou. Power : ils entrent tous dans le trou. Lead : le bloqueur de tête prend le linebacker.
@@ -86,7 +124,7 @@ def custom(front: str, kick: str, pullers: Tuple[str, ...], lead: str = "") -> S
     if front == "counter_pull" and pullers and not kick:
         kick = pullers[0]
     return Scheme("gap" if front in ("gap_power", "counter_pull") else "zone", kick, "emol", tuple(p for p in pullers if p != kick),
-                  reach=front == "outside_zone", iso=(lead or "fb") if front == "gap_lead" else "", passet=front == "draw", closes=False)
+                  reach=front == "outside_zone", iso=(lead or "fb") if front == "gap_lead" else "", passet=front == "draw", closes=False, quick=quick)
 
 
 ATTACHED = 3.5            # écart maximal (yards) avec son voisin : au-delà, un tight end est écarté, il n'a plus de rôle dans la ligne

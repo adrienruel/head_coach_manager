@@ -1,10 +1,10 @@
 """
 Équilibrage du moteur 2D : statistiques par équipe et par match sur un échantillon de matchs entre équipes de la ligue, comparées à la NFL (fourchettes larges, l'échantillon est
-de 60 matchs) et au moteur abstrait, qui joue les matchs de ligue (les deux doivent raconter le même football).
+de 150 matchs) et au moteur abstrait, qui joue les matchs de ligue (les deux doivent raconter le même football).
 
 Les écarts connus (aucun pour l'instant) sont marqués `expectedFailure` : le test devient « succès inattendu » quand l'écart est corrigé, il faut alors retirer la marque.
 Les équipes viennent de Rosters/full_roster.csv (comme les autres tests de moteur) ; l'échantillon est fixé (mêmes graines), seul l'effectif change les résultats.
-Durée : environ 30 secondes.
+Durée : environ 2 minutes.
 """
 import os
 import random
@@ -19,7 +19,7 @@ os.chdir(ROOT)
 from FootballEngine import roster  # noqa: E402
 from FootballEngine.game import simulate_game  # noqa: E402
 
-GAMES = 60
+GAMES = 150
 
 
 def sample(engine, games=GAMES):
@@ -49,7 +49,7 @@ class EngineBalance(unittest.TestCase):
         if not os.path.exists(os.path.join("Rosters", "full_roster.csv")):
             raise unittest.SkipTest("no rosters")
         cls.d2 = sample("2d")
-        cls.abstract = sample("abstract", 3 * GAMES)               # moteur rapide : plus de matchs, le bruit sur les yards par passe dépassait la tolérance
+        cls.abstract = sample("abstract", 2 * GAMES)               # moteur rapide : plus de matchs, le bruit sur les yards par passe dépassait la tolérance
 
     def between(self, key, low, high):
         self.assertTrue(low <= self.d2[key] <= high, f"{key} = {self.d2[key]:.2f} outside [{low}, {high}] (NFL range)")

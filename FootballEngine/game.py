@@ -644,6 +644,7 @@ class Game(gameclock.RealClock):
         off = R.build_off_unit(off_t, OFF_PERSONNEL[call.personnel], call.kind, s.distance, self.rng)
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
+        dfn.edge = SCH.edge_of(def_t.dc.scheme)                                # ce que font ses ailiers quand le bloqueur devant eux descend
         SUBS.apply(off_t, off, "offense", call.personnel, formation, call.custom)                    # vos packages de substitution (rien pour une équipe sans réglage)
         SUBS.apply(def_t, dfn, "defense", dcall.personnel)
         seen_custom = call.custom                               # l'alignement que la défense a vu, même si un audible change le jeu ensuite

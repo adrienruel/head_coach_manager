@@ -12,7 +12,7 @@ async function vDesigner(){
 }
 async function dsgPreview(){
   dsgStop();const {shift,shift_call,motion,...bare}=DSG.design,play=dsgTool()==="play";                                       // une formation ou un concept se travaille sans shift ni motion
-  try{DSG.prev=await api("/api/designer_preview",{design:play?DSG.design:bare});DSG.design=play?DSG.prev.design:{...DSG.prev.design,shift,...(shift_call?{shift_call}:{}),...(motion?{motion}:{})}}catch(e){toast(e.message,true)}
+  try{DSG.prev=await api("/api/designer_preview",{design:play?DSG.design:bare,front:DSG.front});DSG.design=play?DSG.prev.design:{...DSG.prev.design,shift,...(shift_call?{shift_call}:{}),...(motion?{motion}:{})}}catch(e){toast(e.message,true)}
   if(DSG.prev)dsgDraw();
 }
 function dsgSet(k,v){DSG.design[k]=v;if(k==="side")DSG.design.choice=0;dsgPreview()}
@@ -72,17 +72,59 @@ function dsgNewConcept(){
   DSG.design.concept={name:n>1?"New concept "+n:"New concept",depth:"auto",play_action:false,rollout:false,protection:"auto",others:"default",roles:[{who:"n1",route:"slant",need:"any"},{who:"n2",route:"flat",need:"any"}]};
   DSG.design.changes={};DSG.drawing=null;dsgPreview();
 }
+/* une course du livre, ouverte avec les réglages de l'éditeur dans une formation où elle marche : le joueur part de là */
+async function dsgBookRun(id){
+  const b=DSG.meta.run_options.book.find(x=>x.id===id);if(!b)return;
+  await dsgPreset(b.personnel,b.formation);
+  DSG.design.concept=dsgCopy(b.concept);DSG.design.changes={};DSG.design.choice=0;DSG.drawing=null;await dsgPreview();
+  if((DSG.prev.errors||[]).length){DSG.design.side=DSG.design.side==="left"?"right":"left";await dsgPreview()}          // elle ne se monte parfois que d'un côté (tight end, receveur en motion)
+}
+/* option : le trou suit la façon de jouer (le back court dedans ou au large) */
+function dsgOpt(v){const c=DSG.design.concept,r=DSG.meta.run_options;if(v)c.opt=v;else delete c.opt;delete c.rpo;delete c.give;c.carrier="back";c.read="none";
+  const wide=r.wide_opts.includes(v);if(v&&wide!==r.wide_holes.includes(c.hole))c.hole=wide?"edge":"guard";DSG.drawing=null;dsgPreview()}
+function dsgRpo(v){const c=DSG.design.concept,r=DSG.meta.run_options;if(v){c.rpo=v;delete c.opt;delete c.give;c.carrier="back";c.read="none";c.action="straight";if(r.wide_holes.includes(c.hole))c.hole="guard"}else delete c.rpo;DSG.drawing=null;dsgPreview()}
 function dsgNewRunConcept(){
   let n=1;const used=(DSG.meta.my_concepts||[]).map(x=>x.name);while(used.includes(n>1?"New run "+n:"New run"))n++;
   DSG.design.concept={kind:"run",name:n>1?"New run "+n:"New run",hole:"b",scheme:"inside_zone",pullers:"none",action:"straight",carrier:"back",read:"none",roles:[]};
   DSG.design.changes={};DSG.drawing=null;dsgPreview();
 }
+/* porteur : le jet est proposé d'abord à un receveur, la remise à un back, et on peut changer ; sa tâche et sa règle s'effacent */
+function dsgCarrier(v){const c=DSG.design.concept,back=DSG.meta.run_options.backs.includes(v);c.carrier=v;c.roles=c.roles.filter(x=>x.who!==v);if(c.line){delete c.line[v];if(!Object.keys(c.line).length)delete c.line}
+  if(v!=="back")c.read="none";if(v==="qb"||back&&["jet","reverse"].includes(c.give))delete c.give;else if(!back&&!["jet","reverse"].includes(c.give))return dsgGive("jet");DSG.drawing=null;dsgPreview()}
+function dsgGive(v){const c=DSG.design.concept;if(v==="handoff")delete c.give;else{c.give=v;c.hole="edge";c.action="straight"}DSG.drawing=null;dsgPreview()}
 function dsgConcept(k,v){DSG.design.concept[k]=v;DSG.drawing=null;dsgPreview()}
 /* une protection de bootleg a besoin du rollout (et la naked, de la fausse remise) : on les coche avec elle */
 /* protection personnalisée : « custom:ligne:back:te » */
 function dsgCustomPro(c){const p=(c.protection||"").split(":");return p[0]==="custom"?{line:p[1],back:p[2],te:p[3]}:null}
 function dsgCustomSet(k,v){const c=DSG.design.concept,p=dsgCustomPro(c);if(!p)return;p[k]=v;c.protection=`custom:${p.line}:${p.back}:${p.te}`;DSG.drawing=null;dsgPreview()}
 function dsgProtection(v){const c=DSG.design.concept,o=DSG.meta.concept_options.protections[v]||{};c.protection=v==="custom"?DSG.meta.concept_options.custom_protection.default:v;if(o.rollout)c.rollout=true;if(o.fake)c.play_action=true;DSG.drawing=null;dsgPreview()}
+/* tâche d'un receveur ou d'un back ; vide : ce que le moteur lui fait faire d'office */
+function dsgTask(who,job){
+  const c=DSG.design.concept,x=c.roles.find(z=>z.who===who);
+  if(!job)c.roles=c.roles.filter(z=>z.who!==who);else if(x)x.job=job;
+  else if(c.roles.length>=DSG.meta.concept_options.max_roles){toast(`${DSG.meta.concept_options.max_roles} tasks at most`,true);dsgDraw();return}
+  else c.roles.push({who,job,need:"any"});
+  dsgFirstNeed();DSG.drawing=null;dsgPreview();
+}
+/* front adverse montré sur le dessin */
+function dsgFront(v){DSG.front=v;dsgPreview()}
+/* qui est couvert, qui tire, qui reste libre : la même course contre plusieurs fronts */
+function dsgFronts(){
+  const p=DSG.prev;if(!p.fronts)return"";const list=a=>a.length?a.map(esc).join(", "):"nobody",changed=k=>new Set(p.compare.map(x=>x[k].join())).size>1;
+  return `<div class="card"><h2>Against the front</h2>
+    <p class="muted fs12">The blocks come from the engine: this is what your players will do. Pick a front to see it on the drawing.</p>
+    <label class="muted">Front on the drawing <select onchange="dsgFront(this.value)">${p.fronts.map(f=>`<option value="${esc(f.id)}" ${f.id===p.front.id?"selected":""}>${esc(f.label)}</option>`).join("")}</select></label>
+    <table class="infotab" style="margin-top:8px"><thead><tr><th>Front</th><th>Covered</th><th>Linemen who pull</th><th>No blocker at the snap</th></tr></thead><tbody>${p.compare.map(x=>`<tr><td><a href="#" onclick="dsgFront('${esc(x.front)}');return false">${x.front===p.front.id?`<b>${esc(x.label)}</b>`:esc(x.label)}</a></td><td>${list(x.covered)}</td><td>${list(x.pulls)}</td><td>${list(x.free)}</td></tr>`).join("")}</tbody></table>
+    <p class="muted fs12">${changed("pulls")?"The front changes who pulls: your blockers read it. ":""}Covered: a defender lines up on him. Defenders without a blocker are left for the pullers, the lead blocker and the double teams that climb, or for the ball carrier to beat.</p></div>`;
+}
+/* règle de bloc d'un joueur ; « auto » n'est pas gardé : le concept reste celui d'avant */
+function dsgRule(who,rule){
+  const c=DSG.design.concept,line={...(c.line||{})};
+  if(rule==="auto")delete line[who];else line[who]=rule;
+  if(Object.keys(line).length)c.line=line;else delete c.line;
+  if(rule!=="auto")c.roles=c.roles.filter(x=>x.who!==who);                     // une règle ou une tâche, pas les deux
+  dsgFirstNeed();DSG.drawing=null;dsgPreview();
+}
 function dsgRole(i,k,v){
   if(k==="route"&&v==="draw"){DSG.drawing={role:i,pts:[],settle:false};dsgDraw();return}
   const role=DSG.design.concept.roles[i],ro=DSG.meta.run_options;role[k]=v;
@@ -91,7 +133,7 @@ function dsgRole(i,k,v){
 }
 function dsgAddRole(){
   const r=DSG.design.concept.roles,at=DSG.prev.who||{},taken=r.map(x=>at[x.who]);
-  const unused=Object.keys(DSG.meta.concept_options.who).filter(w=>!r.some(x=>x.who===w));
+  const unused=Object.keys(DSG.meta.concept_options.who).filter(w=>!r.some(x=>x.who===w)&&!(DSG.design.concept.line||{})[w]);
   const who=unused.find(w=>at[w]&&!taken.includes(at[w]))||unused[0];             // d'abord un joueur que cette formation a vraiment
   r.push(DSG.design.concept.kind==="run"?{who,job:"block",need:"any"}:{who,route:"hitch",need:"any"});DSG.drawing=null;dsgPreview();
 }
@@ -130,7 +172,7 @@ function dsgPoint(dx,dy){
 function dsgDrawStart(label){DSG.drawing={label,pts:[],settle:false};dsgDraw()}
 function dsgRoute(label,route){if(route==="draw"){dsgDrawStart(label);return}DSG.drawing=null;if(route)DSG.design.changes[label]=route;else delete DSG.design.changes[label];dsgPreview()}
 async function dsgPreset(personnel,formation){
-  try{const m=await api(`/api/designer?personnel=${personnel}&formation=${formation}`);DSG.meta=m;delete DSG.design.motion;if(DSG.design.shift_call&&personnel!==DSG.design.personnel)delete DSG.design.shift_call;Object.assign(DSG.design,m.start,{changes:{},shift:{}});DSG.mover=null;dsgPreview()}catch(e){toast(e.message,true)}
+  try{const m=await api(`/api/designer?personnel=${personnel}&formation=${formation}`);DSG.meta=m;delete DSG.design.motion;if(DSG.design.shift_call&&personnel!==DSG.design.personnel)delete DSG.design.shift_call;Object.assign(DSG.design,m.start,{changes:{},shift:{}});DSG.mover=null;await dsgPreview()}catch(e){toast(e.message,true)}
 }
 async function dsgTest(){try{await api("/api/designer_test",{design:DSG.design});watchJob()}catch(e){toast(e.message,true)}}
 async function dsgSave(){
@@ -168,11 +210,13 @@ function dsgSvg(){
   if(play&&(step==="motion"||step==="concept"))for(const m of paths){const a=(p.aligned||{})[m.label];if(!a)continue;const g=(d.spots.find(s=>s[0]===m.label)||[])[1];o+=trail([a,...m.pts],ROUTE_COLOR.motion);if(step==="concept")o+=ghost(m.label,a,g);else m.pts.forEach((q,i)=>o+=`<circle cx="${X(q[1])}" cy="${Y(q[0])}" r="${i===m.pts.length-1?.75:.5}" fill="${ROUTE_COLOR.motion}"/>`)}
   for(const r of drawn){
     const s=spot[r.label], pts=[[s[2],s[3]],...r.pts], core=r.label in p.core;
-    const col=r.kind==="run"?"#3ddc97":r.kind==="pull"?"#c58bff":r.kind==="kick"?"#ffb84d":r.kind==="block"?"#8793a6":core?"#f2b84b":"#fff";
-    o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width=".4" ${r.kind==="run"?'stroke-dasharray="1.4 .8"':""}/>`;
+    const col=r.kind==="run"?"#3ddc97":r.kind==="keep"?"#ffb84d":r.kind==="pull"?"#c58bff":r.kind==="kick"?"#ffb84d":r.kind==="block"?"#8793a6":core?"#f2b84b":"#fff";
+    o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width=".4" ${r.kind==="run"||r.kind==="keep"?'stroke-dasharray="1.4 .8"':""}/>`;
     const e=pts[pts.length-1];
     o+=r.kind==="block"||r.kind==="kick"||r.kind==="pull"||r.settle?`<line x1="${X(e[1])-1}" x2="${X(e[1])+1}" y1="${Y(e[0])}" y2="${Y(e[0])}" stroke="${col}" stroke-width=".6"/>`:`<circle cx="${X(e[1])}" cy="${Y(e[0])}" r=".5" fill="${col}"/>`;
   }
+  if((!play||step==="concept")&&p.defense)for(const q of p.defense){if(q.x>14||Math.abs(q.y)>W/2)continue;
+    o+=`<g><title>${esc(q.label)}: ${q.read?"read by the quarterback":q.by.length?"blocked by "+q.by.map(esc).join(" and "):"no blocker at the snap"}</title><circle cx="${X(q.y)}" cy="${Y(q.x)}" r="1.15" fill="${q.free?"#5a1e24":"#d9454f"}" stroke="${q.free||q.read?"#ffd166":"#0a0e14"}" stroke-width="${q.free||q.read?.35:.2}"/><text x="${X(q.y)}" y="${Y(q.x)+.45}" font-size="1.05" font-weight="700" text-anchor="middle" fill="#fff">${esc(q.label)}</text></g>`}
   for(const [lab,dx,dy] of f.ol)o+=`<circle cx="${X(dy)}" cy="${Y(dx)}" r="1.05" fill="${GRP_COLOR.OL}"/>`;
   o+=`<circle cx="${X(0)}" cy="${Y(f.qb[d.snap])}" r="1.05" fill="${GRP_COLOR.QB}"/>`;
   const mover=(dsgMo()||{}).label||DSG.mover;
@@ -229,18 +273,40 @@ function dsgRunEditor(c){
   const m=DSG.meta,o=m.concept_options,r=m.run_options,p=DSG.prev;
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
   const pick=(k,title)=>`<label class="muted">${title} <select onchange="dsgConcept('${k}',this.value)">${Object.entries(r[k]).map(([v,l])=>opt(v,l,c[k])).join("")}</select></label>`;
-  const rows=c.roles.map((x,i)=>`<tr><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(r.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),x.who)).join("")}</select></td>
+  // receveurs et backs présents dans cette formation : une ligne chacun, comme les linemen ; les tâches données à un rôle absent restent dans le second tableau
+  const seen=new Set(Object.keys(r.ruled).map(k=>(p.who||{})[k]).filter(Boolean)),skill=[];
+  for(const k of Object.keys(o.who)){const lab=(p.who||{})[k],x=c.roles.find(z=>z.who===k);if(!lab||r.ruled[k]||(seen.has(lab)&&!x))continue;if(!x&&c.roles.some(z=>(p.who||{})[z.who]===lab))continue;seen.add(lab);skill.push([k,lab])}
+  const runs=k=>c.carrier===k,shown=new Set(skill.map(x=>x[0]));
+  const others=skill.map(([k,lab])=>{const i=c.roles.findIndex(x=>x.who===k),x=c.roles[i];
+    return `<tr><td>${esc(o.who[k])} <span class="muted">${esc(lab)}</span></td><td>${runs(k)&&!x?"Carries the ball":`<select aria-label="${esc(o.who[k])}" onchange="dsgTask('${k}',this.value)">${opt("",k.startsWith("back")?"Follow the blocking scheme":"Second level: the nearest defensive back",x?x.job:"")}${Object.entries(r.jobs).map(([j,l])=>opt(j,l,x?x.job:"")).join("")}</select>`}</td>
+      <td class="fs12 muted">${x?esc(r.job_why[x.job]):""}${(p.blocks||{})[lab]?` <b>Against ${esc(p.front?p.front.label:"")}: ${esc(p.blocks[lab])}.</b>`:""}${x?` <label>Alignment <select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).filter(([q])=>i||q!=="near").map(([q,l])=>opt(q,l,x.need)).join("")}</select></label>`:""}</td></tr>`}).join("");
+  const rows=c.roles.map((x,i)=>shown.has(x.who)?"":`<tr><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(r.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),x.who)).join("")}</select></td>
     <td><select onchange="dsgRole(${i},'job',this.value)">${Object.entries(r.jobs).filter(([k])=>!r.line.includes(x.who)||r.line_jobs.includes(k)).map(([k,v])=>opt(k,v,x.job)).join("")}</select></td>
     <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).filter(([k])=>i||k!=="near").map(([k,v])=>opt(k,v,x.need)).join("")}</select></td>
     <td><button class="btn" onclick="dsgDelRole(${i})">✕</button></td></tr>`).join("");
+  const line=c.line||{},ruled=Object.entries(r.ruled).filter(([k])=>k.slice(0,2)!=="te"||line[k]||(p.who&&p.who[k])).map(([k,v])=>{
+    const cur=line[k]||"auto",did=(p.blocks||{})[(p.who||{})[k]];
+    if((p.who||{})[k]&&p.who[c.carrier]===p.who[k])return `<tr><td>${esc(v)} <span class="muted">${esc(p.who[k])}</span></td><td>Carries the ball</td><td></td></tr>`;
+    return `<tr><td>${esc(v)} <span class="muted">${esc((p.who&&p.who[k])||"none here")}</span></td><td><select aria-label="${esc(v)}" onchange="dsgRule('${k}',this.value)">${Object.entries(r.rules).map(([x,l])=>opt(x,l,cur)).join("")}</select></td>
+      <td class="fs12 muted">${cur==="auto"?"":esc(r.why[cur])}${did?` <b>Against ${esc(p.front?p.front.label:"")}: ${esc(did)}.</b>`:""}</td></tr>`}).join("");
   return `<div class="card"><h2>Run concept editor</h2>
     <p class="muted fs12">A new or redesigned concept starts unlearned: it gets practised with your offense every week. Players without a task block as usual.</p>
     <div class="row mb8"><label class="muted">Name <input maxlength="30" value="${esc(c.name)}" onchange="dsgConcept('name',this.value)" style="width:170px"></label>
-      ${pick("hole","Hole")}${pick("scheme","Blocking")}${pick("pullers","Pull")}${pick("action","Backfield")}${pick("carrier","Ball carrier")}${pick("read","Read")}</div>
+      ${pick("hole","Hole")}${pick("scheme","Blocking")}${pick("pullers","Pull")}${pick("action","Backfield")}
+      <label class="muted">Ball carrier <select onchange="dsgCarrier(this.value)">${Object.entries(r.carrier).filter(([k])=>["back","qb",c.carrier].includes(k)||(p.who||{})[k]).map(([k,l])=>opt(k,l+((p.who||{})[k]?" · "+p.who[k]:""),c.carrier)).join("")}</select></label>
+      ${c.carrier==="qb"?"":`<label class="muted">He gets the ball by <select onchange="dsgGive(this.value)">${Object.entries(r.give).map(([k,l])=>opt(k,l,c.give||"handoff")).join("")}</select></label>`}${c.opt||c.rpo?"":pick("read","Read")}</div>
+    <div class="row mb8"><label class="muted">Option <select onchange="dsgOpt(this.value)">${Object.entries(r.opt).map(([k,l])=>opt(k,k?l:"No option",c.opt||"")).join("")}</select></label>
+      <label class="muted">Pass off the run (RPO) <select onchange="dsgRpo(this.value)">${Object.entries(r.rpo).map(([k,l])=>opt(k,l,c.rpo||"")).join("")}</select></label></div>
+    ${c.opt?`<p class="fs12"><b>${esc(r.opt[c.opt])}</b> <span class="muted">${esc(r.opt_why[c.opt])} The hole is where the back goes.</span></p>`:""}
+    ${c.rpo?`<p class="muted fs12">The quarterback reads the box linebacker: he comes down on the run, the ball is thrown; he drops, the ball is handed off.</p>`:""}
+    ${c.carrier==="qb"?"":`<p class="muted fs12">${esc(r.give_why[c.give||"handoff"])}</p>`}
     <p class="fs12"><b>${esc(r.scheme[c.scheme])}</b> <span class="muted">${esc((r.notes||{})[c.scheme]||"")}</span></p>
     ${(p.advice||[]).map(x=>`<p class="warn fs12">${esc(x)}</p>`).join("")}
     ${c.read&&c.read!=="none"?`<p class="muted fs12">The quarterback reads this defender, who gets no blocker: he gives the ball to the back or keeps it. Needs shotgun or pistol.</p>`:""}
-    ${rows?`<table><thead><tr><th>Player</th><th>Task</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}
+    <h3>Blocking, man by man</h3>
+    <p class="muted fs12">Each blocker follows the scheme unless you give him his own rule. A rule never names a defender: he reads the front, and the front decides whom he blocks.</p>
+    <table class="infotab"><thead><tr><th>Blocker</th><th>Rule</th><th>What it means</th></tr></thead><tbody>${ruled}${others}</tbody></table>
+    ${rows?`<h3>Other tasks</h3><table><thead><tr><th>Player</th><th>Task</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}
     <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a task</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
 }
 function dsgEditor(){
@@ -325,6 +391,7 @@ function dsgDraw(){
           <div class="fs12 ${x.expected||x.plays.length===1?"warn":"muted"}">${x.expected?`The league has seen it ${x.seen} times and expects ${esc(x.expected)}.`:x.plays.length===1?"One play only: the defense will guess it after two or three snaps.":""} <span class="muted">${x.plays.length?"Plays: "+x.plays.map(esc).join(", "):"No play yet."}</span></div></div>`).join("")||`<p class="muted">No saved procedure yet.</p>`}`:"";
   const conceptBlock=tool==="concept"?`<h3 style="font-size:13px">My concepts</h3>
         <div class="row mb8"><button class="btn primary" onclick="dsgNewConcept()">New pass concept</button> <button class="btn primary" onclick="dsgNewRunConcept()">New run concept</button></div>
+        <div class="row mb8"><label class="muted">Start from a book run <select onchange="dsgBookRun(this.value)"><option value="">Pick a run…</option>${m.run_options.book.map(b=>`<option value="${esc(b.id)}">${esc(b.label)}</option>`).join("")}</select></label></div>
         ${mine.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">known ${x.mastery==null?"?":Math.round(x.mastery)} / 100</span><span class="ml-auto"><button class="btn" onclick="dsgOpenConcept(${i})">Open</button> <button class="btn" onclick="dsgDeleteConcept(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No concept of your own yet.</p>`}`:"";
   const formationBlock=tool==="formation"?`<h3 style="font-size:13px">My formations</h3>
         <div class="row mb8"><input placeholder="Name your formation" maxlength="40" value="${esc(DSG.fname)}" oninput="DSG.fname=this.value" style="width:170px">
@@ -338,11 +405,11 @@ function dsgDraw(){
       <label class="muted">Personnel <select onchange="dsgPreset(this.value,DSG.meta.formation)">${m.personnel.map(x=>opt(x.id,x.label,d.personnel)).join("")}</select></label>
       <label class="muted">Start from <select onchange="dsgPreset(DSG.design.personnel,this.value)"><option value="">custom</option>${m.formations.map(x=>opt(x.id,x.label+" · "+x.snap.replace("_"," "),"")).join("")}</select></label>
       <label class="muted">Snap <select onchange="dsgSet('snap',this.value)">${m.snaps.map(x=>opt(x.id,x.label,d.snap)).join("")}</select></label></div>
-    <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">${tool==="play"&&p.routes.length?`<button class="btn mini" onclick="dsgWatch()">▶ Watch it</button> `:""}${tool==="play"&&step!=="concept"?"":d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Orange: kick-out block. Grey: blocks.":"Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch."}</p></div>
+    <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">${tool==="play"&&p.routes.length?`<button class="btn mini" onclick="dsgWatch()">▶ Watch it</button> `:""}${tool==="play"&&step!=="concept"?"":d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Orange: kick-out block, or dashed, the quarterback when he keeps. Grey: blocks. Red: defense, with a yellow ring when nobody blocks him at the snap.":"Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch."}</p></div>
       <div>${errs}${stepBlock}${adjust}${conceptHint}${playBlock}
         ${conceptBlock}
         ${formationBlock}
         ${playsBlock}${procBlock}
-      </div></div></div>${tool==="concept"?dsgEditor():""}${tool==="play"?dsgResult():""}`;
+      </div></div></div>${tool==="concept"||tool==="play"&&step==="concept"?dsgFronts():""}${tool==="concept"?dsgEditor():""}${tool==="play"?dsgResult():""}`;
   dsgDrag();
 }

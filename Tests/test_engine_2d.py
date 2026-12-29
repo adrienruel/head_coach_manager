@@ -262,7 +262,13 @@ class PassSituation(unittest.TestCase):
 
 class RunShape(unittest.TestCase):
     def test_runs_gain_yards_after_contact_and_the_middle_of_the_distribution_is_there(self):
-        ys = [run(("inside_center", "outside_right", "inside_left")[s % 3], seed=s, record=False).yards for s in range(300)]
+        ys = []                                                  # plusieurs équipes et plusieurs fronts : face au même front et aux mêmes joueurs, les gains varient encore peu
+        for i, (a, b) in enumerate((("Patriots", "Chiefs"), ("Lions", "Ravens"), ("Eagles", "Bears"), ("Bills", "Jets"))):
+            for j, (d, front) in enumerate((("nickel", "over"), ("nickel", "under"), ("4-3", "under"))):
+                _, _, off, dfn = units(def_id=d, off_name=a, def_name=b)
+                dfn.front = front
+                ys += [plays2d.run_2d(off, dfn, PB.RUN_PLAYS[("inside_center", "outside_left", "inside_left", "power_left")[s % 4]], PB.COVERAGES["cover_3"], (None, None), 70, 70,
+                                      random.Random(1000 * i + 100 * j + s), formation="ace", blitz=PB.BLITZES["none"], los=30, record=False).yards for s in range(40)]
         mid = sum(4 <= y <= 9 for y in ys) / len(ys)
         long_ = sum(y >= 10 for y in ys) / len(ys)
         self.assertGreater(mid, 0.25)
