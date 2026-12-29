@@ -30,9 +30,11 @@ function drawNumbers(players){                                                 /
 function calm(q,b){const S=10.2*q.dt;for(const a of q.pos){let c=a[0];for(let k=1;k<a.length;k++){const x=a[k],dx=x[0]-c[0],dz=x[1]-c[1],d=Math.hypot(dx,dz),own=Math.hypot(x[0]-b[k][0],x[1]-b[k][1])<.5;c=own||d<=S||d>6?x:[c[0]+dx/d*S,c[1]+dz/d*S];a[k]=c}}}
 /* Deux figurines ne se traversent pas : la trace rapproche parfois deux joueurs à moins d'un demi-yard. On les écarte chacun de moitié, avec un écart lissé
    dans le temps pour que personne ne tremble. Le porteur et le ballon ne bougent pas (l'autre fait tout le chemin) ; contacts voulus laissés : snap, remise, plaquage. */
-const BODY=.74;
+const BODY=.74,CROWD=1.12;                                                       // CROWD : au point de chute d'une passe, une largeur d'épaules entre les casques, sinon on ne voit plus qui joue le ballon
 function spread(q,free){const n=q.n,N=q.N,off=[...Array(N)].map(()=>new Float32Array(2*n));let any=false;
-  for(let k=0;k<n;k++){for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=q.pos[i][k],b=q.pos[j][k];let dx=b[0]-a[0],dz=b[1]-a[1];if(dx>BODY||dx<-BODY||dz>BODY||dz<-BODY)continue;let d=Math.hypot(dx,dz);if(d>=BODY||free(i,j,k))continue;
+  const kl=q.th&&q.landT?Math.round(q.landT/q.dt):-1,B=kl<0?null:q.b[Math.min(kl,n-1)],k1=q.got?kl+2:n;
+  const room=(k,a,b)=>{if(!B||k<kl-6||k>k1)return BODY;const f=Math.min(1,(k-kl+6)/4);return Math.hypot(a[0]-B[0],a[1]-B[1])<3.6&&Math.hypot(b[0]-B[0],b[1]-B[1])<3.6?mix(BODY,CROWD,f):BODY};
+  for(let k=0;k<n;k++){for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=q.pos[i][k],b=q.pos[j][k];let dx=b[0]-a[0],dz=b[1]-a[1];if(dx>CROWD||dx<-CROWD||dz>CROWD||dz<-CROWD)continue;const BODY=room(k,a,b);let d=Math.hypot(dx,dz);if(d>=BODY||free(i,j,k))continue;
       if(d<.12){dx=i%2?1:-1;dz=.2;d=1.02}const g=(BODY-Math.min(d,BODY))||BODY,h=q.h[k],wi=i===h?0:j===h?1:.5,wj=1-wi;any=true;off[i][2*k]-=dx/d*g*wi;off[i][2*k+1]-=dz/d*g*wi;off[j][2*k]+=dx/d*g*wj;off[j][2*k+1]+=dz/d*g*wj}}
   if(!any)return;const W=[.08,.16,.26,.26,.16,.08];
   for(let i=0;i<N;i++){const o=off[i];let m=0;for(const v of o)m=Math.max(m,Math.abs(v));if(m<.01)continue;const a=q.pos[i].map(c=>[c[0],c[1]]);
