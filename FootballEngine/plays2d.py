@@ -24,6 +24,7 @@ import random
 from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 
+from FootballEngine import pass_reads as PR
 from FootballEngine import custom_coverage as CC, custom_pressure as CPR
 from FootballEngine import block_rules as BR, protections as PROT, run_fit as RF
 from FootballEngine import route_spacing as RS
@@ -109,11 +110,11 @@ class T2:
     RUN_DRIVE = 2.9                         # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.12, 11.0        # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.11, 11.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
-    SACK_BIAS, SACK_SCALE = 1.3, 40.0        # 2.2 avant que le QB rattrapé derrière la ligne compte comme un sack (27/12) ; recalé sur le moteur abstrait (~2,45 sacks par équipe et par match sur l état 2050 ; 320 matchs : 1,4 -> 1,84, 2,05 -> 2,34)
+    SACK_BIAS, SACK_SCALE = 0.5, 40.0        # 2.2 avant que le QB rattrapé derrière la ligne compte comme un sack (27/12) ; recalé sur le moteur abstrait (~2,45 sacks par équipe et par match sur l état 2050 ; 320 matchs : 1,4 -> 1,84, 2,05 -> 2,34)
     SACK_PA, SACK_BOOT = -1.0, -2.2             # play action : le QB qui sort de la fausse remise / en bootleg échappe plus souvent
     AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM = 0.005, 0.006, 0.004, 10.0      # un QB intelligent jette le ballon plutôt que d'encaisser le sack (awareness, rusher dominant) : même idée que le moteur abstrait
     SACK_REACH, SACK_LUNGE = 1.72, -1.2       # le rusher peut tenter le sack d'un peu plus loin (bras tendu), moins sûr 
@@ -141,8 +142,11 @@ class T2:
     BLITZ_DELAY = 0.8                        # un blitzeur (LB, CB, S) part de plus loin : il déclenche après le snap
     INT_CB, INT_S = 0.7, 1.5                 # répartition des interceptions entre corners et safeties
     # --- lecture et lancer
-    READ_DT = 0.55
-    THR_BASE, THR_ACC, THR_STEP = 1.92, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
+    READ_DT = 0.50
+    WINDUP = 0.2                             # secondes entre la décision et le ballon qui part
+    WAIT_ROUTE, WAIT_MAX = 1.3, 3.0          # le QB attend la cassure d'une route au plus ce temps, et jamais au-delà de WAIT_MAX secondes après le snap
+    EARLY, EARLY_AWARE = 0.6, 0.04           # yards avant la cassure où il sait déjà lancer (plus avec de l'awareness)
+    THR_BASE, THR_ACC, THR_STEP = -3.0, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
     OPEN_NOISE, MISREAD_NOISE = 0.8, 3.2
     CTX_WIN = 0.12                           # yards de fenêtre par point de contexte (concept contre couverture, tags, plans)
     CTX_LAG = 0.022                          # secondes de retard du défenseur par point de contexte
@@ -150,38 +154,30 @@ class T2:
     ZONE_REACT = 0.32
     BALL_REACT = 0.30                        # temps de réaction des défenseurs quand la balle part
     ERR_DIST, ERR_DIST_FROM = 0.30, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+30 % par 10 yards au-delà de 18)
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.41, 0.46, 1.42          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.41, 0.46, 1.05          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     ERR_PRESSURE = 2.0                       # lancer sous pression : imprécision multipliée (1,45 : 53 % de réussite et presque autant de yards que dans une poche propre)
     CATCH_R, PLAY_R = 1.35, 1.05
-    CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.955, 0.004, 0.14
-    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -2.2, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
+    CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.985, 0.004, 0.09
+    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -1.8, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
     READ_EDGE, READ_P_REF = 24.0, 0.62        # (20 -> 24 avec les plaquages plus sûrs : +10 d awareness rapporte toujours ~0,28 yard par dropback, 39 % de la précision) voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
     QB_CTX, SACK_MOB = 0.2, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
-    INT_SHARE = 0.335
-    INT_STRAY = 0.203                        # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
+    INT_SHARE = 0.21
+    INT_STRAY = 0.16                        # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur le moteur de ligue : ~0,73 par équipe et par match
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
     SCRAMBLE_BASE, SCRAMBLE_SPEED = 0.12, 0.012     # le QB sort de la poche et court quand un couloir s'ouvre (NFL : ~5 % des dropbacks)
     SCRAMBLE_CLEAR = 3.2                     # pas de défenseur libre à moins de cette distance pour sortir de la poche en courant
-    SCRAMBLE_WIN = 0.0                       # sans pression : il ne court que si sa meilleure fenêtre est négative
+    SCRAMBLE_WIN = -5.0                       # sans pression : il ne court que si sa meilleure fenêtre est négative
     SACK_FUMBLE = 0.065                      # ballon perdu sur un sack (NFL : ~6 %)
     THROWAWAY = 0.12
-    FORCE_MIN, SAFE_AWAY = -3.5, 0.10          # fin de progression sans pression : sous -3,5 yards de fenêtre, ballon jeté dehors (selon l'awareness ; -2,2 / 0,30 : ~10 % de passes jetées)
+    FORCE_MIN, SAFE_AWAY = -7.0, 0.10          # fin de progression sans pression : sous -3,5 yards de fenêtre, ballon jeté dehors (selon l'awareness ; -2,2 / 0,30 : ~10 % de passes jetées)
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
     # points de contexte par concept / par course (réglés automatiquement : compare2d.calibrate_concepts / calibrate_runs)
     # recalés le 25 décembre 2026 sur la valeur de chaque concept EN MATCH (900 matchs, corrigée de l'attaque, de la défense et de la situation) : le curl donnait 11,7 yards par passe
     # et une équipe qui en faisait son jeu de base dépassait 40 points par match ; chaque concept garde environ un tiers de son écart à la moyenne de sa profondeur
     # 27 décembre 2026, après la revue des tracés : sail, shallow, levels, pa_drive, waggle, pop_pass et sprint_out recalés sur leur valeur d'avant (play_lab) ;
     # shallow et pop_pass gardent une partie de leur gain : le ramener entièrement doublait presque les pertes de balle
-    CONCEPT_ADJ: Dict[str, float] = {"short": 0.1, "intermediate": 8.3, "deep": -2.8, "pa_post": 8.7, "pa_boot": -0.9, "slant": -11.0, "mesh": -13.8, "hitch": -1.7, "curl": 1.8,
-                                     "dig": 4.6, "out": 15.1, "flood": 8.6, "post": 4.9, "verticals": -13.8, "corner": 2.3, "screen": 8.6, "stick": -3.4, "smash": -11.5,
-                                     "drive": -0.3, "y_cross": -8.2, "comeback": 9.6, "double_move": 3.7, "pa_leak": -27.5, "spacing": -6.3, "shallow": -35.0, "bubble_screen": 16, "swing": -1.0,
-                                     "choice": -6.4, "levels": 12.7, "dagger": -8.9, "angle": 13.1, "mills": 9.9, "wheel": 3.8, "fade": -18.5, "deep_out": 5.9, "pa_cross": 12.6,
-                                     "pa_dig": 7.1, "switch": -19.5, "mesh_wheel": 3.8, "mesh_dig": 1.4, "snag": -2.9, "double_smash": -3.8, "stick_nod": -14.4, "fade_stop": 3.3, "tunnel_screen": 16,
-                                     "slip_screen": -10.0, "middle_screen": -12.6, "pa_shot": 0.4, "texas": -10.2, "y_option": 5.1, "hi_lo": -13.0, "sprint_out": -24.8, "waggle": -7.1, "sail": -2.2,
-                                     "bang8": 10.0, "pa_texas": -0.3, "yankee": 10.5, "deep_cross": 7.1, "pa_wheel": -5.4, "all_curls": -18.6, "pa_drive": 10.8, "pa_power_cross": -13.5, "pa_te_corner": -9.3,
-                                     "pa_sprint": -3.7, "rub_pick": 0.1, "rb_delay": -14.8, "te_whip": -17.0, "glance": -7.1, "pop_pass": -30.0, "dino": -2.4, "twin_post": -3.6, "sluggo": -0.5,
-                                     "flea_flicker": -8.0}
+    CONCEPT_ADJ: Dict[str, float] = {}        # vide : un concept vaut ce que valent ses routes et ses lectures (décembre 2026), comme les courses ; un jeu du joueur est jugé pareil
     RUN_ADJ: Dict[str, float] = {}            # recalage par jeu : vide depuis que les blocs, les lectures et les feintes sont joués sur le terrain (décembre 2026) ; un jeu trop fort ou trop faible se corrige dans son schéma, pas ici
     SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
     YAC_CTX = -10.0                          # points de contexte du receveur après la réception (négatif : pris de face, plaquages plus sûrs) ; à 0, 3 % des passes faisaient 40 yards et plus
@@ -326,13 +322,11 @@ def _unlearned(p, play_id: str) -> Tuple[float, float]:
 
 
 def _progression(w, off, concept: PassConcept, rng):
-    """Ordre de lecture du QB. Concept du joueur : le sien (la défense lui enlève parfois la 1re option, comme pour les autres jeux)."""
+    """Ordre de lecture du QB. Concept du joueur : le sien ; concept du livre : celui de ses routes (pass_reads)."""
     if not concept.read_labels:
-        return R._targets_2d(off, concept, rng)
+        return PR.order(concept.id, [b for b in w.off if b.group in ("WR", "TE", "RB")], R._targets(off, concept)) if concept.id in PR.READS else R._targets_2d(off, concept, rng)
     by_label = {b.label: b.p for b in w.off if b.group in ("WR", "TE", "RB")}
     out = [by_label[lab] for lab in concept.read_labels if lab in by_label]
-    if len(out) >= 2 and rng.random() < R.READ_TAKEAWAY:
-        out.append(out.pop(0))
     return out
 
 
@@ -2877,10 +2871,9 @@ def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, o
     """Points de contexte par receveur (mêmes termes que resolve_pass, sans les écarts de joueurs que l'espace mesure déjà)."""
     depth = concept.depth
     trick = "play_action" if concept.play_action else "screen" if concept.id == "screen" else None      # comme resolve_pass : deviner « passe » face à l'écran, c'est tomber dans le piège
-    common = (concept.fit.get(cov.id, 0.0) + offense_tag_points(off_tag, cov) - T2.TAG_PASS_SCALE * defense_tag_points(def_tags, "pass", depth, trick)
+    common = (offense_tag_points(off_tag, cov) - T2.TAG_PASS_SCALE * defense_tag_points(def_tags, "pass", depth, trick)
               - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0) + plan_off - plan_def + _ctx_coach(oc_q, dc_q)
               + (concept.fit_blitz if blitz.extra_rushers else 0.0) - 0.5 * cov.depth_strength[depth] + formation_cover_points(formation, cov))
-    common += T2.CONCEPT_ADJ.get(concept.id, concept.ctx_adj)                # recalage du concept sur le moteur abstrait (compare2d.calibrate_concepts)
     skills = {id(t): R._receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
     mean = sum(skills.values()) / max(1, len(skills))
     out = {}
@@ -3125,7 +3118,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             name = routes.get(b.label, "hitch")
             if b is hot_b:
                 name = "slant" if b.group == "WR" else "stick"
-            if (rb_stays and b is rb_main) or (te_stays and b.group == "TE" and b.label == "Y"):
+            if ((rb_stays and b is rb_main) or (te_stays and b.group == "TE" and b.label == "Y")) and name not in SCREEN_ROUTES and not (concept.id == "screen" and b is rb_main):          # l'écran est pour lui : il ne reste pas bloquer
                 name = "block"
             side = b.side or (1 if b.y >= ball_y else -1)
             if b.label == "FB" and not b.side and rb_main is not None and rb_main.route:          # deux backs : ils ne sortent pas du même côté
@@ -3153,6 +3146,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "RB" and name != "block":
                 b.info["release"] = (0.95 if pa else 0.8) + late           # vérifie la protection (ou fait la fausse course) avant de sortir
                 b.info["check"] = True
+                if not pa and PR.READS.get(concept.id, ("",))[0] == name:          # le jeu est pour lui : il part au snap, un autre protège
+                    b.info["release"], b.info["check"] = 0.15 + late, False
     if book:
         _space_routes(w, off, concept)
     ol = [b for b in w.off if b.group == "OL"]
@@ -3269,7 +3264,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     screen_own = [bd for bd in w.off if bd.info.get("route") in SCREEN_ROUTES and bd.state == "route"]
     screen_name = next((n for n in routes.values() if n in SCREEN_ROUTES), None)
     if screen_name and not screen_own and concept.id != "screen":     # personnel sans le receveur prévu (pas de slot) : le receveur disponible prend la route d'écran
-        cand = next((w.body(t) for t in R._targets_2d(off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"), None)
+        cand = next((w.body(t) for t in R._targets(off, concept) if w.body(t) is not None and w.body(t).state == "route"), None)
         if cand is not None:
             side = cand.side or (1 if cand.y >= ball_y else -1)
             cand.route, cand.settle = G.route_points(screen_name, cand.x, cand.y, side)
@@ -3278,7 +3273,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     screen = concept.id == "screen" or bool(screen_own)     # tout écran (bulle, tunnel, slip, milieu) se joue comme un écran : un seul receveur visé
     screen_b = None
     if screen_own and concept.id != "screen":                # la géométrie du concept donne déjà la route d'écran : les autres routes sont des leurres
-        tg = [t for t in R._targets_2d(off, concept, rng) if w.body(t) in screen_own]
+        tg = [t for t in R._targets(off, concept) if w.body(t) in screen_own]
         screen_b = w.body(tg[0]) if tg else screen_own[0]
         order = [screen_b.p]
         drop_time = 0.95
@@ -3288,7 +3283,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "WR" and b is not screen_b and b not in screen_own and abs(b.y - screen_b.y) < 14:     # receveurs du côté de l'écran : ils bloquent
                 b.state, b.info["screen_from"] = "screen", 0.4
     elif screen:                                               # écran : un seul receveur (RB, sinon bulle d'un receveur), les OL lâchent leurs blocs
-        first = next((t for t in R._targets_2d(off, concept, rng) if w.body(t) is not None), None) or (off.rbs or off.wrs)[0]
+        first = next((t for t in R._targets(off, concept) if w.body(t) is not None and w.body(t).group != "OL"), None) or (off.rbs or off.wrs)[0]
         screen_b = w.body(first)
         side = screen_b.side or (1 if screen_b.y >= ball_y else -1)
         name = "rb_screen" if screen_b.group == "RB" else "bubble"
@@ -3335,6 +3330,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     ride_side = -boot_side if pa else (1 if rb_main is not None and rb_main.y <= ball_y else -1)
     first_read, hot_done = drop_time - (0.25 if formation != "under_center" and not pa else 0.0), False
     faked = False
+    away_at = 0.0
+    looked = None                                            # moment où il a posé les yeux sur le receveur qu'il regarde
+    early = max(0.0, min(2.5, T2.EARLY + T2.EARLY_AWARE * (aware - 75.0)))
     while w.t < 7.0:
         w.t += DT
         t = w.t
@@ -3443,14 +3441,23 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 break
             threat.stun = 0.9
             w.mark("escape", player=qbp.id)
+        if outcome == "throw":
+            if t >= away_at:
+                break
+            continue
         # lectures
+        if next_read is not None and looked is None:
+            looked = t
         if next_read is not None and t >= next_read and i_read < len(order):
             r = w.body(order[i_read])
             win, px, py, T, d_near = _window(w, qb, r, vb, ctx.get(id(order[i_read]), 0.0))
             chased = threat is not None and qb.dist(threat) < 3.2
             if screen and t < T2.SCREEN_WAIT and (px < qb.x + T2.BACKWARD or not chased) and (px < qb.x + T2.SCREEN_AHEAD or r.dist_to(*r.route[-1]) > 3.5):      # l'écran n'est pas encore en place : il recule encore un peu et attend
                 next_read = t + DT
+            elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and t - looked < T2.WAIT_ROUTE and not PR.ready(r, t, early):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
+                next_read = t + DT
         if next_read is not None and t >= next_read and i_read < len(order):
+            looked = t
             perceived = win + rng.gauss(0.0, noise_sd)
             if r.p is fav:
                 perceived += R.FAV_READ
@@ -3477,7 +3484,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if perceived >= thr:
                 reads[-1]["thrown"] = True
                 target_b, outcome = r, "throw"
-                break
+                if screen:
+                    break
+                away_at = t + T2.WINDUP                                          # il a décidé : le temps d'armer le bras, il est encore à la merci du rush
+                continue
             i_read += 1
             next_read = t + T2.READ_DT * (0.7 if pressured else 1.0)
             if hot_b is not None and r is hot_b and not pressured:
@@ -3508,7 +3518,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 reads[best[7]]["thrown"] = True
                 reads[best[7]]["forced"] = True
                 flags.append("forced_throw")
-                break
+                if screen or imminent:
+                    break
+                away_at = t + T2.WINDUP
+                continue
             if not imminent:
                 i_read = len(order)
     if outcome is None:
@@ -3944,12 +3957,24 @@ def _fly(w: World, qb: Body, bx: float, by: float, vb: float, receiver: Optional
     return T
 
 
+def _spread_sd(air: float) -> float:
+    """Imprécision (yards) d'une passe selon sa profondeur."""
+    pts = ((5.0, T2.ERR_SHORT), (13.0, T2.ERR_MID), (24.0, T2.ERR_DEEP))
+    if air <= pts[0][0]:
+        return pts[0][1]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if air <= x1:
+            return y0 + (y1 - y0) * (air - x0) / (x1 - x0)
+    return pts[-1][1]
+
+
 def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, acc_mix: float, pressured: bool, ctx: Dict[int, float],
                      flags: List[str], reads, matchups, los: float, boot: bool, concept: PassConcept):
     rng = w.rng
     cx = ctx.get(id(r.p), 0.0)
     px, py, T = _aim(w, qb, r, vb)
-    sd = {"short": T2.ERR_SHORT, "intermediate": T2.ERR_MID, "deep": T2.ERR_DEEP}[depth] * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * (1.0 + T2.ERR_DIST * max(0.0, px - qb.x - T2.ERR_DIST_FROM) / 10.0)
+    depth = "short" if px - los < 8.0 else "intermediate" if px - los < 18.0 else "deep"          # la vraie profondeur du lancer, pas celle du jeu : un checkdown sur un jeu long reste une passe courte
+    sd = _spread_sd(px - los) * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * (1.0 + T2.ERR_DIST * max(0.0, px - qb.x - T2.ERR_DIST_FROM) / 10.0)
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
