@@ -248,7 +248,7 @@ def opened(plan: Dict[str, Block], s: float, ball_y: float, los: float, hole_y: 
 
 
 # ----------------------------------------------------------------------------- dessin : ce qu'une règle donne, en traits et en mots
-SAID = {"base": "blocks the man on him", "down": "blocks down on the man inside him", "out": "turns the man outside him toward the sideline", "reach": "hooks the outside shoulder", "combo": "double team, then one of them climbs to a linebacker",
+SAID = {"base": "blocks the man on him", "down": "blocks down on the man inside him", "out": "turns his man out toward the sideline", "reach": "hooks the outside shoulder", "combo": "double team, then one of them climbs to a linebacker",
         "climb": "climbs to a linebacker", "lead": "pulls through the hole onto a linebacker", "sweep_kick": "pulls outside and kicks out the first man who shows",
         "sweep_wall": "pulls and turns up inside the kick-out onto a linebacker", "hinge": "steps inside, then swings back to close the back side"}
 

@@ -50,6 +50,8 @@ def _how(b, w) -> Optional[BR.Block]:
     if i.get("climb") or man.x > w.los + 2.2:
         return BR.Block("climb", man)
     toward = 1.0 if b.y < w.ball_y - 0.5 else -1.0 if b.y > w.ball_y + 0.5 else 0.0
+    if i.get("fan"):
+        return BR.Block("out", man)
     if i.get("reach"):
         return BR.Block("reach", man)
     return BR.Block("down" if toward * (man.y - b.y) > 0.7 else "base", man)

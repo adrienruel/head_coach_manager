@@ -41,7 +41,7 @@ class Look(unittest.TestCase):
         built = CP.build(cp)
         for front in LOOK.FRONTS[:4]:
             seen = LOOK.look(built.concept, built.at, cp.snap, "11", "Lions", front)
-            shown = {lab: b["man"] for lab, b in seen["blocks"].items() if b["how"] in ("base", "down", "reach", "combo")}
+            shown = {lab: b["man"] for lab, b in seen["blocks"].items() if b["how"] in ("base", "down", "out", "reach", "combo")}
             me = roster.load_team("Lions")
             dfn = R.build_def_unit(me.fresh(), DEF_PERSONNEL[front[0]])
             dfn.front = None if front[1] == "base" else front[1]
