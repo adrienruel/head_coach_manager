@@ -430,7 +430,8 @@ def oriented(cp: CustomPlay, strength: Optional[str]) -> Built:
     concept = built.concept
     if concept is not None and cp.kind == "run":
         concept = replace(concept, side=_flip_id(f"_{concept.side}")[1:], aim=None if concept.aim is None else -concept.aim,
-                          pullers=tuple(RUN.flipped(x) for x in concept.pullers), kick=RUN.flipped(concept.kick), jobs={RUN.flipped(x): job for x, job in concept.jobs.items()})
+                          pullers=tuple(RUN.flipped(x) for x in concept.pullers), kick=RUN.flipped(concept.kick), jobs={RUN.flipped(x): job for x, job in concept.jobs.items()},
+                          rules={RUN.flipped(x): r for x, r in concept.rules.items()})
     elif concept is not None and concept.protection.startswith(PROT.CUSTOM + ":"):
         concept = replace(concept, protection=_flip_id(concept.protection.split(":")[1]).join(concept.protection.split(concept.protection.split(":")[1])))
     turn = lambda places: {lab: (dx, 0.0 - dy) for lab, (dx, dy) in places.items()}      # noqa: E731

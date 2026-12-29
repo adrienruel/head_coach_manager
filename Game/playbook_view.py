@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from FootballEngine import geometry as G, plays2d, route_spacing as RS
 from FootballEngine import concepts as CPT
-from FootballEngine import run_schemes as RSC
+from FootballEngine import block_rules as BR, run_schemes as RSC
 from FootballEngine import schemes as SCH
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, canonical_formation, formation_allowed
 from Game import playbook_learning as PL
@@ -121,8 +121,8 @@ NOTES = {
     "duo_right": "Two double-team blocks inside with no puller: simple, hard-to-read power run, good against four-man fronts.",
     "crack_toss_left": "The outside receiver cracks the safety while the ball runs to the edge: beats light fronts, same start as the stretch.",
     "crack_toss_right": "The outside receiver cracks the safety while the ball runs to the edge: beats light fronts, same start as the stretch.",
-    "pin_pull_left": "A \"pin\" block on the outside defender and a guard who pulls to open the lane: the answer to the front that overplays the stretch.",
-    "pin_pull_right": "A \"pin\" block on the outside defender and a guard who pulls to open the lane: the answer to the front that overplays the stretch.",
+    "pin_pull_left": "Each blocker reads the front: a defender in his inside gap, he pins him down; nobody to pin, he pulls around and leads outside. The answer to the front that overplays the stretch.",
+    "pin_pull_right": "Each blocker reads the front: a defender in his inside gap, he pins him down; nobody to pin, he pulls around and leads outside. The answer to the front that overplays the stretch.",
     "texas": "The back leaves then cuts behind the linebackers while the receivers pin them: the West Coast staple against man and Cover 1.",
     "pa_texas": "Texas after a fake handoff: the linebackers step up on the run and the back arrives free behind them.",
     "y_option": "The TE reads the defender and chooses between breaking in or out: good against zones, needs a QB and a TE who see the same thing.",
@@ -270,6 +270,15 @@ def _run_routes(play_id, slots, by, los, flip):
         inside = abs(aim_y - by) < 6.0
         line(who["fb"], "lead", [(aim_y - (0.0 if inside else 2.0 * s), -0.6), (aim_y - (0.4 * s if inside and aim_y != by else 0.0), 4.2)],
              "takes the linebacker in the hole, one on one" if sch.iso else "leads through the hole" if inside else "leads outside")
+    # --- joueurs qui lisent le front : dessinés comme ils jouent contre une ligne à quatre (4-3 over)
+    if sch.rules:
+        men = [p for p in slots if p is not carrier]
+        edge_y = max((p for p in slots if p.group in ("OL", "TE")), key=side).y
+        plan = BR.resolve(RSC.rules_of(sch, who), men, BR.nominal_front(by, los, slots), s, by, los, hole)
+        for p in men:
+            if p.label in plan and p.label not in busy:
+                kind_, pts, word = BR.sketch(p, plan[p.label], s, by, los, hole, edge_y)
+                line(p, kind_, pts, word)
     # --- la ligne
     wall = sorted((p for p in slots if p.group in ("OL", "TE") and p.label not in busy and p is not carrier), key=side)
     climb = "double team, then one of them climbs to a linebacker"

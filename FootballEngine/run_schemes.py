@@ -24,6 +24,7 @@ class Scheme:
     reach: bool = False                  # zone extérieure : chacun accroche l'épaule extérieure de son homme, le back lit et peut recouper
     iso: str = ""                        # rôle qui prend, seul, le linebacker du trou ; la ligne bloque homme sur homme (tackle sur l'ailier, guard sur le tackle), le TE monte
     sweep: bool = False                  # buck sweep : le premier guard chasse la force dehors, le second tourne à l'intérieur du TE, le back court entre les deux
+    rules: Tuple[Tuple[str, str], ...] = ()      # (rôle, règle) : ces joueurs lisent le front (block_rules) au lieu de suivre le schéma
     duo: bool = False                    # deux prises à deux (guard + centre, tackle + TE), puis un bloqueur de chaque monte au linebacker
     quick: bool = False                  # remise immédiate, sans bloqueur de tête : le fullback ferme le bord
     passet: bool = False                 # draw : la ligne montre la passe avant de bloquer
@@ -50,7 +51,7 @@ SCHEMES: Dict[str, Scheme] = {
     "draw": Scheme("zone", passet=True),
     "qb_draw": Scheme("zone", iso="rb"),
     "buck": Scheme("gap", wraps=("pg", "bg"), sweep=True),
-    "pin_pull": Scheme("gap", wraps=("edge", "far")),
+    "pin_pull": Scheme("zone", reach=True, rules=(("te", "pin_pull"), ("pt", "pin_pull"), ("pg", "pin_pull"), ("c", "pin_pull"), ("bg", "pin_pull"))),
     "zone_slice": Scheme("zone", "fbte", "back_emol"),
     "crack_toss": Scheme("zone", "edge", "corner", crack=True),
     # options : le défenseur lu n'est pas bloqué
@@ -71,6 +72,11 @@ def base(play_id: str) -> str:
 
 def scheme(play_id: str) -> Optional[Scheme]:
     return SCHEMES.get(base(play_id))
+
+
+def rules_of(sch: Scheme, who: Dict[str, object]) -> Dict[str, str]:
+    """Règles de bloc d'une course du livre, par étiquette (`who` : la distribution de cast)."""
+    return {who[role].label: rule for role, rule in sch.rules if who.get(role) is not None}
 
 
 def option_aim(play_id: str, keep: bool) -> Optional[float]:

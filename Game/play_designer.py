@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from typing import Dict, Optional
 
 from FootballEngine import motions as MO, shifts as SH
-from FootballEngine import run_schemes as RSC
+from FootballEngine import block_rules as BR, run_schemes as RSC
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB, protections as PROT
 from FootballEngine import custom_run as RUN
 from FootballEngine import team_settings as TS
@@ -42,7 +42,7 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
                                                 PROT.CUSTOM: {"label": "Custom…", "note": "Build your own: how the line protects, what the back and the tight end do.", "rollout": False, "fake": False}},
                                 "custom_protection": {"line": {k: v[1] for k, v in PROT.LINES.items()}, "back": PROT.STAYS, "te": PROT.STAYS, "default": PROT.custom("slide_left")}},
             "run_options": {"hole": {k: v[0] for k, v in RUN.HOLES.items()}, "scheme": RUN.SCHEMES, "pullers": RUN.PULLERS, "action": RUN.ACTIONS,
-                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS, "who": {**CC.WHO, **RUN.LINE}, "line": list(RUN.LINE), "line_jobs": list(RUN.LINE_JOBS), "read": RUN.READS, "notes": RUN.NOTES},
+                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS, "job_why": RUN.JOB_WHY, "who": {**CC.WHO, **RUN.LINE}, "line": list(RUN.LINE), "line_jobs": list(RUN.LINE_JOBS), "ruled": RUN.RULED, "rules": BR.RULES, "why": BR.WHY, "read": RUN.READS, "notes": RUN.NOTES},
             "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
@@ -188,6 +188,16 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
             out.append({"label": lab, "kind": "block", "pts": [[2.2 if s * y > 0.5 else 1.8, y + s * shift]]})
         else:
             out.append({"label": lab, "kind": "block", "pts": [[1.8, y + s * 1.0]]})
+    if play.rules:                                                          # joueurs qui lisent le front : dessinés contre une ligne à quatre (4-3 over), en l'absence d'adversaire choisi
+        slots = [G.Slot(SimpleNamespace(id=lab), lab, "OL", x, G.MID + y, 0) for lab, (x, y) in line.items()]
+        slots += [G.Slot(SimpleNamespace(id=lab), lab, {"Y": "TE", "R": "RB", "F": "RB"}.get(lab[0], "WR"), dx, G.MID + dy, 1 if dy > 0 else -1 if dy < 0 else 0) for lab, (dx, dy) in built.at.items()]
+        busy = {lab for lab in line if lab in play.pullers or lab in play.jobs} | set(play.jobs)
+        plan = BR.resolve(play.rules, [p for p in slots if p.label != carrier], BR.nominal_front(G.MID, 0.0, slots), s, G.MID, 0.0, G.MID + play.aim, (), busy)
+        out = [r for r in out if r["label"] not in plan]
+        for p in slots:
+            if p.label in plan:
+                kind, pts, text = BR.sketch(p, plan[p.label], s, G.MID, 0.0, G.MID + play.aim, G.MID + end - s * 0.6)
+                out.append({"label": p.label, "kind": kind, "text": text, "pts": [[x, y - G.MID] for y, x in pts]})
     for lab, job in play.jobs.items():
         if lab in line and job == "block":                                  # déjà tracé avec la ligne
             continue
@@ -290,9 +300,12 @@ def preview(save, body: dict):
     design.update(side=side, choice=choice, changes=kept)
     cp = _parse(design)
     built = CP.build(cp)
+    if side in CE.SIDES and side != concept_side:           # le jeu ne se joue que de l'autre côté : les rôles (côté du jeu, côté opposé) suivent
+        out["who"] = CC.players(look, cp.personnel, cp.snap, side)
     out["sides"] = list(sides[cp.play])
     out.update(errors=built.errors, design=design, core=built.core, free=built.free if cp.kind == "pass" else [], choices=sides[cp.play][side],
-               routes=_routes(built, cp) if built.legal else [], assigned=built.routes, dropped=sorted(set(body.get("design", {}).get("changes") or {}) - set(kept)))
+               routes=_routes(built, cp) if built.legal else [], blocks={}, assigned=built.routes, dropped=sorted(set(body.get("design", {}).get("changes") or {}) - set(kept)))
+    out["blocks"] = {r["label"]: r["text"] for r in out["routes"] if r.get("text")}          # ce que donnent les règles de bloc contre une 4-3 over
     return out
 
 

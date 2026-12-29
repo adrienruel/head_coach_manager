@@ -297,10 +297,11 @@ def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequenc
     """
     rush_ids = {id(p) for p in rushers}
     out: List[Slot] = []
-    flip = -1.0 if strength_side(off_slots, ball_y) > 0 else 1.0       # les alignements sont dessinés avec le côté fort de l'attaque à droite : il est à gauche, linebackers et défenseurs passent de ce côté (la ligne ne bouge pas)
+    flip = -1.0 if strength_side(off_slots, ball_y) > 0 else 1.0       # les alignements sont dessinés avec le côté fort de l'attaque à droite : il est à gauche, tout le front passe de ce côté : une over a son tackle en 3 technique côté fort, à gauche comme à droite
     n = len(dfn.dl)
     for i, p in enumerate(dfn.dl):
         ys = front_ys(getattr(dfn, "front", None), "dl_y", n, DL_Y.get(n, DL_Y[4]))
+        ys = ys if flip > 0 else tuple(-y for y in reversed(ys))       # chacun garde sa place dans la ligne (le LE reste à gauche de la défense), seuls les alignements se retournent
         lab = DL_LABELS.get(n, tuple(f"DL{k}" for k in range(n)))[i] if i < len(DL_LABELS.get(n, ())) else f"DL{i}"
         out.append(Slot(p, lab, "DL", los + 1.0, ball_y + ys[min(i, len(ys) - 1)], 0))
     nl = len(dfn.lb)

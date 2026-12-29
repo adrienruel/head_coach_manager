@@ -65,6 +65,7 @@ class RunPlay:
     width: float = 1.5                # ... largeur du couloir
     pullers: Tuple[str, ...] = ()     # ... linemen qui tirent (LT LG RG RT)
     jobs: Dict[str, str] = field(default_factory=dict)       # ... étiquette -> tâche (block, lead, crack, stalk, runoff)
+    rules: Dict[str, str] = field(default_factory=dict)      # ... étiquette -> règle de bloc (block_rules.RULES) ; absent : la façon de bloquer choisie
     front: str = ""                   # ... façon de bloquer choisie (custom_run.SCHEMES)
     kick: str = ""                    # ... étiquette du joueur qui sort le dernier homme de la ligne
     ctx_adj: float = 0.0              # ... recalage 2D

@@ -83,6 +83,22 @@ function dsgConcept(k,v){DSG.design.concept[k]=v;DSG.drawing=null;dsgPreview()}
 function dsgCustomPro(c){const p=(c.protection||"").split(":");return p[0]==="custom"?{line:p[1],back:p[2],te:p[3]}:null}
 function dsgCustomSet(k,v){const c=DSG.design.concept,p=dsgCustomPro(c);if(!p)return;p[k]=v;c.protection=`custom:${p.line}:${p.back}:${p.te}`;DSG.drawing=null;dsgPreview()}
 function dsgProtection(v){const c=DSG.design.concept,o=DSG.meta.concept_options.protections[v]||{};c.protection=v==="custom"?DSG.meta.concept_options.custom_protection.default:v;if(o.rollout)c.rollout=true;if(o.fake)c.play_action=true;DSG.drawing=null;dsgPreview()}
+/* tâche d'un receveur ou d'un back ; vide : ce que le moteur lui fait faire d'office */
+function dsgTask(who,job){
+  const c=DSG.design.concept,x=c.roles.find(z=>z.who===who);
+  if(!job)c.roles=c.roles.filter(z=>z.who!==who);else if(x)x.job=job;
+  else if(c.roles.length>=DSG.meta.concept_options.max_roles){toast(`${DSG.meta.concept_options.max_roles} tasks at most`,true);dsgDraw();return}
+  else c.roles.push({who,job,need:"any"});
+  dsgFirstNeed();DSG.drawing=null;dsgPreview();
+}
+/* règle de bloc d'un joueur ; « auto » n'est pas gardé : le concept reste celui d'avant */
+function dsgRule(who,rule){
+  const c=DSG.design.concept,line={...(c.line||{})};
+  if(rule==="auto")delete line[who];else line[who]=rule;
+  if(Object.keys(line).length)c.line=line;else delete c.line;
+  if(rule!=="auto")c.roles=c.roles.filter(x=>x.who!==who);                     // une règle ou une tâche, pas les deux
+  dsgFirstNeed();DSG.drawing=null;dsgPreview();
+}
 function dsgRole(i,k,v){
   if(k==="route"&&v==="draw"){DSG.drawing={role:i,pts:[],settle:false};dsgDraw();return}
   const role=DSG.design.concept.roles[i],ro=DSG.meta.run_options;role[k]=v;
@@ -91,7 +107,7 @@ function dsgRole(i,k,v){
 }
 function dsgAddRole(){
   const r=DSG.design.concept.roles,at=DSG.prev.who||{},taken=r.map(x=>at[x.who]);
-  const unused=Object.keys(DSG.meta.concept_options.who).filter(w=>!r.some(x=>x.who===w));
+  const unused=Object.keys(DSG.meta.concept_options.who).filter(w=>!r.some(x=>x.who===w)&&!(DSG.design.concept.line||{})[w]);
   const who=unused.find(w=>at[w]&&!taken.includes(at[w]))||unused[0];             // d'abord un joueur que cette formation a vraiment
   r.push(DSG.design.concept.kind==="run"?{who,job:"block",need:"any"}:{who,route:"hitch",need:"any"});DSG.drawing=null;dsgPreview();
 }
@@ -229,10 +245,21 @@ function dsgRunEditor(c){
   const m=DSG.meta,o=m.concept_options,r=m.run_options,p=DSG.prev;
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
   const pick=(k,title)=>`<label class="muted">${title} <select onchange="dsgConcept('${k}',this.value)">${Object.entries(r[k]).map(([v,l])=>opt(v,l,c[k])).join("")}</select></label>`;
-  const rows=c.roles.map((x,i)=>`<tr><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(r.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),x.who)).join("")}</select></td>
+  // receveurs et backs présents dans cette formation : une ligne chacun, comme les linemen ; les tâches données à un rôle absent restent dans le second tableau
+  const seen=new Set(Object.keys(r.ruled).map(k=>(p.who||{})[k]).filter(Boolean)),skill=[];
+  for(const k of Object.keys(o.who)){const lab=(p.who||{})[k],x=c.roles.find(z=>z.who===k);if(!lab||r.ruled[k]||(seen.has(lab)&&!x))continue;if(!x&&c.roles.some(z=>(p.who||{})[z.who]===lab))continue;seen.add(lab);skill.push([k,lab])}
+  const runs=k=>c.carrier==="back"&&k==="back",shown=new Set(skill.map(x=>x[0]));
+  const others=skill.map(([k,lab])=>{const i=c.roles.findIndex(x=>x.who===k),x=c.roles[i];
+    return `<tr><td>${esc(o.who[k])} <span class="muted">${esc(lab)}</span></td><td>${runs(k)&&!x?"Carries the ball":`<select aria-label="${esc(o.who[k])}" onchange="dsgTask('${k}',this.value)">${opt("",k.startsWith("back")?"Follow the blocking scheme":"Second level: the nearest defensive back",x?x.job:"")}${Object.entries(r.jobs).map(([j,l])=>opt(j,l,x?x.job:"")).join("")}</select>`}</td>
+      <td class="fs12 muted">${x?esc(r.job_why[x.job]):""}${x?` <label>Alignment <select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).filter(([q])=>i||q!=="near").map(([q,l])=>opt(q,l,x.need)).join("")}</select></label>`:""}</td></tr>`}).join("");
+  const rows=c.roles.map((x,i)=>shown.has(x.who)?"":`<tr><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(r.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),x.who)).join("")}</select></td>
     <td><select onchange="dsgRole(${i},'job',this.value)">${Object.entries(r.jobs).filter(([k])=>!r.line.includes(x.who)||r.line_jobs.includes(k)).map(([k,v])=>opt(k,v,x.job)).join("")}</select></td>
     <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).filter(([k])=>i||k!=="near").map(([k,v])=>opt(k,v,x.need)).join("")}</select></td>
     <td><button class="btn" onclick="dsgDelRole(${i})">✕</button></td></tr>`).join("");
+  const line=c.line||{},ruled=Object.entries(r.ruled).filter(([k])=>k.slice(0,2)!=="te"||line[k]||(p.who&&p.who[k])).map(([k,v])=>{
+    const cur=line[k]||"auto",did=(p.blocks||{})[(p.who||{})[k]];
+    return `<tr><td>${esc(v)} <span class="muted">${esc((p.who&&p.who[k])||"none here")}</span></td><td><select aria-label="${esc(v)}" onchange="dsgRule('${k}',this.value)">${Object.entries(r.rules).map(([x,l])=>opt(x,l,cur)).join("")}</select></td>
+      <td class="fs12 muted">${cur==="auto"?"":esc(r.why[cur])}${did?` <b>Against a 4-3 Over: ${esc(did)}.</b>`:""}</td></tr>`}).join("");
   return `<div class="card"><h2>Run concept editor</h2>
     <p class="muted fs12">A new or redesigned concept starts unlearned: it gets practised with your offense every week. Players without a task block as usual.</p>
     <div class="row mb8"><label class="muted">Name <input maxlength="30" value="${esc(c.name)}" onchange="dsgConcept('name',this.value)" style="width:170px"></label>
@@ -240,7 +267,10 @@ function dsgRunEditor(c){
     <p class="fs12"><b>${esc(r.scheme[c.scheme])}</b> <span class="muted">${esc((r.notes||{})[c.scheme]||"")}</span></p>
     ${(p.advice||[]).map(x=>`<p class="warn fs12">${esc(x)}</p>`).join("")}
     ${c.read&&c.read!=="none"?`<p class="muted fs12">The quarterback reads this defender, who gets no blocker: he gives the ball to the back or keeps it. Needs shotgun or pistol.</p>`:""}
-    ${rows?`<table><thead><tr><th>Player</th><th>Task</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}
+    <h3>Blocking, man by man</h3>
+    <p class="muted fs12">Each blocker follows the scheme unless you give him his own rule. A rule never names a defender: he reads the front, and the front decides whom he blocks.</p>
+    <table class="infotab"><thead><tr><th>Blocker</th><th>Rule</th><th>What it means</th></tr></thead><tbody>${ruled}${others}</tbody></table>
+    ${rows?`<h3>Other tasks</h3><table><thead><tr><th>Player</th><th>Task</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}
     <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a task</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
 }
 function dsgEditor(){

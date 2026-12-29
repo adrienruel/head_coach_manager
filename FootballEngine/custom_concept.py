@@ -146,6 +146,11 @@ def players(spots, personnel: str, snap: str, side: str) -> Dict[str, str]:
 def _assign(d: dict, look: CE.Look, side: str) -> Tuple[Optional[Dict[str, str]], str]:
     core: Dict[str, str] = {}
     first = None
+    for who, rule in (d.get("line") or {}).items() if is_run(d) else ():          # règles de bloc : les linemen sont toujours là, un tight end pas toujours
+        lab = RUN.lineman(who, side) if who in RUN.LINE else _who(look, side, who)
+        if lab is None:
+            return None, f"no {RUN.RULED[who].lower()}"
+        core[lab] = "rule:" + rule
     carrier = RUN.carrier_of(d, look) if is_run(d) else None
     for r in d["roles"]:
         if r["who"] in RUN.LINE:                                         # lineman : toujours là, sauf s'il tire

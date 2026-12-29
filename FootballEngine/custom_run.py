@@ -8,7 +8,7 @@ et garde le ballon ou le donne au back. Pas de RPO.
 from statistics import median
 from typing import Dict, List, Optional, Tuple
 
-from FootballEngine import assignments as AS, concept_eligibility as CE, custom_formation as CF, plays2d, resolve as R
+from FootballEngine import assignments as AS, block_rules as BR, concept_eligibility as CE, custom_formation as CF, plays2d, resolve as R
 from FootballEngine.playbook import RUN_PLAYS, RunPlay
 
 HOLES = {"a": ("A gap (next to the center)", "inside", 1.3, 1.2), "b": ("B gap (guard / tackle)", "inside", 3.2, 1.6),
@@ -29,7 +29,15 @@ NOTES = {"inside_zone": "Everyone steps the same way and takes the man in his zo
 ACTIONS = {"straight": "Straight", "counter": "Counter step", "draw": "Draw (late handoff)"}
 CARRIERS = {"back": "Running back", "qb": "Quarterback"}
 JOBS = {"block": "Block the box", "lead": "Lead through the hole", "kick": "Kick out the end", "hinge": "Hinge step (close the back side)", "crack": "Crack block inside", "stalk": "Block the defensive back", "runoff": "Run off (decoy)"}
+JOB_WHY = {"block": "He takes the nearest free man in the box: a linebacker, or a safety who came down.",
+           "lead": "He runs through the hole ahead of the ball and hits the first linebacker who fills it.",
+           "kick": "He drives the last man of the front toward the sideline. The ball goes inside of him.",
+           "hinge": "He steps inside, then swings back to shut the back side behind the pullers.",
+           "crack": "He comes back inside on a linebacker or an end who does not see him coming. It seals the edge, but his cornerback is left free to fill.",
+           "stalk": "He gets under control in front of his defensive back and stays between him and the ball.",
+           "runoff": "He runs deep to take his defender away. Free against man coverage, useless against a corner who stays to watch the run."}
 LINE = {"pt": "Playside tackle", "pg": "Playside guard", "c": "Center", "bg": "Backside guard", "bt": "Backside tackle"}
+RULED = {**LINE, "te": "Playside tight end", "te2": "Backside tight end"}          # ceux à qui on peut donner une règle de bloc (block_rules)
 LINE_JOBS = ("hinge", "block")            # un lineman qui tire se choisit avec « Pull » ; les autres tâches demandent de partir du champ arrière ou du large
 READS = {"none": "No read (handed to the back)", **{k: v[0] for k, v in R.READS.items()}}
 MAX_ROLES = 5
@@ -60,6 +68,14 @@ def clean(d: dict, name: str, who: dict, needs: dict) -> dict:
             r["need"] = "any"
             if r["job"] not in LINE_JOBS:
                 raise ValueError("A lineman can take the hinge step or block. To make him pull, use Pull.")
+    line = {str(w): str(r) for w, r in (d.get("line") or {}).items() if r and r != "auto"}
+    for w, r in line.items():
+        if w not in RULED or r not in BR.RULES:
+            raise ValueError(f"Invalid blocking rule: {w} {r}")
+        if any(x["who"] == w for x in roles):
+            raise ValueError(f"The {RULED[w].lower()} has a blocking rule and a task: keep one of them.")
+    if line:                                                              # absent quand tout suit la façon de bloquer : les concepts déjà créés gardent leur maîtrise
+        out["line"] = line
     if len({r["who"] for r in roles}) != len(roles):
         raise ValueError("Each role must be a different player.")
     if out["action"] == "draw" and out["carrier"] == "qb":
@@ -84,8 +100,9 @@ def register(key: str, d: dict):
 
 def _pullers(d: dict, side: str):
     opposite, same = ("R", "L") if side == "left" else ("L", "R")
-    return {"none": (), "backside_guard": (f"{opposite}G",), "playside_guard": (f"{same}G",), "backside_tackle": (f"{opposite}T",),
-            "guard_tackle": (f"{opposite}G", f"{opposite}T")}[d["pullers"]]
+    ruled = {lineman(w, side) for w in d.get("line") or {} if w in LINE}          # la règle donnée à un lineman remplace le choix d'ensemble
+    return tuple(x for x in {"none": (), "backside_guard": (f"{opposite}G",), "playside_guard": (f"{same}G",), "backside_tackle": (f"{opposite}T",),
+            "guard_tackle": (f"{opposite}G", f"{opposite}T")}[d["pullers"]] if x not in ruled)
 
 
 def lineman(who: str, side: str) -> str:
@@ -101,8 +118,19 @@ def flipped(lab: str) -> str:
 
 def advice(d: dict) -> List[str]:
     """Ce qui manque pour que la façon de bloquer choisie ait du sens."""
-    out, jobs = [], {r["job"] for r in d["roles"]}
-    if d["scheme"] == "counter_pull" and d["pullers"] == "none":
+    out, line = [], d.get("line") or {}
+    rules = set(line.values())
+    jobs = {r["job"] for r in d["roles"]} | {{"kick_end": "kick", "pull": "lead", "hinge": "hinge"}.get(r, "") for r in rules}
+    gone = [RULED[w].lower() for w, r in line.items() if r in BR.PULLS]
+    if len(gone) > 3:
+        out.append(f"{len(gone)} blockers leave the line: nobody is left to block the front.")
+    if "pin_pull" in rules and HOLES[d["hole"]][1] == "inside":
+        out.append("Pin and pull sends blockers around the edge: it fits the wide hole.")
+    if "kick_force" in rules and HOLES[d["hole"]][1] == "inside":
+        out.append("The force player is outside the line: kicking him out opens the wide hole, not an inside one.")
+    if line.get("bt") in BR.PULLS and "hinge" not in jobs and not d.get("read"):
+        out.append("The backside tackle leaves and nobody closes behind him: the end can chase the back down. Give a tight end or a back on that side the hinge step.")
+    if d["scheme"] == "counter_pull" and d["pullers"] == "none" and not gone:
         out.append("A counter needs a puller: nobody kicks out the end.")
     if d["scheme"] == "gap_power" and "kick" not in jobs:
         out.append("Nobody kicks out the end: give the task to a back or a tight end, or the widest lineman blocks him where he stands.")
@@ -110,7 +138,7 @@ def advice(d: dict) -> List[str]:
         out.append("Nobody leads: a fullback does it on his own if there is one, otherwise the linebacker is free.")
     if d["pullers"] in ("backside_tackle", "guard_tackle") and "hinge" not in jobs and not d.get("read"):
         out.append("The backside tackle leaves and nobody closes behind him: the end can chase the back down. Give a tight end or a back on that side the hinge step.")
-    if d["pullers"] in ("none", "playside_guard") and "hinge" in jobs:
+    if d["pullers"] in ("none", "playside_guard") and "hinge" in jobs and not any(line.get(w) in BR.PULLS for w in ("bg", "bt")):
         out.append("The hinge step closes the gap of a lineman who left on the back side: here nobody pulls from there, a normal block does more.")
     if d["scheme"] in ("inside_zone", "outside_zone") and d["pullers"] != "none":
         out.append("A zone line moves together: a puller leaves a gap behind him.")
@@ -144,8 +172,10 @@ def play(d: dict, key: str, side: str, jobs: Dict[str, str]) -> RunPlay:
     sign = 1 if side == "left" else -1
     pullers = _pullers(d, side)
     front = d["scheme"]
+    rules = {lab: job[5:] for lab, job in jobs.items() if job.startswith("rule:")}
+    jobs = {lab: job for lab, job in jobs.items() if lab not in rules}
     kick = next((lab for lab, job in jobs.items() if job == "kick"), "")
-    if (kick or front == "counter_pull" and pullers) and gap == "inside":                                 # l'ailier est sorti : on passe à l'intérieur de ce bloc
+    if (kick or front == "counter_pull" and pullers or "kick_end" in rules.values()) and gap == "inside":                                 # l'ailier est sorti : on passe à l'intérieur de ce bloc
         offset, width = min(offset, KICK_AIM), min(width, 1.5)
     style = "sneak" if d["carrier"] == "qb" else {"straight": "base", "counter": "counter", "draw": "draw"}[d["action"]]
     draw = RUN_PLAYS["draw"]                 # la surprise d'un draw dépend du personnel adverse : mêmes points que celui du livre
@@ -156,6 +186,6 @@ def play(d: dict, key: str, side: str, jobs: Dict[str, str]) -> RunPlay:
         fit = dict(book[0].fit) if book else {}
         style = "counter" if d["action"] == "counter" else ""
         return RunPlay(key, d["name"], gap, side, fit, carrier="RB", style=style, bonus=float(median(p.bonus for p in book)) if book else 0.0, option=True,
-                       aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), ctx_adj=adj, read=read, front=front, kick=kick)
+                       aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), rules=rules, ctx_adj=adj, read=read, front=front, kick=kick)
     return RunPlay(key, d["name"], gap, side, fit, carrier="QB" if d["carrier"] == "qb" else "RB", style=style,
-                   aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), ctx_adj=adj, front=front, kick=kick)
+                   aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), rules=rules, ctx_adj=adj, front=front, kick=kick)
