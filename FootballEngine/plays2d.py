@@ -382,6 +382,11 @@ class Pair:
         self.t1, self.won, self.face = None, None, None         # quand et par qui le duel a été rompu (trace seulement)
 
 
+def _arc(T: float) -> float:
+    """Hauteur gagnée au sommet par un ballon qui vole T secondes (la pesanteur) : une slant est tendue, une bombe monte."""
+    return 0.25 + 1.4 * T * T
+
+
 class World:
     def __init__(self, rng, los: float, ball_y: float, off_slots, def_slots, jobs, record: bool):
         self.rng, self.los, self.ball_y = rng, los, ball_y
@@ -465,7 +470,7 @@ class World:
         if self.flight is not None:
             x0, y0, x1, y1, t0, t1 = self.flight
             s = 1.0 if t1 <= t0 else min(1.0, max(0.0, (self.t - t0) / (t1 - t0)))
-            peak = 1.0 + 2.2 * (t1 - t0)
+            peak = _arc(t1 - t0)
             return x0 + (x1 - x0) * s, y0 + (y1 - y0) * s, 1.8 + 4 * peak * s * (1 - s)
         if self.loose is not None:
             return self.loose
@@ -3276,7 +3281,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         tg = [t for t in R._targets(off, concept) if w.body(t) in screen_own]
         screen_b = w.body(tg[0]) if tg else screen_own[0]
         order = [screen_b.p]
-        drop_time = 0.95
+        drop_time = 1.3 if screen_name == "tunnel" else 0.95                  # tunnel : le temps que la ligne sorte devant lui
         if screen_b.group == "RB":
             drop_time, set_x = _back_screen(screen_b, screen_name, los, ball_y, set_x, rng)
         for b in w.off:
@@ -3300,7 +3305,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     vb = _ball_speed(q, depth)
     if screen:
         vb *= T2.SCREEN_TOUCH                                   # une balle posée, pas une flèche : le receveur l'attend déjà
-    release_at = T2.SCREEN_RELEASE_BACK if screen and screen_b.group == "RB" else T2.SCREEN_RELEASE
+    release_at = T2.SCREEN_RELEASE_BACK if screen and screen_b.group == "RB" else 0.5 if screen_name == "tunnel" else T2.SCREEN_RELEASE
     acc_mix = R.throw_skill(q, depth)
     pressured = False
     reads: List[Dict] = []
@@ -3476,6 +3481,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         if next_read is not None and t >= next_read and i_read < len(order):
             looked = t
             perceived = win + rng.gauss(0.0, noise_sd)
+            if not screen:                                                      # un linebacker sur la trajectoire : il le voit s'il lit bien
+                perceived -= LANE_COST * max(0.0, LANE_R - _lane(w, qb, px, py, T)) * (1.0 if read_ok else 0.4)
             if r is sold:                                                       # il a mal lu sa clé : il croit cette route ouverte
                 perceived += T2.KEY_FOOLED
             if r.p is fav:
@@ -3637,6 +3644,41 @@ def _nearest_free_rusher(w: World, qb: Body) -> Optional[Body]:
 
 
 MISREAD_BY = 3.0           # yards de fenêtre d'écart entre ce qu'il voyait et la réalité, à partir desquels on parle d'erreur de lecture
+
+
+LANE_R, LANE_COST = 1.4, 3.0            # un défenseur à moins de 1,4 yard de la trajectoire, ballon à sa portée : yards de fenêtre en moins par yard
+TIP_R, TIP_Z = 0.75, 2.8                 # il peut taper le ballon : distance et hauteur (yards), bras levés
+TIP, TIP_LINE, TIP_INT = 0.45, 0.07, 0.18           # chance de le toucher (en couverture ; au bloc, bras levés à la ligne), puis de l'intercepter
+
+
+def _lane(w: World, qb: Body, px: float, py: float, T: float) -> float:
+    """Distance entre la trajectoire et le défenseur en couverture le plus proche, là où le ballon passe à hauteur de bras (99 : personne)."""
+    best, peak = 99.0, _arc(T)
+    for k in range(3, 9):
+        f = k / 10.0
+        if 1.8 + 4 * peak * f * (1 - f) > TIP_Z:
+            continue
+        x, y = qb.x + (px - qb.x) * f, qb.y + (py - qb.y) * f
+        for d in w.dfn:
+            if d.pair is None and d.state != "down" and (d.job is None or d.job.kind != "rush"):
+                m = min(T * f, 0.4)
+                best = min(best, math.hypot(d.x + d.vx * m - x, d.y + d.vy * m - y))
+    return best
+
+
+def _tipped(w: World, qb: Body, tried: set, bx: float, by: float) -> Optional[Body]:
+    """Le défenseur qui tape le ballon en vol, s'il y en a un : linebacker dans la fenêtre, ou rusher qui lève les bras à la ligne."""
+    x, y, z = w.ball()
+    if z > TIP_Z or math.hypot(x - bx, y - by) < 2.5 or math.hypot(x - qb.x, y - qb.y) < 1.0:
+        return None
+    for d in w.dfn:
+        if id(d) in tried or d.state == "down" or d.dist_to(x, y) > TIP_R:
+            continue
+        tried.add(id(d))
+        line = d.job is not None and d.job.kind == "rush"
+        if w.rng.random() < (TIP_LINE if line else TIP * R.clip(d.p.mix(awareness=.5, agility=.3, size=.2) / 80.0, 0.6, 1.3)):
+            return d
+    return None
 
 
 def _key_defender(w: World, qb: Body, pair, vb: float):
@@ -4025,6 +4067,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     for d in w.dfn:
         d.info["ball_t"] = w.t + max(0.05, d.react + react_extra)
     # vol du ballon
+    tried: set = set()
     while w.t < t_land - 1e-6:
         w.t += DT
         if w.t >= t_land - 0.75 * T or r.dist_to(bx, by) < 6.0:
@@ -4056,6 +4099,16 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
                 _cover_step(w, d, qb, w.t, los)
         _update_pairs(w, (qb.x, qb.y), None, w.ball_y)
         w.frame()
+        tip = _tipped(w, qb, tried, bx, by) if passed is None else None
+        if tip is not None:
+            tx, ty, _ = w.ball()
+            w.flight, w.rest = None, (tx, ty)
+            matchups.update(open=round(reads[-1]["open"] if reads else 0.0, 1), sep_at_catch=0.0, air=int(round(bx - los)))
+            if tip.job is None or tip.job.kind != "rush":
+                if rng.random() < TIP_INT * R.clip((tip.p.mix(catching=.6, awareness=.4) - 40) / 45, 0.2, 1.4):
+                    return _interception(w, qb, r.p, tip, flags, reads, matchups, int(round(tx - los)), tx, ty, los)
+            w.mark("breakup", player=tip.p.id, how="tip")
+            return _finish(R.PassResult("incomplete", 0, qbp, r.p, tip.p, flags + ["tipped"], reads, matchups, air_yards=int(round(bx - los))), w, qb, w.ball_y)
     w.flight = None
     w.rest = (bx, by)
     air = int(round(bx - los))
