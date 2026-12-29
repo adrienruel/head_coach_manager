@@ -23,7 +23,7 @@ class Tuning:
     RUNNER_WEIGHT = 0.47       # poids du porteur contre le tackling dans l'écart d'une course (aligné sur le 2D : +10 au RB = +0,5 yard par course)
     RUN_MEAN, RUN_SLOPE, RUN_SD = 4.90, 0.130, 2.85
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
-    EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.0195, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %) ; baissé le 29 déc. avec le recalage des courses
+    EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.016, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %) ; baissé le 29 déc. avec le recalage des courses
     FUMBLE_RATE = 0.008
     CATCH_FUMBLE_RATE = 0.005                # ballon perdu par un receveur plaqué (NFL : ~0,5 % des réceptions)
     RETURN_FUMBLE_RATE = 0.008               # ... par un retourneur
