@@ -21,9 +21,9 @@ class Tuning:
     # --- course
     RUN_CENTER = 1.0          # recentrage de l'écart moyen d'une course (compense RUNNER_WEIGHT : le porteur moyen est 2 points sous le tackling moyen)
     RUNNER_WEIGHT = 0.47       # poids du porteur contre le tackling dans l'écart d'une course (aligné sur le 2D : +10 au RB = +0,5 yard par course)
-    RUN_MEAN, RUN_SLOPE, RUN_SD = 4.90, 0.106, 2.85
+    RUN_MEAN, RUN_SLOPE, RUN_SD = 4.90, 0.130, 2.85
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
-    EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.042, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %) ; baissé le 29 déc. avec le recalage des courses
+    EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.024, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %) ; baissé le 29 déc. avec le recalage des courses
     FUMBLE_RATE = 0.008
     CATCH_FUMBLE_RATE = 0.005                # ballon perdu par un receveur plaqué (NFL : ~0,5 % des réceptions)
     RETURN_FUMBLE_RATE = 0.008               # ... par un retourneur
@@ -74,7 +74,7 @@ class Tuning:
     REC_SCALE, COV_SCALE = 0.92, 1.05           # poids du receveur et du défenseur sur l'ouverture
     COMP_OPEN_HIGH = 0.37                      # au-dessus de 0 d'ouverture, chaque point compte moins pour la complétion (le ballon est déjà attrapé)...
     YAC_OPEN, YAC_OPEN_MAX = 0.0765, 12.0        # ... mais de plus en plus pour les yards après réception : une couverture battue, c'est un long gain
-    RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.093, 0.0394, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
+    RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.12, 0.06, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
     MATCH_YAC = {"short": 2.0, "intermediate": 1.4, "deep": 0.6, "screen": 0.70}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
@@ -417,6 +417,8 @@ class RunResult:
     end_y: Optional[float] = None         # moteur 2D : position du ballon en largeur à la fin de l'action
     work: Optional[Dict] = None           # moteur 2D : qui a gagné ou perdu son bloc (FootballEngine/credit.py)
     fumble: Optional[Fumble] = None       # ballon perdu : ramassage et retour
+    holds: Optional[list] = None          # moteur 2D : les bloqueurs battus qui se sont accrochés (fouls2d)
+    called: Optional[dict] = None         # celui que l'arbitre a vu
 
 
 # Le joueur lu : l'idée centrale d'une option ou d'un RPO. id -> (nom, qui il est, ce que sa lecture a de particulier)
@@ -590,6 +592,8 @@ class PassResult:
     fumble: Optional[Fumble] = None       # ballon perdu (sack, ou receveur plaqué) : ramassage et retour
     tackler: Optional[Player] = None      # moteur 2D : qui a plaqué le receveur / le QB qui s'échappe
     trace: Optional[Dict] = None
+    holds: Optional[list] = None          # moteur 2D : les bloqueurs battus qui se sont accrochés (fouls2d)
+    called: Optional[dict] = None         # celui que l'arbitre a vu
     end_y: Optional[float] = None
     work: Optional[Dict] = None           # moteur 2D : qui a cédé, qui a pressé, passe défendue ou non (FootballEngine/credit.py)
 

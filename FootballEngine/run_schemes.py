@@ -23,6 +23,7 @@ class Scheme:
     give_aim: Optional[float] = None     # ... et s'il donne ou pitche
     reach: bool = False                  # zone extérieure : chacun accroche l'épaule extérieure de son homme, le back lit et peut recouper
     iso: str = ""                        # rôle qui prend, seul, le linebacker du trou ; la ligne bloque homme sur homme (tackle sur l'ailier, guard sur le tackle), le TE monte
+    sweep: bool = False                  # buck sweep : le premier guard chasse la force dehors, le second tourne à l'intérieur du TE, le back court entre les deux
     duo: bool = False                    # deux prises à deux (guard + centre, tackle + TE), puis un bloqueur de chaque monte au linebacker
     quick: bool = False                  # remise immédiate, sans bloqueur de tête : le fullback ferme le bord
     passet: bool = False                 # draw : la ligne montre la passe avant de bloquer
@@ -48,7 +49,7 @@ SCHEMES: Dict[str, Scheme] = {
     "lead_stretch": Scheme("zone", "fb", "force", reach=True),
     "draw": Scheme("zone", passet=True),
     "qb_draw": Scheme("zone", iso="rb"),
-    "buck": Scheme("gap", wraps=("pg", "bg")),
+    "buck": Scheme("gap", wraps=("pg", "bg"), sweep=True),
     "pin_pull": Scheme("gap", wraps=("edge", "far")),
     "zone_slice": Scheme("zone", "fbte", "back_emol"),
     "crack_toss": Scheme("zone", "edge", "corner", crack=True),

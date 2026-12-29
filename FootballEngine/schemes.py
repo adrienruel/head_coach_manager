@@ -595,6 +595,14 @@ def defense_scheme(name):
     return DEFENSE_SCHEMES.get(name or "", {})
 
 
+SPILL_SCHEMES = ("Tampa 2", "46 Pressure", "Press Man")          # leurs corners ou leurs safeties tiennent l'extérieur : l'ailier peut passer sous les kick-outs
+
+
+def edge_of(name: str) -> str:
+    """Comment les ailiers d'une philosophie jouent un down block : « spill » (passer dessous, le ballon rebondit dehors vers le force player) ou « squeeze » (fermer le trou)."""
+    return "spill" if name in SPILL_SCHEMES else "squeeze"
+
+
 def off_signature(coach, play_id) -> float:
     return SIGNATURE_POINTS if play_id in offense_scheme(coach.scheme).get("signature", ()) else 0.0
 

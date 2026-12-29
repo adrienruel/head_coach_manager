@@ -826,7 +826,7 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "dive": (ball_y, 1.2), "trap_left": (ball_y + 1.2, 1.2), "trap_right": (ball_y - 1.2, 1.2),
             "iso_left": (ball_y + 2.8, 1.4), "iso_right": (ball_y - 2.8, 1.4),
             "stretch_left": (ball_y + 8.6, 2.4), "stretch_right": (ball_y - 8.6, 2.4),
-            "buck_left": (ball_y + 10.0, 2.4), "buck_right": (ball_y - 10.0, 2.4),
+            "buck_left": (ball_y + 8.5, 1.8), "buck_right": (ball_y - 8.5, 1.8),
             "triple_option_left": (ball_y + 13.0, 2.6), "triple_option_right": (ball_y - 13.0, 2.6),
             "qb_power_left": (ball_y + 3.0, 1.5), "qb_power_right": (ball_y - 3.0, 1.5),
             "reverse": (ball_y - 12.5, 2.6), "jet_sweep_left": (ball_y + 14.5, 2.8), "jet_sweep_right": (ball_y - 14.5, 2.8),

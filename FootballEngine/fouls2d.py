@@ -1,7 +1,8 @@
 """
 Pénalités. Deux familles :
 - avant le snap (faux départ, hors-jeu : 5 yards) : le match les tire, `pick` leur donne un nom et la scène montre les deux équipes immobiles ;
-- pendant l'action : `live` lit l'action qui vient d'être jouée. Un holding arrive surtout quand un bloqueur est battu, un coup sur le QB quand le rush arrive, un masque au
+- pendant l'action : `live` lit l'action qui vient d'être jouée. Moteur 2D : un holding ne se siffle que sur un bloqueur dépassé qui s'est vraiment accroché (res.holds),
+  et l'arbitre n'en voit qu'une partie ; moteur abstrait : il arrive surtout quand un bloqueur est battu. Un coup sur le QB quand le rush arrive, un masque au
   plaquage. La faute est montrée sur cette action même (moteur 2D), mouchoir au sol ; Game._live_foul décide ensuite si elle revient, si elle compte, ou si la faute est refusée.
 """
 from __future__ import annotations
@@ -18,6 +19,8 @@ BEATEN = 0.05                     # part de holdings en plus par point d'avantag
 BEATEN_BOUNDS = (0.35, 2.2)
 HOLDING_REF = 1.0                 # calage : le total de pénalités reste celui voulu (Game : LIVE_FOUL_RATE), les refus de la défense compris
 DEFENSE_REF = 1.0
+P_REF = 0.0198                    # chance moyenne d'une faute de l'attaque par action (Game : LIVE_FOUL_RATE / 2) : une équipe indisciplinée ou un public hostile fait siffler plus souvent
+CALLED = {"run": 0.24, "pass": 0.125}      # part des accrochages d'une demi-seconde que l'arbitre siffle ; plus il dure, plus il se voit
 
 
 def _rng(*key) -> random.Random:
@@ -50,13 +53,19 @@ def beaten(res, kind: str):
 
 def live(res, kind: str, rng, p_offense: float, p_defense: float, to_goal: float):
     """(faute, yards) commise pendant cette action, ou None. Un seul tirage quand il ne se passe rien."""
-    u, how = rng.random(), getattr(res, "kind", "rush")
+    u, how, holds = rng.random(), getattr(res, "kind", "rush"), getattr(res, "holds", None)
     if getattr(res, "dpi", False):                              # l'interférence de la défense est déjà tirée par le moteur
         return None
     hurried = "pressure" in res.flags or how == "sack"
+    if holds is not None:                                       # moteur 2D : l'accrochage a eu lieu à l'écran, reste à savoir si l'arbitre l'a vu
+        for h in holds:
+            if rng.random() < min(0.9, CALLED[h["kind"]] * h["for"] / 0.5 * p_offense / P_REF):
+                res.called = h
+                return "holding", YARDS["holding"]
+        p_offense = p_offense * 0.35 if how == "complete" and res.air_yards >= 5 else 0.0          # il ne reste que l'interférence de l'attaque
     p_off = p_offense * HOLDING_REF * max(BEATEN_BOUNDS[0], min(BEATEN_BOUNDS[1], (1.35 if hurried else 0.9) + BEATEN * beaten(res, kind)[2]))
     if u < p_off:
-        foul = "opi" if how == "complete" and res.air_yards >= 5 and rng.random() < 0.35 else "holding"
+        foul = "opi" if holds is not None or how == "complete" and res.air_yards >= 5 and rng.random() < 0.35 else "holding"
         return foul, YARDS[foul]
     tackled = how in ("rush", "complete", "scramble") and res.yards < to_goal
     p_def = p_defense * DEFENSE_REF * (1.6 if kind == "pass" and hurried else 1.0 if tackled else 0.4)
@@ -73,7 +82,13 @@ def live(res, kind: str, rng, p_offense: float, p_defense: float, to_goal: float
 
 def show(res, foul: str, kind: str) -> Optional[str]:
     """Montre la faute sur la trace de l'action (s'il y en a une) et rend le nom du fautif."""
-    t = getattr(res, "trace", None)
+    t, seen = getattr(res, "trace", None), getattr(res, "called", None)
+    if foul == "holding" and seen is not None:                  # c'est ce bloqueur, à cet instant : rien à mettre en scène, la trace le montre déjà
+        ids = [p["id"] for p in t["players"]] if t is not None and t.get("frames") else []
+        if seen["by"].id in ids:
+            _mark(t, foul, ids.index(seen["by"].id), ids.index(seen["on"].id) if seen["on"].id in ids else None, min(len(t["frames"]) - 2, int(round((seen["t"] + 0.2) / t["dt"]))))
+            t["scene"] = "foul"
+        return seen["by"].name
     if t is not None and t.get("frames"):
         if not BUILD[foul](t):
             (_on_passer if foul == "roughing" else _plain_mark)(t, foul)

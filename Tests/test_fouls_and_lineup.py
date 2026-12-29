@@ -45,7 +45,7 @@ class Fouls(unittest.TestCase):
                 continue
             t, f = e.trace, next(m for m in e.trace["marks"] if m["type"] == "foul")
             ids = [p["id"] for p in t["players"]]
-            a, b, k = ids.index(f["player"]), ids.index(f["on"]), int(round(f["t"] / t["dt"])) + 3
+            a, b, k = ids.index(f["player"]), ids.index(f["on"]), min(int(round(f["t"] / t["dt"])) + 2, len(t["frames"]) - 1)          # l'action peut finir juste après
             fr = t["frames"][k]
             self.assertLess(((fr[2 * a] - fr[2 * b]) ** 2 + (fr[2 * a + 1] - fr[2 * b + 1]) ** 2) ** 0.5 / t["scale"], 1.3)
 
