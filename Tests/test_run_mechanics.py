@@ -146,7 +146,8 @@ class BuckSweep(unittest.TestCase):
                         early.append(gap[0])
                         late.append(gap[1])
         self.assertGreater(len(late), 5)
-        self.assertLess(statistics.mean(late), min(2.5, statistics.mean(early) - 0.5))
+        self.assertLess(statistics.mean(late), 2.0)                             # assez près pour plaquer
+        self.assertLess(statistics.mean(late), statistics.mean(early))
 
 
 class BackReads(unittest.TestCase):
