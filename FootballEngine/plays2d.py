@@ -3168,7 +3168,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             d.info["rv"] = v
     taken = set()
     slid = []
-    plan = PROT.assign(spec.base, ol, rush_b, ball_y, boot_side, spec.side) if spec else None
+    base = spec.base if spec else None if boot or dfn.front in CUSTOM_FRONT_SPOTS else DEFAULT_PROTECTION          # sans choix du joueur : trois glissent, deux prennent un homme, le back complète
+    plan = PROT.assign(base, ol, rush_b, ball_y, boot_side, spec.side if spec else 0) if base else None
+    stunt = None if boot or blitz.extra_rushers else _stunt(w, rush_b, ol, down, to_go)
     if plan is not None:                                    # protection choisie : chaque lineman a son rusher, les autres restent libres (back, TE ou personne)
         for o, d in plan.targets:
             o.info["target"] = d
@@ -3375,6 +3377,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             hot_done, next_read = True, t
         if rb_main is not None and rb_main.info.get("check") and not screen and not rides and _picks_up(w, rb_main, qb, t) and any(x is not rb_main.p for x in order[i_read:]):
             order = [x for k, x in enumerate(order) if k < i_read or x is not rb_main.p]          # il bloque : ce n'est plus une cible
+        if stunt is not None and t >= stunt[2]:                           # les deux rushers se sont croisés : les linemen échangent leurs hommes, ou suivent les leurs et se gênent
+            a, b2, _ = stunt
+            stunt = None
+            if len(a) == 2 and rng.random() < R.clip(0.62 + 0.012 * ((a[0].p["awareness"] + a[1].p["awareness"]) / 2.0 - 78.0), 0.25, 0.92):
+                for o, d in zip(a, reversed(b2)):
+                    if o.pair is None and d.pair is None:
+                        o.info["target"] = d
         # receveurs et bloqueurs
         for b in w.off:
             if b is qb or b.pair is not None:
@@ -3642,6 +3651,30 @@ def _nearest_free_rusher(w: World, qb: Body) -> Optional[Body]:
             if dd < best:
                 best, who = dd, d
     return who
+
+
+DEFAULT_PROTECTION = "half_slide"
+STUNT, STUNT_PASSING = 0.10, 0.25          # part des rushs à quatre où un end et un tackle se croisent ; ... sur 3e essai et long
+
+
+def _stunt(w: World, rush, ol, down: int, to_go):
+    """
+    Croisement (T-E) : le tackle fonce dehors dans l'épaule de l'offensive tackle, l'end attend puis passe derrière lui à l'intérieur.
+    Retourne ([les deux linemen en face], [tackle, end], l'instant où ils se croisent) ou None.
+    """
+    dl = [d for d in rush if d.group == "DL" and "gap_y" not in d.info]
+    if len(dl) < 4 or w.rng.random() >= (STUNT_PASSING if down >= 3 and (to_go or 0) >= 5 else STUNT):
+        return None
+    side = 1.0 if w.rng.random() < 0.5 else -1.0
+    mine = sorted((d for d in dl if (d.y - w.ball_y) * side > 0.3), key=lambda d: (d.y - w.ball_y) * side)
+    if len(mine) < 2:
+        return None
+    tackle, end = mine[-2], mine[-1]
+    tackle.info["gap_y"], end.info["gap_y"] = end.y - 0.8 * side, tackle.y - 0.4 * side
+    end.info["hold"] = 0.45
+    facing = [next((o for o in ol if o.info.get("target") is d), None) for d in (tackle, end)]
+    w.mark("stunt", player=end.p.id, on=tackle.p.id)
+    return ([o for o in facing if o is not None], [tackle, end], 0.55)
 
 
 MISREAD_BY = 3.0           # yards de fenêtre d'écart entre ce qu'il voyait et la réalité, à partir desquels on parle d'erreur de lecture
