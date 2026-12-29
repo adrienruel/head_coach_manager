@@ -85,7 +85,9 @@ function dsgCustomSet(k,v){const c=DSG.design.concept,p=dsgCustomPro(c);if(!p)re
 function dsgProtection(v){const c=DSG.design.concept,o=DSG.meta.concept_options.protections[v]||{};c.protection=v==="custom"?DSG.meta.concept_options.custom_protection.default:v;if(o.rollout)c.rollout=true;if(o.fake)c.play_action=true;DSG.drawing=null;dsgPreview()}
 function dsgRole(i,k,v){
   if(k==="route"&&v==="draw"){DSG.drawing={role:i,pts:[],settle:false};dsgDraw();return}
-  DSG.design.concept.roles[i][k]=v;DSG.drawing=null;dsgPreview();
+  const role=DSG.design.concept.roles[i],ro=DSG.meta.run_options;role[k]=v;
+  if(k==="who"&&DSG.design.concept.kind==="run"&&ro.line.includes(v)&&!ro.line_jobs.includes(role.job))role.job="hinge";       // un lineman ne fait que fermer ou bloquer
+  DSG.drawing=null;dsgPreview();
 }
 function dsgAddRole(){
   const r=DSG.design.concept.roles,at=DSG.prev.who||{},taken=r.map(x=>at[x.who]);
@@ -227,8 +229,8 @@ function dsgRunEditor(c){
   const m=DSG.meta,o=m.concept_options,r=m.run_options,p=DSG.prev;
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
   const pick=(k,title)=>`<label class="muted">${title} <select onchange="dsgConcept('${k}',this.value)">${Object.entries(r[k]).map(([v,l])=>opt(v,l,c[k])).join("")}</select></label>`;
-  const rows=c.roles.map((x,i)=>`<tr><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(o.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),x.who)).join("")}</select></td>
-    <td><select onchange="dsgRole(${i},'job',this.value)">${Object.entries(r.jobs).map(([k,v])=>opt(k,v,x.job)).join("")}</select></td>
+  const rows=c.roles.map((x,i)=>`<tr><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(r.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),x.who)).join("")}</select></td>
+    <td><select onchange="dsgRole(${i},'job',this.value)">${Object.entries(r.jobs).filter(([k])=>!r.line.includes(x.who)||r.line_jobs.includes(k)).map(([k,v])=>opt(k,v,x.job)).join("")}</select></td>
     <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).filter(([k])=>i||k!=="near").map(([k,v])=>opt(k,v,x.need)).join("")}</select></td>
     <td><button class="btn" onclick="dsgDelRole(${i})">✕</button></td></tr>`).join("");
   return `<div class="card"><h2>Run concept editor</h2>

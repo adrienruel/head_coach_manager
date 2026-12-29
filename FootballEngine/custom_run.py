@@ -28,7 +28,9 @@ NOTES = {"inside_zone": "Everyone steps the same way and takes the man in his zo
          "draw": "The line shows pass, lets the rush come upfield, then blocks. Pair it with the late handoff."}
 ACTIONS = {"straight": "Straight", "counter": "Counter step", "draw": "Draw (late handoff)"}
 CARRIERS = {"back": "Running back", "qb": "Quarterback"}
-JOBS = {"block": "Block the box", "lead": "Lead through the hole", "kick": "Kick out the end", "crack": "Crack block inside", "stalk": "Block the defensive back", "runoff": "Run off (decoy)"}
+JOBS = {"block": "Block the box", "lead": "Lead through the hole", "kick": "Kick out the end", "hinge": "Hinge step (close the back side)", "crack": "Crack block inside", "stalk": "Block the defensive back", "runoff": "Run off (decoy)"}
+LINE = {"pt": "Playside tackle", "pg": "Playside guard", "c": "Center", "bg": "Backside guard", "bt": "Backside tackle"}
+LINE_JOBS = ("hinge", "block")            # un lineman qui tire se choisit avec « Pull » ; les autres tâches demandent de partir du champ arrière ou du large
 READS = {"none": "No read (handed to the back)", **{k: v[0] for k, v in R.READS.items()}}
 MAX_ROLES = 5
 KICK_AIM = 3.8          # point visé le plus large d'une course intérieure quand quelqu'un sort l'ailier
@@ -52,8 +54,12 @@ def clean(d: dict, name: str, who: dict, needs: dict) -> dict:
     if len(roles) > MAX_ROLES:
         raise ValueError(f"A concept has at most {MAX_ROLES} roles.")
     for r in roles:
-        if r["who"] not in who or r["need"] not in needs or r["job"] not in JOBS:
+        if r["who"] not in {**who, **LINE} or r["need"] not in needs or r["job"] not in JOBS:
             raise ValueError(f"Invalid role: {r['who']} {r['job']} {r['need']}")
+        if r["who"] in LINE:
+            r["need"] = "any"
+            if r["job"] not in LINE_JOBS:
+                raise ValueError("A lineman can take the hinge step or block. To make him pull, use Pull.")
     if len({r["who"] for r in roles}) != len(roles):
         raise ValueError("Each role must be a different player.")
     if out["action"] == "draw" and out["carrier"] == "qb":
@@ -82,17 +88,15 @@ def _pullers(d: dict, side: str):
             "guard_tackle": (f"{opposite}G", f"{opposite}T")}[d["pullers"]]
 
 
-# recalage du moteur 2D (points de contexte), par façon de bloquer et trou ; quand des linemen tirent : aucun, un, deux
-CTX = {"inside_zone": {"a": (-6.0,), "b": (-6.0,), "c": (-3.4,), "edge": (3.0,)}, "outside_zone": {"a": (-6.0,), "b": (-6.0,), "c": (-6.0,), "edge": (2.5,)},
-       "gap_power": {"a": (-3.4, 10.0, 18.0), "b": (-3.4, 13.0, 19.0), "c": (7.0, 17.0, 21.0), "edge": (9.0, 14.0, 13.0)},
-       "counter_pull": {"a": (0.0, 2.5, 18.0), "b": (0.5, 2.5, 21.0), "c": (0.5, 4.5, 21.0), "edge": (7.0, 9.0, 21.0)},
-       "gap_lead": {"a": (-4.0,), "b": (-4.0,), "c": (-2.4,), "edge": (4.0,)}}
+def lineman(who: str, side: str) -> str:
+    """L'étiquette du lineman nommé par son rôle, pour un jeu de ce côté."""
+    same = "L" if side == "left" else "R"
+    return "C" if who == "c" else (same if who[0] == "p" else "R" if same == "L" else "L") + who[1].upper()
 
 
-def context_points(d: dict) -> float:
-    """Recalage du moteur : la course vaut en moyenne une course du livre qui vise la même largeur."""
-    row = CTX.get(d["scheme"], CTX["inside_zone"])[d["hole"]]
-    return row[min(len(row) - 1, len(_pullers(d, "left")))]
+def flipped(lab: str) -> str:
+    """Étiquette d'un lineman quand le jeu se retourne : le guard gauche devient le guard droit ; les autres joueurs gardent la leur."""
+    return {"LT": "RT", "RT": "LT", "LG": "RG", "RG": "LG"}.get(lab, lab)
 
 
 def advice(d: dict) -> List[str]:
@@ -104,6 +108,10 @@ def advice(d: dict) -> List[str]:
         out.append("Nobody kicks out the end: give the task to a back or a tight end, or the widest lineman blocks him where he stands.")
     if d["scheme"] == "gap_lead" and "lead" not in jobs:
         out.append("Nobody leads: a fullback does it on his own if there is one, otherwise the linebacker is free.")
+    if d["pullers"] in ("backside_tackle", "guard_tackle") and "hinge" not in jobs and not d.get("read"):
+        out.append("The backside tackle leaves and nobody closes behind him: the end can chase the back down. Give a tight end or a back on that side the hinge step.")
+    if d["pullers"] in ("none", "playside_guard") and "hinge" in jobs:
+        out.append("The hinge step closes the gap of a lineman who left on the back side: here nobody pulls from there, a normal block does more.")
     if d["scheme"] in ("inside_zone", "outside_zone") and d["pullers"] != "none":
         out.append("A zone line moves together: a puller leaves a gap behind him.")
     if d["scheme"] == "outside_zone" and HOLES[d["hole"]][1] == "inside":
@@ -141,7 +149,7 @@ def play(d: dict, key: str, side: str, jobs: Dict[str, str]) -> RunPlay:
         offset, width = min(offset, KICK_AIM), min(width, 1.5)
     style = "sneak" if d["carrier"] == "qb" else {"straight": "base", "counter": "counter", "draw": "draw"}[d["action"]]
     draw = RUN_PLAYS["draw"]                 # la surprise d'un draw dépend du personnel adverse : mêmes points que celui du livre
-    fit, adj = (dict(draw.fit), plays2d.T2.RUN_ADJ.get("draw", 0.0)) if d["scheme"] == "draw" else ({}, context_points(d))
+    fit, adj = (dict(draw.fit), plays2d.T2.RUN_ADJ.get("draw", 0.0)) if d["scheme"] == "draw" else ({}, 0.0)               # aucun point caché : ce que vaut le dessin vient du terrain
     read = d.get("read", "")
     if read:                                                     # option : le QB lit, le style se règle sur sa décision (il garde : il porte)
         book = [p for p in RUN_PLAYS.values() if p.option and p.gap == gap and p.carrier == "QB" and not p.style]

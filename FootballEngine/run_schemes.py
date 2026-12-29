@@ -22,11 +22,12 @@ class Scheme:
     keep_aim: Optional[float] = None     # option : point visé (yards vers le côté du jeu) si le QB garde...
     give_aim: Optional[float] = None     # ... et s'il donne ou pitche
     reach: bool = False                  # zone extérieure : chacun accroche l'épaule extérieure de son homme, le back lit et peut recouper
-    iso: str = ""                        # rôle qui prend, seul, le linebacker du trou ; la ligne le lui laisse
+    iso: str = ""                        # rôle qui prend, seul, le linebacker du trou ; la ligne bloque homme sur homme (tackle sur l'ailier, guard sur le tackle), le TE monte
     duo: bool = False                    # deux prises à deux (guard + centre, tackle + TE), puis un bloqueur de chaque monte au linebacker
     quick: bool = False                  # remise immédiate, sans bloqueur de tête : le fullback ferme le bord
     passet: bool = False                 # draw : la ligne montre la passe avant de bloquer
     dive: bool = False                   # triple option : un back plonge d'abord à l'intérieur (le fullback ; seul dans le champ arrière, c'est lui qui reçoit le ballon)
+    closes: bool = True                  # le TE opposé fait un hinge de lui-même quand son voisin tire (jeux du livre) ; dans un jeu dessiné, il faut lui donner la tâche
     pitch: bool = False                  # le back court en position de pitch, à l'extérieur du QB
 
 
@@ -43,6 +44,7 @@ SCHEMES: Dict[str, Scheme] = {
     "iso": Scheme("zone", iso="fb"),
     "dive": Scheme("zone", quick=True),
     "stretch": Scheme("zone", reach=True),
+    "jet_sweep": Scheme("zone", reach=True),
     "lead_stretch": Scheme("zone", "fb", "force", reach=True),
     "draw": Scheme("zone", passet=True),
     "qb_draw": Scheme("zone", iso="rb"),
@@ -56,8 +58,8 @@ SCHEMES: Dict[str, Scheme] = {
     "midline": Scheme("zone", read="dt", keep_aim=3.4, give_aim=-1.4),
     "triple_option": Scheme("zone", read="emol", keep_aim=5.0, give_aim=13.0, pitch=True, dive=True),
     "speed_option": Scheme("zone", read="emol", keep_aim=4.6, give_aim=12.5, pitch=True),
-    "load_option": Scheme("zone", "fb", "emol", read="force", keep_aim=7.5, give_aim=12.0, pitch=True),
-    "power_read": Scheme("gap", wraps=("bg",), read="emol", keep_aim=3.4, give_aim=9.0),
+    "load_option": Scheme("zone", "fb", "emol", read="force", keep_aim=4.6, give_aim=12.0, pitch=True),
+    "power_read": Scheme("gap", wraps=("bg",), read="emol", keep_aim=1.9, give_aim=9.0),
     "counter_read": Scheme("gap", "bg", "emol", ("bt",), read="back_emol", keep_aim=4.0, give_aim=-8.0),
 }
 
@@ -84,7 +86,25 @@ def custom(front: str, kick: str, pullers: Tuple[str, ...], lead: str = "") -> S
     if front == "counter_pull" and pullers and not kick:
         kick = pullers[0]
     return Scheme("gap" if front in ("gap_power", "counter_pull") else "zone", kick, "emol", tuple(p for p in pullers if p != kick),
-                  reach=front == "outside_zone", iso=(lead or "fb") if front == "gap_lead" else "", passet=front == "draw")
+                  reach=front == "outside_zone", iso=(lead or "fb") if front == "gap_lead" else "", passet=front == "draw", closes=False)
+
+
+ATTACHED = 3.5            # écart maximal (yards) avec son voisin : au-delà, un tight end est écarté, il n'a plus de rôle dans la ligne
+
+
+def attached(m, men) -> bool:
+    """Ce tight end est-il relié à la ligne (de proche en proche) ? Un TE écarté au large ou dans le slot bloque comme un receveur."""
+    line = [o for o in men if o.group in ("OL", "TE") and o is not m]
+    todo, seen = [m], set()
+    while todo:
+        cur = todo.pop()
+        for o in line:
+            if id(o) not in seen and abs(o.y - cur.y) <= ATTACHED:
+                if o.group == "OL":
+                    return True
+                seen.add(id(o))
+                todo.append(o)
+    return False
 
 
 def cast(sch: Scheme, men: List, s: float, ball_y: float, los: float) -> Dict[str, object]:
@@ -92,7 +112,7 @@ def cast(sch: Scheme, men: List, s: float, ball_y: float, los: float) -> Dict[st
     man = {m.label: m for m in men}
     out = {**man, "pg": man.get("LG" if s > 0 else "RG"), "pt": man.get("LT" if s > 0 else "RT"), "bg": man.get("RG" if s > 0 else "LG"),
            "bt": man.get("RT" if s > 0 else "LT"), "c": man.get("C"), "rb": man.get("RB")}
-    tes = sorted((m for m in men if m.group == "TE"), key=lambda m: -s * (m.y - ball_y))
+    tes = sorted((m for m in men if m.group == "TE" and attached(m, men)), key=lambda m: -s * (m.y - ball_y))
     play_tes = [m for m in tes if s * (m.y - ball_y) > 0]
     out["te"] = play_tes[0] if play_tes else None
     fb = man.get("FB")

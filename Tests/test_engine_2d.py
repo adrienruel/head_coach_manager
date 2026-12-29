@@ -110,14 +110,16 @@ class RunsIn2D(unittest.TestCase):
         self.assertIsNone(c.trace)
 
     def test_run_yards_follow_the_abstract_engine_on_the_same_matchup(self):
-        for play in ("inside_center", "outside_left"):
-            ys = [run(play, s).yards for s in range(80)]
-            ref = []
-            for s in range(200):
-                a, b, off, dfn = units()
-                ref.append(R.resolve_run(off, dfn, PB.RUN_PLAYS[play], PB.COVERAGES["cover_3"], (None, None), 70, 70, random.Random(s),
-                                         formation="under_center").yards)
-            self.assertLess(abs(sum(ys) / len(ys) - sum(ref) / len(ref)), 3.0, play)
+        pairs = (("Patriots", "Chiefs"), ("Chiefs", "Patriots"), ("Eagles", "Cowboys"), ("Bills", "Dolphins"), ("Ravens", "Steelers"), ("Lions", "Bears"))
+        for play in ("inside_center", "outside_left"):          # plusieurs affiches : une seule mesurait surtout les deux effectifs en présence
+            ys, ref = [], []
+            for off_name, def_name in pairs:
+                for s in range(30):
+                    a, b, off, dfn = units(off_name=off_name, def_name=def_name)
+                    ys.append(plays2d.run_2d(off, dfn, PB.RUN_PLAYS[play], PB.COVERAGES["cover_3"], (None, None), 70, 70, random.Random(s), formation="under_center",
+                                             blitz=PB.BLITZES["none"], los=30, record=False).yards)
+                    ref.append(R.resolve_run(off, dfn, PB.RUN_PLAYS[play], PB.COVERAGES["cover_3"], (None, None), 70, 70, random.Random(s), formation="under_center").yards)
+            self.assertLess(abs(sum(ys) / len(ys) - sum(ref) / len(ref)), 1.5, play)
             self.assertTrue(any(y <= 0 for y in ys) and any(y >= 4 for y in ys))
 
 

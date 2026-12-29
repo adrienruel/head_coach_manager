@@ -42,7 +42,7 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
                                                 PROT.CUSTOM: {"label": "Custom…", "note": "Build your own: how the line protects, what the back and the tight end do.", "rollout": False, "fake": False}},
                                 "custom_protection": {"line": {k: v[1] for k, v in PROT.LINES.items()}, "back": PROT.STAYS, "te": PROT.STAYS, "default": PROT.custom("slide_left")}},
             "run_options": {"hole": {k: v[0] for k, v in RUN.HOLES.items()}, "scheme": RUN.SCHEMES, "pullers": RUN.PULLERS, "action": RUN.ACTIONS,
-                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS, "read": RUN.READS, "notes": RUN.NOTES},
+                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS, "who": {**CC.WHO, **RUN.LINE}, "line": list(RUN.LINE), "line_jobs": list(RUN.LINE_JOBS), "read": RUN.READS, "notes": RUN.NOTES},
             "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
@@ -189,10 +189,15 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
         else:
             out.append({"label": lab, "kind": "block", "pts": [[1.8, y + s * 1.0]]})
     for lab, job in play.jobs.items():
-        dx, dy = built.at[lab]
+        if lab in line and job == "block":                                  # déjà tracé avec la ligne
+            continue
+        dx, dy = built.at.get(lab) or line[lab]
+        if lab in line:
+            out = [r for r in out if r["label"] != lab]
         inward = -1.0 if dy > 0 else 1.0
         pts = {"lead": [[-1.0, play.aim], [3.0, play.aim]], "crack": [[dx + 2.0, dy + 3.0 * inward]], "stalk": [[dx + 5.0, dy]],
-               "runoff": [[dx + 14.0, dy]], "block": [[dx + 1.5, dy]], "kick": [[-1.4, end - s * 1.6], [1.6, end]]}[job]
+               "runoff": [[dx + 14.0, dy]], "block": [[dx + 1.5, dy]], "kick": [[-1.4, end - s * 1.6], [1.6, end]],
+               "hinge": [[max(-1.6, dx - 0.5), dy + s * 1.3], [max(-1.8, dx - 0.7), dy + s * 0.7]]}[job]
         out.append({"label": lab, "kind": "route" if job in ("lead", "runoff") else "kick" if job == "kick" else "block", "pts": pts})
     return out
 

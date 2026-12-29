@@ -259,7 +259,7 @@ function meetingCard(m,withActions=true,part){
     ${m.playoffs?`<button class="btn primary" onclick="simRound()">Simulate Round</button>`:""}</div>`;
   if(modeOf()==="gm")return `<div class="card"><h2>${title}</h2><p>Next game: <b>${g.at_home?"vs":"at"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"week "+g.week}). Your AI coach handles the game plan and practices.</p>
     <h3>Last game review</h3>${review}${matchButtons(m)}</div>`;
-  const sc=m.scouting, keys=(sc.report.keys||[]).slice(0,5);
+  const sc=m.scouting, keys=(sc.report.keys||[]).slice(0,5), reads=sc.report.reads||[];
   const planOf=side=>m.can_plan?m.can_plan[side]:m.can_coach;               // mode Carrière : un coordinateur offensif ne prépare que l'attaque
   const opt=(list,sel,side)=>list.map(o=>`<label class="chip" style="cursor:pointer;margin:2px;display:inline-block"><input type="checkbox" ${sel.includes(o.id)?"checked":""} ${planOf(side)?"":"disabled"} onchange="toggleFocus('${side}','${o.id}',this)"> ${esc(o.label)}</label>`).join("");
   const sug=(f.suggestions||[]).map(x=>`<li><b>${esc((f[x.side+"_options"].find(o=>o.id===x.focus)||{}).label||x.focus)}</b> (${x.side==="offense"?"offense":"defense"}) — ${esc(x.reason)}${x.prior?` <span class="muted">(from their staff's reputation)</span>`:""} ${planOf(x.side)?`<button class="btn" onclick="applySuggestion('${x.side}','${x.focus}')">Select</button>`:""}</li>`).join("");
@@ -271,6 +271,7 @@ function meetingCard(m,withActions=true,part){
     <p>Next Game: <b>${g.at_home?"vs":"at"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"week "+g.week}). Monday: game review, scouting, week focus, and play calling sheet.</p>
     <div class="grid2"><div><h3>Last game review</h3>${review}</div>
     <div><h3>Scouting: ${esc(g.opponent)}</h3>${keys.length?`<ul>${keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:`<p class="muted">Not enough games analyzed yet: use the staff profile below (scheme and philosophy) to build your game plan.</p>`}
+      ${reads.length?`<h3>Reading their front (run game)</h3><ul>${reads.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:""}
       ${sc.special?`<h3>2-minute / 5-minute offense</h3>${specialLines(sc.special.opponent)}<h3>What they know about you</h3>${specialLines(sc.special.you)}`:""}
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Full report</button></div></div>`;
   const decisions=`<div class="card"><h3 class="mt0">Decisions: focus of the week <span class="muted fs12">(${f.max} by side; +${f.points} execution pts × coordinator efficiency: offense ×${f.quality_offense}, defense ×${f.quality_defense})</span></h3>

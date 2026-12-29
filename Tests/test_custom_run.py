@@ -134,6 +134,48 @@ class BookReads(unittest.TestCase):
         self.assertEqual(RUN_PLAYS["inside_veer_left"].read, "tackle")
         self.assertEqual(RUN_PLAYS["rpo_bubble_left"].read, "nickel")
 
+class Hinge(unittest.TestCase):
+    """Un design cohérent est récompensé : quand un lineman part du côté opposé, quelqu'un ferme derrière lui."""
+
+    def test_the_backside_tight_end_can_take_the_task(self):
+        c = concept(hole="b", scheme="counter_pull", action="counter", roles=[{"who": "te2", "job": "hinge"}])
+        cp = CP.CustomPlay(CC.base_play(c), "11", "under_center", CP.from_formation("under_center", "11"), "left", concept=c)
+        built = CP.build(cp)
+        self.assertTrue(built.legal, built.errors)
+        self.assertEqual(built.concept.jobs, {"Y": "hinge"})
+
+    def test_the_editor_asks_for_it_when_the_tackle_leaves(self):
+        from FootballEngine import custom_run as RUN
+        said = lambda **kw: any("hinge" in x for x in RUN.advice(concept(scheme="counter_pull", hole="b", **kw)))      # noqa: E731
+        self.assertTrue(said(pullers="guard_tackle", roles=[]))
+        self.assertFalse(said(pullers="guard_tackle", roles=[{"who": "te2", "job": "hinge"}]))
+
+    def test_every_lineman_can_take_it(self):
+        roles = [{"who": w, "job": "hinge"} for w in ("pt", "pg", "c", "bg", "bt")]
+        c = concept(hole="b", scheme="inside_zone", pullers="none", roles=roles)
+        cp = play(c)
+        built = CP.build(cp)
+        self.assertTrue(built.legal, built.errors)
+        self.assertEqual(built.concept.jobs, {k: "hinge" for k in ("LT", "LG", "C", "RG", "RT")})
+        self.assertEqual(len(LAB.sample(cp.play, ("cover_3", "none"), 20, drill=LAB.WORKED, custom=cp)), 20)
+        with self.assertRaises(ValueError):
+            concept(roles=[{"who": "bt", "job": "lead"}])
+        self.assertFalse(CP.build(play(concept(pullers="backside_guard", roles=[{"who": "bg", "job": "hinge"}]))).legal)      # il tire déjà
+
+    def test_the_line_flips_with_the_play(self):
+        c = concept(hole="b", scheme="counter_pull", pullers="backside_guard", roles=[{"who": "bt", "job": "hinge"}])
+        cp = play(c)
+        built = CP.build(cp)
+        turned = CP.oriented(cp, "left" if CP.design_strength(cp) < 0 else "right")
+        self.assertTrue(turned.mirrored)
+        self.assertEqual((built.concept.pullers, turned.concept.pullers), (("RG",), ("LG",)))
+        self.assertEqual((built.concept.jobs, turned.concept.jobs), ({"RT": "hinge"}, {"LT": "hinge"}))
+
+    def test_no_hidden_points_in_a_drawn_run(self):
+        for pullers in ("none", "backside_guard", "guard_tackle"):
+            c = concept(hole="b", scheme="counter_pull", pullers=pullers, roles=[])
+            self.assertEqual(CP.build(play(c)).concept.ctx_adj, 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
