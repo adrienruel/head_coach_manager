@@ -143,6 +143,7 @@ class T2:
     INT_CB, INT_S = 0.7, 1.5                 # répartition des interceptions entre corners et safeties
     # --- lecture et lancer
     READ_DT = 0.50
+    KEY_FOOLED = 5.0                         # clé mal lue : yards de fenêtre qu'il croit voir en plus
     WINDUP = 0.2                             # secondes entre la décision et le ballon qui part
     WAIT_ROUTE, WAIT_MAX = 1.3, 3.0          # le QB attend la cassure d'une route au plus ce temps, et jamais au-delà de WAIT_MAX secondes après le snap
     EARLY, EARLY_AWARE = 0.6, 0.04           # yards avant la cassure où il sait déjà lancer (plus avec de l'awareness)
@@ -150,18 +151,18 @@ class T2:
     OPEN_NOISE, MISREAD_NOISE = 0.8, 3.2
     CTX_WIN = 0.12                           # yards de fenêtre par point de contexte (concept contre couverture, tags, plans)
     CTX_LAG = 0.022                          # secondes de retard du défenseur par point de contexte
-    MAN_LAG, MAN_SLOPE = 0.30, 0.012         # retard en couverture individuelle (route running contre man coverage)
-    ZONE_REACT = 0.32
-    BALL_REACT = 0.30                        # temps de réaction des défenseurs quand la balle part
+    MAN_LAG, MAN_SLOPE = 0.22, 0.012         # retard en couverture individuelle (route running contre man coverage)
+    ZONE_REACT = 0.20
+    BALL_REACT = 0.15                        # temps de réaction des défenseurs quand la balle part
     ERR_DIST, ERR_DIST_FROM = 0.30, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+30 % par 10 yards au-delà de 18)
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.41, 0.46, 1.05          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.46, 0.60, 1.00          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     ERR_PRESSURE = 2.0                       # lancer sous pression : imprécision multipliée (1,45 : 53 % de réussite et presque autant de yards que dans une poche propre)
-    CATCH_R, PLAY_R = 1.35, 1.05
+    CATCH_R, PLAY_R = 1.35, 1.25
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.985, 0.004, 0.09
-    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -1.8, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
-    READ_EDGE, READ_P_REF = 24.0, 0.62        # (20 -> 24 avec les plaquages plus sûrs : +10 d awareness rapporte toujours ~0,28 yard par dropback, 39 % de la précision) voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
+    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -1.0, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
+    READ_EDGE, READ_P_REF = 0.0, 0.62        # (20 -> 24 avec les plaquages plus sûrs : +10 d awareness rapporte toujours ~0,28 yard par dropback, 39 % de la précision) voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
     QB_CTX, SACK_MOB = 0.2, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
-    INT_SHARE = 0.21
+    INT_SHARE = 0.25
     INT_STRAY = 0.16                        # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur le moteur de ligue : ~0,73 par équipe et par match
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
@@ -2908,11 +2909,12 @@ def _project(r: Body, T: float, t_now: float) -> Tuple[float, float]:
     return g.x, g.y
 
 
+BALL_BASE = 20.5           # yards par seconde, bras moyen
 ARM_SPEED, ARM_SPEED_REF = 0.15, 84.0      # vitesse du ballon (yards/s) par point de bras autour d'un bras moyen de titulaire (0,11 : le bras pesait trois fois moins que la précision)
 
 
 def _ball_speed(qb, depth: str) -> float:
-    v = 17.0 + 0.11 * (ARM_SPEED_REF - 70.0) + ARM_SPEED * (qb["arm_talent"] - ARM_SPEED_REF)      # même vitesse qu'avant pour un bras moyen de titulaire
+    v = BALL_BASE + 0.11 * (ARM_SPEED_REF - 70.0) + ARM_SPEED * (qb["arm_talent"] - ARM_SPEED_REF)      # même vitesse qu'avant pour un bras moyen de titulaire
     return v * (1.05 if depth == "deep" else 1.0)
 
 
@@ -3247,8 +3249,6 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     p_read = R.read_probability(aware, dc_quality, oc_quality, read_bonus)
     read_ok = rng.random() < p_read
     flags: List[str] = []
-    if not read_ok:
-        flags.append("qb_misread")
     noise_sd = T2.OPEN_NOISE if read_ok else T2.MISREAD_NOISE
     max_reads = 1 + (aware >= 60) + (aware >= 75) + (aware >= 88)
     if protect:
@@ -3331,6 +3331,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     first_read, hot_done = drop_time - (0.25 if formation != "under_center" and not pa else 0.0), False
     faked = False
     away_at = 0.0
+    keyed, sold = False, None
     looked = None                                            # moment où il a posé les yeux sur le receveur qu'il regarde
     early = max(0.0, min(2.5, T2.EARLY + T2.EARLY_AWARE * (aware - 75.0)))
     while w.t < 7.0:
@@ -3456,9 +3457,27 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 next_read = t + DT
             elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and t - looked < T2.WAIT_ROUTE and not PR.ready(r, t, early):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
                 next_read = t + DT
+        if next_read is not None and t >= next_read and i_read == 0 and not keyed and not screen and not pressured:       # la clé : un défenseur pris entre deux routes
+            keyed = True
+            pair = PR.key_pair(concept.id, w.off, r)
+            seen = _key_defender(w, qb, pair, vb) if pair is not None else None
+            if seen is not None:
+                key, goes = seen                                                # goes : 0 il prend la première route, 1 la seconde
+                pick = pair[1 - goes] if read_ok else pair[goes]
+                sold = None if read_ok else pick
+                w.mark("key", player=key.p.id, on=pair[goes].p.id, to=pick.p.id, ok=read_ok)
+                order = [pick.p] + [x.p for x in pair if x is not pick] + [x for x in order if x is not pair[0].p and x is not pair[1].p]
+                if pick is not r:                                              # il change de receveur dans le même mouvement
+                    r = pick
+                    if not PR.ready(r, t, early) and t < T2.WAIT_MAX:
+                        next_read = t + DT
+                        continue
+                    win, px, py, T, d_near = _window(w, qb, r, vb, ctx.get(id(r.p), 0.0))
         if next_read is not None and t >= next_read and i_read < len(order):
             looked = t
             perceived = win + rng.gauss(0.0, noise_sd)
+            if r is sold:                                                       # il a mal lu sa clé : il croit cette route ouverte
+                perceived += T2.KEY_FOOLED
             if r.p is fav:
                 perceived += R.FAV_READ
             if pressured and "checkdown" in q.traits and px - los > T2.DEEP_FROM:
@@ -3564,6 +3583,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                            matchups=matchups)
         res.tackler = tackler.p if tackler is not None else None
         return _finish(res, w, qb)
+    if target_b is sold or not read_ok and reads and next((x["open"] for x in reads if x.get("thrown")), 0.0) - _window(w, qb, target_b, vb, ctx.get(id(target_b.p), 0.0))[0] > MISREAD_BY:
+        flags.append("qb_misread")                                       # il a lancé vers un receveur qu'il voyait bien plus ouvert qu'il ne l'était
     if T2.READ_EDGE:                                                  # bonne lecture : la fenêtre est plus ouverte que celle qu'il voyait ; mauvaise lecture : il lance dans une défense qu'il n'a pas vue
         ctx = dict(ctx)
         ctx[id(target_b.p)] = ctx.get(id(target_b.p), 0.0) + R.read_edge(read_ok, T2.READ_EDGE, T2.READ_P_REF)
@@ -3613,6 +3634,21 @@ def _nearest_free_rusher(w: World, qb: Body) -> Optional[Body]:
             if dd < best:
                 best, who = dd, d
     return who
+
+
+MISREAD_BY = 3.0           # yards de fenêtre d'écart entre ce qu'il voyait et la réalité, à partir desquels on parle d'erreur de lecture
+
+
+def _key_defender(w: World, qb: Body, pair, vb: float):
+    """(défenseur lu, indice de la route qu'il prend) : le plus proche du milieu des deux routes, et vers laquelle il va ; None s'il n'y a personne à lire."""
+    a, b = (_aim(w, qb, x, vb)[:2] for x in pair)
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    near = [d for d in w.dfn if d.pair is None and d.state != "down" and (d.job is None or d.job.kind != "rush") and d.dist_to(mx, my) < PR.KEY_R]
+    if not near:
+        return None
+    key = min(near, key=lambda d: d.dist_to(mx, my))
+    x, y = key.x + 0.4 * key.vx, key.y + 0.4 * key.vy
+    return key, 0 if math.hypot(x - a[0], y - a[1]) <= math.hypot(x - b[0], y - b[1]) else 1
 
 
 PICK_R, PICK_LATE = 3.5, 0.35         # le back ramasse un rusher libre à moins de 3,5 yards ; encore 0,35 s après être parti en route
@@ -3842,6 +3878,8 @@ def _double_team_target(w: World, d: Body, max_dist: float = 40.0) -> Optional[B
     return min(routes, key=lambda r: math.hypot(r.x - d.x, r.y - d.y) - 0.15 * (r.x - w.los)) if routes else None
 
 
+CARRY = 13.0               # zone courte : jusqu'où il accompagne une route verticale (yards depuis sa place)
+DEEP_OVER, DEEP_RUN = 3.0, 0.6      # dernier défenseur : yards gardés au-dessus du receveur, et ce qu'il y ajoute selon sa vitesse
 CB_OUT = 0.5              # corner en zone profonde : un demi-yard à l'extérieur du #1
 
 
@@ -3919,7 +3957,7 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
             score = r.x + 0.5 * max(0.0, r.vx) - 0.3 * abs(r.y - ly)
         else:
             dist = math.hypot(r.x - lx, r.y - ly)
-            if dist > radius:
+            if dist > (CARRY if r.vx > 5.5 and abs(r.y - ly) < 6.0 and d.x > r.x - 2.0 else radius):
                 continue
             score = -dist - 0.3 * max(0.0, r.x - lx)
         if score > tscore:
@@ -3935,18 +3973,21 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         d.job = G.Job("man", threat.p)
         d.info["matched"], d.info["lag"] = True, T2.MAN_LAG
     if job.deep:                                             # reste au-dessus du receveur (coussin) et dans son couloir
-        tx = max(lx - 1.0, threat.x + 2.5 + 0.35 * max(0.0, threat.vx))
-        ty = G.clamp(threat.y, ly - radius, ly + radius)
-        d.steer(tx, ty, arrive=False, v_end=0.0 if tx - d.x < 0.5 else None)
+        tx = min(DEEPEST, max(lx - 1.0, threat.x + DEEP_OVER + DEEP_RUN * max(0.0, threat.vx)))          # plus profond que le plus profond : il se retourne et court avant d'être dépassé
+        also = [r.y for r in w.off if r is not threat and r.state == "route" and r.x > threat.x - 6.0 and r.x > los + 8.0 and abs(r.y - ly) <= radius]
+        aim = threat.y if not also else (threat.y + min(also, key=lambda y: abs(y - w.ball_y))) / 2.0          # deux routes profondes chez lui : il se place entre les deux, prêt à partir sur le ballon
+        ty = G.clamp(aim, ly - radius, ly + radius)
+        d.steer(tx, ty, arrive=False, v_end=max(threat.vx, 0.0) if threat.vx > 3.0 else 0.0 if tx - d.x < 0.5 else None)
         return
     lag = int(round(d.info.get("zreact", 0.3) / DT))
     hx, hy = threat.hist[-1 - lag] if len(threat.hist) > lag else (threat.x, threat.y)
     ux, uy = _unit(qb.x - hx, qb.y - hy)
     tx, ty = hx + ux * 1.2, hy + uy * 1.2
-    if math.hypot(tx - lx, ty - ly) > radius * 1.25:
+    far = CARRY if threat.vx > 5.5 and abs(threat.y - ly) < 6.0 else radius * 1.25          # une route verticale dans sa zone : il l'accompagne jusqu'aux safeties au lieu de la laisser filer
+    if math.hypot(tx - lx, ty - ly) > far:
         ux, uy = _unit(tx - lx, ty - ly)
-        tx, ty = lx + ux * radius * 1.25, ly + uy * radius * 1.25
-    d.steer(tx, ty, arrive=True)
+        tx, ty = lx + ux * far, ly + uy * far
+    d.steer(tx, ty, arrive=far != CARRY, v_end=threat.speed if far == CARRY else None)
 
 
 def _fly(w: World, qb: Body, bx: float, by: float, vb: float, receiver: Optional[Body]):

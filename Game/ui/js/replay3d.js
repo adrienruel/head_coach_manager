@@ -99,7 +99,7 @@ function prep(p){
   RMOV.plan(q,tr,i=>i===q.final||i===q.tk||i===q.last||i===q.star||!!q.ct&&(q.ct.by===i||q.ct.help.includes(i))||!!F0||!!q.fl&&(q.fl.p===i||q.fl.on===i));RMOV.moves(q);
   /* techniques de la course : le hinge (pas intérieur, puis les hanches s'ouvrent), le wrong arm (l'épaule extérieure passe sous le kick-out), le défenseur que le quarterback lit */
   q.hinge={};q.rip={};for(const m of tr.marks||[]){const i=who(m);if(i<0)continue;if(m.type==="hinge")q.hinge[i]={t:m.t,s:-m.side,end:m.until};if(m.type==="wrong_arm")q.rip[i]={t:m.t,s:-m.side}}
-  {const m=mk("read"),i=who(m);q.read=i<0?null:{i,t1:(q.ho||mk("fake")||{t:1.1}).t+.35}}
+  {const m=mk("read")||mk("key"),i=who(m);q.read=i<0?null:{i,t1:m.type==="key"?m.t+.3:(q.ho||mk("fake")||{t:1.1}).t+.35}}
   q.head=[];q.back=[];q.eng=[];
   const slew=1-Math.exp(-dt*6.2),turn=8.6*dt;                      // un joueur se tourne vite, jamais d'un coup
   for(let i=0;i<N;i++){const O=q.pl[i].t==="O",g=q.pl[i].g,HH=[],B=[],E=[];let h=O?PI:0;
