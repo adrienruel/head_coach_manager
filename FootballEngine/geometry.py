@@ -531,6 +531,9 @@ DEEP = {
 FLATS = {"cover_2": 2, "cover_6": 1}          # corners qui jouent le flat (cover 2 : les deux ; cover 6 : côté cover 2)
 
 
+STAY_HIGH = 1.5           # yards de côté que vaut un yard de profondeur pour choisir qui prend une zone profonde
+
+
 def _zone_jobs(coverage, cover: List[Slot], jobs, los, ball_y):
     pool = list(cover)
     spec = DEEP.get(coverage, DEEP["cover_3"])
@@ -540,7 +543,7 @@ def _zone_jobs(coverage, cover: List[Slot], jobs, los, ball_y):
         for g in groups:
             cands = [s for s in pool if s.group == g]
             if cands:
-                chosen = min(cands, key=lambda s: abs(s.y - ly))
+                chosen = min(cands, key=lambda s: abs(s.y - ly) + STAY_HIGH * max(0.0, los + depth - s.x))       # celui qui est déjà profond le reste : deux safeties étagés ne se croisent pas
                 break
         if chosen is None and pool:
             chosen = max(pool, key=lambda s: s.x)
@@ -819,12 +822,21 @@ def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple
     return out, settle
 
 
+SIGNATURE = {"shallow": "drag", "drive": "drag", "mesh": "drag", "y_cross": "deep_cross", "pa_leak": "leak", "smash": "corner", "dagger": "dig", "stick": "stick"}
+
+
 def concept_routes(play_id: str, slots: Sequence, default: str = "short") -> Dict[str, str]:
     """
     Route de chaque receveur pour ce concept depuis cet alignement. La table CONCEPT_ROUTES va par étiquette ; Levels dépend
     de la place : du côté le plus chargé, dig court (5 yards) pour le receveur extérieur, dig long pour celui à l'intérieur.
     """
     table = CONCEPT_ROUTES.get(play_id, CONCEPT_ROUTES.get(default, {}))
+    sig = SIGNATURE.get(play_id)
+    if sig and all(table.get(s.label) != sig for s in slots if s.group in ("WR", "TE")):            # la route qui donne son nom au jeu est toujours courue
+        here = {s.label for s in slots if s.group in ("WR", "TE")}
+        for lab in ("SL", "SR", "SL2", "Y2", "H", "Y"):
+            if lab in here:
+                return {**table, lab: sig}
     if play_id != "levels":
         return table
     ball_y = next((s.y for s in slots if s.label == "C"), MID)

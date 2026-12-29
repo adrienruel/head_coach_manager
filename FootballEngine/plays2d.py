@@ -109,7 +109,7 @@ class T2:
     RUN_DRIVE = 2.9                         # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.16, 11.0        # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.12, 11.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
@@ -460,7 +460,7 @@ class World:
             px_, py_ = -uy, ux
             if py_ * (p.d.y - p.b.y) < 0:
                 px_, py_ = -px_, -py_
-            if self.run_play and not self.st:                  # il passe à côté de lui en courant (_slip), il n'apparaît pas derrière
+            if not self.st:                  # il passe à côté de lui en courant (_slip), il n'apparaît pas derrière
                 p.d.info["slip"] = (p.b, ux * 0.4 + px_ * 0.9, uy * 0.4 + py_ * 0.9, self.t + 0.6, ux, uy)
                 p.d.vx, p.d.vy = p.d.vx * 0.5, p.d.vy * 0.5
             else:
@@ -539,6 +539,7 @@ LINE_PULL = 4.0           # inside zone : de combien un linebacker moyen se déc
 OVERRUN, OVERRUN_AT = 0.7, 0.25          # linebacker qui se trompe de trou : part des fois où c'est en débordant avec la ligne, et déplacement moyen de la ligne (yards) qui l'emporte
 HELD_PACE = 6.0           # vitesse maximale (yards par seconde) d'un défenseur tenu dans un bloc
 SLIP_OUT = 6.0            # ... et l'élan (yards par seconde) avec lequel il en sort
+RUSH_OUT = 4.0            # ... face à une passe : le bloqueur le gêne encore
 SLIP_PACE = 7.0           # yards par seconde auxquels un défenseur qui s'est dégagé passe à côté de son bloqueur
 QB_GRAB = 2.5             # QB qui tend le ballon, un défenseur sur lui : il ne se défend pas
 
@@ -565,7 +566,8 @@ def _slip(d: Body, t: float):
     if far <= step or t > until or d.state == "down" or d.pair is not None:
         d.info["slip"] = None
         if d.pair is None and d.state != "down":
-            d.vx, d.vy = ux * SLIP_OUT, uy * SLIP_OUT            # dégagé, il a son élan vers le ballon
+            out = SLIP_OUT if d.job is None or d.job.kind != "rush" or d.info.get("rv") is None else RUSH_OUT
+            d.vx, d.vy = ux * out, uy * out            # dégagé, il a son élan vers le ballon
         return
     d.x, d.y = d.px, d.py                                       # le pas qu'il vient de faire est remplacé par celui-ci
     far = math.hypot(x - d.x, y - d.y) or 1e-6
@@ -3366,6 +3368,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             next_read = t
         if hot_b is not None and not hot_done and t >= T2.HOT_TIME:     # route chaude : un coup d'oeil rapide, puis retour à la progression
             hot_done, next_read = True, t
+        if rb_main is not None and rb_main.info.get("check") and not screen and not rides and _picks_up(w, rb_main, qb, t) and any(x is not rb_main.p for x in order[i_read:]):
+            order = [x for k, x in enumerate(order) if k < i_read or x is not rb_main.p]          # il bloque : ce n'est plus une cible
         # receveurs et bloqueurs
         for b in w.off:
             if b is qb or b.pair is not None:
@@ -3598,6 +3602,20 @@ def _nearest_free_rusher(w: World, qb: Body) -> Optional[Body]:
     return who
 
 
+PICK_R, PICK_LATE = 3.5, 0.35         # le back ramasse un rusher libre à moins de 3,5 yards ; encore 0,35 s après être parti en route
+
+
+def _picks_up(w: World, rb: Body, qb: Body, t: float) -> bool:
+    """Le back vérifie la protection avant de sortir : un rusher a battu son bloqueur et file vers le QB devant lui, il le prend."""
+    if rb.state != "route" or rb.pair is not None or t > rb.info.get("release", 0.0) + PICK_LATE:
+        return False
+    free = [d for d in w.dfn if d.pair is None and d.job is not None and d.job.kind == "rush" and d.stun <= 0 and d.x < w.los - 0.3 and d.dist(rb) < PICK_R and rb.dist(qb) < d.dist(qb) + 0.5]
+    if not free:
+        return False
+    rb.state, rb.info["target"] = "block", min(free, key=lambda d: d.dist(qb))
+    return True
+
+
 def _option_read(w: World, b: Body):
     """Route à lecture : arrivé au bout de la première partie, le receveur regarde un défenseur et choisit la suite (une seule fois)."""
     kind = G.OPTION_ROUTES.get(b.info.get("route", ""))
@@ -3811,6 +3829,9 @@ def _double_team_target(w: World, d: Body, max_dist: float = 40.0) -> Optional[B
     return min(routes, key=lambda r: math.hypot(r.x - d.x, r.y - d.y) - 0.15 * (r.x - w.los)) if routes else None
 
 
+CB_OUT = 0.5              # corner en zone profonde : un demi-yard à l'extérieur du #1
+
+
 def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     job = d.job
     d.inside = True
@@ -3866,6 +3887,11 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         _read_two(w, d, t, los)
         return
     lx, ly = min(job.x, DEEPEST), job.y
+    if job.deep and d.group == "CB" and abs(ly - w.ball_y) > 8.0:          # corner en tiers ou en quart : il recule au-dessus du #1, pas le long de la touche
+        side = 1.0 if ly > w.ball_y else -1.0
+        one = max((r for r in w.off if r.group in ("WR", "TE") and r.state in ("route", "ball") and (r.y - w.ball_y) * side > 2.0), key=lambda r: (r.y - w.ball_y) * side, default=None)
+        if one is not None:
+            ly = G.clamp(one.y + CB_OUT * side, min(ly, w.ball_y + 8.0 * side), max(ly, w.ball_y + 8.0 * side))
     if t < d.info.get("zreact", 0.3) + 0.4:
         d.steer(lx, ly, factor=0.85)
         return
