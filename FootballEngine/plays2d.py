@@ -1448,6 +1448,8 @@ def _patience(w: World, c: Body, guard: Body, los: float) -> float:
 
 TE_FREE = True
 BACK_EDGE = 3.0            # à partir de cette largeur (yards), un défenseur de la ligne à l'opposé du jeu a la contain
+CLIMB_LEAD = 1.0           # allure (part de sa vitesse) sur laquelle un lineman qui monte calcule sa rencontre avec le linebacker...
+CLIMB_MAX, CLIMB_STEP = 0.8, 1.2      # ... au plus si loin devant (s), et pas de côté qu'il prend d'avance vers le trou (yards)
 FALSE_STEP = 0.45          # part du temps de reconnaissance pendant laquelle un linebacker suit la feinte
 SWEEP_STEP = 1.0           # power read, counter read : le back lancé au large (ou les linemen qui tirent) les emmène jusqu'à ce qu'ils voient le ballon
 DRAW_DROP = 0.65           # draw : allure du recul des linebackers, qui lisent la passe
@@ -1860,6 +1862,12 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
     if o.info.get("back") and o.dist(tgt) > 1.3 and t < 0.8:                     # il ferme derrière un lineman parti : pas chassé à plat vers l'endroit où l'homme va percer, pas vers où il est
         gone = min(0.35, o.dist(tgt) / 6.0)
         o.steer(min(tgt.x + tgt.vx * gone, los - 0.2), tgt.y + tgt.vy * gone, arrive=False, acc_mult=PULL_ACC)
+        return
+    if o.group in ("OL", "TE") and tgt.group in ("LB", "S") and tgt.x0 >= los + 2.6 and c.x < los + 1.0 and o.dist(tgt) > 1.2:          # il monte : il connaît le trou, donc il vise l'endroit où le linebacker va passer, pas celui où il est
+        eta = min(CLIMB_MAX, o.dist(tgt) / max(3.0, CLIMB_LEAD * o.vmax))
+        flow = max(-CLIMB_STEP, min(CLIMB_STEP, (aim_y - tgt.y) * 0.4))          # et il part du bon côté avant même que l'autre ne bouge
+        gx, gy = _unit(c.x - tgt.x, aim_y - tgt.y)
+        o.steer(max(los + 0.8, tgt.x + tgt.vx * eta + 0.4 * gx), tgt.y + tgt.vy * eta + (flow if abs(tgt.vy) < 1.0 else 0.4 * gy), arrive=False)
         return
     ux, uy = _unit(c.x - tgt.x, c.y - tgt.y)
     lead = min(2.0, 0.35 * o.dist(tgt)) if o.info.get("combo_left") else 0.7          # après une prise à deux : il va à la rencontre du linebacker
