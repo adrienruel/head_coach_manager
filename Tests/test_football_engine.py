@@ -184,8 +184,8 @@ class ZoneTagsAndProtection(unittest.TestCase):
         def pressure_rate(tag, blitz):
             rng = random.Random(9)
             n = 6000
-            hit = sum("pressure" in resolve.resolve_pass(off, dfn, playbook.PASS_CONCEPTS["intermediate"], playbook.COVERAGES["cover_1"],
-                                                         playbook.BLITZES[blitz], tag, (None, None), 70, 70, rng, 60).flags for _ in range(n))
+            hit = sum(resolve.resolve_pass(off, dfn, playbook.PASS_CONCEPTS["intermediate"], playbook.COVERAGES["cover_1"],      # chance exacte, sans le bruit du tirage
+                                           playbook.BLITZES[blitz], tag, (None, None), 70, 70, rng, 60).matchups["p_pressure"] for _ in range(n))
             return hit / n
         self.assertLess(pressure_rate("blitz_beater", "lb"), pressure_rate(None, "lb") - 0.05)
         self.assertLess(pressure_rate("blitz_beater", "none"), pressure_rate(None, "none"))

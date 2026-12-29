@@ -20,6 +20,7 @@ from FootballEngine.roster import Player, TeamSheet
 class Tuning:
     # --- course
     RUN_CENTER = 1.0          # recentrage de l'écart moyen d'une course (compense RUNNER_WEIGHT : le porteur moyen est 2 points sous le tackling moyen)
+    QB_RUN_BASE, QB_RUN_SLOPE, QB_RUN_REF = 50.75, 2.0, 62.0      # le QB qui court : valeur d'un QB moyen, pente sur ses jambes, jambes d'un QB moyen (voir qb_runner)
     RUNNER_WEIGHT = 0.47       # poids du porteur contre le tackling dans l'écart d'une course (aligné sur le 2D : +10 au RB = +0,5 yard par course)
     RUN_MEAN, RUN_SLOPE, RUN_SD = 4.90, 0.106, 2.85
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
@@ -41,22 +42,28 @@ class Tuning:
     STAR_HELP_EDGE, STAR_MAX_EDGE = 15.0, 35.0    # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
     STAR_HELP_BONUS, STAR_MAX_BONUS = 7.0, 13.0   # points de blocage ajoutés face à lui
     STAR_RECOGNITION = (0.60, 0.02, 0.25, 0.95)   # probabilité de réagir : base, par point de qualité du coordinateur, plancher, plafond
-    SCRAMBLE_BASE = 0.33       # le QB sort de la poche quand la pression arrive et que le sack ne se fait pas : ~5 % des dropbacks (le 2D : 4 à 7 %)
-    QB_LEVERAGE = 2.25
+    SCRAMBLE_BASE, SCRAMBLE_SPEED, SCRAMBLE_MAX = 0.08, 0.0127, 0.55     # pression sans sack : le QB part en courant ; base (vitesse 75), par point de vitesse, plafond. Calé sur le 2D : 0 / 1 / 6 / 8 % des passes (QB lent / moyen / rapide / d'élite)
+    SCRAMBLE_YDS, SCRAMBLE_LEGS = 1.9, 0.215      # yards d'un scramble (jambes 70), par point de jambes : 4 / 6 / 7 (moyen / rapide / d'élite), comme le 2D
+    QB_LEGS = 2.25             # ... et de ses jambes : sacks évités, départs en scramble
+    QB_SHIFT = -1.5            # recentrage : le titulaire moyen des effectifs de départ est sous QB_REF ; un poids plus faible améliorait toute la ligue (70 % de passes complétées en 2D)
+    QB_LEVERAGE = 2.0          # ... de sa précision, de son bras et de sa lecture ; à 1,0 la note du QB n'expliquait presque plus son rating (corrélation 0,41 contre 0,56)
     SAFE_MIN, SAFE_AWAY = -6.0, 0.04
     NO_TARGET_AWAY = 0.08       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,22 : 9,8 % des tentatives, contre 7 % dans le 2D et 3 à 4 % en NFL)
     # --- passe
-    COMP_BASE = {"short": 0.85, "intermediate": 0.855, "deep": 0.505}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
-    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0051, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
+    COMP_BASE = {"short": 0.84, "intermediate": 0.855, "deep": 0.505}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
+    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0054, 0.0051, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
-    YAC = {"short": 6.5, "intermediate": 1.75, "deep": 5.5}          # couverture à égalité (0 d'ouverture) ; voir YAC_OPEN
-    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.055, 0.0090, 0.02    # recalé (23 déc., health check : 0,49 interception par équipe et par match sur les 5 dernières saisons, NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
+    YAC = {"short": 6.0, "intermediate": 1.75, "deep": 5.5}          # couverture à égalité (0 d'ouverture) ; voir YAC_OPEN
+    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.055, 0.0078, 0.02    # recalé (23 déc., health check : 0,49 interception par équipe et par match sur les 5 dernières saisons, NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
     COMP_CONTEXT = 0.5          # part des points de contexte qui compte pour la complétion
     INT_CONTEXT = 0.0           # part des points de contexte qui compte pour les interceptions (le 2D n'en montre presque pas)
     INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
     READ_SLOPE = 0.0145         # chance de bien lire la défense par point de lecture (awareness + maîtrise du jeu) ; 0,588 pour une lecture de 78 (la moyenne des QB titulaires)
     READ_EDGE, READ_P_REF = 3.0, 0.62     # lecture de la défense : un QB qui a bien lu le jeu trouve une fenêtre plus ouverte que celle qu'il a, un QB qui s'est trompé lance dans une défense qu'il n'a pas vue ; écart en points d'ouverture, centré sur la lecture moyenne de la ligue (READ_P_REF : part des jeux bien lus) pour que la moyenne ne bouge pas
+    INT_FLOOR = 0.05             # chance minimale d'interception d'un ballon non capté (0,004 : un QB au jeu court finissait à 1 interception en 587 passes)
+    INT_FLOOR_OPEN = 8.0        # ... qui disparaît quand le receveur est largement démarqué
+    INT_FLOOR_AWARE = 0.04       # ... et selon la lucidité du QB : moins pour un bon, plus pour un faible
     INT_AWARE, INT_ACC = 0.0009, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
     INT_DEPTH = {"short": 0.35, "intermediate": 1.1, "deep": 1.15}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
@@ -72,7 +79,7 @@ class Tuning:
     # --- accord avec le moteur 2D (référence) quand les effectifs s'écartent de la moyenne : réglés par FootballEngine/fit_abstract.py, moteur abstrait seulement
     RUSH_SCALE, BLOCK_SCALE, BLOCK_REF = 0.83, 1.41, 85.0      # poids du rusher et du bloqueur dans leur duel
     REC_SCALE, COV_SCALE = 0.92, 1.05           # poids du receveur et du défenseur sur l'ouverture
-    COMP_OPEN_HIGH = 0.37                      # au-dessus de 0 d'ouverture, chaque point compte moins pour la complétion (le ballon est déjà attrapé)...
+    COMP_OPEN_HIGH = 0.63                      # au-dessus de 0 d'ouverture, chaque point compte moins pour la complétion (le ballon est déjà attrapé)...
     YAC_OPEN, YAC_OPEN_MAX = 0.0765, 12.0        # ... mais de plus en plus pour les yards après réception : une couverture battue, c'est un long gain
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.093, 0.0394, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
@@ -123,10 +130,19 @@ def dc_points(quality: float) -> float:
     return DC_COACH_MULT * coach_points(quality)
 
 
-RECEIVER_WEIGHT = 2.0              # poids de la qualité du receveur sur l'ouverture (autour de COVERAGE_REF), comme COVERAGE_WEIGHT côté défenseur
+RECEIVER_WEIGHT = 0.6              # poids de la qualité d'un WR ou d'un TE sur l'ouverture, autour du titulaire moyen (2,0 : de bons receveurs donnaient 130 de rating à un QB moyen)
+RECEIVER_REF, RECEIVER_LEVEL = 87.3, 88.0      # titulaire moyen de la ligue (WR 1 à 3, TE 1) et sa valeur face aux défenseurs : la moyenne de la ligue ne dépend pas du poids
+BACK_WEIGHT = 2.0                  # RB et autres : loin sous les receveurs, ils gardent leur poids autour de COVERAGE_REF
 COVERAGE_WEIGHT, COVERAGE_REF = 1.5, 85.0     # poids de la qualité du défenseur sur l'ouverture d'un receveur, autour du niveau moyen de la ligue (CB et S pesaient trop peu : +5 de note = +1 point par match)
 DL_RUSH_WEIGHT, RUSH_REF = 1.3, 85.0       # poids de la qualité du rusher dans le duel contre son bloqueur (autour du niveau moyen d'un DL de la ligue : 85)
 DL_ELITE_FROM, DL_ELITE_SLOPE = 86.0, 1.5               # au-dessus de ce niveau (le top 10 % des rushers) le poids remonte : les vedettes gardent leur impact, l'écart entre équipes ordinaires est réduit (sacks par équipe : écart-type 0,9 -> 0,65)
+
+
+def receiver_value(player, skill: float) -> float:
+    """Valeur d'un receveur face à celui qui le couvre (partagée avec le moteur 2D)."""
+    if player is not None and player.position in ("WR", "TE"):
+        return RECEIVER_LEVEL + RECEIVER_WEIGHT * (skill - RECEIVER_REF)
+    return COVERAGE_REF + BACK_WEIGHT * (skill - COVERAGE_REF)
 
 
 def rush_value(x):
@@ -143,7 +159,7 @@ def coverage_value(defender, skill):
 
 
 READ_MASTERY_WEIGHT = 0.35        # part de la « lecture de la défense » qui vient de la connaissance du jeu appelé (le reste : l'awareness du QB)
-READ_MASTERY_REF = 37.0           # maîtrise moyenne d'un jeu appelé en ligue (mesurée : ~37 à 41 pour les QB sur les jeux appelés) : à ce niveau la lecture ne dépend que de l'awareness
+READ_MASTERY_REF = 26.0           # réglé sur le niveau moyen des QB sur les jeux appelés (suit knowledge.NEUTRAL_OFFENSE) : à ce niveau la lecture ne dépend que de l'awareness
 READ_DISGUISE_WEIGHT = 0.28       # le pendant pour la défense : un appel que les onze connaissent se déguise (tout le monde attend au même endroit jusqu'au snap) ; sans lui, une ligue où les DEUX côtés apprennent leur playbook devenait plus facile à lire
 READ_DISGUISE_REF = 47.0          # maîtrise d'appel défensive qui annule en moyenne ce que la maîtrise du jeu apporte aux QB : la part de bonnes lectures reste proche de READ_P_REF quand la ligue apprend (mesuré : 57 % en début de ligue, 76 % après deux saisons sans ce déguisement)
 READ_OC_SLOPE = 0.02              # le coordinateur offensif prépare les lectures (comme le coordinateur défensif les brouille)
@@ -158,7 +174,7 @@ QB_GAP = 10.0
 
 
 class QBView:
-    """Le QB tel qu'il pèse sur une passe : attributs de jeu éloignés de la référence d'un facteur Tuning.QB_LEVERAGE ; le reste est le joueur lui-même."""
+    """Le QB tel qu'il pèse sur une passe : attributs de jeu éloignés de la référence d'un facteur Tuning.QB_LEVERAGE (QB_LEGS pour ses jambes) ; le reste est le joueur lui-même."""
     __slots__ = ("player",)
 
     def __init__(self, player):
@@ -173,7 +189,9 @@ class QBView:
             return v
         gap = v - ref
         near = clip(gap, -QB_GAP, QB_GAP)                      # au-delà de QB_GAP points d'écart, plus d'amplification : un QB très faible reste jouable
-        return ref + Tuning.QB_LEVERAGE * near + (gap - near)
+        if attr in ("speed", "agility"):
+            return ref + Tuning.QB_LEGS * near + (gap - near)
+        return ref + Tuning.QB_SHIFT + Tuning.QB_LEVERAGE * near + (gap - near)
 
     def mix(self, **weights):
         return sum(self[k.replace("__", " ")] * w for k, w in weights.items()) / sum(weights.values())
@@ -473,6 +491,14 @@ def rpo_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, cov, rng, read: 
     return {"throw": commit if correct else not commit, "correct": correct, "commit": commit, "quality": round(quality, 1)}
 
 
+def qb_runner(qb) -> float:
+    """
+    Le QB comme porteur du ballon (option gardée, course dessinée pour lui). Sa vision n'est pas notée (10 pour tous) : elle ne compte pas, comme en 2D.
+    Pente calée sur le 2D (yards par course gardée, QB lent / moyen / rapide / d'élite : 1,5 / 2,7 / 5,2 / 7,4) ; un QB moyen garde le rendement d'avant.
+    """
+    return Tuning.QB_RUN_BASE + Tuning.QB_RUN_SLOPE * (qb.mix(speed=.45, agility=.35, trucking=.2) - Tuning.QB_RUN_REF)
+
+
 def _run_groups(off: OffUnit, dfn: DefUnit, side: str) -> Tuple[List[Player], List[Player]]:
     ol, dl = off.ol, dfn.dl
     blockers = {"left": ol[0:2], "center": ol[1:4], "right": ol[3:5]}[side]
@@ -503,7 +529,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
         carrier = off.qb if play.carrier == "QB" else (off.wrs[0] if off.wrs else off.qb) if play.carrier == "WR" else back
     if carrier is off.qb:
         runner = (carrier.mix(trucking=.5, carrying=.3, awareness=.2) if play.max_yards      # sneak : force
-                  else carrier.mix(speed=.35, agility=.25, vision=.2, trucking=.2))           # option : le QB qui garde court dans l'espace
+                  else qb_runner(carrier))                                                    # option : le QB qui garde court dans l'espace
     else:
         runner = carrier.mix(vision=.3, trucking=.25, agility=.2, speed=.15, carrying=.1) if inside else carrier.mix(speed=.35, agility=.3, vision=.2, trucking=.15)
     tackling = _avg(p.mix(tackle=.6, awareness=.2, speed=.2) for p in dfn.lb + dfn.s)
@@ -789,9 +815,9 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                 res.fumble = lost_fumble(rng, rng.choice([p for p in dfn.dl + dfn.lb if p is not sacker] or [sacker]), 100 - yards_to_goal + res.yards)
             return res
         itchy = (HAPPY_SCRAMBLE if "happy_feet" in q.traits else 0.0) + (SPIN_SCRAMBLE if any("spin" in r.traits for r in rushers) else 0.0)
-        if rng.random() < clip((Tuning.SCRAMBLE_BASE + 0.004 * (q["speed"] - 75)) * concept.scramble_mult + itchy, 0.0, 0.4):
+        if rng.random() < clip((Tuning.SCRAMBLE_BASE + Tuning.SCRAMBLE_SPEED * (q["speed"] - 75)) * concept.scramble_mult + itchy, 0.0, Tuning.SCRAMBLE_MAX):
             flags.append("scramble")
-            run = int(rng.gauss(5.5, 4.5) + (3 if rng.random() < 0.08 else 0))
+            run = int(rng.gauss(Tuning.SCRAMBLE_YDS + Tuning.SCRAMBLE_LEGS * (qb.mix(speed=.7, agility=.3) - 70.0), 4.5) + (3 if rng.random() < 0.08 else 0))
             if run < 0:                                       # rattrapé derrière la ligne : c'est un sack, comme en NFL
                 return PassResult("sack", run, qb, defender=sacker, flags=flags, matchups=matchups)
             return PassResult("scramble", run, qb, flags=flags, matchups=matchups)
@@ -836,7 +862,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             d = _zone_defender(dfn, t, off, depth)
             dskill = (0.5 * (coverage_value(d, d.mix(zone_coverage=.55, awareness=.2, speed=.25)) if d else 60.0)
                       + 0.5 * _avg(coverage_value(p, p.mix(zone_coverage=.55, awareness=.2, speed=.25)) for p in unit))
-        o = (Tuning.REC_SCALE * RECEIVER_WEIGHT * (_receiver_skill(t, depth) - COVERAGE_REF) - Tuning.COV_SCALE * (dskill - COVERAGE_REF) - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + Tuning.BEATER_SCALE * offense_tag_points(off_tag, cov)
+        o = (Tuning.REC_SCALE * (receiver_value(t, _receiver_skill(t, depth)) - COVERAGE_REF) - Tuning.COV_SCALE * (dskill - COVERAGE_REF) - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + Tuning.BEATER_SCALE * offense_tag_points(off_tag, cov)
              + formation_cover_points(formation, cov)
              - defense_tag_points(def_tags, "pass", depth, "play_action" if concept.play_action else ("screen" if concept.id == "screen" else None))
              + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)
@@ -914,7 +940,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     bold *= (GAMBLE_INT if chosen_d is not None and "gambler" in chosen_d.traits else 1.0) * (FAV_FORCED_INT if chosen is fav and chosen_o < 0 else 1.0)
     if rng.random() < bold * fit_int * clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * max(chosen_o - (1.0 - Tuning.INT_CONTEXT) * context, Tuning.INT_OPEN_FLOOR) + (Tuning.INT_PRESSURE if pressured else 0.0))
                            + Tuning.INT_AWARE * (80 - aware) - Tuning.INT_ACC * (acc - 85)
-                           + (ARM_INT * max(0.0, ARM_REF - q["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):
+                           + (ARM_INT * max(0.0, ARM_REF - q["arm_talent"]) if depth == "deep" else 0.0), Tuning.INT_FLOOR * clip(1.0 - max(0.0, chosen_o) / Tuning.INT_FLOOR_OPEN, 0.1, 1.0) * clip(1.0 - Tuning.INT_FLOOR_AWARE * (aware - 81.0), 0.4, 1.8), 0.30):
         taker = chosen_d if chosen_d else (dfn.s + dfn.cb + dfn.lb)[0]
         back = int(clip(rng.gauss(7, 9), 0, 45))
         return PassResult("interception", 0, qb, chosen, taker, flags, reads, matchups, return_yards=back)

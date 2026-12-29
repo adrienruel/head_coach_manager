@@ -436,15 +436,16 @@ def situation_mult(kind: str, pid: str, s: State) -> float:
 
 MASTERY_LEAN = 0.7              # poids de ce que les joueurs savent dans les appels du coordinateur (0 = il ignore leur maîtrise)
 DEPTH_BEST = 8                  # concepts comptés pour juger ce qu'on sait jouer à une profondeur : la moyenne de TOUS pénalisait le court d'un quart, parce qu'il a plus de concepts jamais travaillés
-MASTERY_NEUTRAL = 66.0           # maîtrise « moyenne de la ligue » (FootballEngine.knowledge.NEUTRAL)
+MASTERY_NEUTRAL = 55.0           # maîtrise « moyenne de la ligue » d'un jeu d'attaque (FootballEngine.knowledge.NEUTRAL_OFFENSE)
+MASTERY_NEUTRAL_DEF = 66.0       # la même chose pour un appel défensif (knowledge.NEUTRAL)
 
 
-def mastery_mult(coach_quality: float, mastery: Optional[float]) -> float:
+def mastery_mult(coach_quality: float, mastery: Optional[float], neutral: float = MASTERY_NEUTRAL) -> float:
     """Poids d'un jeu selon ce que les joueurs en savent : un bon coordinateur s'appuie sur ce qu'ils maîtrisent et évite ce qu'ils ne connaissent pas."""
     if mastery is None or MASTERY_LEAN <= 0:
         return 1.0
     q = clip((coach_quality - 40.0) / 50.0, 0.25, 1.0)
-    return math.exp(MASTERY_LEAN * q * clip((mastery - MASTERY_NEUTRAL) / 20.0, -2.0, 2.0))
+    return math.exp(MASTERY_LEAN * q * clip((mastery - neutral) / 20.0, -2.0, 2.0))
 
 
 FORMATION_TASTE = 0.75        # exposant du goût du playbook pour une formation quand on la tire dans la table d'un jeu (0,5 : trop dilué pour un système tranché)
@@ -697,7 +698,7 @@ class DefenseAI:
         self.know = None                       # clé de maîtrise (« front:... », « cov:... », « blitz:... ») -> maîtrise moyenne des défenseurs concernés
 
     def _known(self, key: str) -> float:
-        return mastery_mult(self.dc.play_calling, self.know(key)) if self.know else 1.0
+        return mastery_mult(self.dc.play_calling, self.know(key), MASTERY_NEUTRAL_DEF) if self.know else 1.0
 
     def estimate_pass(self, s: State, off_personnel: str, tend: Tendencies, opp_name: str, opp_oc: Coach) -> float:
         """Probabilité de passe estimée : situation + personnel vu + tendances adverses. Le jeu réel n'est jamais lu."""

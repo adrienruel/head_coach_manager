@@ -188,6 +188,62 @@ class Learning(unittest.TestCase):
         self.assertEqual(self.PL._change_of_team(book), {pid})
         self.assertAlmostEqual(book.get(pid, "slant") - d, (after - d) * self.PL.DECAY_NEW_TEAM, places=1)
 
+    def two_players(self):
+        """Un joueur lent et un joueur rapide des Patriots, avec le livre."""
+        players = self.PL.offense_players()
+        mine = players[players["team"] == "Patriots"].sort_values("learning")
+        return self.PL.Book(players), str(mine["player_id"].iloc[0]), str(mine["player_id"].iloc[-1])
+
+    def test_a_play_left_aside_fades_every_week_and_a_practiced_one_holds(self):
+        book, slow, fast = self.two_players()
+        for pid in (slow, fast):
+            book.m[(pid, "slant")] = book.m[(pid, "curl")] = 60.0
+            book.learn(pid, "curl", self.PL.WEEK_HOLD)
+        book.forget()
+        self.assertLess(book.get(slow, "slant"), book.get(fast, "slant"))            # un joueur lent oublie plus vite
+        self.assertLess(book.get(fast, "slant"), 60.0)
+        self.assertGreater(book.get(slow, "curl"), 60.0)                             # répété : rien ne se perd
+        before = book.get(fast, "curl")
+        book.forget()                                                                # semaine suivante, sans le répéter
+        self.assertLess(book.get(fast, "curl"), before)
+
+    def test_learning_sets_how_many_plays_a_player_keeps(self):
+        self.assertLess(KN.play_volume(45), KN.play_volume(62))
+        self.assertLess(KN.play_volume(62), KN.play_volume(90))
+        book, slow, fast = self.two_players()
+        plays = list(dict.fromkeys(KN.concept_key(p) for p in self.PL.OFF_PLAYS))[:14]
+        for _ in range(40):                                                          # les deux répètent 14 jeux à fond, au même rythme
+            for pid in (slow, fast):
+                for p in plays:
+                    book.learn(pid, p, 0.1)
+            book.forget()
+        held = {pid: sum(book.get(pid, p) for p in plays) / 100.0 for pid in (slow, fast)}
+        self.assertGreater(held[fast], held[slow] + 1.0)
+        room = KN.play_volume(book._career[slow][1])
+        self.assertLess(held[slow], room + 4.0)                                      # le joueur lent reste près de sa capacité, malgré le travail
+
+    def test_overload_drops_the_least_practiced_plays_first(self):
+        book, slow, _fast = self.two_players()
+        plays = list(dict.fromkeys(KN.concept_key(p) for p in self.PL.OFF_PLAYS))[:16]
+        for p in plays:
+            book.m[(slow, p)] = 90.0
+        for p in plays[:4]:
+            book.learn(slow, p, 0.05)
+        book.forget()
+        self.assertGreater(min(book.get(slow, p) for p in plays[:4]), max(book.get(slow, p) for p in plays[4:]))
+
+    def test_day_by_day_practice_counts_as_work_at_the_end_of_the_week(self):
+        """Les séances appliquées jour par jour (un livre chargé à chaque fois) protègent encore les jeux à la fin de la semaine."""
+        PL, (book, _slow, fast) = self.PL, self.two_players()
+        PL._write_base({"Patriots": ["slant"], "Chiefs": ["deep"]})
+        PL.apply_day_activities(self.save, book, ["plays:slant,curl"])
+        self.assertFalse(book.worked)
+        self.assertIn("slant", self.save["day_training"]["worked"])
+        later = PL.Book(PL.offense_players())
+        PL._replay_work(self.save, later)
+        self.assertGreater(later.worked[(fast, "slant")], 0.0)
+        self.assertNotIn("worked", self.save["day_training"])                         # compté une seule fois
+
     def test_ai_camps_cover_every_team_and_keep_the_user_camp(self):
         self.PL.run_camp(self.save, ["inside_center", "outside_left", "short", "slant"])
         self.PL.ai_camps(self.save)

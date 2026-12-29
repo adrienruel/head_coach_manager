@@ -245,6 +245,7 @@ def _effective_grades(rows: List[dict], mastery, plays) -> List[float]:
 
 
 PHILOSOPHY_SELECTION = 5.0       # poids de l'écart (note selon la philosophie de l'équipe - note équilibrée) dans le choix des titulaires par le staff
+PHILOSOPHY_SELECTION_AT = {"QB": 2.0}      # les profils de QB sont plus tranchés que les autres : à 5, un bras ou des jambes suffisaient à faire jouer un QB nettement moins bon
 MORALE_SELECTION = 3.0           # le moral compte dans le choix des titulaires : points de sélection par point d'attribut de moral (cf. knowledge.MORALE_SLOPE)
 YOUTH_SELECTION = 4.0            # préférence jeunes / vétérans du staff : points de sélection (±) à l'extrême ; sert surtout à départager des joueurs proches
 # Courbe d'âge de la préférence « jeunes » (1 = le plus favorisé quand le staff aime les jeunes) : les rookies ne sont pas les plus visés, ce sont les joueurs de 1 à 3 ans d'expérience (23-25 ans) ;
@@ -384,7 +385,7 @@ def _build_team(name, groups, depth, coaches, mastery, traits, wear, body, moral
         else:
             sel = np.array([r["grade"] for r in rows], dtype=float)
         if philo and pos in philo:                                    # + philosophie de l'équipe (playbook des coordinateurs) et moral
-            sel = sel + PHILOSOPHY_SELECTION * (data.grade(philo[pos][0], where) - data.grade(philo[pos][1], where))
+            sel = sel + PHILOSOPHY_SELECTION_AT.get(pos, PHILOSOPHY_SELECTION) * (data.grade(philo[pos][0], where) - data.grade(philo[pos][1], where))
         if "age" in data.g.columns and pref != 50.0:
             sel = sel + _youth_points([r["age"] for r in rows], pref)
         if morale:

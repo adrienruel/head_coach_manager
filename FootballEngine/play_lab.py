@@ -61,7 +61,7 @@ def _drill(off, dfn, play: str, defense_mastery: float):
     for p in off.everyone():
         keys = [play] + AS.skills_for(p.position, play)
         p.mastery = {**p.mastery, **{k: WORKED for k in keys}}             # copie : le dictionnaire est partagé avec le cache de la ligue
-        p.play_adj = KN.exec_points(WORKED)
+        p.play_adj = KN.exec_points(WORKED, KN.NEUTRAL_OFFENSE)
     for p in dfn.everyone():
         p.play_adj = KN.exec_points(defense_mastery)
 

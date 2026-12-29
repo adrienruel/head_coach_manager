@@ -378,6 +378,7 @@ class OptionRead(unittest.TestCase):
         a, b = roster.load_team("Patriots").fresh(), roster.load_team("Chiefs").fresh()
         off, dfn = R.build_off_unit(a, PB.OFF_PERSONNEL["11"], "run"), R.build_def_unit(b, PB.DEF_PERSONNEL["nickel"])
         off.qb.a["awareness"], off.qb.a["carrying"] = awareness, carrying
+        off.qb.a.update(speed=75, agility=58, trucking=40)      # des jambes moyennes : ces tests mesurent la lecture, pas la course
         return off, dfn
 
     def correct_rate(self, awareness, carrying, n=400):

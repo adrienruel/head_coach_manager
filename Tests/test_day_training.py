@@ -28,6 +28,10 @@ class StubBook:
         self.players = pd.DataFrame(index=["qb", "lb", "other"])
         self.gains = defaultdict(float)
         self.saved = False
+        self.worked = {}
+
+    def forget(self):
+        pass
 
     def factor(self, pid):
         return 1.0

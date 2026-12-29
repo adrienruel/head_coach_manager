@@ -697,6 +697,7 @@ def main():
         try:
             from Game import lifecycle
             lifecycle.ensure_fullbacks()                           # partie commencée avant le poste de fullback : ses données passent au nouveau modèle
+            lifecycle.ensure_qb_weights()                          # et avant la note de QB calée sur le moteur
         except Exception:  # noqa: BLE001 - une migration ratée ne doit pas empêcher d'ouvrir le jeu
             traceback.print_exc()
     else:

@@ -36,6 +36,11 @@ THRESHOLDS = {
     "completion_pct": (60.0, 68.0, "Completion percentage"),
     "int_per_team_game": (0.55, 1.0, "Interceptions per team and game"),
     "yards_per_carry": (3.9, 4.8, "Yards per carry"),
+    "qb_rating_max": (None, 122.0, "Best passer rating of the season (NFL ~110-118, record 122.5)"),
+    "qb_rating_mean": (84.0, 98.0, "Average passer rating of the starting quarterbacks (NFL ~92)"),
+    "qb_rating_std": (None, 15.0, "Spread of passer ratings between starting quarterbacks (standard deviation; NFL ~10-11)"),
+    "qb_rating_note_corr": (0.30, None, "Correlation between a quarterback's note and his passer rating"),
+    "qb_low_note_high_rating": (None, 1.0, "Quarterbacks noted below the median starter with a passer rating of 110+"),
     "fg_pct": (80.0, 90.0, "Field goal percentage"),
     "n_10_sacks": (10.0, 30.0, "Players with 10+ sacks"),
     "penalties_per_team_game": (5.5, 7.2, "Penalties per team and game"),
@@ -47,6 +52,9 @@ THRESHOLDS = {
     "playoff_injured_played": (None, 2.0, "Players back on the field in the round after being hurt in a playoff game"),
     "wear_over_55_share": (None, 35.0, "Rostered players past the wear level where endurance drops (%)"),
 }
+QB_MIN_ATT_PER_GAME = 14         # passes par match de l'équipe pour être classé (règle NFL)
+QB_HIGH_RATING = 110.0           # une très grande saison
+QB_ABSURD_RATING = 130.0         # une seule saison à ce niveau est une anomalie (record NFL : 122,5) ; la moyenne sur 5 saisons la cacherait
 SITUATION_TOLERANCE = 0.08       # écart toléré entre la réussite mesurée de chaque situation et LEAGUE_SUCCESS (estimation du jeu, voir FootballEngine/situations.py)
 SITUATION_MIN_PLAYS = 300        # sous ce nombre d'actions sur la saison, la mesure n'est pas comparée
 # clé -> libellé : la moindre occurrence, sur la dernière saison, est une anomalie
@@ -95,6 +103,34 @@ def _stats_metrics(year):
             "n_4000_pass": over("pass_yds", 4000), "n_1000_rush": over("rush_yds", 1000), "n_1000_rec": over("rec_yds", 1000), "n_10_sacks": over("sacks", 10),
             "team_sacks_high": float(teams["sacks"].max()), "team_sacks_low": float(teams["sacks"].min()), "team_sacks_std": float(teams["sacks"].std()),
             "team_rush_yds_high": float(teams["rush_yds"].max()), "team_rush_yds_low": float(teams["rush_yds"].min())}
+
+
+def _qb_metrics(year):
+    """Passer rating des QB titulaires (assez de passes pour être classés) : niveau, écart, et lien avec leur note."""
+    from Game import stats
+    path = f"Games/{year}/player_stats.csv"
+    if not os.path.exists(path):
+        return {}
+    s = pd.read_csv(path)
+    if not len(s):
+        return {}
+    games = int(s.groupby("team")["game_id"].nunique().max())
+    q = stats.season_totals(s[s["position"] == "QB"])
+    q = q[q["pass_att"] >= QB_MIN_ATT_PER_GAME * games]
+    if not len(q):
+        return {}
+    best = q.loc[q["passer_rating"].idxmax()]
+    out = {"qb_rating_max": float(best["passer_rating"]), "qb_rating_min": float(q["passer_rating"].min()), "qb_rating_mean": float(q["passer_rating"].mean()),
+           "qb_rating_std": float(q["passer_rating"].std()), "qb_rating_110": int((q["passer_rating"] >= QB_HIGH_RATING).sum())}
+    notes = pd.read_csv("Players/all_players_ratings.csv").drop_duplicates("player_id").set_index("player_id")["grade"]
+    q = q.assign(note=q["player_id"].map(notes))
+    if pd.notna(q.loc[best.name, "note"]):
+        out["qb_rating_max_note"] = float(q.loc[best.name, "note"])          # la note de celui qui a le meilleur rating
+    q = q.dropna(subset=["note"])
+    if len(q) >= 8 and q["note"].std() > 0 and q["passer_rating"].std() > 0:
+        out["qb_rating_note_corr"] = float(np.corrcoef(q["note"], q["passer_rating"])[0, 1])
+        out["qb_low_note_high_rating"] = int(((q["note"] < q["note"].median()) & (q["passer_rating"] >= QB_HIGH_RATING)).sum())
+    return out
 
 
 def _event_metrics(year):
@@ -316,7 +352,7 @@ def _injury_metrics():
 
 def extra_metrics(year, champion=None):
     out = {}
-    for part in (lambda: _results_metrics(year), lambda: _stats_metrics(year), lambda: _event_metrics(year), lambda: _domination_metrics(year), _integrity_metrics,
+    for part in (lambda: _results_metrics(year), lambda: _stats_metrics(year), lambda: _qb_metrics(year), lambda: _event_metrics(year), lambda: _domination_metrics(year), _integrity_metrics,
                  lambda: _slope_metrics(year), lambda: _engine_fit_metrics(year), _college_metrics, _injury_metrics, lambda: _feature_metrics(year)):
         try:
             out.update(part())
@@ -337,6 +373,10 @@ def extra_alerts(history):
             out.append(f"{label} too low: {value:.2f} (minimum {lo}, mean of the last {MEAN_SEASONS} seasons)")
         if hi is not None and value > hi:
             out.append(f"{label} too high: {value:.2f} (maximum {hi}, mean of the last {MEAN_SEASONS} seasons)")
+    if "qb_rating_max" in history:
+        for _, row in history[history["qb_rating_max"] >= QB_ABSURD_RATING].iterrows():
+            out.append(f"Passer rating too high in {int(row['year'])}: {row['qb_rating_max']:.0f}" + (f" by a quarterback noted {row['qb_rating_max_note']:.0f}" if pd.notna(row.get("qb_rating_max_note")) else "")
+                       + f" (limit {QB_ABSURD_RATING:.0f}, NFL record 122.5)")
     try:
         from FootballEngine import situations as SIT
         for sit in SIT.SITUATIONS:
