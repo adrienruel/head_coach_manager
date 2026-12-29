@@ -1169,7 +1169,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         lined = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y), strength=strength)
         front, _ = G.defense_alignment(dfn, cov.id, _rushers(dfn, blitz), lined, los, ball_y, press, matchups)
         option = R.option_decision(off, dfn, def_tags[0] if def_tags else None, blitz is not None and bool(blitz.extra_rushers), rng, play.read or "end",
-                                   _option_man(play, dfn, front, ball_y, los), play.id.startswith(R.SWEEP_READS))
+                                   _option_man(play, dfn, front, ball_y, los), _sweeps(play))
     keeps = option["keep"] if option is not None else play.carrier == "QB"
     style = "sneak" if keeps and option is not None else play.style or ("draw" if play.id == "draw" else "counter" if play.id.startswith("counter") else "sneak" if keeps else "base")
     tag1 = def_tags[0] if def_tags else None
@@ -1192,7 +1192,9 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     qb = w.body(off.qb)
     custom = play.aim is not None                                  # concept de course du joueur
     aim_y, width = (ball_y + play.aim, play.width) if custom else G.run_aim(play.id, ball_y)
-    sch = RSC.custom(play.front, play.kick, play.pullers, next((lab for lab, job in play.jobs.items() if job == "lead"), "")) if custom else RSC.scheme(play.id)
+    sch = RSC.custom(play.front, play.kick, play.pullers, next((lab for lab, job in play.jobs.items() if job == "lead"), ""), quick=play.give == "quick") if custom else RSC.scheme(play.id)
+    if custom and play.opt:
+        sch = RSC.optioned(sch, play)
     toward = 1.0 if aim_y >= ball_y else -1.0                       # côté du jeu
     keep_y = give_y = aim_y
     if sch is not None and option is not None and sch.keep_aim is not None:      # option : le QB et le back n'attaquent pas le même endroit
@@ -1248,7 +1250,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if pitch and not option["keep"]:                         # pitch : le back court large, à l'extérieur du QB
         mesh = (los - 4.6, ball_y + toward * 5.5)
         t_hand = max(t_hand, 0.6) + 0.15
-    if option is not None and play.id.startswith(R.SWEEP_READS) and not option["keep"]:          # power read, counter read : le back passe devant le QB à plat, déjà lancé vers le large
+    if option is not None and _sweeps(play) and not option["keep"]:          # power read, counter read : le back passe devant le QB à plat, déjà lancé vers le large
         mesh = (max(qb.x0 + 0.6, los - 4.6) if shotgun else los - 4.2, ball_y + (0.8 if aim_y >= ball_y else -0.8))
     toss = option is None and give == "toss" and not wr_carry     # toss : le QB lance le ballon en arrière au back parti au large, pas de remise main à main
     side_pitch = shotgun and option is None and not inside and not toss and c.group == "RB" and toward * (c.y0 - qb.y0) > 0.0 and style not in ("draw", "counter")      # shotgun, course large du côté du back : il est déjà devant le QB, un échange l'arrêterait ; il part au large et le QB lui pitche
@@ -1279,8 +1281,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     line = [b for b in w.off if ((b.group == "OL" and b.label not in play.pullers and jobs_of.get(b.label) != "hinge") or (b.group == "TE" and b.label not in jobs_of)
                                  or (b is not c and jobs_of.get(b.label) == "block")) and b is not fb]
     box = [d for d in w.dfn if (d.job and d.job.kind == "rush") or d.group in ("DL", "LB") or (d.group == "S" and d.x < los + 8.5)]
-    read_d = w.body(R.read_defender(dfn, play.read)) if custom and play.option and play.read else None      # concept du joueur : le défenseur lu n'a pas de bloqueur
-    if read_d is not None:
+    read_d = _front_men(box, toward, ball_y, los).get(sch.read) if custom and play.opt else w.body(R.read_defender(dfn, play.read)) if custom and play.option and play.read else None      # concept du joueur : le défenseur lu n'a pas de bloqueur
+    if read_d is not None and not play.opt:                          # (option complète : _scheme_front le met de côté lui-même)
         box = [d for d in box if d is not read_d]
     rules = dict(play.rules) if custom else RSC.rules_of(sch, RSC.cast(sch, [b for b in w.off if b is not c], toward, ball_y, los)) if sch is not None and sch.rules else {}
     if rules:                                                      # règles lineman par lineman (block_rules) : le front dit ce qu'elles donnent, le schéma s'occupe des autres
@@ -1309,7 +1311,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     hole_y = keep_y if sch is not None and sch.front == "gap" else aim_y          # les bloqueurs ouvrent toujours le même trou, que le QB garde ou donne
     if sch is not None:
         taken, used, lu = _scheme_front(w, sch, line, box, c, hole_y, toward, ball_y, los)
-        read_d = read_d if custom else lu
+        read_d = read_d if custom and not play.opt else lu
         line = [o for o in line if id(o) not in used]
         box = [d for d in box if id(d) not in taken]
     w.aim = hole_y
@@ -1338,7 +1340,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         pull.info["pull_to"] = pull.info["hole"] = aim_y
     for b in (b for b in w.off if b is not c and b.label in jobs_of):
         job = jobs_of[b.label]
-        if job == "lead" or job == "kick" and b.info.get("kick") is None:          # personne à sortir : il entre dans le trou
+        if job in ("lead", "kick") and b.info.get("kick") is None and b.info.get("target") is None:          # personne à sortir : il entre dans le trou
             b.info["lead"] = True
             if not inside and b.group == "RB":                      # course large : il file vers le bord devant le porteur et prend le premier homme qui se présente
                 b.info["pull_to"] = b.info["hole"] = aim_y - toward * LEAD_IN
@@ -1407,7 +1409,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     crash = option is not None and option["crash"]
     if option is not None and read_d is not None:
         w.mark("read", player=read_d.p.id, how="crash" if crash else "contain")
-    sweep = option is not None and play.id.startswith(R.SWEEP_READS)
+    sweep = option is not None and _sweeps(play)
     met = False                                                               # le back est arrivé au point de remise
     # --- avant que le porteur ne passe la ligne
     while w.t < 3.5:
@@ -1731,13 +1733,18 @@ DIVE_TIME = 1.0           # triple option : durée du plongeon du fullback avant
 DECOY_TIME = 0.95         # option gardée par le QB : temps pendant lequel le back court dans la ligne sans le ballon
 
 
+def _sweeps(play: RunPlay) -> bool:
+    """Le back court large devant le QB (power read, counter read) : la lecture s'inverse."""
+    return play.id.startswith(R.SWEEP_READS) or bool(play.opt) and RSC.OPTIONS[play.opt].sweep
+
+
 def _option_man(play: RunPlay, dfn, slots, ball_y: float, los: float):
     """Le joueur que le QB va lire sur cet alignement (le même que _scheme_front laisse libre) ; None : pas de repère, le poste lu par défaut."""
-    sch = None if play.aim is not None else RSC.scheme(play.id)
+    sch = RSC.optioned(RSC.Scheme(), play) if play.opt else None if play.aim is not None else RSC.scheme(play.id)
     if sch is None or not sch.read:
         return None
     men = [d for d in slots if d.group in ("DL", "LB") or d.group == "S" and d.x < los + 8.5]
-    man = _front_men(men, 1.0 if G.run_aim(play.id, ball_y)[0] >= ball_y else -1.0, ball_y, los).get(sch.read)
+    man = _front_men(men, 1.0 if (play.aim if play.opt else G.run_aim(play.id, ball_y)[0] - ball_y) >= 0.0 else -1.0, ball_y, los).get(sch.read)
     return man.player if man is not None else None
 
 
@@ -1937,7 +1944,7 @@ def _scheme_front(w: World, sch: RSC.Scheme, o_line, box, c: Body, aim_y: float,
         if lbs:
             give(who[sch.iso], min(lbs, key=lambda d: d.dist_to(los + 4.0, aim_y)))
             who[sch.iso].info["target"].info["kept"] = who[sch.iso]
-    if sch.iso == "fb" or sch.iso and sch.front == "gap":                  # iso / lead : homme sur homme devant (tackle sur l'ailier, guard sur le tackle), le TE et le centre sont libérés vers le second rideau
+    if sch.iso and (sch.iso.lower() != "rb" or sch.front == "gap"):                  # iso / lead : homme sur homme devant (tackle sur l'ailier, guard sur le tackle), le TE et le centre sont libérés vers le second rideau
         ours = {id(o) for o in o_line}
         over = who["c"] is not None and any(d.group == "DL" and abs(d.y - who["c"].y) < 0.6 for d in front)          # nose sur le centre : il est pour lui, les guards montent
         for role in ("pt", "bt") + (("c", "pg", "bg") if over else ("pg", "bg", "c")) + ("te",):

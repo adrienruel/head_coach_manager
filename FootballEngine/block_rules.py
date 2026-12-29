@@ -88,7 +88,7 @@ def resolve(rules: Dict[str, str], men: List, defense: List, s: float, ball_y: f
         return sorted((m for lab, m in todo.items() if rules[lab] == rule and lab not in out), key=lambda m: -side(m))
 
     # 1. les kick-outs : leur homme est laissé libre par les autres
-    tackle = min((d for d in front if d.group == "DL" and -0.6 <= side(d) <= 2.5), key=lambda d: abs(side(d) - 1.2), default=None)
+    tackle = min((d for d in front if d.group == "DL" and 0.6 <= side(d) <= 2.5), key=lambda d: abs(side(d) - 1.2), default=None)
     back = min((d for d in front if -9.0 < side(d) < -2.5), key=side, default=None)
     for rule, man in (("kick_dt", tackle), ("kick_back", back)):
         for o in who(rule):
@@ -187,6 +187,8 @@ def resolve(rules: Dict[str, str], men: List, defense: List, s: float, ball_y: f
             man = mine.man if mine is not None and mine.how in ("base", "down", "reach") else on(m) if mine is None else None
             if mine is None and man is not None and id(man) in taken:
                 man = None
+            if man is None and mine is None:                               # personne sur l'un ni sur l'autre, mais un homme entre les deux : il est pour eux
+                man = min(open_(front, lambda d: d.group == "DL" and min(o.y, m.y) - 0.5 <= d.y <= max(o.y, m.y) + 0.5), key=lambda d: abs(d.y - m.y), default=None)
             if man is not None and man.x < los + 2.2 and abs(man.y - o.y) <= HELP and len(taken.get(id(man), ())) < 2:
                 if mine is not None:
                     mine.how = "combo"

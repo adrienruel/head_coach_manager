@@ -71,6 +71,8 @@ class RunPlay:
     ctx_adj: float = 0.0              # ... recalage 2D
     runner: str = ""                  # ... étiquette du porteur choisi ; vide : le porteur habituel (`carrier`)
     give: str = ""                    # ... façon de donner le ballon (custom_run.GIVES) ; vide : remise main à main
+    opt: str = ""                     # ... façon de jouer l'option (run_schemes.OPTIONS) ; vide : lecture simple (`read`)
+    give_aim: float = 0.0             # ... option : où va le back quand le QB donne (yards depuis le ballon, positif du côté de `aim`)
     read: str = ""                    # le joueur lu (resolve.READS) : option ou RPO ; vide : l'ailier défensif (option) ou le linebacker (RPO)
 
 

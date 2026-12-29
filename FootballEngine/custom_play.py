@@ -321,7 +321,7 @@ def build(cp: CustomPlay) -> Built:
     if cp.concept and CC.is_run(cp.concept) != (cp.kind == "run"):
         out.errors.append("the concept and its base play do not match")
         return out
-    if cp.play not in table or not plays2d.supports(cp.kind, cp.play) or (cp.kind == "run" and RUN_PLAYS[cp.play].rpo):
+    if cp.play not in table or not plays2d.supports(cp.kind, cp.play) or (cp.kind == "run" and RUN_PLAYS[cp.play].rpo and not (cp.concept or {}).get("rpo")):
         out.errors.append(f"play cannot be customised: {cp.play}")
         return out
     report = CF.validate(cp.aligned, cp.personnel, cp.snap)

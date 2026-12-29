@@ -26,6 +26,16 @@ def presets(personnel: str):
             if formation_allowed(k, personnel, "pass") or formation_allowed(k, personnel, "run")]
 
 
+def _book_runs() -> list:
+    """Les courses du livre comme points de départ : le même jeu, écrit avec les réglages de l'éditeur."""
+    out = []
+    for base in RUN.BOOK:
+        pid = base if base in RUN_PLAYS else f"{base}_left"
+        personnel, formation, concept = RUN.book_concept(pid)
+        out.append({"id": base, "label": _label(base).replace("Rpo", "RPO").replace("Qb", "QB").replace("Gt ", "GT "), "personnel": personnel, "formation": formation, "concept": concept})
+    return sorted(out, key=lambda b: b["label"])
+
+
 def view(save, personnel: str = "11", formation: str = "shotgun"):
     personnel = personnel if personnel in STANDARD_PERSONNEL else "11"
     ids = [p["id"] for p in presets(personnel)]
@@ -42,7 +52,8 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
                                                 PROT.CUSTOM: {"label": "Custom…", "note": "Build your own: how the line protects, what the back and the tight end do.", "rollout": False, "fake": False}},
                                 "custom_protection": {"line": {k: v[1] for k, v in PROT.LINES.items()}, "back": PROT.STAYS, "te": PROT.STAYS, "default": PROT.custom("slide_left")}},
             "run_options": {"hole": {k: v[0] for k, v in RUN.HOLES.items()}, "scheme": RUN.SCHEMES, "pullers": RUN.PULLERS, "action": RUN.ACTIONS,
-                            "carrier": RUN.CARRIERS, "give": RUN.GIVES, "give_why": RUN.GIVE_WHY, "backs": list(RUN.BACKS), "jobs": RUN.JOBS, "job_why": RUN.JOB_WHY, "who": {**CC.WHO, **RUN.LINE}, "line": list(RUN.LINE), "line_jobs": list(RUN.LINE_JOBS), "ruled": RUN.RULED, "rules": BR.RULES, "why": BR.WHY, "read": RUN.READS, "notes": RUN.NOTES},
+                            "carrier": RUN.CARRIERS, "give": RUN.GIVES, "give_why": RUN.GIVE_WHY, "backs": list(RUN.BACKS), "jobs": RUN.JOBS, "job_why": RUN.JOB_WHY, "who": {**CC.WHO, **RUN.LINE}, "line": list(RUN.LINE), "line_jobs": list(RUN.LINE_JOBS), "ruled": RUN.RULED, "rules": BR.RULES, "why": BR.WHY, "read": RUN.READS, "notes": RUN.NOTES, "opt": RUN.OPTIONS, "opt_why": RUN.OPTION_WHY, "rpo": RUN.RPOS, "wide_opts": [k for k, o in RSC.OPTIONS.items() if o.sweep or o.pitch],
+                            "wide_holes": [k for k, h in RUN.HOLES.items() if h[1] == "outside"], "book": _book_runs()},
             "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
@@ -162,7 +173,7 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
     """Concept de course : le porteur vers son trou, les linemen qui tirent, la tâche de chaque joueur."""
     play = built.concept
     line = {lab: (-0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)}
-    carrier = "QB" if play.carrier == "QB" else play.runner or next((lab for lab, (dx, _dy) in sorted(built.at.items(), key=lambda s: s[1][0]) if dx < -2.0), None)
+    carrier = "QB" if play.carrier == "QB" and not play.opt else play.runner or next((lab for lab, (dx, _dy) in sorted(built.at.items(), key=lambda s: s[1][0]) if dx < -2.0), None)
     out = []
     if carrier:
         start = [G.QB_SPOT[cp.snap], 0.0] if carrier == "QB" else list(built.at[carrier])
@@ -171,7 +182,10 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
             path = [[min(-1.8, G.QB_SPOT[cp.snap] + 0.9), 0.0]]
         elif play.give == "toss":                                          # le ballon lui est lancé : il part à plat, vers le large
             path = [[start[0] + 0.6, 3.5 * (1 if play.aim >= 0 else -1)]]
-        out.append({"label": carrier, "kind": "run", "pts": path + [[-1.5, play.aim], [5.0, play.aim]]})
+        goes = play.aim if not play.opt else play.give_aim * (1.0 if play.aim >= 0 else -1.0)          # option : le back va au trou choisi, le QB au sien
+        out.append({"label": carrier, "kind": "run", "pts": path + [[-1.5, goes], [5.0, goes]]})
+        if play.opt:
+            out.append({"label": "QB", "kind": "keep", "pts": [[-1.5, play.aim], [4.0, play.aim]]})
     s = 1.0 if play.aim >= 0 else -1.0
     sch = RSC.custom(play.front, play.kick, play.pullers)
     end = s * max(6.2, max([s * y for _x, y in line.values()] + [s * dy + 0.6 for lab, (dx, dy) in built.at.items() if lab.startswith("Y") and dx > -2.0]))
@@ -229,7 +243,7 @@ def _against(out: dict, built: CP.Built, cp: CP.CustomPlay, team: str, front) ->
     if carrier and not play.option:                                          # le trou où le front laisse passer le ballon
         for r in carrier:
             r["pts"] = r["pts"][:-2] + [[-1.5, seen["aim"]], [5.0, seen["aim"]]]
-    kept = [r for r in out["routes"] if r["kind"] == "run" or r["label"] not in seen["blocks"]]
+    kept = [r for r in out["routes"] if r["kind"] in ("run", "keep") or r["label"] not in seen["blocks"]]
     out["routes"] = kept + [{"label": lab, "kind": b["kind"], "text": b["text"], "pts": b["pts"]} for lab, b in seen["blocks"].items() if lab not in {r["label"] for r in carrier}]
     out["blocks"] = {lab: b["text"] for lab, b in seen["blocks"].items()}
     out.update(defense=seen["defense"], front={"id": seen["front"], "label": seen["label"], "covered": seen["covered"]}, fronts=[{"id": LOOK.key(f), "label": LOOK.label(f)} for f in LOOK.FRONTS],

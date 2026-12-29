@@ -72,6 +72,17 @@ function dsgNewConcept(){
   DSG.design.concept={name:n>1?"New concept "+n:"New concept",depth:"auto",play_action:false,rollout:false,protection:"auto",others:"default",roles:[{who:"n1",route:"slant",need:"any"},{who:"n2",route:"flat",need:"any"}]};
   DSG.design.changes={};DSG.drawing=null;dsgPreview();
 }
+/* une course du livre, ouverte avec les réglages de l'éditeur dans une formation où elle marche : le joueur part de là */
+async function dsgBookRun(id){
+  const b=DSG.meta.run_options.book.find(x=>x.id===id);if(!b)return;
+  await dsgPreset(b.personnel,b.formation);
+  DSG.design.concept=dsgCopy(b.concept);DSG.design.changes={};DSG.design.choice=0;DSG.drawing=null;await dsgPreview();
+  if((DSG.prev.errors||[]).length){DSG.design.side=DSG.design.side==="left"?"right":"left";await dsgPreview()}          // elle ne se monte parfois que d'un côté (tight end, receveur en motion)
+}
+/* option : le trou suit la façon de jouer (le back court dedans ou au large) */
+function dsgOpt(v){const c=DSG.design.concept,r=DSG.meta.run_options;if(v)c.opt=v;else delete c.opt;delete c.rpo;delete c.give;c.carrier="back";c.read="none";
+  const wide=r.wide_opts.includes(v);if(v&&wide!==r.wide_holes.includes(c.hole))c.hole=wide?"edge":"guard";DSG.drawing=null;dsgPreview()}
+function dsgRpo(v){const c=DSG.design.concept,r=DSG.meta.run_options;if(v){c.rpo=v;delete c.opt;delete c.give;c.carrier="back";c.read="none";c.action="straight";if(r.wide_holes.includes(c.hole))c.hole="guard"}else delete c.rpo;DSG.drawing=null;dsgPreview()}
 function dsgNewRunConcept(){
   let n=1;const used=(DSG.meta.my_concepts||[]).map(x=>x.name);while(used.includes(n>1?"New run "+n:"New run"))n++;
   DSG.design.concept={kind:"run",name:n>1?"New run "+n:"New run",hole:"b",scheme:"inside_zone",pullers:"none",action:"straight",carrier:"back",read:"none",roles:[]};
@@ -161,7 +172,7 @@ function dsgPoint(dx,dy){
 function dsgDrawStart(label){DSG.drawing={label,pts:[],settle:false};dsgDraw()}
 function dsgRoute(label,route){if(route==="draw"){dsgDrawStart(label);return}DSG.drawing=null;if(route)DSG.design.changes[label]=route;else delete DSG.design.changes[label];dsgPreview()}
 async function dsgPreset(personnel,formation){
-  try{const m=await api(`/api/designer?personnel=${personnel}&formation=${formation}`);DSG.meta=m;delete DSG.design.motion;if(DSG.design.shift_call&&personnel!==DSG.design.personnel)delete DSG.design.shift_call;Object.assign(DSG.design,m.start,{changes:{},shift:{}});DSG.mover=null;dsgPreview()}catch(e){toast(e.message,true)}
+  try{const m=await api(`/api/designer?personnel=${personnel}&formation=${formation}`);DSG.meta=m;delete DSG.design.motion;if(DSG.design.shift_call&&personnel!==DSG.design.personnel)delete DSG.design.shift_call;Object.assign(DSG.design,m.start,{changes:{},shift:{}});DSG.mover=null;await dsgPreview()}catch(e){toast(e.message,true)}
 }
 async function dsgTest(){try{await api("/api/designer_test",{design:DSG.design});watchJob()}catch(e){toast(e.message,true)}}
 async function dsgSave(){
@@ -199,8 +210,8 @@ function dsgSvg(){
   if(play&&(step==="motion"||step==="concept"))for(const m of paths){const a=(p.aligned||{})[m.label];if(!a)continue;const g=(d.spots.find(s=>s[0]===m.label)||[])[1];o+=trail([a,...m.pts],ROUTE_COLOR.motion);if(step==="concept")o+=ghost(m.label,a,g);else m.pts.forEach((q,i)=>o+=`<circle cx="${X(q[1])}" cy="${Y(q[0])}" r="${i===m.pts.length-1?.75:.5}" fill="${ROUTE_COLOR.motion}"/>`)}
   for(const r of drawn){
     const s=spot[r.label], pts=[[s[2],s[3]],...r.pts], core=r.label in p.core;
-    const col=r.kind==="run"?"#3ddc97":r.kind==="pull"?"#c58bff":r.kind==="kick"?"#ffb84d":r.kind==="block"?"#8793a6":core?"#f2b84b":"#fff";
-    o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width=".4" ${r.kind==="run"?'stroke-dasharray="1.4 .8"':""}/>`;
+    const col=r.kind==="run"?"#3ddc97":r.kind==="keep"?"#ffb84d":r.kind==="pull"?"#c58bff":r.kind==="kick"?"#ffb84d":r.kind==="block"?"#8793a6":core?"#f2b84b":"#fff";
+    o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width=".4" ${r.kind==="run"||r.kind==="keep"?'stroke-dasharray="1.4 .8"':""}/>`;
     const e=pts[pts.length-1];
     o+=r.kind==="block"||r.kind==="kick"||r.kind==="pull"||r.settle?`<line x1="${X(e[1])-1}" x2="${X(e[1])+1}" y1="${Y(e[0])}" y2="${Y(e[0])}" stroke="${col}" stroke-width=".6"/>`:`<circle cx="${X(e[1])}" cy="${Y(e[0])}" r=".5" fill="${col}"/>`;
   }
@@ -283,7 +294,11 @@ function dsgRunEditor(c){
     <div class="row mb8"><label class="muted">Name <input maxlength="30" value="${esc(c.name)}" onchange="dsgConcept('name',this.value)" style="width:170px"></label>
       ${pick("hole","Hole")}${pick("scheme","Blocking")}${pick("pullers","Pull")}${pick("action","Backfield")}
       <label class="muted">Ball carrier <select onchange="dsgCarrier(this.value)">${Object.entries(r.carrier).filter(([k])=>["back","qb",c.carrier].includes(k)||(p.who||{})[k]).map(([k,l])=>opt(k,l+((p.who||{})[k]?" · "+p.who[k]:""),c.carrier)).join("")}</select></label>
-      ${c.carrier==="qb"?"":`<label class="muted">He gets the ball by <select onchange="dsgGive(this.value)">${Object.entries(r.give).map(([k,l])=>opt(k,l,c.give||"handoff")).join("")}</select></label>`}${pick("read","Read")}</div>
+      ${c.carrier==="qb"?"":`<label class="muted">He gets the ball by <select onchange="dsgGive(this.value)">${Object.entries(r.give).map(([k,l])=>opt(k,l,c.give||"handoff")).join("")}</select></label>`}${c.opt||c.rpo?"":pick("read","Read")}</div>
+    <div class="row mb8"><label class="muted">Option <select onchange="dsgOpt(this.value)">${Object.entries(r.opt).map(([k,l])=>opt(k,k?l:"No option",c.opt||"")).join("")}</select></label>
+      <label class="muted">Pass off the run (RPO) <select onchange="dsgRpo(this.value)">${Object.entries(r.rpo).map(([k,l])=>opt(k,l,c.rpo||"")).join("")}</select></label></div>
+    ${c.opt?`<p class="fs12"><b>${esc(r.opt[c.opt])}</b> <span class="muted">${esc(r.opt_why[c.opt])} The hole is where the back goes.</span></p>`:""}
+    ${c.rpo?`<p class="muted fs12">The quarterback reads the box linebacker: he comes down on the run, the ball is thrown; he drops, the ball is handed off.</p>`:""}
     ${c.carrier==="qb"?"":`<p class="muted fs12">${esc(r.give_why[c.give||"handoff"])}</p>`}
     <p class="fs12"><b>${esc(r.scheme[c.scheme])}</b> <span class="muted">${esc((r.notes||{})[c.scheme]||"")}</span></p>
     ${(p.advice||[]).map(x=>`<p class="warn fs12">${esc(x)}</p>`).join("")}
@@ -376,6 +391,7 @@ function dsgDraw(){
           <div class="fs12 ${x.expected||x.plays.length===1?"warn":"muted"}">${x.expected?`The league has seen it ${x.seen} times and expects ${esc(x.expected)}.`:x.plays.length===1?"One play only: the defense will guess it after two or three snaps.":""} <span class="muted">${x.plays.length?"Plays: "+x.plays.map(esc).join(", "):"No play yet."}</span></div></div>`).join("")||`<p class="muted">No saved procedure yet.</p>`}`:"";
   const conceptBlock=tool==="concept"?`<h3 style="font-size:13px">My concepts</h3>
         <div class="row mb8"><button class="btn primary" onclick="dsgNewConcept()">New pass concept</button> <button class="btn primary" onclick="dsgNewRunConcept()">New run concept</button></div>
+        <div class="row mb8"><label class="muted">Start from a book run <select onchange="dsgBookRun(this.value)"><option value="">Pick a run…</option>${m.run_options.book.map(b=>`<option value="${esc(b.id)}">${esc(b.label)}</option>`).join("")}</select></label></div>
         ${mine.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">known ${x.mastery==null?"?":Math.round(x.mastery)} / 100</span><span class="ml-auto"><button class="btn" onclick="dsgOpenConcept(${i})">Open</button> <button class="btn" onclick="dsgDeleteConcept(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No concept of your own yet.</p>`}`:"";
   const formationBlock=tool==="formation"?`<h3 style="font-size:13px">My formations</h3>
         <div class="row mb8"><input placeholder="Name your formation" maxlength="40" value="${esc(DSG.fname)}" oninput="DSG.fname=this.value" style="width:170px">
@@ -389,7 +405,7 @@ function dsgDraw(){
       <label class="muted">Personnel <select onchange="dsgPreset(this.value,DSG.meta.formation)">${m.personnel.map(x=>opt(x.id,x.label,d.personnel)).join("")}</select></label>
       <label class="muted">Start from <select onchange="dsgPreset(DSG.design.personnel,this.value)"><option value="">custom</option>${m.formations.map(x=>opt(x.id,x.label+" · "+x.snap.replace("_"," "),"")).join("")}</select></label>
       <label class="muted">Snap <select onchange="dsgSet('snap',this.value)">${m.snaps.map(x=>opt(x.id,x.label,d.snap)).join("")}</select></label></div>
-    <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">${tool==="play"&&p.routes.length?`<button class="btn mini" onclick="dsgWatch()">▶ Watch it</button> `:""}${tool==="play"&&step!=="concept"?"":d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Orange: kick-out block. Grey: blocks. Red: defense, with a yellow ring when nobody blocks him at the snap.":"Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch."}</p></div>
+    <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">${tool==="play"&&p.routes.length?`<button class="btn mini" onclick="dsgWatch()">▶ Watch it</button> `:""}${tool==="play"&&step!=="concept"?"":d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Orange: kick-out block, or dashed, the quarterback when he keeps. Grey: blocks. Red: defense, with a yellow ring when nobody blocks him at the snap.":"Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch."}</p></div>
       <div>${errs}${stepBlock}${adjust}${conceptHint}${playBlock}
         ${conceptBlock}
         ${formationBlock}
