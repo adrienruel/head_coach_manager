@@ -109,7 +109,7 @@ class T2:
     RUN_DRIVE = 2.5                         # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.16, 11.0        # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.145, 11.0       # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
@@ -460,7 +460,7 @@ class World:
             px_, py_ = -uy, ux
             if py_ * (p.d.y - p.b.y) < 0:
                 px_, py_ = -px_, -py_
-            if self.run_play and not self.st:                  # il passe à côté de lui en courant (_slip), il n'apparaît pas derrière
+            if not self.st:                                    # il passe à côté de lui en courant (_slip), il n'apparaît pas derrière
                 p.d.info["slip"] = (p.b, ux * 0.4 + px_ * 0.9, uy * 0.4 + py_ * 0.9, self.t + 0.6, ux, uy)
                 p.d.vx, p.d.vy = p.d.vx * 0.5, p.d.vy * 0.5
             else:
@@ -539,6 +539,7 @@ LINE_PULL = 4.0           # inside zone : de combien un linebacker moyen se déc
 OVERRUN, OVERRUN_AT = 0.7, 0.25          # linebacker qui se trompe de trou : part des fois où c'est en débordant avec la ligne, et déplacement moyen de la ligne (yards) qui l'emporte
 HELD_PACE = 6.0           # vitesse maximale (yards par seconde) d'un défenseur tenu dans un bloc
 SLIP_OUT = 6.0            # ... et l'élan (yards par seconde) avec lequel il en sort
+SLIP_RUSH, SLIP_RUSH_OUT = 6.5, 3.5          # ... et un rusher sur une passe : il contourne plus large et doit reprendre appui
 SLIP_PACE = 7.0           # yards par seconde auxquels un défenseur qui s'est dégagé passe à côté de son bloqueur
 QB_GRAB = 2.5             # QB qui tend le ballon, un défenseur sur lui : il ne se défend pas
 
@@ -556,16 +557,16 @@ def _caught_early(w: World, qb: Body, los: float) -> Optional[Body]:
     return None
 
 
-def _slip(d: Body, t: float):
+def _slip(d: Body, t: float, run: bool):
     """Il vient de battre son bloqueur : il fait le tour de lui en courant, puis il est libre."""
     b, ox, oy, until, ux, uy = d.info["slip"]
     x, y = b.x + ox, b.y + oy
     far = math.hypot(x - d.x, y - d.y)
-    step = SLIP_PACE * DT
+    step = (SLIP_PACE if run else SLIP_RUSH) * DT
     if far <= step or t > until or d.state == "down" or d.pair is not None:
         d.info["slip"] = None
         if d.pair is None and d.state != "down":
-            d.vx, d.vy = ux * SLIP_OUT, uy * SLIP_OUT            # dégagé, il a son élan vers le ballon
+            d.vx, d.vy = (ux * SLIP_OUT, uy * SLIP_OUT) if run else (ux * SLIP_RUSH_OUT, uy * SLIP_RUSH_OUT)            # dégagé, il a son élan vers le ballon
         return
     d.x, d.y = d.px, d.py                                       # le pas qu'il vient de faire est remplacé par celui-ci
     far = math.hypot(x - d.x, y - d.y) or 1e-6
@@ -577,7 +578,7 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
     rng = w.rng
     for d in w.dfn:
         if d.info.get("slip"):
-            _slip(d, w.t)
+            _slip(d, w.t, w.run_play)
     for p in list(w.pairs):
         b, d = p.b, p.d
         if p.grab is not None and w.t >= p.grab:                 # il ne peut pas s'accrocher plus longtemps
@@ -792,6 +793,7 @@ def _through_arm(c: Body, d: Body) -> float:
 
 
 HIT, HIT_EVEN = 0.3, -0.6         # choc : ce que change chaque yard par seconde d'élan de plus que le plaqueur, et l'écart d'élan d'un choc moyen
+PILE_NEAR = 3.4            # un défenseur libre à cette distance finit le plaquage avec les autres
 BROKE = 0.55              # part de sa vitesse que garde un coureur qui casse un plaquage
 HIT_MIN, HIT_MAX = 0.1, 2.4       # un choc perdu : il tombe sur place ; un choc gagné : il emmène le plaqueur
 
@@ -846,7 +848,7 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
             drive = 0.0
             if w.run_play:                                     # course : le porteur continue de pousser sur le plaqueur (yards après contact),
                 drive = T2.RUN_DRIVE * (0.25 if c.x < w.los else 1.0) * (0.5 if gang else 1.0)   # peu dans le champ arrière ou à deux
-                crowd = sum(1 for b in w.dfn if b is not d and b.state != "down" and b.dist(c) < 2.4)
+                crowd = sum(1 for b in w.dfn if b is not d and b.state != "down" and b.dist(c) < (PILE_NEAR if b.pair is None else 2.0))          # ceux qui sont là, et ceux qui arrivent avant qu'il tombe
                 drive /= 1.0 + T2.PILE * crowd                 # dans la mêlée, il pousse un tas, pas un homme
                 drive *= _collision(c, d, ux, uy)              # lancé contre un homme à plat, il le traîne ; un homme lancé l'arrête net
             if front > 0.3:                                    # yards après contact : le porteur tombe en avant (trucking contre plaquage)
@@ -1183,7 +1185,7 @@ REACH_COST = 18.0                           # points perdus par le bloqueur qui 
 
 def _is_reach(w: World, o: Body, d: Body) -> bool:
     """Reach block : course large, un OL ou un TE parti à l'intérieur d'un défenseur de bord posé sur la ligne doit passer à l'extérieur de lui."""
-    return bool(w.wide_run) and not o.info.get("fan") and o.group in ("OL", "TE") and d.x0 < w.los + 2.6 and w.wide_run * (d.y0 - w.ball_y) > 2.5 and w.wide_run * (d.y0 - o.y0) > 0.2
+    return bool(w.wide_run) and not getattr(o, "info", {}).get("fan") and o.group in ("OL", "TE") and d.x0 < w.los + 2.6 and w.wide_run * (d.y0 - w.ball_y) > 2.5 and w.wide_run * (d.y0 - o.y0) > 0.2
 
 
 MOMENTUM = 2.0           # points de bloc par yard/s d'élan au-delà d'une allure de trot
@@ -1239,12 +1241,12 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
         tgt = o.info.get("target")
         cands = [tgt] if tgt is not None else []
         if not o.info.get("kick"):                                             # le kick-out garde son homme, sans s'arrêter en route
-            cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < (LEAD_CONTACT if o.info.get("sweep") and d.group != "DL" and d.x > o.x - 0.5 else 1.1) and not (w.t < 1.6 and d.info.get("kept"))]      # laissé au kick-out
+            cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.dist(o) < (LEAD_CONTACT if o.info.get("sweep") and d.group != "DL" and d.x > o.x - 0.5 else BRUSH if kind == "run" and not w.st else 1.1) and not (w.t < 1.6 and d.info.get("kept"))]      # laissé au kick-out
         beaten = o.info.get("beaten")
         for d in cands:
             if d is not None and d.info.get("kept") is d and w.t < READ_TIME and kind == "run":          # le défenseur que le QB lit : personne ne le touche
                 continue
-            if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else LEAD_CONTACT if o.info.get("turned") and d.group in ("LB", "S", "CB") else 1.35) or d in skip:
+            if d is None or d.state == "down" or d.dist(o) > (T2.ST_CONTACT if w.st else LEAD_CONTACT if o.info.get("turned") and d.group in ("LB", "S", "CB") else REACH_HIM if kind == "run" and d is tgt else BRUSH if kind == "run" else 1.35) or d in skip:
                 continue
             if d.pair is not None and d.pair.help >= 1:
                 continue
@@ -2330,10 +2332,38 @@ MEET_IN_FRONT = 0.7      # il vise ce point entre le linebacker et le porteur (y
 MEET_R = 4.0             # distance (yards) à laquelle il voit arriver son linebacker
 
 
+BRUSH, REACH_HIM = 1.35, 1.55          # course : à cette distance un bloqueur accroche un défenseur libre qui passe, et l'homme qu'il visait
+FIRST_COLOR = 2.2         # un bloqueur qui croise un défenseur libre à cette distance le prend, plutôt que de courir après un homme plus loin
+
+
+def _first_color(w: World, o: Body, c: Body) -> Optional[Body]:
+    """« Bloque le premier maillot adverse sur ton chemin » : le défenseur libre qu'il est en train de croiser, s'il menace le porteur et que personne d'autre ne va dessus."""
+    tgt = o.info.get("target")
+    if o.info.get("kick") or o.info.get("crack") or o.info.get("hinge") or o.info.get("back") or o.info.get("around") is not None or tgt is not None and o.dist(tgt) < FIRST_COLOR:
+        return None
+    beaten = o.info.get("beaten")
+    best = None
+    for d in w.dfn:
+        if d is tgt or d.pair is not None or d.state == "down" or d.stun > 0 or d.info.get("kept") is not None or d.x < min(o.x, c.x) - 0.5:
+            continue
+        far = o.dist(d)
+        if far > FIRST_COLOR or d.dist(c) > 9.0 or beaten is not None and beaten[0] is d and w.t < beaten[1]:
+            continue
+        if any(b is not o and b.pair is None and b.info.get("target") is d and b.dist(d) < far + 1.0 for b in w.off):
+            continue
+        if best is None or far < o.dist(best):
+            best = d
+    return best
+
+
 def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_y: float, los: float):
     if o.stun > 0:
         o.hold(0.6)
         return
+    if t > 0.5 and not w.st and (o.info.get("pull_to") is None or o.info.get("turned")) and not o.info.get("runoff"):
+        met = _first_color(w, o, c)
+        if met is not None:
+            o.info["target"] = met
     if o.info.get("runoff"):                                       # leurre : il emmène son défenseur vers le fond
         o.steer(o.x + 8.0, o.y, arrive=False)
         return
@@ -2660,6 +2690,7 @@ PULL_AVG = 0.12           # part de ce décalage pour un linebacker à 75 d'awar
 PULL_SEE = 2.2            # un lineman qui tire vu à temps : de combien il se décale vers là où il va (yards)
 ZONE_PACE = 1.0           # inside zone : allure du back avant sa coupe
 ROCK, TORN = 0.8, 0.35     # contre-pied : part du temps de reconnaissance perdue à reprendre ses appuis ; allure quand ses clés se contredisent
+READ_STEP = (0.15, 0.3)   # premier pas d'un linebacker : instant où il le fait, et allure (part de sa vitesse)
 SHUFFLE = 0.6             # allure tant qu'il lit : pas chassés, épaules carrées
 SQUARE = 0.5
 TIGHT_LAG = 0.5
@@ -2820,6 +2851,8 @@ def _run_defender(w: World, d: Body, c: Body, t: float, los: float, aim_y: float
             r = w.body(job.target)
             if r is not None:
                 d.steer(r.x + 2.0, r.y, factor=0.8)
+        elif d.group in ("LB", "S") and t > READ_STEP[0]:          # pas de lecture : jamais planté, il glisse d'un demi-pas avec le back pendant qu'il lit
+            d.steer(max(d.x0 - 0.8, d.x - 0.6), d.y + (1.0 if c.y - d.y0 > 1.0 and c.vy > 0.8 else -1.0 if c.y - d.y0 < -1.0 and c.vy < -0.8 else 0.0), factor=READ_STEP[1], arrive=False)
         else:
             d.hold(0.5)
         return
