@@ -350,6 +350,9 @@ def build(cp: CustomPlay) -> Built:
         family = cp.concept["name"]
         found = CC.eligibility(cp.concept, look, cp.personnel, cp.snap)
         options = [o for o in found.options if o.side == cp.side]
+        if not options and cp.side in CE.SIDES:                              # la raison de ce côté-là, pas celle du premier côté essayé
+            _core, why = CC._assign(cp.concept, CE.Look({s.label: s for s in look}, report, cp.snap), cp.side) if report.legal else (None, "")
+            found.reason = why or found.reason
     else:
         family = C.PLAY_CONCEPT[cp.play]
         found = CE.eligibility(look, cp.personnel, cp.snap)[family]
@@ -374,9 +377,14 @@ def build(cp: CustomPlay) -> Built:
         elif not CC.allowed(route):
             out.errors.append(f"route not allowed: {route}")
     if cp.kind == "run" and cp.concept and not out.errors:                 # tâches des cinq joueurs placés, dans le concept monté
-        carrier = RUN.carrier_of(cp.concept, CE.Look({s.label: s for s in look}, report, cp.snap))
+        carrier = RUN.carrier_of(cp.concept, CE.Look({s.label: s for s in look}, report, cp.snap), cp.side)
         out.free = [lab for lab in option.free if lab != carrier]
-        out.concept = RUN.play(cp.concept, CC.concept_id(cp.concept), cp.side, option.core)
+        out.concept = RUN.play(cp.concept, CC.concept_id(cp.concept), cp.side, option.core, carrier or "")
+        if out.concept.give in ("jet", "reverse") and (cp.motion or "").startswith("path:" + carrier + ":"):
+            from FootballEngine import motions as MO
+            _lab, pts, _stops = MO.parse_drawn(cp.motion)
+            if (pts[-1][1] - pts[-2][1]) * out.concept.aim < 0:
+                out.errors.append(f"{carrier}'s motion takes him away from the play: run it to the other side")
     if cp.kind == "pass" and not out.errors:
         default = G.concept_routes(cp.play, look)
         out.routes = {s.label: default.get(s.label, "hitch") for s in look}

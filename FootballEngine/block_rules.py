@@ -17,21 +17,21 @@ BACKER = 6.0              # il monte sur un linebacker aligné à moins de cette
 RULES: Dict[str, str] = {
     "auto": "Follow the blocking scheme", "zone": "Zone: covered / uncovered", "base": "Base block", "down": "Down block", "reach": "Reach block",
     "combo_in": "Double with the man inside him, then climb", "combo_out": "Double with the man outside him, then climb", "climb": "Climb to a linebacker",
-    "pin_pull": "Pin or pull, the front decides", "pull": "Pull and lead through the hole", "kick_end": "Pull and kick out the end", "kick_dt": "Pull and trap the tackle",
+    "pin_pull": "Pin or pull, the front decides", "pull": "Pull and lead through the hole", "kick_end": "Kick out the end man", "kick_dt": "Pull and trap the tackle",
     "kick_force": "Pull and kick out the force player", "kick_back": "Cross and kick out the backside end", "hinge": "Hinge step (close the back side)"}
 # ce que chaque règle demande et pourquoi : montré dans l'éditeur
 WHY: Dict[str, str] = {
     "auto": "He does what the blocking scheme asks of his spot.",
     "zone": "Covered (a lineman on him): he blocks that man. Uncovered: he helps his neighbor toward the play, then climbs to a linebacker.",
     "base": "He blocks the lineman on him, straight ahead. Nobody on him: he climbs to a linebacker.",
-    "down": "He blocks the first man toward the center. The angle does the work: the defender is already on the wrong side.",
+    "down": "He blocks the first man toward the center. The angle does the work: the defender is already on the wrong side. Nobody inside: he blocks the man on him, or climbs to a linebacker.",
     "reach": "He runs sideways to hook the outside shoulder of the next man toward the play. Hard block, but it opens the edge.",
     "combo_in": "Two on one with his inside neighbor to move a big man, then one of them leaves for the linebacker who shows.",
     "combo_out": "Two on one with his outside neighbor to move a big man, then one of them leaves for the linebacker who shows.",
     "climb": "He goes straight to a linebacker. Fast, but the lineman in front of him is somebody else's job.",
     "pin_pull": "A defender in his inside gap: he pins him down. A center with a man on him keeps that man. Nobody to pin: he pulls around and leads outside. A backside guard pulls when the center is held and nobody lines up on him. The answer changes with every front.",
     "pull": "He runs behind the line and goes through the hole onto a linebacker.",
-    "kick_end": "He runs behind the line and drives the last man of the front toward the sideline. The ball goes inside of him.",
+    "kick_end": "He drives the first man outside the down blocks toward the sideline: the end, or the force player when the tight end already has the end. The hole opens between the two.",
     "kick_dt": "The tackle is let through on purpose, then hit from the side. It punishes a tackle who shoots upfield.",
     "kick_force": "He gets outside the line and kicks out the first defender who comes to turn the run back in.",
     "kick_back": "He crosses behind the line against the flow and kicks out the end on the far side. The line slides one way, the ball can cut back the other.",
@@ -88,12 +88,23 @@ def resolve(rules: Dict[str, str], men: List, defense: List, s: float, ball_y: f
         return sorted((m for lab, m in todo.items() if rules[lab] == rule and lab not in out), key=lambda m: -side(m))
 
     # 1. les kick-outs : leur homme est laissé libre par les autres
-    edge = max((d for d in front if 2.5 < side(d) < 9.0), key=side, default=None)
     tackle = min((d for d in front if d.group == "DL" and -0.6 <= side(d) <= 2.5), key=lambda d: abs(side(d) - 1.2), default=None)
     back = min((d for d in front if -9.0 < side(d) < -2.5), key=side, default=None)
-    for rule, man in (("kick_end", edge), ("kick_dt", tackle), ("kick_back", back)):
+    for rule, man in (("kick_dt", tackle), ("kick_back", back)):
         for o in who(rule):
             give(o, "kick" if man is not None and id(man) not in taken else "lead", man if man is not None and id(man) not in taken else None)
+    for o in who("down"):                                                  # le mur d'abord : le kick-out prend le premier homme que les down blocks n'ont pas
+        man = min(open_(front, lambda d: inside_of(o, d)), key=lambda d: abs(d.y - o.y), default=None)
+        if man is not None:
+            give(o, "down", man)
+    wall = max((side(b.man) for b in out.values() if b.how == "down" and b.man is not None), default=0.0)
+    for o in who("kick_end"):
+        ends = open_(front, lambda d: max(2.5, wall) < side(d) < 9.0)
+        alone = [d for d in ends if not any(m.label not in rules and abs(m.y - d.y) < 1.6 for m in line)]          # personne d'autre ne le bloquera : le plus près du trou d'abord
+        man = min(alone, key=side) if alone else max(ends, key=side, default=None)
+        if man is None:                                                    # toute la ligne adverse est prise : il sort l'homme qui vient fermer le trou
+            man = min(open_(second, lambda d: wall - 0.5 < side(d) < wall + 6.0), key=lambda d: d.x - los + abs(side(d) - wall - 1.5), default=None)
+        give(o, "kick" if man is not None else "lead", man)
     for k, o in enumerate(who("kick_force")):
         give(o, "sweep_kick" if k == 0 else "sweep_wall")
     for o in who("pull"):
@@ -134,9 +145,16 @@ def resolve(rules: Dict[str, str], men: List, defense: List, s: float, ball_y: f
     for o in who("hinge"):
         far = [d for d in open_(front) if (d.y - o.y) * (1.0 if o.y > ball_y else -1.0) > -1.0 and abs(d.y - o.y) < 5.0]
         give(o, "hinge", max(far, key=lambda d: abs(d.y - ball_y), default=None))
-    for o in who("down"):
-        man = min(open_(front, lambda d: inside_of(o, d)), key=lambda d: abs(d.y - o.y), default=None)
-        give(o, "down", man) if man is not None else climb(o)
+    for o in who("down"):                                                  # personne à l'intérieur : couvert, il ne laisse pas son homme (seul, ou à deux avec le voisin qui descend dessus) ; sinon il monte
+        man = on(o)
+        mate = next((b for b in out.values() if b.man is man and b.how == "down"), None) if man is not None else None
+        if man is not None and id(man) not in taken:
+            give(o, "base", man)
+        elif mate is not None and len(taken[id(man)]) < 2:
+            mate.how = "combo"
+            give(o, "combo", man)
+        else:
+            climb(o)
     for o in who("base"):
         man = min(open_(front, lambda d: abs(d.y - o.y) <= 2.2), key=lambda d: abs(d.y - o.y), default=None)
         give(o, "base", man) if man is not None else climb(o)
@@ -191,6 +209,23 @@ def resolve(rules: Dict[str, str], men: List, defense: List, s: float, ball_y: f
     return out
 
 
+HOLE_MAX = 7.2            # au-delà, ce n'est plus un kick-out mais une course large
+
+
+def opened(plan: Dict[str, Block], s: float, ball_y: float, los: float, hole_y: float) -> float:
+    """
+    Où s'ouvre le trou quand un homme vient sortir le premier défenseur que les down blocks laissent dehors : entre le dernier homme bloqué vers l'intérieur et lui. Si le
+    tight end a déjà pris l'ailier, le mur va jusqu'à lui : le ballon passe dehors. Le front décide, le point choisi à l'éditeur vaut quand il n'y a pas ce couple.
+    """
+    side = lambda b: s * (b.y - ball_y)                                    # noqa: E731
+    wall = max((side(b.man) for b in plan.values() if b.how in ("down", "combo") and b.man is not None), default=None)
+    kicks = [side(b.man) for b in plan.values() if b.how == "kick" and side(b.man) > 2.5]
+    if wall is None or wall < -0.6 or not kicks and wall < 2.5:
+        return hole_y
+    out = min((k for k in kicks if k > wall), default=None)
+    return ball_y + s * min(HOLE_MAX, wall + (1.4 if out is None else max(1.2, 0.5 * (out - wall))))
+
+
 # ----------------------------------------------------------------------------- dessin : ce qu'une règle donne, en traits et en mots
 SAID = {"base": "blocks the man on him", "down": "blocks down on the man inside him", "reach": "hooks the outside shoulder", "combo": "double team, then one of them climbs to a linebacker",
         "climb": "climbs to a linebacker", "lead": "pulls through the hole onto a linebacker", "sweep_kick": "pulls outside and kicks out the first man who shows",
@@ -215,6 +250,8 @@ def sketch(o, block: Block, s: float, ball_y: float, los: float, hole_y: float, 
         out = 1.0 if man.y >= y else -1.0
         trap = man.group == "DL" and abs(man.y - ball_y) < 2.6
         far = s * (man.y - ball_y) < -2.5
+        if not trap and not far and man.group != "DL" and man.x > los + 2.2:
+            return "kick", [(y + out * 0.8, -2.6), (man.y - out * 1.6, -1.6), (man.y - out * 0.4, 2.2)], "kicks out the force player"
         word = ("pulls and " if o.group == "OL" else "crosses and " if far and s * (y - ball_y) > -1.0 else "") + ("kicks out the backside end" if far else "traps the tackle" if trap else "kicks out the end")
         if abs(man.y - y) < 2.4:                                            # il est déjà en face : pas de détour derrière la ligne
             return "kick", [(man.y, 1.2)], word

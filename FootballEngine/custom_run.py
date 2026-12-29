@@ -27,12 +27,25 @@ NOTES = {"inside_zone": "Everyone steps the same way and takes the man in his zo
          "gap_lead": "The line blocks man on man and leaves the linebacker in the hole to the lead blocker: one against one. Give a back the lead task.",
          "draw": "The line shows pass, lets the rush come upfield, then blocks. Pair it with the late handoff."}
 ACTIONS = {"straight": "Straight", "counter": "Counter step", "draw": "Draw (late handoff)"}
-CARRIERS = {"back": "Running back", "qb": "Quarterback"}
-JOBS = {"block": "Block the box", "lead": "Lead through the hole", "kick": "Kick out the end", "hinge": "Hinge step (close the back side)", "crack": "Crack block inside", "stalk": "Block the defensive back", "runoff": "Run off (decoy)"}
+CARRIERS = {"back": "Running back", "qb": "Quarterback", "back2": "Second back / fullback", "te": "Playside tight end", "te2": "Backside tight end",
+            "n1": "#1 receiver, play side", "n2": "#2 receiver, play side", "n3": "#3 receiver, play side", "bs1": "#1 receiver, back side", "bs2": "#2 receiver, back side"}
+BACKS = ("back", "back2")
+# comment le ballon arrive au porteur ; un receveur ou un tight end prend un jet ou un reverse, un back une remise ou un toss
+GIVES = {"handoff": "Handoff", "toss": "Toss (pitched wide)", "jet": "Jet (handed to a man running across)", "reverse": "Reverse (fake to the back first)"}
+GIVE_WHY = {"handoff": "The quarterback puts the ball in his belly, close to the line.",
+            "toss": "The ball flies to a back already running wide: he gets to the edge sooner, but he catches it deep and the defense sees it.",
+            "jet": "He crosses in front of the quarterback at full speed and takes the ball on the move. Draw his motion if you want to choose where he is at the snap.",
+            "reverse": "The quarterback fakes to the back, then hands off to a man coming the other way. Slow, but the defense has already started to run."}
+IN_BACKFIELD = -2.0       # une remise ou un toss : le porteur doit être au moins à cette profondeur au snap
+ACROSS = 1.0              # un jet ou un reverse : au snap, le porteur ne peut pas être plus large que ça du côté où il va
+JOBS = {"block": "Block the box", "lead": "Lead through the hole", "kick": "Kick out the end", "kick_back": "Cross and kick out the backside end", "hinge": "Hinge step (close the back side)", "crack": "Crack block inside", "stalk": "Block the defensive back", "runoff": "Run off (decoy)", "fake": "Fake an inside run", "fake_away": "Fake a run to the other side"}
 JOB_WHY = {"block": "He takes the nearest free man in the box: a linebacker, or a safety who came down.",
            "lead": "He runs through the hole ahead of the ball and hits the first linebacker who fills it.",
-           "kick": "He drives the last man of the front toward the sideline. The ball goes inside of him.",
+           "kick": BR.WHY["kick_end"],
+           "kick_back": BR.WHY["kick_back"],
            "hinge": "He steps inside, then swings back to shut the back side behind the pullers.",
+           "fake": "He runs into the line as if he had the ball. Linebackers who read slowly step up with him.",
+           "fake_away": "He runs the other way as if he had the ball. Linebackers who read slowly leave the side the play goes to.",
            "crack": "He comes back inside on a linebacker or an end who does not see him coming. It seals the edge, but his cornerback is left free to fill.",
            "stalk": "He gets under control in front of his defensive back and stays between him and the ball.",
            "runoff": "He runs deep to take his defender away. Free against man coverage, useless against a corner who stays to watch the run."}
@@ -78,6 +91,17 @@ def clean(d: dict, name: str, who: dict, needs: dict) -> dict:
         out["line"] = line
     if len({r["who"] for r in roles}) != len(roles):
         raise ValueError("Each role must be a different player.")
+    give = str(d.get("give") or ("handoff" if out["carrier"] in (*BACKS, "qb") else "jet"))
+    if give not in GIVES:
+        raise ValueError(f"Unknown give: {give}")
+    if out["carrier"] == "qb":
+        give = "handoff"                                                  # il garde le ballon : rien à donner
+    if give == "toss" and HOLES[out["hole"]][1] == "inside":
+        raise ValueError("A toss goes wide: pick the edge.")
+    if give != "handoff" and out["action"] != "straight":
+        raise ValueError("The counter step and the late handoff go with a handoff.")
+    if give != "handoff":                                                 # absent pour une remise : les concepts déjà créés gardent leur maîtrise
+        out["give"] = give
     if out["action"] == "draw" and out["carrier"] == "qb":
         raise ValueError("A draw is handed to a running back.")
     out["roles"] = roles
@@ -87,6 +111,8 @@ def clean(d: dict, name: str, who: dict, needs: dict) -> dict:
 def base_play(d: dict) -> str:
     if d.get("read"):
         return "inside_veer_left" if HOLES[d["hole"]][1] == "inside" else "speed_option_left"
+    if d.get("give"):                                                     # la course du livre qui donne le ballon de la même façon : elle sert de repère
+        return {"toss": "toss_left", "jet": "jet_sweep_left", "reverse": "reverse"}[d["give"]]
     family = BASE_PLAY[d["scheme"]]
     if family == "draw":
         return "draw"
@@ -144,16 +170,39 @@ def advice(d: dict) -> List[str]:
         out.append("A zone line moves together: a puller leaves a gap behind him.")
     if d["scheme"] == "outside_zone" and HOLES[d["hole"]][1] == "inside":
         out.append("Outside zone stretches the defense sideways: it fits the wide hole.")
+    if d.get("give") in ("jet", "reverse") and HOLES[d["hole"]][1] == "inside":
+        out.append("A man running across at full speed gets to the edge: an inside hole makes him stop and turn.")
+    if d.get("give") == "toss" and "crack" not in jobs and not gone:
+        out.append("On a toss the back needs someone in front: a crack block from a receiver, or a lineman who pulls.")
     if d["scheme"] == "draw" and d["action"] != "draw":
         out.append("The line shows pass, but the ball is handed off right away: choose the late handoff.")
     return out
 
 
-def carrier_of(d: dict, look: CE.Look) -> Optional[str]:
+def carrier_of(d: dict, look: CE.Look, side: str = "left") -> Optional[str]:
     if d["carrier"] == "qb":
         return "QB"
-    backs = look.runners()
-    return backs[0] if backs else None
+    if d["carrier"] == "back":
+        backs = look.runners()
+        return backs[0] if backs else None
+    from FootballEngine.custom_concept import _who
+    return _who(look, side, d["carrier"])
+
+
+def cannot_carry(d: dict, look: CE.Look, side: str) -> str:
+    """Pourquoi ce porteur ne peut pas avoir le ballon de ce côté ; vide s'il peut."""
+    lab = carrier_of(d, look, side)
+    if lab is None:
+        return "needs a running back in the backfield" if d["carrier"] in BACKS else f"no {CARRIERS[d['carrier']].lower()}"
+    if lab == "QB":
+        return ""
+    if d.get("give") in (None, "toss") and look.spots[lab].dx > IN_BACKFIELD:
+        return f"{lab} is on the line: give him the ball on a jet or a reverse, or bring him into the backfield in motion"
+    if d.get("give") in ("jet", "reverse") and look.spots[lab].on_line:
+        return f"{lab} is on the line of scrimmage: he cannot be in motion at the snap. Move him a yard back"
+    if d.get("give") in ("jet", "reverse") and (1 if side == "left" else -1) * look.spots[lab].dy > ACROSS:
+        return f"{lab} is already on the side the play goes to: give the ball to a man coming from the other side, or send him in motion"
+    return ""
 
 
 def needs_of_snap(d: dict, snap: str) -> str:
@@ -166,15 +215,18 @@ def needs_of_snap(d: dict, snap: str) -> str:
     return ""
 
 
-def play(d: dict, key: str, side: str, jobs: Dict[str, str]) -> RunPlay:
+def play(d: dict, key: str, side: str, jobs: Dict[str, str], runner: str = "") -> RunPlay:
     """Le concept monté d'un côté, tel que le moteur le joue."""
     _label, gap, offset, width = HOLES[d["hole"]]
     sign = 1 if side == "left" else -1
     pullers = _pullers(d, side)
     front = d["scheme"]
-    rules = {lab: job[5:] for lab, job in jobs.items() if job.startswith("rule:")}
+    rules = {lab: job[5:] if job.startswith("rule:") else job for lab, job in jobs.items() if job.startswith("rule:") or job == "kick_back"}      # un receveur ou un back peut aussi traverser (slice)
     jobs = {lab: job for lab, job in jobs.items() if lab not in rules}
     kick = next((lab for lab, job in jobs.items() if job == "kick"), "")
+    if kick and rules:                                                   # la ligne a ses règles : le kick-out aussi, il prend le premier homme qu'elles laissent dehors
+        rules[kick] = "kick_end"
+        del jobs[kick]
     if (kick or front == "counter_pull" and pullers or "kick_end" in rules.values()) and gap == "inside":                                 # l'ailier est sorti : on passe à l'intérieur de ce bloc
         offset, width = min(offset, KICK_AIM), min(width, 1.5)
     style = "sneak" if d["carrier"] == "qb" else {"straight": "base", "counter": "counter", "draw": "draw"}[d["action"]]
@@ -187,5 +239,5 @@ def play(d: dict, key: str, side: str, jobs: Dict[str, str]) -> RunPlay:
         style = "counter" if d["action"] == "counter" else ""
         return RunPlay(key, d["name"], gap, side, fit, carrier="RB", style=style, bonus=float(median(p.bonus for p in book)) if book else 0.0, option=True,
                        aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), rules=rules, ctx_adj=adj, read=read, front=front, kick=kick)
-    return RunPlay(key, d["name"], gap, side, fit, carrier="QB" if d["carrier"] == "qb" else "RB", style=style,
+    return RunPlay(key, d["name"], gap, side, fit, carrier="QB" if d["carrier"] == "qb" else "RB" if d["carrier"] in BACKS else "WR", style=style, runner="" if d["carrier"] in ("qb", "back") else runner, give=d.get("give", ""),
                    aim=sign * offset, width=width, pullers=pullers, jobs=dict(jobs), rules=rules, ctx_adj=adj, front=front, kick=kick)

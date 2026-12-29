@@ -69,6 +69,8 @@ class RunPlay:
     front: str = ""                   # ... façon de bloquer choisie (custom_run.SCHEMES)
     kick: str = ""                    # ... étiquette du joueur qui sort le dernier homme de la ligne
     ctx_adj: float = 0.0              # ... recalage 2D
+    runner: str = ""                  # ... étiquette du porteur choisi ; vide : le porteur habituel (`carrier`)
+    give: str = ""                    # ... façon de donner le ballon (custom_run.GIVES) ; vide : remise main à main
     read: str = ""                    # le joueur lu (resolve.READS) : option ou RPO ; vide : l'ailier défensif (option) ou le linebacker (RPO)
 
 

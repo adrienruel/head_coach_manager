@@ -151,7 +151,11 @@ def _assign(d: dict, look: CE.Look, side: str) -> Tuple[Optional[Dict[str, str]]
         if lab is None:
             return None, f"no {RUN.RULED[who].lower()}"
         core[lab] = "rule:" + rule
-    carrier = RUN.carrier_of(d, look) if is_run(d) else None
+    carrier = RUN.carrier_of(d, look, side) if is_run(d) else None
+    if is_run(d) and RUN.cannot_carry(d, look, side):
+        return None, RUN.cannot_carry(d, look, side)
+    if carrier in core:
+        return None, f"{carrier} carries the ball: he cannot have a blocking rule"
     for r in d["roles"]:
         if r["who"] in RUN.LINE:                                         # lineman : toujours là, sauf s'il tire
             lab = RUN.lineman(r["who"], side)
@@ -187,7 +191,7 @@ def eligibility(d: dict, spots, personnel: str, snap: str) -> CE.Eligibility:
         return CE.Eligibility(reason="; ".join(report.errors))
     look = CE.Look({s.label: s for s in spots}, report, snap)
     if is_run(d):
-        why = RUN.needs_of_snap(d, snap) or ("" if RUN.carrier_of(d, look) else "needs a running back in the backfield")
+        why = RUN.needs_of_snap(d, snap)
         if why:
             return CE.Eligibility(reason=why)
     if d.get("play_action") and not look.runners():

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from typing import Dict, Optional
 
 from FootballEngine import motions as MO, shifts as SH
-from FootballEngine import block_rules as BR, run_schemes as RSC
+from FootballEngine import block_rules as BR, run_look as LOOK, run_schemes as RSC
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB, protections as PROT
 from FootballEngine import custom_run as RUN
 from FootballEngine import team_settings as TS
@@ -42,7 +42,7 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
                                                 PROT.CUSTOM: {"label": "Custom…", "note": "Build your own: how the line protects, what the back and the tight end do.", "rollout": False, "fake": False}},
                                 "custom_protection": {"line": {k: v[1] for k, v in PROT.LINES.items()}, "back": PROT.STAYS, "te": PROT.STAYS, "default": PROT.custom("slide_left")}},
             "run_options": {"hole": {k: v[0] for k, v in RUN.HOLES.items()}, "scheme": RUN.SCHEMES, "pullers": RUN.PULLERS, "action": RUN.ACTIONS,
-                            "carrier": RUN.CARRIERS, "jobs": RUN.JOBS, "job_why": RUN.JOB_WHY, "who": {**CC.WHO, **RUN.LINE}, "line": list(RUN.LINE), "line_jobs": list(RUN.LINE_JOBS), "ruled": RUN.RULED, "rules": BR.RULES, "why": BR.WHY, "read": RUN.READS, "notes": RUN.NOTES},
+                            "carrier": RUN.CARRIERS, "give": RUN.GIVES, "give_why": RUN.GIVE_WHY, "backs": list(RUN.BACKS), "jobs": RUN.JOBS, "job_why": RUN.JOB_WHY, "who": {**CC.WHO, **RUN.LINE}, "line": list(RUN.LINE), "line_jobs": list(RUN.LINE_JOBS), "ruled": RUN.RULED, "rules": BR.RULES, "why": BR.WHY, "read": RUN.READS, "notes": RUN.NOTES},
             "my_concepts": concepts_view(save),
             "field": {"width": G.FIELD_W, "mid": G.MID, "ol": [[lab, -0.5 if lab == "C" else -0.8, y] for lab, y in zip(G.OL_LABELS, G.OL_Y)], "qb": G.QB_SPOT},
             "saved": TS.get(save["team"]).get("custom_plays") or [],
@@ -162,11 +162,15 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
     """Concept de course : le porteur vers son trou, les linemen qui tirent, la tâche de chaque joueur."""
     play = built.concept
     line = {lab: (-0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)}
-    carrier = "QB" if play.carrier == "QB" else next((lab for lab, (dx, _dy) in sorted(built.at.items(), key=lambda s: s[1][0]) if dx < -2.0), None)
+    carrier = "QB" if play.carrier == "QB" else play.runner or next((lab for lab, (dx, _dy) in sorted(built.at.items(), key=lambda s: s[1][0]) if dx < -2.0), None)
     out = []
     if carrier:
         start = [G.QB_SPOT[cp.snap], 0.0] if carrier == "QB" else list(built.at[carrier])
         path = [[start[0] - 0.5, -2.0 * (1 if play.aim >= 0 else -1)]] if play.style == "counter" else []
+        if play.give in ("jet", "reverse"):                               # il passe devant le QB, lancé, et prend le ballon au passage
+            path = [[min(-1.8, G.QB_SPOT[cp.snap] + 0.9), 0.0]]
+        elif play.give == "toss":                                          # le ballon lui est lancé : il part à plat, vers le large
+            path = [[start[0] + 0.6, 3.5 * (1 if play.aim >= 0 else -1)]]
         out.append({"label": carrier, "kind": "run", "pts": path + [[-1.5, play.aim], [5.0, play.aim]]})
     s = 1.0 if play.aim >= 0 else -1.0
     sch = RSC.custom(play.front, play.kick, play.pullers)
@@ -194,6 +198,11 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
         busy = {lab for lab in line if lab in play.pullers or lab in play.jobs} | set(play.jobs)
         plan = BR.resolve(play.rules, [p for p in slots if p.label != carrier], BR.nominal_front(G.MID, 0.0, slots), s, G.MID, 0.0, G.MID + play.aim, (), busy)
         out = [r for r in out if r["label"] not in plan]
+        if play.gap == "inside" and "kick_end" in play.rules.values():       # le trou s'ouvre où le front le laisse, le porteur y va
+            hole = BR.opened(plan, s, G.MID, 0.0, G.MID + play.aim) - G.MID
+            for r in out:
+                if r["kind"] == "run":
+                    r["pts"] = r["pts"][:-2] + [[-1.5, hole], [5.0, hole]]
         for p in slots:
             if p.label in plan:
                 kind, pts, text = BR.sketch(p, plan[p.label], s, G.MID, 0.0, G.MID + play.aim, G.MID + end - s * 0.6)
@@ -210,6 +219,21 @@ def _run_routes(built: CP.Built, cp: CP.CustomPlay):
                "hinge": [[max(-1.6, dx - 0.5), dy + s * 1.3], [max(-1.8, dx - 0.7), dy + s * 0.7]]}[job]
         out.append({"label": lab, "kind": "route" if job in ("lead", "runoff") else "kick" if job == "kick" else "block", "pts": pts})
     return out
+
+
+def _against(out: dict, built: CP.Built, cp: CP.CustomPlay, team: str, front) -> None:
+    """La course contre le front choisi : les blocs que le moteur pose, les défenseurs, et ce qui change contre les fronts de référence."""
+    play = built.concept or RUN_PLAYS[cp.play]
+    seen = LOOK.look(play, built.at, cp.snap, cp.personnel, team, front)
+    carrier = [r for r in out["routes"] if r["kind"] == "run"]
+    if carrier and not play.option:                                          # le trou où le front laisse passer le ballon
+        for r in carrier:
+            r["pts"] = r["pts"][:-2] + [[-1.5, seen["aim"]], [5.0, seen["aim"]]]
+    kept = [r for r in out["routes"] if r["kind"] == "run" or r["label"] not in seen["blocks"]]
+    out["routes"] = kept + [{"label": lab, "kind": b["kind"], "text": b["text"], "pts": b["pts"]} for lab, b in seen["blocks"].items() if lab not in {r["label"] for r in carrier}]
+    out["blocks"] = {lab: b["text"] for lab, b in seen["blocks"].items()}
+    out.update(defense=seen["defense"], front={"id": seen["front"], "label": seen["label"], "covered": seen["covered"]}, fronts=[{"id": LOOK.key(f), "label": LOOK.label(f)} for f in LOOK.FRONTS],
+               compare=LOOK.compare(play, built.at, cp.snap, cp.personnel, team))
 
 
 def _formation_name(spots, snap: str, own) -> str:
@@ -305,7 +329,8 @@ def preview(save, body: dict):
     out["sides"] = list(sides[cp.play])
     out.update(errors=built.errors, design=design, core=built.core, free=built.free if cp.kind == "pass" else [], choices=sides[cp.play][side],
                routes=_routes(built, cp) if built.legal else [], blocks={}, assigned=built.routes, dropped=sorted(set(body.get("design", {}).get("changes") or {}) - set(kept)))
-    out["blocks"] = {r["label"]: r["text"] for r in out["routes"] if r.get("text")}          # ce que donnent les règles de bloc contre une 4-3 over
+    if cp.kind == "run" and built.legal and not built.errors:
+        _against(out, built, cp, save["team"], LOOK.parse(body.get("front")))
     return out
 
 
