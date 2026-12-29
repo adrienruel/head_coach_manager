@@ -533,6 +533,7 @@ def _hold(w: World, p: Pair, length: float):
     w.mark("clutch", player=p.b.p.id if p.b.p is not None else None, on=p.d.p.id if p.d.p is not None else None, to=round(w.t + length, 1))
 
 
+FAN_PUSH = 0.9            # fan block : vitesse de côté (yards par seconde) à laquelle il emmène son homme vers la touche, à duel égal
 ZONE_WASH = 1.2           # inside zone : vitesse de côté (yards par seconde) à laquelle un lineman emmène son homme, à duel égal
 LINE_PULL = 4.0           # inside zone : de combien un linebacker moyen se décale par yard de marche de la ligne
 OVERRUN, OVERRUN_AT = 0.7, 0.25          # linebacker qui se trompe de trou : part des fois où c'est en débordant avec la ligne, et déplacement moyen de la ligne (yards) qui l'emporte
@@ -625,6 +626,9 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
         if w.zone_side and p.kind == "run" and not w.st and d.group == "DL" and (carrier is None or carrier.x < w.los + 0.5):          # inside zone : les cinq marchent ensemble vers le côté du jeu et emmènent leur homme ; derrière eux, le côté faible s'ouvre
             wash = ZONE_WASH * max(0.0, min(2.0, 1.0 + p.edge / 12.0))
             lat = w.zone_side * max(wash, w.zone_side * lat)
+        if b.info.get("fan") and p.kind == "run" and (carrier is None or carrier.x < w.los + 0.5):          # fan block : il tourne son homme vers la touche et élargit le trou
+            way = math.copysign(1.0, b.y0 - w.ball_y) if abs(b.y0 - w.ball_y) > 0.5 else math.copysign(1.0, d.y0 - b.y0)
+            lat = way * max(FAN_PUSH * max(0.0, min(2.0, 1.0 + p.edge / 12.0)), way * lat)
         nbx = b.x + ux * v * DT
         nby = b.y + uy * v * DT + lat * DT
         b.place(nbx, nby)
@@ -908,6 +912,10 @@ def _tackle_kind(c: Body, d: Body, push: float) -> str:
     return "legs" if d.dist(c) > 1.25 and push < 3.0 else "side"
 
 
+FINISH_PACE = 0.8         # allure de ceux qui rejoignent le tas pendant le plaquage
+FINISH_R = {"D": 2.0, "O": 2.8}          # ... et distance (yards) à laquelle ils s'arrêtent
+
+
 def _show_fall(w: World, c: Body):
     """
     Trace seulement : les yards gagnés en poussant sur le plaqueur sont ajoutés d'un coup par _tackles ; on les montre image par image (le plaqueur accroché au
@@ -920,6 +928,8 @@ def _show_fall(w: World, c: Body):
     w.contact = None
     x1, y0 = c.x, c.y
     c.x = x0
+    if d.pair is not None and d.pair.t1 is None:                      # il plaque : à l'image, son bloc est fini
+        d.pair.t1 = w.t
     kind = _tackle_kind(c, d, x1 - x0)
     steps = max(WRESTLE, min(16, int(math.ceil(abs(x1 - x0) / DRIVE_STEP))))
     reach = 0.95 + 0.62 * steps                                       # ceux qui ont le temps d'arriver
@@ -957,8 +967,15 @@ def _show_fall(w: World, c: Body):
                 far, most = b.dist_to(tx, ty), 0.78
                 u = 1.0 if far <= most else most / far
                 b.place(b.x + (tx - b.x) * u, b.y + (ty - b.y) * u)
+            elif b.pair is None and b.state != "down" and b.stun <= 0:       # les autres ne se figent pas : jusqu'au sifflet, ils courent vers le tas et s'arrêtent autour
+                far = b.dist_to(c.x, y0)
+                ring = FINISH_R[b.team]
+                if far > ring:
+                    b.steer(c.x + (b.x - c.x) * ring / far, y0 + (b.y - y0) * ring / far, factor=FINISH_PACE)
+                else:
+                    b.hold(0.6)
             else:
-                b.hold(0.6)
+                b.hold(0.85)
         _apart(w, {id(c), id(d)} | set(slots))                       # les autres s'écartent du tas
         for b in w.bodies:                                              # ... sans jamais bouger plus vite qu'un vrai sprint
             bx, by = was[id(b)]
@@ -1166,7 +1183,7 @@ REACH_COST = 18.0                           # points perdus par le bloqueur qui 
 
 def _is_reach(w: World, o: Body, d: Body) -> bool:
     """Reach block : course large, un OL ou un TE parti à l'intérieur d'un défenseur de bord posé sur la ligne doit passer à l'extérieur de lui."""
-    return bool(w.wide_run) and o.group in ("OL", "TE") and d.x0 < w.los + 2.6 and w.wide_run * (d.y0 - w.ball_y) > 2.5 and w.wide_run * (d.y0 - o.y0) > 0.2
+    return bool(w.wide_run) and not o.info.get("fan") and o.group in ("OL", "TE") and d.x0 < w.los + 2.6 and w.wide_run * (d.y0 - w.ball_y) > 2.5 and w.wide_run * (d.y0 - o.y0) > 0.2
 
 
 MOMENTUM = 2.0           # points de bloc par yard/s d'élan au-delà d'une allure de trot
@@ -1968,6 +1985,8 @@ def _apply_rules(w: World, plan, box, hole_y: float, s: float, ball_y: float, lo
             o.info["combo"] = o.info["zone"] = True
         elif how == "reach":
             o.info["reach"] = s
+        elif how == "out":
+            o.info["fan"] = True
         elif how == "hinge":
             o.info.update(hinge=True, inward=1.0 if o.y0 < ball_y else -1.0)
     pulls = any(r.how in ("lead", "sweep_kick", "sweep_wall", "kick") for r in plan.values())
