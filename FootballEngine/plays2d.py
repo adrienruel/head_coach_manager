@@ -796,11 +796,7 @@ def _collision(c: Body, d: Body, ux: float, uy: float) -> float:
     """Élan du porteur contre élan du plaqueur, le long du choc, chacun selon son gabarit : part des yards poussés après contact (1 = choc moyen)."""
     mine = max(0.0, c.vx * ux + c.vy * uy) * (1.0 + 0.004 * (c.attr("size") - 75.0))
     his = max(0.0, -(d.vx * ux + d.vy * uy)) * (1.0 + 0.004 * (d.attr("size") - 75.0))
-
     return max(HIT_MIN, min(HIT_MAX, 1.0 + HIT * (mine - his - HIT_EVEN)))
-
-
-
 
 
 def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:

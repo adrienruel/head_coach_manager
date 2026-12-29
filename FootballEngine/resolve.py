@@ -21,7 +21,7 @@ class Tuning:
     # --- course
     RUN_CENTER = 1.0          # recentrage de l'écart moyen d'une course (compense RUNNER_WEIGHT : le porteur moyen est 2 points sous le tackling moyen)
     RUNNER_WEIGHT = 0.47       # poids du porteur contre le tackling dans l'écart d'une course (aligné sur le 2D : +10 au RB = +0,5 yard par course)
-    RUN_MEAN, RUN_SLOPE, RUN_SD = 4.90, 0.130, 2.85
+    RUN_MEAN, RUN_SLOPE, RUN_SD = 4.68, 0.130, 2.85
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
     EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.016, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %) ; baissé le 29 déc. avec le recalage des courses
     FUMBLE_RATE = 0.008
@@ -78,7 +78,7 @@ class Tuning:
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
     MATCH_YAC = {"short": 2.0, "intermediate": 1.4, "deep": 0.6, "screen": 0.70}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
-    MATCH_RUN_DEF = -1.8         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
+    MATCH_RUN_DEF = -0.6         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     BEATER_SCALE = 0.85          # les beaters offensifs valent plus en abstrait qu'en 2D (la référence) à points égaux : +2,3 contre +1,7 yard par passe lue (0,65 donnait trop peu : +1,3)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
