@@ -43,6 +43,7 @@ SCHEMES: Dict[str, Scheme] = {
     "iso": Scheme("zone", iso="fb"),
     "dive": Scheme("zone", quick=True),
     "stretch": Scheme("zone", reach=True),
+    "jet_sweep": Scheme("zone", reach=True),
     "lead_stretch": Scheme("zone", "fb", "force", reach=True),
     "draw": Scheme("zone", passet=True),
     "qb_draw": Scheme("zone", iso="rb"),
@@ -56,7 +57,7 @@ SCHEMES: Dict[str, Scheme] = {
     "midline": Scheme("zone", read="dt", keep_aim=3.4, give_aim=-1.4),
     "triple_option": Scheme("zone", read="emol", keep_aim=5.0, give_aim=13.0, pitch=True, dive=True),
     "speed_option": Scheme("zone", read="emol", keep_aim=4.6, give_aim=12.5, pitch=True),
-    "load_option": Scheme("zone", "fb", "emol", read="force", keep_aim=7.5, give_aim=12.0, pitch=True),
+    "load_option": Scheme("zone", "fb", "emol", read="force", keep_aim=4.6, give_aim=12.0, pitch=True),
     "power_read": Scheme("gap", wraps=("bg",), read="emol", keep_aim=3.4, give_aim=9.0),
     "counter_read": Scheme("gap", "bg", "emol", ("bt",), read="back_emol", keep_aim=4.0, give_aim=-8.0),
 }

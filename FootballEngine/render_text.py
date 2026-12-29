@@ -231,7 +231,13 @@ def _describe(ev, details: bool = False) -> str:
     if "rpo_throw" in flags or "rpo_give" in flags:
         extra.append(("QB pulls and throws" if "rpo_throw" in flags else "QB hands off") + (", wrong read" if "bad_read" in flags else ", right read"))
     if "option_keep" in flags or "option_give" in flags:
-        extra.append(("QB keeps" if "option_keep" in flags else "QB pitches") + (", wrong read" if "bad_read" in flags else ", right read"))
+        if "edge_crash" in flags or "edge_contain" in flags:                 # ce qu'a fait le défenseur lu : c'est lui qui décide du jeu
+            extra.append("the read defender crashes" if "edge_crash" in flags else "the read defender stays home")
+        extra.append(("QB keeps" if "option_keep" in flags else "QB gives") + (", wrong read" if "bad_read" in flags else ", right read"))
+    if "trap_read" in flags:
+        extra.append("the tackle smelled the trap")
+    if "kick_read" in flags:
+        extra.append("the end read the pulling guard")
     tail = f" ({', '.join(extra)})" if extra else ""
     if t == "run":
         scramble = ev.result == "scramble" or "scramble" in flags and not ev.players.get("carrier")

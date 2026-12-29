@@ -364,6 +364,7 @@ DEPTH_ADAPT = 1.2                     # force de l'adaptation des couvertures au
 # 3e / 4e essai (au moins THIRD_FOCUS_FROM yards à faire) : la défense pense passe d'abord (part de l'incertitude retirée vers la passe :
 # plus de nickel / dime) ; son plan de 3e essai (gameplan.third_down_points) défend la ligne du 1er essai
 THIRD_FOCUS_FROM, THIRD_PASS_SHIFT = 3, 0.35
+RUN_LEAN_FRONT, RUN_LEAN_BOX = 0.45, 1.2     # course attendue : ce que ça pèse sur le choix d'un front de course et d'une couverture à un seul safety profond
 PASS_LIKELIHOOD = {"10": 3.0, "11": 1.25, "20": 1.3, "12": 0.6, "13": 0.35, "21": 0.45, "22": 0.25}   # P(passe | personnel) relatif à la moyenne
 
 
@@ -755,6 +756,8 @@ class DefenseAI:
             table[cid] = (1 - man) * w * scheme.get("coverage", {}).get(cid, 1.0) * SCH.front_coverage(front, cid)
         for cid in table:
             table[cid] *= self._known(f"cov:{cid}")
+        for cid in ("cover_1", "cover_3", "man"):                    # course attendue : un seul safety derrière, l'autre descend dans la boîte (la passe après feinte de course devient plus dangereuse)
+            table[cid] *= math.exp(RUN_LEAN_BOX * self._run_lean(p_pass))
         depth_shares, n_seen = tend.depth_shares(opp_name)           # le coordinateur voit où l'attaque lance : il choisit les couvertures qui défendent ces profondeurs
         if n_seen:
             conf = n_seen / (n_seen + 12.0) * (0.4 + 0.6 * clip((self.dc.gameplanning - 40.0) / 60.0, 0.0, 1.0))
@@ -810,6 +813,11 @@ class DefenseAI:
         top = max(shares, key=shares.get)
         return (top, shares[top], n) if shares[top] >= SPAM_FROM else (None, 0.0, n)
 
+    @staticmethod
+    def _run_lean(p_pass: float) -> float:
+        """À quel point la course est attendue (personnel lourd, situation, habitudes) : 0 si c'est équilibré ou plutôt la passe, 1 si la course est certaine."""
+        return clip(2.0 * (0.5 - p_pass), 0.0, 1.0)
+
     def _choose_front(self, personnel: str, s: State, p_pass: float, scheme: dict) -> str:
         """Front : pris dans la liste de la défense (poids du schéma), légal avec le package ; la situation le pousse vers les fronts de course
         (ligne de but, yards courts, course attendue) ou de rush (passe attendue)."""
@@ -818,7 +826,7 @@ class DefenseAI:
             if not front_allowed(f, personnel):
                 continue
             d = DEF_FRONTS[f]
-            situ = math.exp(0.45 * ((1.0 - p_pass) * d.run + p_pass * d.rush))
+            situ = math.exp(0.45 * ((1.0 - p_pass) * d.run + p_pass * d.rush) + RUN_LEAN_FRONT * self._run_lean(p_pass) * (d.run - d.rush))
             if f == "goal_line":
                 situ = 4.0 if (s.yard_line >= 95 and s.distance <= 3) else 0.05 if s.yard_line < 95 or s.distance > 3 else 1.0
             table[f] = w * situ * self._known(f"front:{f}")

@@ -253,6 +253,31 @@ def key_players(rows: List[Dict]) -> Dict:
             "weakest": [pick(r) for r in sorted(starters, key=lambda r: r["grade"])[:6] if r["position"] not in ("K", "P", "LS")]}
 
 
+def discipline_keys(sheet) -> List[str]:
+    """Ce que valent les lectures de cette défense, pour choisir ses options et ses feintes : ailiers (contain), linebackers (faux pas), tackles (trap). `sheet` : roster.TeamSheet."""
+    from FootballEngine import plays2d, resolve
+    out: List[str] = []
+    by = lambda pos, n: sorted(sheet.players.get(pos, []), key=lambda p: -p.grade if hasattr(p, "grade") else 0)[:n]      # noqa: E731
+    line, backers = by("DL", 4), by("LB", 3)
+    if line:
+        rated = sorted(((resolve.crash_chance(p["awareness"]), p) for p in line), key=lambda x: x[0])
+        calm, wild = rated[0], rated[-1]
+        if wild[0] >= 0.48:
+            out.append(f"Options: {wild[1].name} crashes on the back {100 * wild[0]:.0f}% of the time when he is the man read, the QB can keep.")
+        if calm[0] <= 0.30:
+            out.append(f"Options: {calm[1].name} stays home and holds contain ({100 * (1 - calm[0]):.0f}% of the time), expect to hand it off.")
+        smell = sum(plays2d.smells_trap(p["awareness"]) for p in line) / len(line)
+        if smell >= 0.38:
+            out.append("Traps and whams: their linemen recognize them often.")
+    if backers:
+        aw = sum(p["awareness"] for p in backers) / len(backers)
+        if aw <= 74:
+            out.append("Their linebackers bite on misdirection: counters, draws and QB keeps gain time.")
+        elif aw >= 88:
+            out.append("Their linebackers read misdirection quickly: counters and draws surprise them less.")
+    return out
+
+
 def _keys(rep) -> List[str]:
     """Points clés en une phrase chacun, pour le plan de match."""
     keys: List[str] = []

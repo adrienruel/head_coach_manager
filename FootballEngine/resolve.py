@@ -23,7 +23,7 @@ class Tuning:
     RUNNER_WEIGHT = 0.47       # poids du porteur contre le tackling dans l'écart d'une course (aligné sur le 2D : +10 au RB = +0,5 yard par course)
     RUN_MEAN, RUN_SLOPE, RUN_SD = 4.90, 0.106, 2.85
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
-    EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.069, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %)
+    EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.058, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %) ; baissé le 29 déc. avec le recalage des courses
     FUMBLE_RATE = 0.008
     CATCH_FUMBLE_RATE = 0.005                # ballon perdu par un receveur plaqué (NFL : ~0,5 % des réceptions)
     RETURN_FUMBLE_RATE = 0.008               # ... par un retourneur
@@ -68,7 +68,7 @@ class Tuning:
     YAC_SHAPE = 0.75           # forme de la loi gamma des yards après réception (1 : exponentielle ; plus petit : plus de petits gains et une queue plus lourde)
     RB_YAC = 0.45
     # --- option : le QB lit le défenseur de l'ailier ; bonne lecture / mauvaise lecture (points d'écart de la course)
-    OPTION_RIGHT, OPTION_WRONG = 3.0, -5.0
+    OPTION_RIGHT, OPTION_WRONG = 8.0, -14.0
     # --- accord avec le moteur 2D (référence) quand les effectifs s'écartent de la moyenne : réglés par FootballEngine/fit_abstract.py, moteur abstrait seulement
     RUSH_SCALE, BLOCK_SCALE, BLOCK_REF = 0.83, 1.41, 85.0      # poids du rusher et du bloqueur dans leur duel
     REC_SCALE, COV_SCALE = 0.92, 1.05           # poids du receveur et du défenseur sur l'ouverture
@@ -439,21 +439,32 @@ def read_defender(dfn: DefUnit, key: str) -> Optional[Player]:
     return pick[0] if pick else None
 
 
-def option_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, rng, read: str = "end") -> Dict:
+def crash_chance(awareness: float, tag1=None, blitz: bool = False) -> float:
     """
-    Option : le QB lit le défenseur de l'ailier. Si celui-ci plonge sur le running back, la bonne lecture est de garder le ballon ; s'il reste
-    sur le QB, de le donner (ou de pitcher). La qualité de la lecture mêle la conscience du jeu (awareness) et le maniement du ballon (carrying),
-    moins la discipline du défenseur. Retourne {keep, correct, crash, quality}.
+    Le défenseur lu sur une option plonge-t-il sur le back (True) ou garde-t-il la contain ? C'est sa discipline : 1 fois sur 5 à 95 d'awareness, 2 sur 5 à 78 (ailier
+    moyen de la ligue), 2 sur 3 à 55. Une défense qui attend la course ou qui blitze le lâche plus souvent.
+    """
+    return clip(0.40 - 0.012 * (awareness - 78.0) + (0.08 if tag1 == "run" else -0.05 if tag1 == "pass" else 0.0) + (0.05 if blitz else 0.0), 0.12, 0.80)
+
+
+def option_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, rng, read: str = "end", edge: Optional[Player] = None, sweep: bool = False) -> Dict:
+    """
+    Option : le QB lit le défenseur de l'ailier (`edge` : celui qui est vraiment lu sur l'alignement, moteur 2D). S'il plonge sur le running back, la bonne lecture est de
+    garder le ballon ; s'il garde la contain, de le donner (ou de pitcher). La qualité de la lecture mêle la conscience du jeu (awareness) et le maniement du ballon
+    (carrying), moins la discipline du défenseur. `sweep` (power read, counter read) : le back court large, à l'extérieur de l'ailier ; c'est l'inverse, on donne quand il
+    rentre et le QB garde à l'intérieur quand il reste dehors. Retourne {keep, correct, crash, quality}.
     """
     qb = off.qb
     quality = 0.5 * qb["awareness"] + 0.5 * qb["carrying"]
-    edge = read_defender(dfn, read or "end")
+    edge = edge or read_defender(dfn, read or "end")
     discipline = edge["awareness"] if edge is not None else 70.0
-    p_crash = clip(0.5 + (0.08 if tag1 == "run" else -0.05 if tag1 == "pass" else 0.0) + (0.05 if blitz else 0.0), 0.3, 0.7)
-    crash = rng.random() < p_crash
+    crash = rng.random() < crash_chance(discipline, tag1, blitz)
     p_right = clip(0.55 + 0.0075 * (quality - 40.0) - 0.003 * (discipline - 70.0), 0.35, 0.97)
     correct = rng.random() < p_right
-    return {"keep": crash if correct else not crash, "correct": correct, "crash": crash, "quality": round(quality, 1)}
+    return {"keep": (crash != sweep) if correct else (crash == sweep), "correct": correct, "crash": crash, "quality": round(quality, 1)}
+
+
+SWEEP_READS = ("power_read", "counter_read")
 
 
 def rpo_decision(off: OffUnit, dfn: DefUnit, tag1, blitz: bool, cov, rng, read: str = "linebacker") -> Dict:
@@ -496,7 +507,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     lb = _avg(p.mix(tackle=.4, block_shedding=.25, awareness=.2, speed=.15) if inside else p.mix(speed=.3, tackle=.3, awareness=.2, block_shedding=.2)
               for p in dfn.lb) if dfn.lb else _avg(shed_of(d) for d in front)
     back = off.rbs[0] if off.rbs else (off.wrs[0] if off.wrs else off.qb)
-    option = option_decision(off, dfn, def_tags[0] if def_tags else None, bool(blitz), rng, play.read or "end") if play.option else None
+    option = option_decision(off, dfn, def_tags[0] if def_tags else None, bool(blitz), rng, play.read or "end", sweep=play.id.startswith(SWEEP_READS)) if play.option else None
     if option is not None:
         carrier = off.qb if option["keep"] else back
     else:

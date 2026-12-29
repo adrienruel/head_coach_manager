@@ -135,6 +135,15 @@ def _st_suggestions(save):
         return None
 
 
+def _discipline(opponent):
+    """Points clés sur les lectures de la défense adverse (contain, feintes, traps)."""
+    try:
+        from FootballEngine import scouting
+        return scouting.discipline_keys(roster.load_team(opponent))
+    except Exception:  # noqa: BLE001 - un conseil ne doit jamais bloquer la page
+        return []
+
+
 def _suggestions(report):
     """Focus conseillés d'après le scouting de l'adversaire : [{focus, side, reason}]."""
     out = []
@@ -235,6 +244,7 @@ def meeting(save):
                        "special": {"opponent": report.get("special"), "you": own.get("special")},     # 2-minute / 5-minute offense : ce qu'ils ont montré, et ce que les autres savent de vous
                        "last_season": scouting_api.last_season(save, game["opponent"]) if int(report.get("games") or 0) < 4 else None,
                        "offense": _compact(report.get("offense")), "defense": _compact(report.get("defense"))}
+    out["scouting"]["report"]["reads"] = _discipline(game["opponent"])          # à part : le bureau n'affiche que les 5 premiers points clés
     out["focus"] = {"max": gameplan.MAX_FOCUS, "offense_options": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
                     "defense_options": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()],
                     "offense": off, "defense": dfn,

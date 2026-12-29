@@ -840,7 +840,7 @@ def run_aim(play_id: str, ball_y: float) -> Tuple[float, float]:
             "duo_left": (ball_y + 2.4, 1.6), "duo_right": (ball_y - 2.4, 1.6), "crack_toss_left": (ball_y + 13.0, 3.2), "crack_toss_right": (ball_y - 13.0, 3.2),
             "pin_pull_left": (ball_y + 9.0, 2.2), "pin_pull_right": (ball_y - 9.0, 2.2),
             "wham_left": (ball_y + 1.2, 1.3), "wham_right": (ball_y - 1.2, 1.3), "gt_counter_left": (ball_y + 4.2, 1.9), "gt_counter_right": (ball_y - 4.2, 1.9),
-            "power_1b_left": (ball_y + 3.8, 1.5), "power_1b_right": (ball_y - 3.8, 1.5), "counter_lead_left": (ball_y + 5.0, 2.0), "counter_lead_right": (ball_y - 5.0, 2.0),
+            "power_1b_left": (ball_y + 3.8, 1.5), "power_1b_right": (ball_y - 3.8, 1.5), "counter_lead_left": (ball_y + 4.2, 1.7), "counter_lead_right": (ball_y - 4.2, 1.7),
             "inside_veer_left": (ball_y + 3.5, 1.8), "inside_veer_right": (ball_y - 3.5, 1.8), "midline_left": (ball_y + 2.0, 1.6), "midline_right": (ball_y - 2.0, 1.6),
             "load_option_left": (ball_y + 11.0, 2.5), "load_option_right": (ball_y - 11.0, 2.5), "rpo_glance_left": (ball_y + 2.6, 1.6), "rpo_glance_right": (ball_y - 2.6, 1.6),
             "rpo_pop_left": (ball_y + 2.6, 1.6), "rpo_pop_right": (ball_y - 2.6, 1.6)}.get(play_id, (ball_y, 1.5))
