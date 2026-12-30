@@ -50,7 +50,7 @@ class Tuning:
     SAFE_MIN, SAFE_AWAY = -6.0, 0.04
     NO_TARGET_AWAY = 0.08       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,22 : 9,8 % des tentatives, contre 7 % dans le 2D et 3 à 4 % en NFL)
     # --- passe
-    COMP_BASE = {"short": 0.87, "intermediate": 0.915, "deep": 0.71}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
+    COMP_BASE = {"short": 0.86, "intermediate": 0.90, "deep": 0.70}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
     COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0051, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
@@ -60,7 +60,7 @@ class Tuning:
     INT_CONTEXT = 0.0           # part des points de contexte qui compte pour les interceptions (le 2D n'en montre presque pas)
     INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
     READ_SLOPE = 0.0145         # chance de bien lire la défense par point de lecture (awareness + maîtrise du jeu) ; 0,588 pour une lecture de 78 (la moyenne des QB titulaires)
-    READ_EDGE, READ_P_REF = 3.0, 0.62     # lecture de la défense : un QB qui a bien lu le jeu trouve une fenêtre plus ouverte que celle qu'il a, un QB qui s'est trompé lance dans une défense qu'il n'a pas vue ; écart en points d'ouverture, centré sur la lecture moyenne de la ligue (READ_P_REF : part des jeux bien lus) pour que la moyenne ne bouge pas
+    READ_EDGE, READ_P_REF = 1.5, 0.62     # lecture de la défense : un QB qui a bien lu le jeu trouve une fenêtre plus ouverte que celle qu'il a, un QB qui s'est trompé lance dans une défense qu'il n'a pas vue ; écart en points d'ouverture, centré sur la lecture moyenne de la ligue (READ_P_REF : part des jeux bien lus) pour que la moyenne ne bouge pas
     INT_FLOOR = 0.05             # chance minimale d'interception d'un ballon non capté (0,004 : un QB au jeu court finissait à 1 interception en 587 passes)
     INT_FLOOR_OPEN = 8.0        # ... qui disparaît quand le receveur est largement démarqué
     INT_FLOOR_AWARE = 0.04       # ... et selon la lucidité du QB : moins pour un bon, plus pour un faible
@@ -78,8 +78,8 @@ class Tuning:
     OPTION_RIGHT, OPTION_WRONG = 8.0, -14.0
     # --- accord avec le moteur 2D (référence) quand les effectifs s'écartent de la moyenne : réglés par FootballEngine/fit_abstract.py, moteur abstrait seulement
     RUSH_SCALE, BLOCK_SCALE, BLOCK_REF = 0.83, 1.41, 85.0      # poids du rusher et du bloqueur dans leur duel
-    REC_SCALE, COV_SCALE = 0.92, 1.05           # poids du receveur et du défenseur sur l'ouverture
-    COMP_OPEN_HIGH = 0.63                      # au-dessus de 0 d'ouverture, chaque point compte moins pour la complétion (le ballon est déjà attrapé)...
+    REC_SCALE, COV_SCALE = 0.92, 1.12           # poids du receveur et du défenseur sur l'ouverture
+    COMP_OPEN_HIGH = 0.37                      # au-dessus de 0 d'ouverture, chaque point compte moins pour la complétion (le ballon est déjà attrapé)...
     YAC_OPEN, YAC_OPEN_MAX = 0.0765, 12.0        # ... mais de plus en plus pour les yards après réception : une couverture battue, c'est un long gain
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.12, 0.06, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
@@ -841,7 +841,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     read_ok = rng.random() < p_read
     if not read_ok:
         flags.append("qb_misread")
-    noise_sd = 3.0 if read_ok else 9.0
+    noise_sd = 3.0 if read_ok else 7.0
     max_reads = (1 + (aware >= 88)) if pressured else (1 + (aware >= 60) + (aware >= 75) + (aware >= 88))
     acc = throw_skill(q, depth)
     threshold = 2.0 - 0.08 * (q["accuracy"] - 80)

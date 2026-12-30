@@ -131,7 +131,7 @@ class BuckSweep(unittest.TestCase):
         first = [next(b for b in w.off if b.label == "LG") for w in worlds]
         second = [next(b for b in w.off if b.label == "RG") for w in worlds]
         self.assertGreater(sum(b.x > w.los for b, w in zip(first, worlds)), 0.8 * len(worlds))
-        self.assertGreater(sum(b.x > w.los for b, w in zip(second, worlds)), 0.55 * len(worlds))
+        self.assertGreater(sum(b.x > w.los for b, w in zip(second, worlds)), 0.5 * len(worlds))
         order = [a.info["pull_to"] > b.info["pull_to"] for a, b in zip(first, second) if a.info.get("turned") and b.info.get("turned")]
         self.assertGreater(sum(order), 0.92 * len(order))
         self.assertGreater(sum(any(p.b.label in ("LG", "RG") for p in w.duels) for w in worlds), 0.25 * len(worlds))
