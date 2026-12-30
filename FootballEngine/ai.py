@@ -377,11 +377,13 @@ RZ_PASS = {"smash": 1.5, "double_smash": 1.6, "fade": 1.8, "fade_stop": 1.6, "st
            "pa_cross": 1.4, "corner": 1.3, "hi_lo": 1.4, "texas": 1.4, "sprint_out": 1.3, "pa_drive": 1.4, "all_curls": 1.2}
 GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5, "texas": 1.4, "pa_texas": 1.4, "waggle": 1.5, "pa_wheel": 1.3, "pa_drive": 1.5, "pa_sprint": 1.3, "pa_power_cross": 1.3}
 TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
-SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
+SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
 FIT_WEIGHT = 1.0              # poids, dans le choix de l'IA, de ce que le jeu bat (points mesurés, 3 par yard) contre les couvertures attendues
 SCREEN_TASTE = {"screen": 0.3, "tunnel_screen": 0.6, "slip_screen": 0.6, "middle_screen": 0.55, "bubble_screen": 0.6}          # part des écrans : 11 % des passes en NFL, 17,5 % mesurés avant
 
+
+PA_LONG = 0.25                    # play action sur 3e et 6 ou plus : ~6 % des passes en NFL, contre une sur cinq en temps normal
 
 PASS_DEPTHS = {"short": 0.72, "intermediate": 0.19, "deep": 0.09}      # profondeur des passes d'un coordinateur neutre dans une situation normale (0,52 / 0,32 / 0,16 : 8,5 yards en l'air par passe réussie, contre 6 en NFL)
 
@@ -421,6 +423,8 @@ def situation_mult(kind: str, pid: str, s: State) -> float:
             m *= SHOT_PASS.get(pid, 1.0)                                  # coup de poker sur down favorable, hors zone rouge
         if s.down >= 3 and s.distance >= 8 and pid in SCREENS:
             m *= 0.6
+        if s.down >= 3 and s.distance >= 6 and pid in PASS_CONCEPTS and PASS_CONCEPTS[pid].play_action:
+            m *= PA_LONG                                                  # feindre la course quand personne n'y croit fait perdre du temps au QB
         return m
     play = RUN_PLAYS.get(pid)
     if play is None:
