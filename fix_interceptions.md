@@ -165,3 +165,28 @@ Idée : l'IA titularise le remplaçant quand le titulaire dépasse un seuil d'in
 - `Game/reports/league_health.csv` : `int_per_team_game`, `completion_pct`, `sacks_per_team_game`, `qb_rating_mean`.
 - La répartition par note de QB (tableau ci-dessus).
 - L'accord des deux moteurs : un correctif mis d'un seul côté les désaligne.
+
+---
+
+## Autre point à corriger (pas les interceptions) : gérer l'avance plus tôt
+
+**Symptôme :** des saisons à 62 TD à la passe (record NFL : 55) et 6 600 yards (record : 5 477). Saison 16 du health check : McCray, éval 81,9.
+
+**Idée :** l'IA devrait passer en 5-minute offense selon l'écart au score. Une équipe devant de 20 points au début du 4e quart commence à gérer bien avant les 5 dernières minutes.
+
+**Ce que fait le code aujourd'hui (`FootballEngine/ai.py`) :**
+
+| Règle | Effet quand l'équipe mène |
+|---|---|
+| `clock_mode`, `MILK_Q4 = 300` (vers 286 et 315) | 5-minute offense aux 5 dernières minutes seulement, quel que soit l'écart |
+| `situation_pass_prob`, 3e quart (vers 345) | un peu moins de passes (au plus -8 points de %) |
+| `situation_pass_prob`, 4e quart (vers 340) | moins de passes seulement sous 7:00 (`clock < 420`) |
+
+**Le trou :** au 4e quart, entre 15:00 et 7:00, l'avance ne change rien à la part de passes. Elle est même moins prise en compte qu'au 3e quart.
+
+**Piste :** une fenêtre qui grandit avec l'avance, sur le modèle de `hurry_window` (qui le fait déjà pour l'équipe menée). Par exemple : 5:00 jusqu'à 7 points d'avance, puis +45 secondes par point, avec tout le 4e quart à partir de 20 points. Réduire aussi la part de passes dès le début du 4e quart selon l'écart. Valeurs à mesurer.
+
+**Vérifier après :** `stat_max_pass_td`, `top_qb_yards`, `points_per_team`, et les remontées (un meneur trop prudent se fait rattraper plus souvent : `one_score_share`, `blowout_share`).
+
+Non vérifié : la part des TD et des yards des meilleurs QB qui est marquée avec une grosse avance.
+
