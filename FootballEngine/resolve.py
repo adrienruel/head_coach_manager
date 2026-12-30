@@ -636,6 +636,14 @@ def air_profile(receiver: Player) -> float:
                 + Tuning.WR_AIR_STYLE * (speed - receiver["route running"] - Tuning.WR_STYLE_REF), 0.80, 1.70)
 
 
+HELP_BLOCK_AVG, HELP_BLOCK_W = 56.0, 0.8          # bloc de passe moyen d'un RB ou d'un TE titulaire ; ce que pèse chaque point d'écart
+
+
+def help_block_value(p: Player) -> float:
+    """RB ou TE resté bloquer : il aide, avec un blitzeur qui arrive de loin ; un bon bloqueur le tient, un mauvais se fait traverser."""
+    return Tuning.PICKED_UP_VALUE + HELP_BLOCK_W * (p.mix(pass_block_footwork=.5, pass_block_strenght=.5) - HELP_BLOCK_AVG)
+
+
 def throw_skill(qb: Player, depth: str) -> float:
     """Qualité du lancer : la précision d'abord, le bras compte de plus en plus avec la profondeur (le ballon arrive avant la fermeture de la fenêtre)."""
     a, b, c = ARM_MIX[depth]
@@ -761,11 +769,12 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             if j < len(off.ol):
                 b, bv = off.ol[j], block_values[j]
             elif helpers_:
-                b, bv = helpers_.pop(0), Tuning.PICKED_UP_VALUE
+                b = helpers_.pop(0)
+                bv = help_block_value(b)
             else:
                 b, bv = None, Tuning.UNBLOCKED_VALUE
             rv = RUSH_REF + Tuning.RUSH_SCALE * (rush_value(r.mix(pass_rush_technique=.55, pass_rush_strength=.45)) - RUSH_REF)
-            if b is not None and bv != Tuning.PICKED_UP_VALUE:
+            if b is not None and j < len(off.ol):
                 bv = Tuning.BLOCK_REF + Tuning.BLOCK_SCALE * (bv - Tuning.BLOCK_REF)
             out.append((r, b, rv - bv + common_ - boosts.get(j, 0.0)))
         return out

@@ -8,11 +8,13 @@ Banc de test d'un jeu, joué bien travaillé par l'attaque (moteur 2D). Deux que
 Valeur = yards par action, une interception ou un fumble perdu comptant -45. Les effectifs sont tirés au hasard dans la ligue : on juge le
 jeu, pas les joueurs de celui qui l'a dessiné. On prévient, rien n'est bloqué.
 
+    python -m FootballEngine.play_lab matchups [tirages]     # rejoue la matrice passe x couverture : tags, choix de l'IA et pass_matrix.html (environ 15 minutes à 500)
     python -m FootballEngine.play_lab [tirages]        # note tous les jeux joués en 2D (environ 12 minutes sur 2 coeurs à 360)
 """
 import json
 import os
 import random
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from typing import Dict, List, Optional
@@ -262,10 +264,45 @@ def write_book(got: Dict, path: str = MATCHUP_FILE) -> Dict:
     row = {p: _mean([got[p, c] for c in base]) for p in plays}
     gap = {p: {**{c[0]: got[p, c] - row[p] for c in base}, "blitz": _mean([got[p, c] - row[p] for c in MATCHUP_CALLS[-2:]])} for p in plays}
     habit = {k: _mean([gap[p][k] for p in plays]) for k in gap[plays[0]]}
-    out = {"usual": {k: round(v, 2) for k, v in habit.items()}, "plays": {p: {k: round(v - habit[k], 2) for k, v in gap[p].items()} for p in plays}}
+    out = {"usual": {k: round(v, 2) for k, v in habit.items()}, "mean": {p: round(row[p], 2) for p in plays},
+           "plays": {p: {k: round(v - habit[k], 2) for k, v in gap[p].items()} for p in plays}}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=0)
     return out
+
+
+MATRIX_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pass_matrix.html")
+_COLS = (("cover_1", "Cover 1"), ("man", "Man"), ("two_man", "2-Man"), ("cover_2", "Cover 2"), ("cover_3", "Cover 3"), ("cover_4", "Cover 4"), ("cover_6", "Cover 6"), ("blitz", "Blitz"))
+_STYLE = """body{font:15px/1.4 system-ui,sans-serif;margin:0;padding:16px;color:#1b1f24;background:#fff}h1{font-size:20px;margin:0 0 6px}p{max-width:70ch;margin:0 0 10px;color:#444}
+.w{overflow-x:auto}table{border-collapse:separate;border-spacing:2px;font-variant-numeric:tabular-nums}th{text-align:left;font-weight:500;white-space:nowrap;padding:3px 8px 3px 0;position:sticky;left:0;background:#fff}
+thead th{font-size:12px;position:static;text-align:center;padding:3px}td{text-align:center;min-width:54px;padding:4px 2px;border-radius:4px}.m{color:#555}.g th{font-weight:700;padding-top:14px}.l{outline:2px solid #1b1f24;outline-offset:-2px;font-weight:700}"""
+
+
+def matrix(path: str = MATRIX_FILE) -> str:
+    """La matrice concept de passe x couverture, en page à ouvrir, d'après `pass_matchups.json`."""
+    from html import escape
+    from FootballEngine import concepts
+    with open(MATCHUP_FILE, encoding="utf-8") as f:
+        data = json.load(f)
+    families = (("Passes courtes", lambda c: c.depth == "short"), ("Passes intermédiaires", lambda c: c.depth == "intermediate"), ("Passes longues", lambda c: True))
+    kind = lambda p, c: "Écrans" if "screen" in p or p == "swing" else "Play action, trick" if c.play_action or c.trick else next(n for n, f in families if f(c))      # noqa: E731
+    rows = []
+    for family in [n for n, _ in families] + ["Play action, trick", "Écrans"]:
+        rows.append(f'<tr class="g"><th colspan="{len(_COLS) + 2}">{family}</th></tr>')
+        for p in sorted((p for p in data["plays"] if p in PASS_CONCEPTS and kind(p, PASS_CONCEPTS[p]) == family), key=lambda p: PASS_CONCEPTS[p].name):
+            won, cells = concepts.beats(p), ""
+            for k, _ in _COLS:
+                v = data["plays"][p][k]
+                shade = f"rgba({'46,125,80' if v > 0 else '190,60,50'},{min(abs(v) / 4, 1) * 0.75:.2f})"
+                cells += f'<td class="{"l" if k in won else ""}" style="background:{shade}">{v:+.1f}</td>'
+            rows.append(f'<tr><th>{escape(PASS_CONCEPTS[p].name)}</th><td class="m">{data["mean"][p]:.1f}</td>{cells}</tr>')
+    page = (f'<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Concepts de passe contre couvertures</title><style>{_STYLE}</style>'
+            "<h1>Concepts de passe contre couvertures</h1><p>Yards par action en plus ou en moins par rapport à ce que le jeu fait d'habitude, une fois retiré l'effet général de la couverture. "
+            "Vert : le jeu y marche mieux. Rouge : moins bien.</p><p><b>Case encadrée</b> : le jeu porte ce tag. Un écart de moins de 1 yard peut venir du hasard.</p>"
+            '<div class="w"><table><thead><tr><th></th><th>Moy.</th>' + "".join(f"<th>{n}</th>" for _, n in _COLS) + "</tr></thead><tbody>" + "".join(rows) + "</tbody></table></div></html>\n")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(page)
+    return path
 
 
 def table(rows: List[Dict]) -> str:
@@ -276,5 +313,9 @@ def table(rows: List[Dict]) -> str:
 if __name__ == "__main__":
     if sys.argv[1:2] == ["matchups"]:                         # python -m FootballEngine.play_lab matchups 500
         measure_book(int(sys.argv[2]) if len(sys.argv) > 2 else 500)
+        subprocess.run([sys.executable, "-m", "FootballEngine.play_lab", "matrix"], check=True)          # un autre processus : les étiquettes se lisent au chargement
+        raise SystemExit
+    if sys.argv[1:2] == ["matrix"]:                           # la page seule, d'après les mesures enregistrées
+        print(matrix())
         raise SystemExit
     print(table(grade_all(int(sys.argv[1]) if len(sys.argv) > 1 else 360)))
