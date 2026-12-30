@@ -296,6 +296,30 @@ def hurry_window(deficit: int, aggressiveness: float = 50.0) -> int:
     return int(max(HURRY_BASE, min(HURRY_MAX, w)))
 
 
+MILK_FREE, MILK_PER_POINT, MILK_MAX = 7, 45, 1500          # avance qui ne change pas la fenêtre, secondes de plus par point au-delà, au plus (le milieu du 3e quart)
+
+
+def milk_window(lead: int, aggressiveness: float = 50.0) -> int:
+    """Secondes restantes à partir desquelles une équipe qui mène use l'horloge : 5:00 jusqu'à 7 points, plus tôt quand l'avance est grande ; un head coach prudent
+    s'y met plus tôt, un agressif continue d'attaquer (+-30 %)."""
+    w = MILK_Q4 + MILK_PER_POINT * max(0, lead - MILK_FREE)
+    return int(min(MILK_MAX, MILK_Q4 + (w - MILK_Q4) * (1.0 - 0.3 * (aggressiveness - 50.0) / 50.0)))
+
+
+LEAD_EARLY, LEAD_LATE, LEAD_CUT = 0.004, 0.013, 0.30
+
+
+def lead_cut(quarter: int, clock: int, lead: int, aggressiveness: float = 50.0, run_pass: float = 50.0) -> float:
+    """Part de passes en moins pour l'équipe qui mène en 2e mi-temps : elle grandit avec l'avance et avec le temps écoulé. Un écart d'un touchdown ne change rien au début
+    du 3e quart. Le head coach décide quand il gère (prudent : plus), le coordinateur de l'ampleur (un passeur court moins)."""
+    if quarter not in (3, 4) or lead <= 0:
+        return 0.0
+    gone = 1.0 - (clock + (900 if quarter == 3 else 0)) / 1800.0
+    safe = max(0.0, lead - 7.0 * (1.0 - gone))
+    taste = (1.0 - 0.5 * (aggressiveness - 50.0) / 50.0) * (1.0 - 0.3 * (run_pass - 50.0) / 50.0)
+    return min(LEAD_CUT, (LEAD_EARLY + LEAD_LATE * gone) * safe * max(0.3, taste))
+
+
 CHEW_Q4, CHEW_YARD = 240, 65     # à égalité ou menée de 2 points au plus, ballon déjà à portée (field goal d'environ 52 yards) : on écoule et on botte à la fin
 
 
@@ -312,7 +336,7 @@ def clock_mode(quarter: int, clock: int, diff: int, aggressiveness: float = 50.0
         return "hurry"
     if quarter == 4 and diff < 0 and clock <= hurry_window(-diff, aggressiveness):          # 2-minute offense : une appellation, pas l'horloge ; menée de 10 points elle démarre à 5:00
         return "hurry"
-    if quarter == 4 and clock <= MILK_Q4 and diff > 0:                                       # 5-minute offense : seulement l'équipe qui mène (à égalité, on ne cherche pas à user l'horloge)
+    if diff > 0 and (quarter == 4 and clock <= milk_window(diff, aggressiveness) or quarter == 3 and clock + 900 <= milk_window(diff, aggressiveness)):                                       # 5-minute offense : seulement l'équipe qui mène (à égalité, on ne cherche pas à user l'horloge)
         return "milk"
     return None
 
@@ -334,12 +358,14 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
         p += 0.22
     if s.quarter == 4 and s.diff < 0:
         p += min(0.20, 0.012 * (-s.diff) + (0.12 if s.clock < 300 else 0.0))
+    cut = lead_cut(s.quarter, s.clock, s.diff, s.aggressiveness, run_pass)
     if s.quarter == 4 and s.diff > 0 and s.clock < 420:
-        p -= min(0.30, 0.02 * s.diff + 0.12)
-    if s.mode() == "milk":                  # 5-minute offense : on court pour garder le ballon
+        cut = max(cut, min(0.30, 0.02 * s.diff + 0.12))
+    p -= cut
+    if s.mode() == "milk" and s.quarter == 4 and s.clock <= 420:                  # 5-minute offense : on court pour garder le ballon
         p -= 0.10
-    if s.quarter == 3 and s.diff:                                          # le scénario du match pèse dès le 3e quart : devant on court plus, derrière on lance plus
-        p += clip(-0.006 * s.diff, -0.08, 0.08)
+    if s.quarter == 3 and s.diff < 0:                                      # menée dès le 3e quart : on lance plus
+        p += min(-0.006 * s.diff, 0.08)
     return clip(p, 0.08, 0.95)
 
 
