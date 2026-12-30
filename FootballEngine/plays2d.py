@@ -2918,7 +2918,7 @@ def _project(r: Body, T: float, t_now: float) -> Tuple[float, float]:
 
 
 BALL_BASE = 20.5           # yards par seconde, bras moyen
-ARM_SPEED, ARM_SPEED_REF = 0.15, 84.0      # vitesse du ballon (yards/s) par point de bras autour d'un bras moyen de titulaire (0,11 : le bras pesait trois fois moins que la précision)
+ARM_SPEED, ARM_SPEED_REF = 0.07, 84.0      # vitesse du ballon (yards/s) par point de bras autour d'un bras moyen de titulaire : le bras compte surtout en profondeur (_arm_strain), la précision partout
 
 
 def _ball_speed(qb, depth: str) -> float:
@@ -4176,7 +4176,7 @@ def _spread_sd(air: float) -> float:
 
 
 ARM_RANGE = 0.4            # yards de portée en plus par point de bras
-ARM_EASY, ARM_LOSS = 0.18, 0.014        # par point de bras au-dessus de la moyenne : yards de plus qu'il lance sans forcer, et précision perdue en moins au-delà
+ARM_EASY, ARM_LOSS = 0.12, 0.010        # par point de bras au-dessus de la moyenne : yards de plus qu'il lance sans forcer, et précision perdue en moins au-delà
 
 
 def _arm_strain(dist: float, arm: float) -> float:
