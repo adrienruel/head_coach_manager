@@ -33,15 +33,16 @@ SEAM_AT = 8.0              # une seam se lance plus tôt, entre les linebackers 
 BREAK = math.radians(28)   # changement de direction qui fait une cassure
 
 
-def order(concept_id: str, bodies, book_order) -> list:
-    """Les receveurs en route, dans l'ordre du concept ; à route égale, l'ordre des postes du livre."""
+def order(concept_id: str, bodies, book_order, roll: float = 0.0, ball_y: float = 0.0) -> list:
+    """Les receveurs en route, dans l'ordre du concept ; à route égale, l'ordre des postes du livre. `roll` (+1 / -1) : le QB sort de ce côté, il lit d'abord ce qui finit devant lui."""
     rank = {r: i for i, r in enumerate(READS.get(concept_id, ()))}
     place = {id(p): i for i, p in enumerate(book_order)}
     late = {"checkdown": 1, "block": 2}
     mine = [b for b in bodies if b.state == "route"]
     for b in mine:
         b.info["quick"] = concept_id == "pop_pass"
-    mine.sort(key=lambda b: (rank.get(b.info.get("route"), 50 + late.get(b.info.get("route"), 0)), place.get(id(b.p), 99)))
+    away = lambda b: roll != 0.0 and (not b.route or (b.route[-1][1] - ball_y) * roll < 1.0)      # noqa: E731
+    mine.sort(key=lambda b: (away(b), rank.get(b.info.get("route"), 50 + late.get(b.info.get("route"), 0)), place.get(id(b.p), 99)))
     return [b.p for b in mine]
 
 

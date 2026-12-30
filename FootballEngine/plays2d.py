@@ -128,7 +128,7 @@ class T2:
     DEEP_FROM, THR_DEEP = 20.0, 1.0          # au-delà de DEEP_FROM yards, le QB exige THR_DEEP yards de fenêtre en plus
     # --- correspondance avec le moteur de ligue (mesurée joueur par joueur et équipe par équipe)
     SKILL_CTX = 0.7                          # poids du terme « receveur contre défenseur » du moteur de ligue dans le contexte (l'espace seul pesait trop peu le talent)
-    ERR_ACC = 0.06                           # imprécision du lancer par point de précision sous 85
+    ERR_ACC = 0.05                           # imprécision du lancer par point de précision sous 85
     FATIGUE = 2.0                            # receveur déjà très visé dans le match : la défense le surveille (x resolve.TARGET_FATIGUE)
     MAX_AIR, FAR_PENALTY = 28.0, 7.0         # au-delà de MAX_AIR yards en l'air, le QB hésite (FAR_PENALTY yards de fenêtre en moins)
     RUSH_SHUFFLE = 1.0                       # chance que les valeurs de rush soient redistribuées entre les rushers à chaque action : le front garde son niveau, sans que le même joueur fasse tous les sacks
@@ -143,12 +143,12 @@ class T2:
     INT_CB, INT_S = 0.7, 1.5                 # répartition des interceptions entre corners et safeties
     # --- lecture et lancer
     READ_DT = 0.50
-    KEY_FOOLED = 5.0                         # clé mal lue : yards de fenêtre qu'il croit voir en plus
+    KEY_FOOLED = 9.0                         # clé mal lue : yards de fenêtre qu'il croit voir en plus
     WINDUP = 0.2                             # secondes entre la décision et le ballon qui part
     WAIT_ROUTE, WAIT_MAX = 1.3, 3.0          # le QB attend la cassure d'une route au plus ce temps, et jamais au-delà de WAIT_MAX secondes après le snap
     EARLY, EARLY_AWARE = 0.6, 0.04           # yards avant la cassure où il sait déjà lancer (plus avec de l'awareness)
     THR_BASE, THR_ACC, THR_STEP = -3.0, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
-    OPEN_NOISE, MISREAD_NOISE = 0.8, 3.2
+    OPEN_NOISE, MISREAD_NOISE = 0.8, 6.0
     CTX_WIN = 0.12                           # yards de fenêtre par point de contexte (concept contre couverture, tags, plans)
     CTX_LAG = 0.022                          # secondes de retard du défenseur par point de contexte
     MAN_LAG, MAN_SLOPE = 0.22, 0.012         # retard en couverture individuelle (route running contre man coverage)
@@ -322,10 +322,10 @@ def _unlearned(p, play_id: str) -> Tuple[float, float]:
     return 1.0 - min(0.15, gap * T2.UNLEARNED_DEPTH), min(0.25, gap * T2.UNLEARNED_DELAY)
 
 
-def _progression(w, off, concept: PassConcept, rng):
+def _progression(w, off, concept: PassConcept, rng, roll: float = 0.0):
     """Ordre de lecture du QB. Concept du joueur : le sien ; concept du livre : celui de ses routes (pass_reads)."""
     if not concept.read_labels:
-        return PR.order(concept.id, [b for b in w.off if b.group in ("WR", "TE", "RB")], R._targets(off, concept)) if concept.id in PR.READS else R._targets_2d(off, concept, rng)
+        return PR.order(concept.id, [b for b in w.off if b.group in ("WR", "TE", "RB")], R._targets(off, concept), roll, w.ball_y) if concept.id in PR.READS else R._targets_2d(off, concept, rng)
     by_label = {b.label: b.p for b in w.off if b.group in ("WR", "TE", "RB")}
     out = [by_label[lab] for lab in concept.read_labels if lab in by_label]
     return out
@@ -3256,14 +3256,14 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     if plan is not None and plan.edge is not None and concept.protection == "naked":     # naked boot : personne ne le bloque, la fausse course le retient
         plan.edge.info["bite"] = max(plan.edge.info.get("bite", 0.0), (T2.PA_DL_BITE + (0.2 if def_tags and def_tags[0] == "run" else 0.0)) * run_threat)
     # --- progression
-    p_read = R.read_probability(aware, dc_quality, oc_quality, read_bonus)
+    p_read = R.clip(R.read_probability(aware, dc_quality, oc_quality, read_bonus) + READ_AWARE * (aware - 78.0), 0.2, 0.98)
     read_ok = rng.random() < p_read
     flags: List[str] = []
-    noise_sd = T2.OPEN_NOISE if read_ok else T2.MISREAD_NOISE
+    noise_sd = (T2.OPEN_NOISE if read_ok else T2.MISREAD_NOISE) + SEES * max(0.0, 90.0 - aware)          # ce qu'il voit de la fenêtre, plus ou moins juste
     max_reads = 1 + (aware >= 60) + (aware >= 75) + (aware >= 88)
     if protect:
         max_reads = min(max_reads, 2)
-    order = [t for t in _progression(w, off, concept, rng) if w.body(t) is not None and w.body(t).state == "route"]
+    order = [t for t in _progression(w, off, concept, rng, boot_side if boot else 0.0) if w.body(t) is not None and w.body(t).state == "route"]
     if hot_b is not None and hot_b.state == "route":                  # la route chaude se lit d'abord, puis la progression normale
         order = [hot_b.p] + [t for t in order if t is not hot_b.p]          # elle coûte une lecture
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
@@ -3342,6 +3342,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     faked = False
     away_at = 0.0
     keyed, sold = False, None
+    slow = R.clip(1.0 + 0.02 * (80.0 - aware), 0.6, 1.5)          # il passe d'un receveur à l'autre plus ou moins vite
     looked = None                                            # moment où il a posé les yeux sur le receveur qu'il regarde
     early = max(0.0, min(2.5, T2.EARLY + T2.EARLY_AWARE * (aware - 75.0)))
     while w.t < 7.0:
@@ -3472,7 +3473,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             chased = threat is not None and qb.dist(threat) < 3.2
             if screen and t < T2.SCREEN_WAIT and (px < qb.x + T2.BACKWARD or not chased) and (px < qb.x + T2.SCREEN_AHEAD or r.dist_to(*r.route[-1]) > 3.5):      # l'écran n'est pas encore en place : il recule encore un peu et attend
                 next_read = t + DT
-            elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and t - looked < T2.WAIT_ROUTE and not PR.ready(r, t, early):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
+            elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and t - looked < T2.WAIT_ROUTE and (not PR.ready(r, t, early) or boot and (py - ball_y) * boot_side < 0.0):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
                 next_read = t + DT
         if next_read is not None and t >= next_read and i_read == 0 and not keyed and not screen and not pressured:       # la clé : un défenseur pris entre deux routes
             keyed = True
@@ -3494,7 +3495,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             looked = t
             perceived = win + rng.gauss(0.0, noise_sd)
             if not screen:                                                      # un linebacker sur la trajectoire : il le voit s'il lit bien
-                perceived -= LANE_COST * max(0.0, LANE_R - _lane(w, qb, px, py, T)) * (1.0 if read_ok else 0.4)
+                perceived -= LANE_COST * max(0.0, LANE_R - _lane(w, qb, px, py, T)) * (1.0 if read_ok else 0.0)
+            if boot and (py - ball_y) * boot_side < 0.0:                          # à travers son corps, en courant de l'autre côté : le lancer qu'on n'apprend à personne
+                perceived -= 8.0
             if r is sold:                                                       # il a mal lu sa clé : il croit cette route ouverte
                 perceived += T2.KEY_FOOLED
             if r.p is fav:
@@ -3524,10 +3527,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 target_b, outcome = r, "throw"
                 if screen:
                     break
-                away_at = t + T2.WINDUP                                          # il a décidé : le temps d'armer le bras, il est encore à la merci du rush
+                away_at = t + T2.WINDUP + (0.0 if read_ok else HESITATE) * (0.4 if pressured else 1.0)          # il a décidé : le temps d'armer le bras, il est encore à la merci du rush
                 continue
             i_read += 1
-            next_read = t + T2.READ_DT * (0.7 if pressured else 1.0)
+            next_read = t + slow * T2.READ_DT * (0.7 if pressured else 1.0)
             if hot_b is not None and r is hot_b and not pressured:
                 next_read = max(next_read, first_read)
         imminent = threat is not None and qb.dist(threat) < 1.8
@@ -3679,7 +3682,9 @@ def _stunt(w: World, rush, ol, down: int, to_go):
     return ([o for o in facing if o is not None], [tackle, end], 0.55)
 
 
-MISREAD_BY = 3.0           # yards de fenêtre d'écart entre ce qu'il voyait et la réalité, à partir desquels on parle d'erreur de lecture
+HESITATE = 0.35            # il n'a pas reconnu la couverture : il se fait confirmer la fenêtre avant de lâcher le ballon (secondes)
+READ_AWARE, SEES = 0.010, 0.25           # awareness : chance de lire juste en plus par point, et flou de ce qu'il voit (yards) par point sous 90
+MISREAD_BY = 5.0           # yards de fenêtre d'écart entre ce qu'il voyait et la réalité, à partir desquels on parle d'erreur de lecture
 
 
 LANE_R, LANE_COST = 1.4, 3.0            # un défenseur à moins de 1,4 yard de la trajectoire, ballon à sa portée : yards de fenêtre en moins par yard
