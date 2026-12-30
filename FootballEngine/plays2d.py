@@ -128,7 +128,7 @@ class T2:
     DEEP_FROM, THR_DEEP = 20.0, 1.0          # au-delà de DEEP_FROM yards, le QB exige THR_DEEP yards de fenêtre en plus
     # --- correspondance avec le moteur de ligue (mesurée joueur par joueur et équipe par équipe)
     SKILL_CTX = 0.7                          # poids du terme « receveur contre défenseur » du moteur de ligue dans le contexte (l'espace seul pesait trop peu le talent)
-    ERR_ACC, ERR_QB, ERR_BASE = 0.040, 87.0, 0.90          # imprécision du lancer : par point de précision, autour d'un titulaire moyen, et la sienne
+    ERR_ACC, ERR_QB, ERR_BASE = 0.040, 87.0, 1.00          # imprécision du lancer : par point de précision, autour d'un titulaire moyen, et la sienne
     FATIGUE = 2.0                            # receveur déjà très visé dans le match : la défense le surveille (x resolve.TARGET_FATIGUE)
     MAX_AIR, FAR_PENALTY = 28.0, 7.0         # au-delà de MAX_AIR yards en l'air, le QB hésite (FAR_PENALTY yards de fenêtre en moins)
     RUSH_SHUFFLE = 0.0                       # chance que les valeurs de rush soient redistribuées entre les rushers à chaque action : le front garde son niveau, sans que le même joueur fasse tous les sacks
@@ -3397,7 +3397,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     first_read, hot_done = drop_time - (0.25 if formation != "under_center" and not pa else 0.0), False
     faked = False
     away_at = 0.0
-    keyed, sold, held = False, None, None
+    keyed, sold, held, trusted = False, None, None, None
     slow = R.clip(1.0 + 0.02 * (80.0 - aware), 0.6, 1.5)          # il passe d'un receveur à l'autre plus ou moins vite
     looked = None                                            # moment où il a posé les yeux sur le receveur qu'il regarde
     early = max(0.0, min(2.5, T2.EARLY + T2.EARLY_AWARE * (aware - 75.0)))
@@ -3543,6 +3543,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if seen is not None:
                 key, goes = seen                                                # goes : 0 il prend la première route, 1 la seconde
                 pick = pair[1 - goes] if key_ok else pair[goes]
+                trusted = pick                                                  # il a vu la clé partir : il lance au rythme du jeu sans attendre une fenêtre grande ouverte
                 sold, held = (None, pair[goes].p) if key_ok else (pick, None)
                 w.mark("key", player=key.p.id, on=pair[goes].p.id, to=pick.p.id, ok=key_ok)
                 order = [pick.p] + [x.p for x in pair if x is not pick] + [x for x in order if x is not pair[0].p and x is not pair[1].p]
@@ -3578,6 +3579,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 thr += T2.THR_DEEP
             if r is hot_b:
                 thr -= T2.HOT_THR
+            if r is trusted and win > -KEY_DARE:
+                thr -= KEY_TRUST
             if "gunslinger" in q.traits:
                 thr -= R.GUN_THRESHOLD
             if pressured and "checkdown" in q.traits and px - los < 8.0:          # sous pression : la sortie courte, tout de suite
@@ -3814,6 +3817,7 @@ def _key_defender(w: World, qb: Body, pair, vb: float, concept_id: str = ""):
     return key, 0 if math.hypot(x - a[0], y - a[1]) + lean <= math.hypot(x - b[0], y - b[1]) else 1
 
 
+KEY_TRUST, KEY_DARE = 4.0, 7.0          # ce que la clé retire à son hésitation, sauf si le receveur est franchement couvert
 KEY_DEEP = 4.0             # yards
 
 
@@ -4237,6 +4241,8 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
                 continue
             score = r.x + 0.5 * max(0.0, r.vx) - 0.3 * abs(r.y - ly)
         else:
+            if id(r) in d.info.get("let", ()):
+                continue
             dist = math.hypot(r.x - lx, r.y - ly)
             if dist > (CARRY if r.vx > 5.5 and (abs(r.y - ly) < 6.0 and d.x > r.x - 2.0 or r is d.info.get("carry")) else radius):
                 continue
@@ -4266,6 +4272,11 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         return
     lag = int(round(d.info.get("zreact", 0.3) / DT))
     hx, hy = threat.hist[-1 - lag] if len(threat.hist) > lag else (threat.x, threat.y)
+    if threat is d.info.get("carry") and abs(threat.vy) > 0.7 * threat.vx and threat.x > los + 8.0:          # il casse au-dessus de lui (corner, post) : c'est aux safeties, il revient dans sa zone
+        d.info["carry"] = None
+        d.info["let"] = d.info.get("let", ()) + (id(threat),)
+        d.steer(lx, ly, factor=0.8)
+        return
     if threat is d.info.get("carry") and threat.vx > 4.0 and threat.x < lx + CARRY:          # il monte vers lui : il ne descend pas à sa rencontre, il se met sur sa route, se retourne et court avec
         d.steer(max(d.x, threat.x + 1.0 + CARRY_LEAD * threat.vx), threat.y + 0.2 * threat.vy, arrive=False, v_end=threat.speed)
         return
