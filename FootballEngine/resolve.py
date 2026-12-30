@@ -84,7 +84,8 @@ class Tuning:
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.12, 0.06, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
-    MATCH_YAC = {"short": 2.2, "intermediate": 0.9, "deep": 0.6, "screen": 0.95}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_COMP, MATCH_SACK = -0.055, 0.06          # écart entre le banc de calage et un vrai match : passes complétées et sacks sous pression (réglés sur le 2D, 144 matchs du preset, 30 déc.)
+    MATCH_YAC = {"short": 1.18, "intermediate": 1.18, "deep": 1.1, "screen": 1.0}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
     MATCH_RUN_DEF = -0.6         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
@@ -831,7 +832,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         if rng.random() < p_away:
             return PassResult("throwaway", 0, qb, flags=flags + ["throw_away", "pressure_throwaway"], matchups=matchups)
         mobility = q.mix(agility=.5, speed=.2, awareness=.3)
-        if rng.random() < clip(Tuning.SACK_BASE + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55) * (CHECK_SACK if "checkdown" in q.traits else 1.0):
+        if rng.random() < clip(Tuning.SACK_BASE + (Tuning.MATCH_SACK if in_game else 0.0) + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55) * (CHECK_SACK if "checkdown" in q.traits else 1.0):
             res = PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
                              fumble_lost=rng.random() < 0.10)
             if res.fumble_lost:
@@ -918,7 +919,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     seen = chosen_o - (1.0 - Tuning.COMP_CONTEXT) * context
     open_c = seen if seen < 0 else Tuning.COMP_OPEN_HIGH * seen
     p_comp = clip(Tuning.COMP_BASE[depth] + fit_comp + Tuning.COMP_OPEN_SLOPE * open_c + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER)
-                  - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + concept.comp_adj, 0.04, 0.95)
+                  - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + concept.comp_adj + (Tuning.MATCH_COMP if in_game else 0.0), 0.04, 0.95)
     if chosen is fav:
         p_comp = clip(p_comp + FAV_COMP, 0.04, 0.95)
     if chosen_d is not None and "big_hitter" in chosen_d.traits:

@@ -30,7 +30,7 @@ START = {"pass": (0.0, 1.0, 1.0, 1.0, 1.0), "run": (0.0, 1.0)}
 STEP = {"pass": (0.03, 0.12, 0.12, 0.25, 0.15), "run": (0.3, 0.2)}
 LOW, HIGH = {"pass": (-0.35, 0.05, 0.0, 0.0, 0.1), "run": (-5.0, 0.0)}, {"pass": (0.25, 6.0, 2.5, 4.0, 4.0), "run": (6.0, 6.0)}
 PULL = {"pass": (0.05, 0.05, 0.12, 0.1, 0.05), "run": (0.03, 0.05)}          # rappel vers la valeur neutre : un réglage ne bouge que si les mesures le demandent
-_UNITS = {}
+_UNITS, _TAUGHT = {}, {}
 
 
 def plays() -> list:
@@ -68,6 +68,10 @@ def _units(kind: str, scen: str) -> list:
 
 def _abstract(play: str, scen: str) -> dict:
     kind, m = "run" if play in RUN_PLAYS else "pass", defaultdict(float)
+    if _TAUGHT.get((kind, scen)) != play:                       # les unités resservent d'un jeu à l'autre : elles apprennent celui-ci
+        for u in _units(kind, scen):
+            C.learned(u[0], u[1], play)
+        _TAUGHT[kind, scen] = play
     for i, (off, dfn, cov, blitz, form, press, los, oq, dq) in enumerate(_units(kind, scen)):
         rng = random.Random(SEED * 7919 + i)
         if kind == "run":
@@ -88,6 +92,7 @@ def _abstract(play: str, scen: str) -> dict:
             m["pass_play.cmp"] += x.kind == "complete"
             m["pass_play.int"] += x.kind == "interception"
             m["pass_play.yds"] += x.yards if x.kind == "complete" else 0
+            m["pass_play.20p"] += x.kind == "complete" and x.yards >= 20
     return m
 
 
@@ -97,7 +102,7 @@ def _gap(kind: str, play: str, scen: str, ref: dict) -> list:
     a, b = C._per_play(m), C._per_play(ref)
     out = [WEIGHT.get(scen, 1.0) * (a - b) / agreement.tolerance(b)]
     if kind == "pass":
-        for num, den, scale in (("cmp", "att", 0.04), ("int", "att", 0.012), ("pressure", "drop", 0.06)):
+        for num, den, scale in (("cmp", "att", 0.04), ("int", "att", 0.012), ("pressure", "drop", 0.06), ("20p", "att", 0.03)):
             part = [t.get(f"pass_play.{num}", 0) / max(1, t.get(f"pass_play.{den}", 0)) for t in (m, ref)]
             out.append((1.0 if scen == "base" else 0.4) * (part[0] - part[1]) / scale)
     elif scen == "base":

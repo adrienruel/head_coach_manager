@@ -146,6 +146,22 @@ def _boost(players, delta: float):
         p.a = {k: min(99.0, v + delta) if v > 15 else v for k, v in p.a.items()}      # attributs « réels » seulement (pas les 10 par défaut)
 
 
+KNOWN = (77.0, 74.0)            # maîtrise du jeu par l'attaque et de l'appel par la défense dans un vrai match (médianes d'une saison)
+
+
+def learned(off, dfn, play: str) -> None:
+    """
+    Les deux équipes connaissent leur appel comme dans un vrai match. Sans cela le banc jouait des jeux jamais travaillés : routes coupées trop court, et le
+    moteur abstrait rattrapait en yards après réception des yards qu'il redonnait en double quand le jeu était maîtrisé.
+    """
+    from FootballEngine import assignments as AS, knowledge as KN
+    for p in off.everyone():
+        p.mastery = {**(p.mastery or {}), **{k: KNOWN[0] for k in [play] + AS.skills_for(p.position, play)}}
+        p.play_adj = KN.exec_points(KNOWN[0])
+    for p in dfn.everyone():
+        p.play_adj = KN.exec_points(KNOWN[1])
+
+
 def bench(play: str, n: int = 400, seed: int = 0, boost=None, engines=("abstract", "2d")):
     """
     Le même jeu, n fois, joué par les deux moteurs avec les mêmes unités et les mêmes appels défensifs.
@@ -169,6 +185,7 @@ def bench(play: str, n: int = 400, seed: int = 0, boost=None, engines=("abstract
             side, groups, delta = boost
             unit = off if side == "off" else dfn
             _boost([p for p in unit.everyone() if p.position in groups], delta)
+        learned(off, dfn, play)
         form = _pick(rng, {"under_center": .4, "shotgun": .4, "pistol": .2}) if kind == "run" else _pick(rng, {"shotgun": .7, "under_center": .2, "pistol": .1})
         press = cov.family == "man" and rng.random() < 0.4
         los = rng.randint(15, 75)
