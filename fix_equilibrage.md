@@ -20,7 +20,7 @@
 | 3 | Passe 2D | ✅ réglé le 30/12 : courte 71,7 % et 1,1 % d'interceptions, 2,5 sacks par match | faite |
 | 4 | Gérer l'avance en 2e mi-temps | ✅ réglé le 30/12 : +14 points, 48 % de passes au Q3, 38 % au début du Q4, 22 % à la fin (serré : 59 %) ; dosé par le head coach et le coordinateur | faite |
 | 5 | Éviter les bons défenseurs (Revis) | ✅ réglé le 30/12 : le meilleur quart des CB est visé 2,4 fois par match en 2D et 2,6 en rapide, contre 3,2 et 4,2 pour les autres | faite |
-| 6 | Plaquages assistés | ❌ pas codé (totaux 2D corrects, rapide bas) | basse |
+| 6 | Plaquages assistés | ✅ réglé le 30/12 : colonne `assist_tackles`, `tackles` = total comme en NFL (63 à 68 par équipe), un sack compte un plaquage et un tfl ; meilleur total encore haut en 2D (environ 200) | faite |
 | 7 | Les mêmes équipes dominent | ❌ pas réglé, cause inconnue | à diagnostiquer |
 | 8 | Petits points | ❌ | basse |
 | 9 | Attributs sans effet visible (vision du RB d'abord) | ❌ | moyenne |

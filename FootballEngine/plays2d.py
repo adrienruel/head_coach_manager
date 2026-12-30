@@ -1818,7 +1818,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             flags.append("bad_read")
         meta["option"] = option
         flags.append("edge_crash" if crash else "edge_contain")
-    res = R.RunResult(yards, runner_p, tackler.p if tackler is not None else None, lost, flags, meta, fumble=dropped)
+    res = R.RunResult(yards, runner_p, tackler.p if tackler is not None else None, lost, flags, meta, fumble=dropped, helper=_helper(w, c, tackler))
     res.work = {"blocks": _run_blocks(w)}
     res.motion = w.motion
     res.holds = w.holds
@@ -4538,7 +4538,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     if how == "out_of_bounds":
         flags.append("out_of_bounds")
     res = R.PassResult("complete", min(yards, int(100 - los)), qbp, rp, defender, flags, reads, matchups, air_yards=air)
-    res.tackler = tackler.p if tackler is not None else None
+    res.tackler, res.helper = tackler.p if tackler is not None else None, _helper(w, r, tackler)
     if how == "tackled" and los + yards < 100 and rng.random() < R.fumble_chance(R.Tuning.CATCH_FUMBLE_RATE, rp) * R.punch(tackler.p if tackler is not None else None):
         res.fumble_lost, res.fumble = True, _lost_ball(w, r, tackler, los + yards)
     _show_fall(w, r)
@@ -4590,6 +4590,17 @@ def _ricochet(w: World, bx: float, by: float, but: Optional[Body]) -> Optional[B
     """Le défenseur le plus proche d'un ballon qui retombe (autre que celui qui vient de le toucher)."""
     near = [d for d in w.dfn if d is not but and d.state != "down" and d.dist_to(bx, by) < POP_R and not (d.job is not None and d.job.kind == "rush" and d.pair is not None)]
     return min(near, key=lambda d: d.dist_to(bx, by)) if near else None
+
+
+HELP_R = 2.6               # yards : le deuxième défenseur est sur le plaquage
+
+
+def _helper(w: World, c: Body, tackler: Optional[Body]):
+    """Le défenseur le plus proche du porteur quand il tombe, en plus de celui qui l'a plaqué."""
+    if tackler is None:
+        return None
+    near = [d for d in w.dfn if d is not tackler and d.p is not None and d.state != "down" and d.dist(c) < HELP_R]
+    return min(near, key=lambda d: d.dist(c)).p if near else None
 
 
 def _int_pos(d: Body) -> float:

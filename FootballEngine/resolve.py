@@ -436,6 +436,7 @@ class RunResult:
     end_y: Optional[float] = None         # moteur 2D : position du ballon en largeur à la fin de l'action
     work: Optional[Dict] = None           # moteur 2D : qui a gagné ou perdu son bloc (FootballEngine/credit.py)
     fumble: Optional[Fumble] = None       # ballon perdu : ramassage et retour
+    helper: Optional[Player] = None       # moteur 2D : le deuxième défenseur arrivé sur le plaquage
     holds: Optional[list] = None          # moteur 2D : les bloqueurs battus qui se sont accrochés (fouls2d)
     called: Optional[dict] = None         # celui que l'arbitre a vu
 
@@ -618,6 +619,7 @@ class PassResult:
     return_yards: int = 0
     fumble: Optional[Fumble] = None       # ballon perdu (sack, ou receveur plaqué) : ramassage et retour
     tackler: Optional[Player] = None      # moteur 2D : qui a plaqué le receveur / le QB qui s'échappe
+    helper: Optional[Player] = None       # moteur 2D : le deuxième défenseur arrivé sur le plaquage
     trace: Optional[Dict] = None
     holds: Optional[list] = None          # moteur 2D : les bloqueurs battus qui se sont accrochés (fouls2d)
     called: Optional[dict] = None         # celui que l'arbitre a vu

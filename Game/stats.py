@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 COUNTING = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds",
-            "rec_td", "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kick_blocks", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
+            "rec_td", "tackles", "assist_tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kick_blocks", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
             "forced_fum", "fum_rec", "def_td",
             "pass_blocks", "press_allowed", "sacks_allowed", "run_blocks", "run_wins", "pressures", "cov_targets", "cov_cmp", "cov_yds", "cov_td", "pds"]      # FootballEngine/credit.py
 
@@ -125,7 +125,8 @@ def performance(per_game):
     value = d["rec_yds"] + 8 * d["rec_td"] + 2 * d["rec"] - 5 * d["targets"]
     perf[rec] = 50 + value[rec] / 4.0 * np.clip(d["targets"][rec] / 6.0, 0.3, 1)
     dfn = d["position"].isin(["DL", "LB", "CB", "S"])
-    perf[dfn] = 50 + 4 * (d["tackles"][dfn] - 3) + 6 * d["tfl"][dfn]
+    shared = 0.5 * d["assist_tackles"][dfn].fillna(0) if "assist_tackles" in d.columns else 0.0          # un plaquage à deux compte pour moitié
+    perf[dfn] = 50 + 4 * (d["tackles"][dfn] - shared - 3) + 6 * d["tfl"][dfn]
     k = (d["position"] == "K") & (d["fga"] >= 1)
     perf[k] = 50 + 15 * (d["fgm"][k] - 0.75 * d["fga"][k])
     return perf.clip(0, 100)
@@ -170,7 +171,7 @@ def award_tables(totals, wins=None, rookies=()):
     num = lambda c: t[c].fillna(0) if c in t.columns else 0.0      # noqa: E731
     offense = (0.04 * t["pass_yds"] + 4 * t["pass_td"] + 0.1 * t["rush_yds"] + 6 * t["rush_td"] + 0.1 * t["rec_yds"] + 6 * t["rec_td"] + 0.5 * t["rec"]
                - 2 * num("int_thrown") - 2 * num("fumbles_lost"))
-    defense = (t["tackles"] + 2 * t["tfl"] + 5 * num("sacks") + 6 * num("ints") + 4 * num("forced_fum") + 3 * num("fum_rec") + 6 * num("def_td"))
+    defense = (t["tackles"] - 0.5 * num("assist_tackles") + 2 * t["tfl"] + 2 * num("sacks") + 6 * num("ints") + 4 * num("forced_fum") + 3 * num("fum_rec") + 6 * num("def_td"))
     defense = defense.where(t["position"].isin(["DL", "LB", "CB", "S"]), 0.0)
     ref = offense.groupby(t["position"]).apply(lambda s: s.nlargest(10).mean())
     if "TE" in ref.index and "WR" in ref.index:

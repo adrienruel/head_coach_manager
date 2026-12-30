@@ -154,10 +154,10 @@ def player_tables(df, team):
     c = g[(g["targets"] > 0) | (g["rec"] > 0)].sort_values("rec_yds", ascending=False)
     if len(c):
         out["receiving"] = [{"name": short(r.name), "pos": r.position, "rec": _i(r.rec), "tgt": _i(r.targets), "yds": _i(r.rec_yds), "avg": round(r.rec_yds / max(1, r.rec), 1), "td": _i(r.rec_td)} for r in c.itertuples()]
-    g = g.assign(**{c: 0 for c in ("forced_fum", "fum_rec", "punt_in20") if c not in g.columns})            # matchs joués avant ces colonnes
+    g = g.assign(**{c: 0 for c in ("forced_fum", "fum_rec", "punt_in20", "assist_tackles") if c not in g.columns})            # matchs joués avant ces colonnes
     d = g[(g["fum_rec"] > 0) | (g["forced_fum"] > 0) | (g["tackles"] > 0) | (g["sacks"] > 0) | (g["ints"] > 0) | (g["tfl"] > 0)].assign(_k=lambda x: x["tackles"] + 3 * x["sacks"] + 4 * x["ints"] + x["tfl"]).sort_values("_k", ascending=False)
     if len(d):
-        out["defense"] = [{"name": short(r.name), "pos": r.position, "tkl": _i(r.tackles), "tfl": _i(r.tfl), "sck": _i(r.sacks), "int": _i(r.ints), "ff": _i(r.forced_fum), "fr": _i(r.fum_rec)} for r in d.itertuples()]
+        out["defense"] = [{"name": short(r.name), "pos": r.position, "tkl": _i(r.tackles), "ast": _i(r.assist_tackles), "tfl": _i(r.tfl), "sck": _i(r.sacks), "int": _i(r.ints), "ff": _i(r.forced_fum), "fr": _i(r.fum_rec)} for r in d.itertuples()]
     k = g[g["fga"] > 0]
     pu = g[g["punts"] > 0]
     if len(k) or len(pu):
