@@ -184,7 +184,14 @@ Idée : l'IA titularise le remplaçant quand le titulaire dépasse un seuil d'in
 
 **Le trou :** au 4e quart, entre 15:00 et 7:00, l'avance ne change rien à la part de passes. Elle est même moins prise en compte qu'au 3e quart.
 
-**Piste :** une fenêtre qui grandit avec l'avance, sur le modèle de `hurry_window` (qui le fait déjà pour l'équipe menée). Par exemple : 5:00 jusqu'à 7 points d'avance, puis +45 secondes par point, avec tout le 4e quart à partir de 20 points. Réduire aussi la part de passes dès le début du 4e quart selon l'écart. Valeurs à mesurer.
+**À faire : gérer selon l'écart sur toute la 2e mi-temps**, pas seulement au 4e quart.
+
+- Dès le 3e quart, la part de passes baisse selon l'avance, de plus en plus à mesure que le temps passe (aujourd'hui le 3e quart plafonne à -8 points de %).
+- Au 4e quart, plus de trou entre 15:00 et 7:00.
+- La 5-minute offense (`milk`) démarre d'autant plus tôt que l'avance est grande, sur le modèle de `hurry_window`. Exemple : 5:00 jusqu'à 7 points, puis +45 secondes par point ; avec une très grosse avance, elle peut commencer au 3e quart.
+- Une petite avance (7 points ou moins) en début de 3e quart ne doit presque rien changer.
+
+Il faut donc revoir les conditions `quarter == 4` de `clock_mode` et de `situation_pass_prob`, en raisonnant sur le temps restant dans le match. Valeurs à mesurer.
 
 **Vérifier après :** `stat_max_pass_td`, `top_qb_yards`, `points_per_team`, et les remontées (un meneur trop prudent se fait rattraper plus souvent : `one_score_share`, `blowout_share`).
 
