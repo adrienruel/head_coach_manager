@@ -5,6 +5,7 @@
 - Éviter les bons défenseurs (effet Revis)
 - Autres bizarreries statistiques
 - Plaquages assistés et plaquages pour perte
+- Passes profondes encore un peu fortes
 
 ---
 
@@ -272,4 +273,23 @@ Les repères NFL sont donnés de mémoire, à vérifier avant de caler quoi que 
 - Adapter `stat_max_tackles` (`Game/league_health.py`, vers 124) et le box score (`Game/boxscore.py`, vers 160).
 
 **Plaquages pour perte (vu au passage) :** `tfl` n'est compté que sur les courses (`game.py`, vers 1357). Un sack n'ajoute que `sacks=1`, alors qu'en NFL un sack compte aussi comme plaquage pour perte et comme plaquage. Les passes complétées en perte ne comptent pas non plus.
+
+---
+
+## Autre point : passes profondes encore un peu fortes
+
+Complétion par profondeur (une saison de la ligue 2050) :
+
+| Passe | 2D (e545422a) | Moteur rapide avant son recalage | NFL, à peu près |
+|---|---|---|---|
+| Courte | 70 % | 70 % | 70 % |
+| Moyenne | 60 % | 65 % | 55 à 60 % |
+| **Profonde** | **49 %** | **55 %** | 35 à 45 % |
+| Ensemble | 65,1 % | 67,1 % | 65 % |
+
+**À faire :** baisser la réussite des passes profondes, dans les deux moteurs.
+
+- Ces chiffres datent d'avant la version actuelle (la couverture 2D a changé et le rapide a été recalé depuis) : **remesurer avant de régler**.
+- La complétion globale est déjà basse dans le health check (59 à 60 % avec le moteur rapide actuel) : compenser ailleurs, ou la baisse du profond la fera encore descendre.
+- Les repères NFL sont donnés de mémoire.
 
