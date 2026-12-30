@@ -867,7 +867,7 @@ class Game(gameclock.RealClock):
         for p in players:
             m = NH.mastery(p, play, play in self._nh_package(self.teams[self.offense])) if self._nh else self._mastery(p, play)
             total += m
-            p.play_adj = KN.exec_points(m) + (KN.clutch_points(p.clutch) if clutch else 0.0)
+            p.play_adj = KN.exec_points(m, KN.NEUTRAL_OFFENSE) + (KN.clutch_points(p.clutch) if clutch else 0.0)
         defenders = dfn.everyone()
         dtotal = 0.0
         # une pression du joueur ne s'exécute que pour ceux qu'elle envoie : les autres jouent la couverture

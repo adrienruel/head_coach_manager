@@ -54,7 +54,7 @@ def module_on(name: str) -> bool:
 
 # Sans apprentissage du playbook, chacun joue au niveau moyen de la ligue sur une saison (mesuré sur les jeux appelés aux semaines 4, 8 et 18 ; défense mesurée à 79, ramenée à 74 pour garder
 # les yards par jeu). Sur 384 matchs, mêmes effectifs : 5,78 yards par jeu contre 5,75 avec le module, 24,3 points par équipe contre 25,2.
-KNOWN_OFFENSE, KNOWN_DEFENSE = 66.0, 74.0
+KNOWN_OFFENSE, KNOWN_DEFENSE = 55.0, 74.0
 KNOWN = {"sit:": 57.0, "st:": 63.0, "nh:": 50.0, "motion:": 54.0}
 
 
@@ -86,6 +86,7 @@ EVERYONE = Known()
 
 # --- maîtrise du playbook
 NEUTRAL = 66.0                # maîtrise « moyenne de la ligue » : aucun effet
+NEUTRAL_OFFENSE = 55.0        # la même chose pour les jeux d'attaque : ils s'oublient dès qu'on les laisse, leur niveau moyen est plus bas et plus étalé
 EXEC_SLOPE = 0.03             # points d'attributs par point de maîtrise
 EXEC_MIN, EXEC_MAX = -1.4, 1.0
 TECH_BASE, TECH_PER_YEAR = 28.0, 4.0      # techniques offensives (technique_default)
@@ -151,7 +152,7 @@ def own_mastery(player, key: str) -> float:
 
 # En attaque, la connaissance du jeu creuse l'écart autour de ce que donnent les techniques : un jeu inconnu se joue mal même avec une bonne technique, un jeu appris
 # s'exécute mieux. (maîtrise propre du jeu, multiplicateur) : réglé pour que la moyenne des actions d'un match reste à peu près la même.
-FAMILIARITY = ((0.0, 0.6), (5.0, 1.0), (30.0, 1.25))
+FAMILIARITY = ((0.0, 0.6), (15.0, 0.9), (60.0, 1.08), (100.0, 1.15))
 
 
 def familiarity(position: str, play: str, own: float) -> float:
@@ -210,14 +211,22 @@ def call_mastery(player, keys) -> float:
     return sum([mastery_of(player, k) for k in keys]) / max(1, len(keys))
 
 
-def exec_points(mastery: float) -> float:
-    """Points d'attributs pendant l'action selon la maîtrise du jeu appelé (environ -3,5 à +2,5)."""
-    return max(EXEC_MIN, min(EXEC_MAX, (mastery - NEUTRAL) * EXEC_SLOPE))
+def exec_points(mastery: float, neutral: float = NEUTRAL) -> float:
+    """Points d'attributs pendant l'action selon la maîtrise du jeu appelé (environ -2,4 à +2,3). `neutral` : NEUTRAL_OFFENSE pour un jeu d'attaque."""
+    return max(EXEC_MIN, min(EXEC_MAX + (NEUTRAL - neutral) * EXEC_SLOPE, (mastery - neutral) * EXEC_SLOPE))
 
 
 def learn_factor(learning: float) -> float:
     """Vitesse d'apprentissage : x0,7 à learning 60, x1 à 75, x1,5 à 99."""
     return (max(learning, 30.0) / 75.0) ** 1.5
+
+
+VOLUME_MID, VOLUME_POWER = 9.0, 1.8       # jeux sus à fond qu'un joueur au learning moyen (62) garde en tête, et effet du learning
+
+
+def play_volume(learning: float) -> float:
+    """Capacité : nombre de jeux qu'un joueur peut savoir à fond en même temps. 5 à learning 45, 9 à 62, 13 à 75, 18 à 90. Il peut en connaître le double à moitié."""
+    return max(3.0, VOLUME_MID * (max(learning, 0.0) / 62.0) ** VOLUME_POWER)
 
 
 _MASTERY = {"key": None, "levels": {}, "teams": {}, "written": None}          # dernier fichier des maîtrises lu ou écrit par ce processus (100 000 à 200 000 lignes, relues plusieurs fois par semaine)

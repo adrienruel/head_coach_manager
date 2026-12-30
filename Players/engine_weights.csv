@@ -1,10 +1,9 @@
 Position;attribute;weight;scale
-QB;accuracy;0.3394;0.493
-QB;agility;0.0686;0.493
-QB;arm_talent;0.253;0.493
-QB;awareness;0.2584;0.493
-QB;carrying;0.0464;0.493
-QB;learning;0.0342;0.493
+QB;accuracy;0.37;0.493
+QB;awareness;0.3;0.493
+QB;arm_talent;0.27;0.493
+QB;learning;0.04;0.493
+QB;agility;0.02;0.493
 RB;agility;0.1711;0.199
 RB;catching;0.1597;0.199
 RB;route running;0.1155;0.199

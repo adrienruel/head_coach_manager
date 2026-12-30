@@ -81,7 +81,7 @@ class Mastery(unittest.TestCase):
         a = player("OL", {"skill:block:gap_power": 90.0, "power_left": 90.0})
         b = player("OL", {"skill:block:gap_power": 90.0, "power_left": 20.0})
         self.assertGreater(K.mastery_of(a, "power_left"), K.mastery_of(b, "power_left"))
-        self.assertLess(K.mastery_of(a, "power_left") - K.mastery_of(b, "power_left"), 0.2 * 70 + 0.1)   # poids du jeu propre : 15 %
+        self.assertLess(K.mastery_of(a, "power_left") - K.mastery_of(b, "power_left"), 0.5 * 70)   # le jeu lui-même compte, la technique garde la plus grosse part
 
     def test_a_play_starts_at_zero_and_techniques_carry_it(self):
         self.assertEqual(K.own_mastery(player("WR"), "slant"), 0.0)

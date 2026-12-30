@@ -117,17 +117,21 @@ def reprice_contracts(save):
     ct.to_csv("Rosters/contracts.csv", index=False)
 
 
-def ensure_spread(progress=lambda m: None):
-    """
-    Passe les notes à l'échelle étalée (Players/spread.py) si les données sont encore resserrées, puis recalcule ce qui
-    en dépend (évaluations des équipes, besoins, tableaux de draft). Retourne True si les données ont changé.
-    """
+def _utf8_console():
     import sys
     for stream in (sys.stdout, sys.stderr):                      # les scripts de génération impriment des emojis (console cp1252)
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except (AttributeError, ValueError):
             pass
+
+
+def ensure_spread(progress=lambda m: None):
+    """
+    Passe les notes à l'échelle étalée (Players/spread.py) si les données sont encore resserrées, puis recalcule ce qui
+    en dépend (évaluations des équipes, besoins, tableaux de draft). Retourne True si les données ont changé.
+    """
+    _utf8_console()
     from Players import spread
     if not os.path.exists("Players/all_players_ratings.csv") or not spread.migrate_league(progress):
         return False
@@ -187,6 +191,23 @@ def ensure_fullbacks():
     return bool(added)
 
 
+def ensure_qb_weights():
+    """Données d'avant la note de QB calée sur le moteur et la philosophie (parties sauvegardées, presets) : poids et notes des QB mis à jour, puis ce qui en dépend. True si modifié."""
+    from Players import qb_weights
+    if not os.path.exists("Players/all_players_ratings.csv") or not qb_weights.migrate("."):
+        return False
+    _utf8_console()
+    if os.path.exists("Teams/team_players_evaluation.csv"):
+        import Teams.team_needs_generate as needs
+        import Teams.team_players_eval as team_players_eval
+        team_players_eval.main()
+        needs.main()
+    if os.path.exists("Draft/draftboards.csv") and os.path.exists("Draft/all_prospects_ratings.csv"):
+        import Draft.draftboard as draftboard
+        draftboard.main()
+    return True
+
+
 def ensure_coaches(year=None, save=None):
     """Passe les coachs au modèle complet (gameplanning, philosophies, schémas, physios, un scout par équipe). True si modifié."""
     import Coaches.create_coaches as create_coaches
@@ -235,6 +256,7 @@ def _upgrade_template(name, tmpl, progress=lambda m: None):
     changed = ensure_gms() or changed
     changed = ensure_long_snappers() or changed
     changed = ensure_fullbacks() or changed
+    changed = ensure_qb_weights() or changed
     if changed:
         presets.snapshot(name, presets.get_meta(name)["label"], tmpl, kind="template")
 
@@ -278,6 +300,7 @@ def preset_load(name):
     ensure_gms()
     ensure_long_snappers()
     ensure_fullbacks()
+    ensure_qb_weights()
     write_save(save)
     return {"ok": True, "phase": save.get("phase")}
 
@@ -513,6 +536,7 @@ def start_scenario(scenario, progress, mode=None, team=None, character=None, set
         progress("Loading scenario...")
         save = presets.restore(stage)
         ensure_spread(progress)
+        ensure_qb_weights()
         save.update({"team": team, "team_index": team_index(team), "patience": 70.0, "career": [], "fired": False, "template": stage})
         from Game import gm as gm_mod
         save["user_gm"] = gm_mod.new_user_gm()

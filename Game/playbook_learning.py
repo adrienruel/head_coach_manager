@@ -7,7 +7,9 @@ Apprentissage du playbook offensif (la maîtrise est lue par le moteur : Footbal
     Chaque semaine : les jeux choisis au coaches meeting (ceux de la play calling sheet, plus ceux des focus offensifs) gagnent un peu ;
         sans feuille, la base offense est entretenue. Équipes IA : base offense + jeux les plus appelés au dernier match.
     En match : chaque snap d'un jeu fait progresser un peu les joueurs qui étaient sur le terrain.
-    Intersaison : ce qui n'est pas entretenu s'oublie un peu ; un joueur qui change d'équipe perd une partie de sa maîtrise (nouvelle
+    Chaque semaine aussi, ce qui n'est pas répété s'oublie (Book.forget), et un joueur ne garde qu'un certain nombre de jeux en tête, selon son learning
+        (knowledge.play_volume) : au-delà, il perd d'abord ceux qu'il répète le moins.
+    Intersaison : ce qui n'est pas entretenu s'oublie encore ; un joueur qui change d'équipe perd une partie de sa maîtrise (nouvelle
         terminologie).
 
 Fichiers : Players/playbook_mastery.csv (player_id, play, mastery, team) ; Teams/base_offense.csv (team, play).
@@ -28,15 +30,21 @@ from Game.core import write_save
 BASE_PATH = "Teams/base_offense.csv"
 OFF_PLAYS = list(RUN_PLAYS) + list(PASS_CONCEPTS)
 CAMP_MIN, CAMP_MAX = 4, 12                    # jeux de la base offense
-CAMP_RATE = 0.32                              # taux du training camp pour un joueur moyen, staff moyen, 8 jeux
-WEEK_RATE = 0.05                              # taux d'une semaine d'entraînement sur un jeu (6 jeux travaillés)
+CAMP_RATE = 0.42                              # taux du training camp pour un joueur moyen, staff moyen, 8 jeux
+WEEK_RATE = 0.09                              # taux d'une semaine d'entraînement sur un jeu (6 jeux travaillés)
 SHEET_SHARE = 0.25                            # part de chaque séance donnée aux jeux de votre play calling sheet
-SNAP_RATE = 0.006                             # taux d'un snap en match
-DECAY_OFFSEASON = 0.65                        # part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre
+SNAP_RATE = 0.009                             # taux d'un snap en match
+DECAY_OFFSEASON = 0.5                         # part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre
+WEEK_FORGET = 0.07                            # part de l'écart à la maîtrise par défaut perdue en une semaine sans répéter un jeu, pour un learning de 75 (un joueur lent oublie plus vite)
+WEEK_HOLD = 0.035                             # travail de la semaine (taux reçu par le joueur) qui suffit à ne rien oublier ; en dessous, l'oubli est partiel
+OVERLOAD = 0.3                                # part de ce qui dépasse la capacité du joueur (knowledge.play_volume) perdue chaque semaine
+OVERLOAD_KEPT = 0.6                           # un jeu bien répété cède d'autant moins sa place qu'un jeu laissé de côté
+SIDE_KEYS = ("sit:", "st:", "nh:", "motion:", assignments.PREFIX)     # situations, équipes spéciales, no huddle, motions, techniques : hors du volume de jeux
 DECAY_NEW_TEAM = 0.5                          # part gardée en changeant d'équipe
 MINICAMP_RATE = 0.15                          # rookie minicamp : taux de base (x facteur d'apprentissage du joueur, 0,7 à 1,5) sur la base offensive ou défensive de son équipe
 KEEP_FAMILIAR = 0.5                           # nouveau coordinateur : part gardée de la maîtrise d'un jeu de son playbook que le joueur connaissait déjà (le reste : 0)
-SKILL_RATE = 0.6                              # une assignation partagée progresse à ce taux à chaque jeu qui la contient (elle revient dans plusieurs jeux : elle monte plus vite qu'un jeu isolé)
+SKILL_RATE = 0.25                             # une assignation partagée progresse à ce taux à chaque jeu qui la contient (elle revient dans plusieurs jeux : elle monte plus vite qu'un jeu isolé)
+DRILL_RATE = 0.6                              # la même chose en séance individuelle : la technique seule, à fond
 ROUTE_SPEED = 1.15                             # un tracé se travaille plus vite qu'un autre bloc : les receveurs en ont beaucoup (28) et chaque répétition compte pour la famille
 ROUTE_TRANSFER = 0.2                          # part du gain d'un tracé qui profite aux tracés de sa famille (assignments.ROUTE_FAMILIES)
 KEEP_SKILL = 0.8                              # nouveau coordinateur : part gardée d'une assignation (bloc, protection, tâche de ligne) que son playbook utilise encore
@@ -357,6 +365,7 @@ class Book:
         levels, teams = knowledge.mastery_rows(knowledge.MASTERY_PATH)
         self.tutored = {}
         self.m, self.team_of = dict(levels), dict(teams)
+        self.worked, self.tracking = {}, True                  # {(joueur, jeu): travail reçu cette semaine} : ce qui n'y est pas s'oublie (forget)
         self._mults = {}
         self._plans = {}                                       # {(poste, jeu): [(technique, est un tracé, tracés de la même famille)]}
         self.players = players.set_index("player_id")
@@ -384,6 +393,8 @@ class Book:
         if m is None:
             m = self.default(pid, play)
         levels[k] = min(100.0, m + (100.0 - m) * rate)
+        if self.tracking:
+            self.worked[k] = self.worked.get(k, 0.0) + rate
         for s, is_route, mates in self._plan(self._pos.get(pid, ""), play) if skills is None else self._steps(skills):          # les assignations du jeu (bloc, protection, tâche de ligne) progressent aussi
             k = (pid, s)
             ms = levels.get(k)
@@ -400,13 +411,40 @@ class Book:
 
     def drill(self, pid, skill, rate, skill_mult=1.0):
         """Séance individuelle : la technique seule, sans jeu (un tracé profite aussi à sa famille)."""
-        gain = max(0.0, min(0.6, rate * self.tutored.get(pid, 1.0) * SKILL_RATE * skill_mult))
+        gain = max(0.0, min(0.6, rate * self.tutored.get(pid, 1.0) * DRILL_RATE * skill_mult))
         for s, is_route, mates in self._steps([skill]):
             for k, g in [((pid, s), gain * (ROUTE_SPEED if is_route else 1.0))] + [((pid, m), gain * ROUTE_TRANSFER) for m in mates]:
                 m = self.m.get(k)
                 if m is None:
                     m = self.default(*k)
                 self.m[k] = min(100.0, m + (100.0 - m) * g)
+
+    def forget(self):
+        """
+        Fin de semaine : un jeu (ou un élément d'appel défensif) que le joueur n'a pas répété redescend vers son niveau de départ, moins vite s'il apprend vite. Puis la
+        capacité : la somme de ce qu'il sait, comptée en jeux sus à fond, ne dépasse pas durablement knowledge.play_volume ; l'excédent se perd, les jeux les moins répétés d'abord.
+        """
+        known = defaultdict(list)
+        for (pid, key), m in self.m.items():
+            if m > 0.0 and pid in self._career and not key.startswith(SIDE_KEYS):
+                known[pid].append((key, m))
+        for pid, rows in known.items():
+            loss = min(0.5, WEEK_FORGET / self._factor[pid])
+            left, total = [], 0.0
+            for key, m in rows:
+                d = self.default(pid, key)
+                held = min(1.0, self.worked.get((pid, key), 0.0) / WEEK_HOLD)
+                above = (m - d) * (1.0 - loss * (1.0 - held))
+                left.append((key, d, above, held))
+                total += max(0.0, above) / (100.0 - d)
+            excess = OVERLOAD * (total - knowledge.play_volume(self._career[pid][1]))
+            if excess > 0.0:
+                weights = [max(0.0, above) / (100.0 - d) * (1.0 - OVERLOAD_KEPT * held) for _k, d, above, held in left]
+                share = min(1.0, excess / sum(weights))
+                left = [(key, d, above - w * share * (100.0 - d), held) for (key, d, above, held), w in zip(left, weights)]
+            for key, d, above, _held in left:
+                self.m[(pid, key)] = d + above
+        self.worked = {}
 
     @staticmethod
     def _steps(skills):
@@ -533,7 +571,7 @@ def camp_view(save):
             "categories": [{"id": k, "label": n} for k, n in CPT.GRAND_TYPES], "recommended": advised, "scheme": oc.scheme if oc else "",
             "plays": [{"id": p, "label": concept_label(p), "kind": "run" if p in RUN_PLAYS else "pass", "category": CPT.grand_type(p), "in_playbook": any(knowledge.concept_key(q) == p for q in in_book),
                        "mastery": round(sum(book.effective(pid, p) for pid in mine["player_id"]) / max(1, len(mine)), 1)} for p in OFF_PLAYS if knowledge.concept_key(p) == p],
-            "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning),
+            "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning), "volume": round(knowledge.play_volume(r.learning)),
                          "mastery": round(sum(book.effective(r.player_id, p) for p in plays) / len(plays), 1)} for r in roster_view.itertuples()]}
 
 
@@ -564,7 +602,7 @@ def defense_camp_view(save):
     return {"available": save.get("phase") == "preseason", "done": bool(st.get("done")), "min": DEF_CAMP_MIN, "max": DEF_CAMP_MAX, "selected": keys, "recommended": ai_base_defense(team),
             "players_selected": st.get("players") or pids, "result": st.get("result"), "scheme": dc.scheme if dc else "",
             "categories": [{"id": k, "label": n} for k, n, _r in kinds], "keys": items,
-            "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning),
+            "players": [{"player_id": r.player_id, "name": r.name, "position": r.position, "learning": int(r.learning), "volume": round(knowledge.play_volume(r.learning)),
                          "mastery": round(sum(book.effective(r.player_id, k) for k in keys) / max(1, len(keys)), 1)} for r in roster_view.itertuples()]}
 
 
@@ -963,6 +1001,7 @@ def week_update(save, week, game_ids=(), day_target=None, teams=None):
         st["pending"] = []
         st["pending_learn"] = []
     skip = save.get("team") if (daily or day_calendar.driving(save)) else None
+    _replay_work(save, book)
     book.short = {} if teams is not None else short_weeks(save, week)
     _train(save, players, book, base, calls, skip_team=skip)
     _train_defense(save, dplayers, book, calls, skip_team=skip)
@@ -973,6 +1012,7 @@ def week_update(save, week, game_ids=(), day_target=None, teams=None):
     _train_situations(save, book, skip_team=skip)
     _train_motions(save, book)
     _train_nohuddle(save, book)
+    book.forget()
     book.save()
 
 
@@ -1003,6 +1043,23 @@ def _run_drill(save, book, team, mine, drill, teaching, sheet):
             book.drill(pid, skill, drill["rate"] * book.factor(pid) * teach, book.skill_mult(team, pid, teach))
 
 
+def _note_work(save, done):
+    """Calendrier jour par jour : le travail des séances s'additionne jusqu'à la fin de la semaine, où l'on compte ce qui s'oublie."""
+    worked = save.setdefault("day_training", {}).setdefault("worked", {})
+    for key, rate in done.items():
+        key = knowledge.concept_key(key)
+        worked[key] = round(worked.get(key, 0.0) + rate, 5)
+
+
+def _replay_work(save, book):
+    """Rend à chaque joueur de votre équipe le travail des séances de la semaine (_note_work), à son rythme d'apprentissage."""
+    worked = (save.get("day_training") or {}).pop("worked", None)
+    for pid in [p for p, t in book._team.items() if t == save.get("team")] if worked else ():
+        for key, rate in worked.items():
+            if (":" in key and not key.startswith("custom:")) != (pid in book._offense):
+                book.worked[(pid, key)] = book.worked.get((pid, key), 0.0) + rate * book.factor(pid)
+
+
 def apply_day_activities(save, book, activities):
     """Applique les gains d'apprentissage des demi-journées jouées (`activities`) aux joueurs de votre équipe : jeux travaillés (attaque) et situations (toutes les unités), avec
     la facilité d'apprentissage du joueur, l'enseignement du coordinateur et la complexité du schéma, comme l'entraînement hebdomadaire."""
@@ -1021,7 +1078,7 @@ def apply_day_activities(save, book, activities):
     front_dil = 1.0 / max(1, len(fronts)) ** 0.7
     on_sheet, on_sheet_def = sheet_plays(save), sheet_defense(save)
     passive_learn = with_sheet({k: WEEK_RATE * base_dil / DP.STD_PLAY_SLOTS for k in base_def}, on_sheet_def)
-    n = 0
+    n, done, book.tracking = 0, Counter(), False
     for act in activities:
         eff = DP.effect(act)
         if not (eff["learn"] or eff["sit"] or eff["drill"]):
@@ -1033,6 +1090,12 @@ def apply_day_activities(save, book, activities):
         learn_def = with_sheet({k: r for k, r in eff["learn"].items() if ":" in k}, on_sheet_def)
         # séance d'attaque (jeux, packages) : la défense travaille sa base en même temps (équipes au complet) ; une semaine type de 4 séances = le pas hebdomadaire de la défense
         passive = not walk and bool(eff["learn"]) and any(":" not in k for k in eff["learn"]) and base_def
+        rates_off, rates_def = [r for k, r in eff["learn"].items() if ":" not in k], [r for k, r in eff["learn"].items() if ":" in k]
+        done.update({k: r * coord / cx for k, r in learn_off.items()})
+        done.update({k: sum(rates_off) / len(rates_off) * concept_dil * coord / cx for k in concepts if rates_off})
+        done.update({k: r * coord_def for k, r in learn_def.items()})
+        done.update({k: r * coord_def for k, r in passive_learn.items() if passive})
+        done.update({k: sum(rates_def) / len(rates_def) * front_dil * coord_def for k in fronts if rates_def})
         for pid in mine:
             if passive and pid not in book._offense:
                 mult = book.skill_mult(team, pid, coord_def)
@@ -1045,21 +1108,21 @@ def apply_day_activities(save, book, activities):
                     mult = book.skill_mult(team, pid, coord)
                     for play, rate in learn_off.items():
                         book.learn(pid, play, rate * f * coord / cx, mult)
-                    rates = [r for k, r in eff["learn"].items() if ":" not in k]
-                    for key in concepts if rates else ():           # toute séance de jeux fait aussi répéter vos concepts
-                        book.learn(pid, key, sum(rates) / len(rates) * concept_dil * f * coord / cx, mult)
+                    for key in concepts if rates_off else ():           # toute séance de jeux fait aussi répéter vos concepts
+                        book.learn(pid, key, sum(rates_off) / len(rates_off) * concept_dil * f * coord / cx, mult)
                 else:
                     mult = book.skill_mult(team, pid, coord_def)
                     for key, rate in learn_def.items():
                         book.learn(pid, key, rate * f * coord_def, mult)
-                    rates = [r for k, r in eff["learn"].items() if ":" in k]
-                    for key in fronts if rates else ():                  # toute séance de défense fait aussi répéter vos fronts
-                        book.learn(pid, key, sum(rates) / len(rates) * front_dil * f * coord_def, mult)
+                    for key in fronts if rates_def else ():                  # toute séance de défense fait aussi répéter vos fronts
+                        book.learn(pid, key, sum(rates_def) / len(rates_def) * front_dil * f * coord_def, mult)
             for sit, rate in eff["sit"].items():
                 book.learn(pid, SIT.key(sit), rate * f * (coord if offense else coord_def))
         if eff["drill"]:
             _run_drill(save, book, team, mine, eff["drill"], (coord, coord_def), on_sheet)
         n += 1
+    book.tracking = True
+    _note_work(save, done)
     return n
 
 
@@ -1228,8 +1291,8 @@ def _review_defense(save, dplayers, book, calls, team):
 
 def decay_keep(learning):
     """Part de l'écart à la maîtrise par défaut gardée d'une saison à l'autre : DECAY_OFFSEASON pour un learning de 75 ; un joueur qui apprend vite oublie moins
-    (même facteur d'apprentissage que le camp : 0,71 à learning 60, 0,87 à 99), un joueur lent oublie plus."""
-    return max(0.5, min(0.95, 1.0 - (1.0 - DECAY_OFFSEASON) / knowledge.learn_factor(float(learning))))
+    (même facteur d'apprentissage que le camp), un joueur lent oublie plus."""
+    return max(0.2, min(0.95, 1.0 - (1.0 - DECAY_OFFSEASON) / knowledge.learn_factor(float(learning))))
 
 
 def offseason_decay():

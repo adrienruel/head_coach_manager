@@ -70,6 +70,7 @@ def play_initial_draft(year, progress=print, preset="ready"):
     from Game import initial_league, presets
     with core.use_save_path(HEADLESS_SAVE):
         tmpl = presets.restore(preset)
+        lifecycle.ensure_qb_weights()
         save = {**tmpl, "phase": "resign", "team": None, "team_index": -1, "year": year, "cap": core.salary_cap(year), "draft": None, "log": []}
         if not save.get("market_ref"):                       # le preset « base » n'a pas de joueurs de référence (seul « ready » en avait) : sans eux, tous les salaires de la draft tombent au minimum (masse salariale à 23 % du plafond)
             save["market_ref"] = core.pd.read_csv("Players/all_players_ratings.csv")["player_id"].tolist()      # le vivier de la draft initiale : tous les joueurs vont être draftés

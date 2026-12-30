@@ -160,7 +160,7 @@ class Modules(Base):
                 rookie, veteran = (SimpleNamespace(id=i, position="WR", exp=e, a={"learning": n}, mastery=known) for i, e, n in (("a", 0, 40), ("b", 12, 99)))
                 for play in ("slant", "never_seen", "sit:red_zone", "st:KO"):
                     self.assertEqual(KN.mastery_of(rookie, play), KN.mastery_of(veteran, play), play)
-                self.assertAlmostEqual(KN.exec_points(KN.mastery_of(rookie, "slant")), 0.0)
+                self.assertAlmostEqual(KN.exec_points(KN.mastery_of(rookie, "slant"), KN.NEUTRAL_OFFENSE), 0.0)
                 self.assertFalse(PL.on() or chemistry.on())
                 self.assertEqual(chemistry.week_update({}, 1, None, None, []), [])
         self.assertTrue(KN.load_mastery() == {} or not isinstance(KN.load_mastery(), KN._EveryoneKnows))

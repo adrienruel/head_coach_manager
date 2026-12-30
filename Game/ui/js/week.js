@@ -40,7 +40,7 @@ async function offenseCampCard(){
   window._camp={plays:new Set(c.selected),players:new Set(c.players_selected),onlyBook:true};
   return minicampCard(c)+`<div class="card" id="campCardBox"><h2 class="mt0">Training camp</h2>
     <p class="muted mb8 mt0">Pick the <b>base offense</b> your team works on (${c.min} to ${c.max} plays) and who works on it. The fewer the plays and the players, the more each one learns;
-      a player with a high <b>learning</b> learns faster. Without a choice, the staff picks the recommended base${c.scheme?` for your ${esc(c.scheme)} offense`:""}.</p>
+      a player with a high <b>learning</b> learns faster, forgets less and keeps more concepts in mind. What you stop practicing fades every week. Without a choice, the staff picks the recommended base${c.scheme?` for your ${esc(c.scheme)} offense`:""}.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--card,#141a23);padding:6px 0;z-index:2">
       <span class="chip" id="campCount">${campCountText()}</span>
       <button class="btn" onclick="campRecommended()">★ Recommended base</button>
@@ -48,7 +48,7 @@ async function offenseCampCard(){
       <label class="muted fs12"><input type="checkbox" id="campBook" checked onchange="campBookToggle(this.checked)"> Only my coordinator's playbook</label>
       <button class="btn primary ml-auto" onclick="runCamp()">Start training camp</button></div>
     <div id="campPlays">${campPlaysHtml()}</div>
-    <h3 class="sech">Players <span class="muted fs12 fw4">who works on the base · columns: learning, mastery of the selected plays</span></h3>
+    <h3 class="sech">Players <span class="muted fs12 fw4">who works on the base · columns: learning, concepts he can keep in mind, mastery of the selected plays</span></h3>
     <div id="campPlayers">${campPlayersHtml()}</div></div>`;
 }
 function campChip(p){
@@ -78,9 +78,9 @@ function campPlayersHtml(){
     const g=c.players.filter(p=>p.position===pos); if(!g.length)return "";
     const all=g.every(p=>st.players.has(p.player_id));
     return `<div style="min-width:230px;flex:1 1 auto"><label style="font-weight:600"><input type="checkbox" ${all?"checked":""} onchange="campGroup('${pos}',this.checked)"> ${pos} <span class="muted" style="font-weight:400">(${g.filter(p=>st.players.has(p.player_id)).length}/${g.length})</span></label>
-      <table class="scores" style="margin-top:2px">${g.map(p=>`<tr><td style="width:22px"><input type="checkbox" ${st.players.has(p.player_id)?"checked":""} onchange="campToggle('players','${esc(p.player_id)}')"></td><td>${nameLink(p)}</td><td class="num muted" title="Learning">${p.learning}</td><td class="num ${masteryClass(p.mastery)}" title="Mastery of the selected base">${num(p.mastery,0)}</td></tr>`).join("")}</table></div>`}).join("")+`</div>`;
+      <table class="scores" style="margin-top:2px">${g.map(p=>`<tr><td style="width:22px"><input type="checkbox" ${st.players.has(p.player_id)?"checked":""} onchange="campToggle('players','${esc(p.player_id)}')"></td><td>${nameLink(p)}</td><td class="num muted" title="Learning">${p.learning}</td><td class="num muted" title="How many concepts this player can keep fully in mind">${p.volume}</td><td class="num ${masteryClass(p.mastery)}" title="Mastery of the selected base">${num(p.mastery,0)}</td></tr>`).join("")}</table></div>`}).join("")+`</div>`;
 }
-function campCountText(){const c=CAMP, n=window._camp.plays.size, m=window._camp.players.size;return `${n}/${c.max} plays (min ${c.min}) · ${m} players`}
+function campCountText(){const c=CAMP, n=window._camp.plays.size, m=window._camp.players.size, over=c.players.filter(p=>window._camp.players.has(p.player_id)&&p.volume<n).length;return `${n}/${c.max} plays (min ${c.min}) · ${m} players${over?` · ${over} can't keep that many in mind`:""}`}
 function campDraw(){
   const c=CAMP, n=window._camp.plays.size, m=window._camp.players.size, ok=n>=c.min&&n<=c.max;
   $("#campPlays").innerHTML=campPlaysHtml(); $("#campPlayers").innerHTML=campPlayersHtml();
@@ -118,7 +118,7 @@ async function defenseCampCard(){
       <label class="muted fs12"><input type="checkbox" checked onchange="dcampBookToggle(this.checked)"> Only my coordinator's playbook</label>
       <button class="btn primary ml-auto" onclick="runDefenseCamp()">Start defensive camp</button></div>
     <div id="dcampKeys">${dcampKeysHtml()}</div>
-    <h3 class="sech">Players <span class="muted fs12 fw4">who works on the base · columns: learning, mastery of the selected elements</span></h3>
+    <h3 class="sech">Players <span class="muted fs12 fw4">who works on the base · columns: learning, elements he can keep in mind, mastery of the selected elements</span></h3>
     <div id="dcampPlayers">${dcampPlayersHtml()}</div></div>`;
 }
 function dcampChip(k){
@@ -136,9 +136,9 @@ function dcampPlayersHtml(){
     const g=c.players.filter(p=>p.position===pos); if(!g.length)return "";
     const all=g.every(p=>st.players.has(p.player_id));
     return `<div style="min-width:230px;flex:1 1 auto"><label style="font-weight:600"><input type="checkbox" ${all?"checked":""} onchange="dcampGroup('${pos}',this.checked)"> ${pos} <span class="muted" style="font-weight:400">(${g.filter(p=>st.players.has(p.player_id)).length}/${g.length})</span></label>
-      <table class="scores" style="margin-top:2px">${g.map(p=>`<tr><td style="width:22px"><input type="checkbox" ${st.players.has(p.player_id)?"checked":""} onchange="dcampToggle('players','${esc(p.player_id)}')"></td><td>${nameLink(p)}</td><td class="num muted" title="Learning">${p.learning}</td><td class="num ${masteryClass(p.mastery)}" title="Mastery of the selected elements">${num(p.mastery,0)}</td></tr>`).join("")}</table></div>`}).join("")+`</div>`;
+      <table class="scores" style="margin-top:2px">${g.map(p=>`<tr><td style="width:22px"><input type="checkbox" ${st.players.has(p.player_id)?"checked":""} onchange="dcampToggle('players','${esc(p.player_id)}')"></td><td>${nameLink(p)}</td><td class="num muted" title="Learning">${p.learning}</td><td class="num muted" title="How many concepts this player can keep fully in mind">${p.volume}</td><td class="num ${masteryClass(p.mastery)}" title="Mastery of the selected elements">${num(p.mastery,0)}</td></tr>`).join("")}</table></div>`}).join("")+`</div>`;
 }
-function dcampCountText(){const c=DCAMP, n=window._dcamp.keys.size, m=window._dcamp.players.size;return `${n}/${c.max} elements (min ${c.min}) · ${m} players`}
+function dcampCountText(){const c=DCAMP, n=window._dcamp.keys.size, m=window._dcamp.players.size, over=c.players.filter(p=>window._dcamp.players.has(p.player_id)&&p.volume<n).length;return `${n}/${c.max} elements (min ${c.min}) · ${m} players${over?` · ${over} can't keep that many in mind`:""}`}
 function dcampDraw(){
   const c=DCAMP, n=window._dcamp.keys.size, m=window._dcamp.players.size, ok=n>=c.min&&n<=c.max;
   $("#dcampKeys").innerHTML=dcampKeysHtml(); $("#dcampPlayers").innerHTML=dcampPlayersHtml();

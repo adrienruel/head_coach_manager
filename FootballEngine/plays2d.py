@@ -164,9 +164,12 @@ class T2:
     QB_CTX, SACK_MOB = 0.4, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
     INT_SHARE = 0.165
     INT_STRAY = 0.16                        # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
+    CATCH_SHORT = 0.0            # passes courtes : part des ballons bien lances que le recepteur lache en plus (neutre depuis le recalage de la passe)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur le moteur de ligue : ~0,73 par équipe et par match
     DPI_MULT = 12.0                          # interférence sifflée sur un ballon disputé que le défenseur casse (x taux abstrait par profondeur)
     SCRAMBLE_BASE, SCRAMBLE_SPEED = 0.12, 0.012     # le QB sort de la poche et court quand un couloir s'ouvre (NFL : ~5 % des dropbacks)
+    SCRAMBLE_SEEN_MAN, SCRAMBLE_SEEN_ZONE = 1.4, 0.8      # le QB part : temps avant qu'un défenseur en couverture lâche son homme / sa zone (awareness 75) ; à 0, un QB rapide gagnait 2,5 yards (NFL ~7)
+    SCRAMBLE_SLIDE = 6.0                     # il ne glisse qu'à partir de tant de yards au-delà de la ligne
     SCRAMBLE_CLEAR = 3.2                     # pas de défenseur libre à moins de cette distance pour sortir de la poche en courant
     SCRAMBLE_WIN = -5.0                       # sans pression : il ne court que si sa meilleure fenêtre est négative
     SACK_FUMBLE = 0.065                      # ballon perdu sur un sack (NFL : ~6 %)
@@ -192,7 +195,7 @@ class T2:
     SCREEN_DROP = 2.0                        # écran du back : le QB recule plus loin pour attirer les rushers
     SCREEN_RELEASE_BACK = 0.9                # ... au même moment pour un écran du back : à 1,15 s ses bloqueurs partaient trop tard pour être devant lui à la réception
     SCREEN_RELEASE = 0.9                     # écran : les OL lâchent leurs blocs
-    UNLEARNED_FROM = 58.0                    # jeu mal su : sous cette maîtrise (moyenne de la ligue 66, rookie 48-56)
+    UNLEARNED_FROM = 47.0                    # jeu mal su : sous cette maîtrise (moyenne de la ligue : knowledge.NEUTRAL_OFFENSE)
     UNLEARNED_DEPTH = 0.005                  # ... profondeur perdue par point de maîtrise manquant
     UNLEARNED_DELAY = 0.008                  # ... et retard au départ (s) par point
     PA_DL_BITE = 0.9                        # la ligne défensive joue la course pendant la fausse remise
@@ -1052,6 +1055,9 @@ def _carry(w: World, c: Body, ctx: float, flags: List[str], max_t: float, slide_
         _open_field(w, c, side_pref)
         for d in w.dfn:
             if d.pair is not None or d.state == "down":
+                continue
+            if w.t < d.info.get("late", 0.0):                    # il couvre encore : il n'a pas vu le QB partir
+                d.hold(0.9)
                 continue
             if not _last_man(w, d, c):
                 _pursue(w, d, c)
@@ -2933,7 +2939,7 @@ def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, o
             ds = (0.5 * (R.coverage_value(d, d.mix(zone_coverage=.55, awareness=.2, speed=.25)) if d else 60.0)
                   + 0.5 * R._avg(R.coverage_value(p, p.mix(zone_coverage=.55, awareness=.2, speed=.25)) for p in unit))
         v = skills[id(t)]
-        players = R.COVERAGE_REF + R.RECEIVER_WEIGHT * (v - R.COVERAGE_REF) - ds
+        players = R.receiver_value(t, v) - ds
         out[id(t)] = common - R.STAR_ATTENTION * max(0.0, v - mean) + T2.SKILL_CTX * players
     return out
 
@@ -3284,7 +3290,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         if job.kind == "man":
             r = w.body(job.target)
             rr = r.p.mix(route__running=.6, speed=.25, agility=.15) if r is not None else 70.0
-            rr = R.COVERAGE_REF + R.RECEIVER_WEIGHT * (rr - R.COVERAGE_REF)
+            rr = R.receiver_value(r.p if r is not None else None, rr)
             ms = R.coverage_value(d.p, d.p.mix(man_coverage=.6, speed=.2, awareness=.2))         # même poids de la qualité du défenseur que le moteur abstrait
             lag = T2.MAN_LAG + T2.MAN_SLOPE * (rr - ms) + T2.CTX_LAG * ctx.get(id(job.target), 0.0)
             if (press and d.group == "CB" or job.press) and r is not None:            # jam à la ligne : le receveur perd du temps... ou passe et laisse son homme derrière
@@ -3663,7 +3669,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         flags.append("scramble")
         w.mark("scramble", player=qbp.id)
         qb.state = "carrier"
-        tackler, how = _carry(w, qb, 0.0, flags, w.t + 8.0, slide_after=4.0)
+        for d in w.dfn:
+            if d.job is not None and d.job.kind != "rush" and d.pair is None:
+                d.info["late"] = w.t + (T2.SCRAMBLE_SEEN_MAN if d.job.kind == "man" else T2.SCRAMBLE_SEEN_ZONE) * R.clip(1.0 - 0.012 * (d.attr("awareness") - 75.0), 0.6, 1.4)
+        tackler, how = _carry(w, qb, 0.0, flags, w.t + 8.0, slide_after=max(4.0, w.los + T2.SCRAMBLE_SLIDE - qb.x))
         yards = int(round(min(qb.x, 100.0) - los)) if how != "touchdown" else int(100 - los)
         if yards < 0:                                                 # rattrapé derrière la ligne : c'est un sack, comme en NFL (sorti en touche : au défenseur le plus proche)
             by = tackler or min(w.dfn, key=lambda d: d.dist(qb))
@@ -4450,7 +4459,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     if contested:
         d_skill = best_d.p.mix(man_coverage=.35, zone_coverage=.25, catching=.2, size=.2)
         d_skill = R.coverage_value(best_d.p, d_skill)
-        r_skill = R.COVERAGE_REF + R.RECEIVER_WEIGHT * (rp.mix(catching=.45, size=.3, route__running=.1, awareness=.15) - R.COVERAGE_REF)
+        r_skill = R.receiver_value(rp, rp.mix(catching=.45, size=.3, route__running=.1, awareness=.15))
         z = T2.CONTEST_BIAS + (dr - dd) * T2.CONTEST_DIST + (d_skill - r_skill) / T2.CONTEST_SCALE - 0.05 * cx + CROWD_ARMS * sum(1.0 - 0.5 * d.dist_to(bx, by) / CROWD_R for d in crowd)
         if rng.random() < logistic(z):
             p_int = T2.INT_SHARE * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40.0) / 45.0, 0.2, 1.3) * (1.3 if dd < dr else 0.75) * _int_pos(best_d)
