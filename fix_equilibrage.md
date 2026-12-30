@@ -23,6 +23,7 @@
 | 6 | Plaquages assistés | ❌ pas codé (totaux 2D corrects, rapide bas) | basse |
 | 7 | Les mêmes équipes dominent | ❌ pas réglé, cause inconnue | à diagnostiquer |
 | 8 | Petits points | ❌ | basse |
+| 9 | Attributs sans effet visible (vision du RB d'abord) | ❌ | moyenne |
 
 ## Vue d'ensemble
 
@@ -226,6 +227,29 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 - Audible oublié : 3,4 yards d'écart avec l'audible appelé (limite 2,5).
 - Fullbacks qui dérivent *(mesuré sur `6b966ab0`)* : bloc de passe +10, catching -7, plus jeunes.
 - Coordinateurs *(mesuré sur `6b966ab0`)* : 2 saisons en moyenne.
+
+---
+
+## 9. Attributs sans effet visible
+
+**Mesure :** `python -m FootballEngine.attribute_lab` (page `FootballEngine/attribute_matrix.html`), moteur 2D. Tous les joueurs d'un poste à +15 puis -15 sur une seule note, écart en yards par action, **environ 0,3 de marge d'erreur à la passe et 0,15 à la course**. Mesuré le 30/12 vers 19 h, avant les dernières corrections des zones et de la lecture du QB : à refaire sur le moteur final.
+
+**Ce qui pèse bien :** QB précision 4,2 / awareness 3,6 / bras 3,2 ; WR vitesse 3,4 / réception 2,2 / route running 2,1 ; CB vitesse 2,9 / couverture homme 2,2 / awareness 1,6 ; à la course, appuis de l'OL 1,3 / force 1,2, block shedding des DL 1,3, vitesse du RB 1,2.
+
+| Poste | Attribut | Écart mesuré | Remarque | Priorité |
+|---|---|---|---|---|
+| RB | vision | 0,2 (course) | trop peu pour LA note du poste : elle doit choisir le bon trou et le moment de couper | **haute** |
+| RB | agilité | 0,3 (course) | devrait compter sur les coupes et les plaquages évités | moyenne |
+| OL | awareness | 0,0 | devrait servir à prendre les stunts, les blitz et le bon homme au 2e rideau | moyenne |
+| RB, TE | blocage de passe (2 notes) | 0,0 à 0,1 | ils n'aident qu'en deuxième rideau : à cinq rushers la ligne prend tout le monde ; la note doit décider quand il en vient six | moyenne |
+| WR | blocage de course (2 notes) | moins de 0,1 | leur bloc existe, mais sa qualité change peu | moyenne |
+| DL | awareness | 0,2 (course) | devrait servir à lire les blocs, les traps et les écrans | basse |
+| S | force, block shedding | 0,0 à 0,1 | rarement bloqués : normal en partie | basse |
+| CB | force | 0,0 | devrait jouer sur la presse à la ligne | basse |
+| LB, S, CB | réception | 0,1 à 0,3 | joue sur les interceptions, mal mesurées en yards | à mesurer en INT |
+| RB | tenue de balle | 0,05 | joue sur les fumbles, mal mesurés en yards | à mesurer en fumbles |
+
+**À faire :** corriger dans l'ordre des priorités, par un mécanisme visible sur le terrain (pas un bonus caché), puis refaire la matrice et le recalage du rapide. Ne pas toucher aux notes elles-mêmes ni à la progression.
 
 ---
 
