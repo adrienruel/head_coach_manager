@@ -249,3 +249,17 @@ Les meilleurs corners sont les plus visés. Edwards (man coverage 99) reçoit 10
 
 Les repères NFL sont donnés de mémoire, à vérifier avant de caler quoi que ce soit dessus.
 
+---
+
+## Autre point : plaquages assistés et plaquages pour perte
+
+**Cause des plaquages trop bas :** les plaquages assistés ne sont pas enregistrés. Chaque action crédite un seul plaqueur (`FootballEngine/game.py`, vers 1357 pour la course, 1461 pour la passe). En NFL, le total d'un joueur compte ses plaquages en solo **et** assistés, d'où les 170 et plus.
+
+**À faire :**
+
+- Créditer un ou deux assistants selon l'action (défenseurs proches du porteur en 2D, tirage selon le poste et la note `tackle` en moteur rapide).
+- Stocker les assists dans une colonne à part (par exemple `assist_tackles`, à ajouter à la liste des colonnes, `game.py` vers 43) et afficher le total.
+- Adapter `stat_max_tackles` (`Game/league_health.py`, vers 124) et le box score (`Game/boxscore.py`, vers 160).
+
+**Plaquages pour perte (vu au passage) :** `tfl` n'est compté que sur les courses (`game.py`, vers 1357). Un sack n'ajoute que `sacks=1`, alors qu'en NFL un sack compte aussi comme plaquage pour perte et comme plaquage. Les passes complétées en perte ne comptent pas non plus.
+
