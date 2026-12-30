@@ -131,7 +131,7 @@ class T2:
     ERR_ACC = 0.05                           # imprécision du lancer par point de précision sous 85
     FATIGUE = 2.0                            # receveur déjà très visé dans le match : la défense le surveille (x resolve.TARGET_FATIGUE)
     MAX_AIR, FAR_PENALTY = 28.0, 7.0         # au-delà de MAX_AIR yards en l'air, le QB hésite (FAR_PENALTY yards de fenêtre en moins)
-    RUSH_SHUFFLE = 1.0                       # chance que les valeurs de rush soient redistribuées entre les rushers à chaque action : le front garde son niveau, sans que le même joueur fasse tous les sacks
+    RUSH_SHUFFLE = 0.0                       # chance que les valeurs de rush soient redistribuées entre les rushers à chaque action : le front garde son niveau, sans que le même joueur fasse tous les sacks
     RUSH_NOISE = 10.0                        # aléa de chaque duel de protection (points)
     SHOW_DELAY = 0.65                        # blitz montré : le blitzeur est déjà à la ligne, il part presque au snap
     SHOW_BAIL = 0.45                         # blitz montré puis abandonné : temps de retard du défenseur qui recule
@@ -155,11 +155,11 @@ class T2:
     ZONE_REACT = 0.20
     BALL_REACT = 0.15                        # temps de réaction des défenseurs quand la balle part
     ERR_DIST, ERR_DIST_FROM = 0.30, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+30 % par 10 yards au-delà de 18)
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.46, 0.60, 0.92          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.46, 0.75, 1.60          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     ERR_PRESSURE = 2.0                       # lancer sous pression : imprécision multipliée (1,45 : 53 % de réussite et presque autant de yards que dans une poche propre)
-    CATCH_R, PLAY_R = 1.35, 1.25
+    CATCH_R, PLAY_R = 1.35, 1.45
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.985, 0.004, 0.09
-    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -1.0, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
+    CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -0.4, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
     READ_EDGE, READ_P_REF = 0.0, 0.62        # (20 -> 24 avec les plaquages plus sûrs : +10 d awareness rapporte toujours ~0,28 yard par dropback, 39 % de la précision) voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
     QB_CTX, SACK_MOB = 0.2, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
     INT_SHARE = 0.21
@@ -540,6 +540,7 @@ OVERRUN, OVERRUN_AT = 0.7, 0.25          # linebacker qui se trompe de trou : pa
 HELD_PACE = 6.0           # vitesse maximale (yards par seconde) d'un défenseur tenu dans un bloc
 SLIP_OUT = 6.0            # ... et l'élan (yards par seconde) avec lequel il en sort
 RUSH_FIRST, RUSH_LAST, RUSH_TIME = 0.08, 1.7, 1.15      # part du taux de victoire au contact, au plus, et secondes pour atteindre le taux plein
+POCKET_GIVE = 0.75        # yards par seconde que cède un bloqueur à égalité : la poche se creuse de 2 yards environ
 RUSH_OUT = 4.0            # ... face à une passe : le bloqueur le gêne encore
 SLIP_PACE = 7.0           # yards par seconde auxquels un défenseur qui s'est dégagé passe à côté de son bloqueur
 QB_GRAB = 2.5             # QB qui tend le ballon, un défenseur sur lui : il ne se défend pas
@@ -623,7 +624,7 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
             if p.edge > 0:                                      # le bloqueur gagnant écarte son homme du couloir
                 lat = (1.0 if d.y > aim_y else -1.0) * min(p.edge, 15.0) * 0.03 * (1.0 + (T2.DRIVE2 if p.help else 0.0))          # à deux, ils le déplacent vraiment
         else:
-            v = max(0.0, -p.edge * T2.POCKET_PUSH) if p.edge < 0 else -0.15
+            v = max(0.12, min(1.9, POCKET_GIVE - p.edge * T2.POCKET_PUSH))          # la poche recule toujours un peu, plus vite quand le rusher domine
             lat = 0.0
         if w.wide_run and p.kind == "run" and not w.st and d.group == "DL" and (carrier is None or carrier.x < w.los):          # course large : tout le front court de côté ; un défenseur accroché suit moins, un défenseur qui s'élargit emmène son bloqueur vers la touche
             lat = w.wide_run * max(T2.FLOW_MIN, min(T2.FLOW_MAX, T2.FLOW - T2.FLOW_EDGE * p.edge))
@@ -3968,8 +3969,9 @@ def _double_team_target(w: World, d: Body, max_dist: float = 40.0) -> Optional[B
     return min(routes, key=lambda r: math.hypot(r.x - d.x, r.y - d.y) - 0.15 * (r.x - w.los)) if routes else None
 
 
+LANE_KEEP = 0.25           # zone profonde de côté : part du chemin faite vers une menace à l'intérieur
 CARRY = 13.0               # zone courte : jusqu'où il accompagne une route verticale (yards depuis sa place)
-DEEP_OVER, DEEP_RUN = 3.0, 0.6      # dernier défenseur : yards gardés au-dessus du receveur, et ce qu'il y ajoute selon sa vitesse
+DEEP_OVER, DEEP_RUN = 2.0, 0.35      # dernier défenseur : yards gardés au-dessus du receveur, et ce qu'il y ajoute selon sa vitesse
 CB_OUT = 0.5              # corner en zone profonde : un demi-yard à l'extérieur du #1
 
 
@@ -4066,6 +4068,8 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         tx = min(DEEPEST, max(lx - 1.0, threat.x + DEEP_OVER + DEEP_RUN * max(0.0, threat.vx)))          # plus profond que le plus profond : il se retourne et court avant d'être dépassé
         also = [r.y for r in w.off if r is not threat and r.state == "route" and r.x > threat.x - 6.0 and r.x > los + 8.0 and abs(r.y - ly) <= radius]
         aim = threat.y if not also else (threat.y + min(also, key=lambda y: abs(y - w.ball_y))) / 2.0          # deux routes profondes chez lui : il se place entre les deux, prêt à partir sur le ballon
+        if (aim - ly) * (w.ball_y - ly) > 0.0 and abs(ly - w.ball_y) > 4.0:          # la menace est à l'intérieur de son couloir : il glisse un peu, mais garde le levier extérieur ; il partira sur le ballon
+            aim = ly + LANE_KEEP * (aim - ly)
         ty = G.clamp(aim, ly - radius, ly + radius)
         d.steer(tx, ty, arrive=False, v_end=max(threat.vx, 0.0) if threat.vx > 3.0 else 0.0 if tx - d.x < 0.5 else None)
         return
@@ -4119,7 +4123,9 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     while w.t < t_land - 1e-6:
         w.t += DT
         if w.t >= t_land - 0.75 * T or r.dist_to(bx, by) < 6.0:
-            r.steer(bx, by, arrive=True)
+            left = max(DT, t_land - w.t)
+            pace = r.dist_to(bx, by) / left                                   # il règle sa course pour arriver en même temps que le ballon, sans s'arrêter pour l'attendre
+            r.steer(bx, by, factor=G.clamp(pace / max(r.vmax, 1.0), 0.25, 1.0), arrive=False)
         else:
             _option_read(w, r); _route_step(r, w.t)
         for b in w.off:

@@ -414,6 +414,9 @@ def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequenc
     return out, jobs
 
 
+TOO_FAR = 9.0             # yards de côté au-delà desquels un défenseur ne traverse pas pour prendre son homme
+
+
 def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y, pinned: Optional[Dict[int, Slot]] = None):
     pool = list(cover)
     deep = []
@@ -427,7 +430,7 @@ def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y, 
         n_deep = 1 if coverage == "cover_1" else 2
         for k, s in enumerate(safeties[:n_deep]):
             pool.remove(s)
-            ly = ball_y if n_deep == 1 else (FIELD_W * 0.72 if k == 0 else FIELD_W * 0.28)
+            ly = ball_y if n_deep == 1 else FIELD_W * (0.72 if s.y == max(x.y for x in safeties[:n_deep]) else 0.28)          # chacun garde sa moitié
             jobs[id(s.player)] = Job("deep_free", x=los + (15.0 if n_deep == 1 else 17.0), y=ly, deep=True)
             deep.append(s)
     pref = {"WR": ("CB", "S", "LB"), "TE": ("S", "LB", "CB"), "RB": ("LB", "S", "CB")}
@@ -438,6 +441,10 @@ def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y, 
                 d = min(cands, key=lambda s: abs(s.y - r.y) + (0 if g != "CB" else 0.01 * cover.index(s)))
                 if r.group == "WR" and g == "CB":
                     d = cands[0]                                  # corners dans l'ordre : CB1 sur le premier receveur
+                    if abs(d.y - r.y) > TOO_FAR:                  # son corner blitze ou est de l'autre côté : le plus proche le prend, safety compris
+                        d = min((s for s in pool if s.group in ("CB", "S")), key=lambda s: abs(s.y - r.y))
+                elif abs(d.y - r.y) > TOO_FAR:                    # personne ne traverse la formation quand un autre est en face
+                    d = min(pool, key=lambda s: abs(s.y - r.y) + (3.0 if s.group == "LB" and r.group != "RB" else 0.0))
                 pool.remove(d)
                 jobs[id(d.player)] = Job("man", r.player)
                 break
