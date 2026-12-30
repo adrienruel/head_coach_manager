@@ -190,7 +190,7 @@ class T2:
     SCREEN_YAC = {"rb_mid": 26.0, "slip": 16.0}       # au milieu, on plaque de tous les côtés : casser un plaquage y est plus rare
     SCREEN_TOUCH = 0.82                      # vitesse d'une passe d'écran
     SCREEN_DROP = 2.0                        # écran du back : le QB recule plus loin pour attirer les rushers
-    SCREEN_RELEASE_BACK = 1.15               # ... et la ligne tient ses blocs un peu plus longtemps avant de sortir
+    SCREEN_RELEASE_BACK = 0.9                # ... au même moment pour un écran du back : à 1,15 s ses bloqueurs partaient trop tard pour être devant lui à la réception
     SCREEN_RELEASE = 0.9                     # écran : les OL lâchent leurs blocs
     UNLEARNED_FROM = 58.0                    # jeu mal su : sous cette maîtrise (moyenne de la ligue 66, rookie 48-56)
     UNLEARNED_DEPTH = 0.005                  # ... profondeur perdue par point de maîtrise manquant
