@@ -1,4 +1,14 @@
-# Interceptions : correctif à appliquer si le problème revient
+# Équilibrage : points à corriger (relevés au health check du 30/12)
+
+- Interceptions (ci-dessous)
+- Gérer l'avance plus tôt, sur toute la 2e mi-temps
+- Éviter les bons défenseurs (effet Revis)
+- Autres bizarreries statistiques
+- Plaquages assistés et plaquages pour perte
+
+---
+
+## Interceptions : correctif à appliquer si le problème revient
 
 **Rien n'est implémenté.** Cette note garde le diagnostic et la solution proposée.
 
