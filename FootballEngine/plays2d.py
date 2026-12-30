@@ -1684,7 +1684,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                     under = next((d for d in w.dfn if d.info.get("edge") == "spill" and toward * (d.y0 - ball_y) > 0 and toward * (d.y0 - d.y) > 0.9), None)
                     if under is not None:
                         lane = under.y0 + toward * SPILL_OUT
-                next_lane_t = t + LOOK
+                next_lane_t = t + LOOK * R.clip(1.0 + 0.03 * (VISION_AVG - vision), 0.6, 2.0)          # une bonne vision relit la ligne plus souvent
             ride = 0.4 if decoy is not None and faker is None and t < RIDE_QB else 1.0
             if zone_in and c is not qb and c.x < los - 1.3:                       # « lentement vers le trou, vite dedans » : il laisse les prises à deux se faire
                 ride *= ZONE_PACE
@@ -1696,6 +1696,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                     ride *= SWEEP_RIDE
                 elif front.pair is None and front.stun <= 0 and toward * (front.y - c.y) < 1.5:
                     ride *= WIDE_RIDE
+            if c.group == "RB" and c.x < los + 1.0:                                 # il sait où il va et fonce, ou il cherche, piétine et laisse le trou se refermer
+                ride *= R.clip(1.0 + DECISIVE * (vision - VISION_AVG), 0.70, 1.06)
             if c is qb and sch is not None and sch.iso == "rb" and t < 0.35:                 # QB draw : il recule comme pour passer
                 c.steer(c.x0 - 1.2, c.y0, factor=0.6)
             elif c is qb and option is not None and t < 0.35 and qb.x0 > los - 2.0:           # sous le centre : il s'écarte de la ligne avant de longer
@@ -1863,6 +1865,7 @@ COUNTER_MESH = (-0.3, 0.4)          # counter : côté de l'échange (yards vers
 PLANT = 0.2               # counter : part de son élan de côté qu'il garde après avoir planté
 SPILL_OUT = 1.0           # le back contourne le tas à cette distance de la place de départ de l'ailier
 SEE_HOLE = 0.035          # flou de sa lecture par point de vision sous 100
+DECISIVE, VISION_AVG = 0.016, 88.0          # allure vers le trou par point de vision autour d'un titulaire moyen
 LOOK = 0.15               # temps entre deux regards du back sur la ligne et les linebackers
 LANES_IN, LANES_OUT = (-4, 3), (-6, 2)      # couloirs que le back compare sur une zone, du plus loin derrière au plus loin devant
 LANE_STEP = 1.1           # écart entre deux couloirs que le back compare

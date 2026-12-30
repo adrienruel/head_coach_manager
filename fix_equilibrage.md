@@ -238,7 +238,7 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 | Poste | Attribut | Écart mesuré | Remarque | Priorité |
 |---|---|---|---|---|
-| RB | vision | 0,2 (course) | trop peu pour LA note du poste : elle doit choisir le bon trou et le moment de couper | **haute** |
+| RB | vision | 0,2 → **1,3** (course) | ✅ réglé le 30/12 : il fonce dans le trou qu'il a vu, ou il cherche et piétine | faite |
 | RB | agilité | 0,3 (course) | devrait compter sur les coupes et les plaquages évités | moyenne |
 | OL | awareness | 0,0 | devrait servir à prendre les stunts, les blitz et le bon homme au 2e rideau | moyenne |
 | RB, TE | blocage de passe (2 notes) | 0,0 à 0,1 | ils n'aident qu'en deuxième rideau : à cinq rushers la ligne prend tout le monde ; la note doit décider quand il en vient six | moyenne |
