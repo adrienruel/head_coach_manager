@@ -154,8 +154,8 @@ class T2:
     MAN_LAG, MAN_SLOPE = 0.22, 0.012         # retard en couverture individuelle (route running contre man coverage)
     ZONE_REACT = 0.20
     BALL_REACT = 0.15                        # temps de réaction des défenseurs quand la balle part
-    ERR_DIST, ERR_DIST_FROM = 0.30, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+30 % par 10 yards au-delà de 18)
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.46, 0.75, 1.60          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
+    ERR_DIST, ERR_DIST_FROM = 0.33, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+33 % par 10 yards au-delà de 18)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.46, 0.80, 1.60          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     ERR_PRESSURE = 2.0                       # lancer sous pression : imprécision multipliée (1,45 : 53 % de réussite et presque autant de yards que dans une poche propre)
     CATCH_R, PLAY_R = 1.35, 1.45
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.985, 0.004, 0.09
@@ -3519,7 +3519,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 perceived += T2.STICKS_READ if px - los >= sticks else -T2.STICKS_READ
             if px < qb.x + T2.BACKWARD:                                       # le receveur est à côté ou derrière lui : on ne lance pas vers l'arrière
                 perceived -= T2.BACKWARD_PENALTY
-            if px - los > T2.MAX_AIR:                                         # trop loin pour ce lancer : il attend ou regarde ailleurs
+            if px - los > T2.MAX_AIR + ARM_RANGE * (q["arm_talent"] - R.QB_REF["arm_talent"]):                                         # trop loin pour ce lancer : il attend ou regarde ailleurs
                 perceived -= T2.FAR_PENALTY
             thr = T2.THR_BASE - T2.THR_ACC * (q["accuracy"] - 80.0) - T2.THR_STEP * i_read - (99.0 if screen else 0.0)
             if px - los > T2.DEEP_FROM:                                        # le long ballon ne part que sur un receveur nettement détaché
@@ -4175,13 +4175,27 @@ def _spread_sd(air: float) -> float:
     return pts[-1][1]
 
 
+ARM_RANGE = 0.4            # yards de portée en plus par point de bras
+ARM_EASY, ARM_LOSS = 0.18, 0.014        # par point de bras au-dessus de la moyenne : yards de plus qu'il lance sans forcer, et précision perdue en moins au-delà
+
+
+def _arm_strain(dist: float, arm: float) -> float:
+    """Le lancer long se paie en précision, dès qu'il faut forcer : un gros bras force plus tard et moins, il est donc plus précis en profondeur (1 : il ne force pas)."""
+    more = arm - R.QB_REF["arm_talent"]
+    return 1.0 + T2.ERR_DIST * R.clip(1.0 - ARM_LOSS * more, 0.5, 1.8) * max(0.0, dist - T2.ERR_DIST_FROM - ARM_EASY * more) / 10.0
+
+
+CROWD_R = 2.4               # défenseur assez près du point de chute pour se mêler au ballon, en plus du premier (yards)
+CROWD_ARMS, CROWD_HIT = 0.9, 0.86          # chaque défenseur de plus : des bras en plus pour casser la passe ; et la part des ballons gardés malgré le choc
+
+
 def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, acc_mix: float, pressured: bool, ctx: Dict[int, float],
                      flags: List[str], reads, matchups, los: float, boot: bool, concept: PassConcept):
     rng = w.rng
     cx = ctx.get(id(r.p), 0.0)
     px, py, T = _aim(w, qb, r, vb)
     depth = "short" if px - los < 8.0 else "intermediate" if px - los < 18.0 else "deep"          # la vraie profondeur du lancer, pas celle du jeu : un checkdown sur un jeu long reste une passe courte
-    sd = _spread_sd(px - los) * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * (1.0 + T2.ERR_DIST * max(0.0, px - qb.x - T2.ERR_DIST_FROM) / 10.0)
+    sd = _spread_sd(px - los) * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * _arm_strain(px - qb.x, qb.p["arm_talent"])
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
@@ -4268,12 +4282,16 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         res = R.PassResult("incomplete", 0, qbp, rp, defender, flags, reads, matchups, air_yards=air)
         return _finish(res, w, qb, w.ball_y)
     contested = best_d is not None and dd < T2.PLAY_R + 0.7
+    crowd = [d for d in w.dfn if contested and d is not best_d and d.state != "down" and not (d.job is not None and d.job.kind == "rush" and d.pair is not None) and d.dist_to(bx, by) < CROWD_R]
+    matchups["defenders"] = int(contested) + len(crowd)
+    if crowd:
+        w.mark("crowd", player=rp.id, n=1 + len(crowd))
     p_c = R.clip(T2.CATCH_BASE + T2.CATCH_SKILL * (rp["catching"] - 85.0) - T2.CATCH_DIST * max(0.0, dr - 0.8), 0.05, 0.98)
     if contested:
         d_skill = best_d.p.mix(man_coverage=.35, zone_coverage=.25, catching=.2, size=.2)
         d_skill = R.coverage_value(best_d.p, d_skill)
         r_skill = R.COVERAGE_REF + R.RECEIVER_WEIGHT * (rp.mix(catching=.5, size=.3, route__running=.2) - R.COVERAGE_REF)
-        z = T2.CONTEST_BIAS + (dr - dd) * T2.CONTEST_DIST + (d_skill - r_skill) / T2.CONTEST_SCALE - 0.05 * cx
+        z = T2.CONTEST_BIAS + (dr - dd) * T2.CONTEST_DIST + (d_skill - r_skill) / T2.CONTEST_SCALE - 0.05 * cx + CROWD_ARMS * sum(1.0 - 0.5 * d.dist_to(bx, by) / CROWD_R for d in crowd)
         if rng.random() < logistic(z):
             p_int = T2.INT_SHARE * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40.0) / 45.0, 0.2, 1.3) * (1.3 if dd < dr else 0.75) * _int_pos(best_d)
             if rng.random() < p_int * bold:
@@ -4282,7 +4300,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
             dpi = rng.random() < R.Tuning.DPI_RATE[depth] * T2.DPI_MULT
             res = R.PassResult("incomplete", 0, qbp, rp, defender, flags + (["dpi"] if dpi else []), reads, matchups, dpi=dpi, air_yards=air)
             return _finish(res, w, qb, w.ball_y, broken=True)
-        p_c *= 0.88
+        p_c *= 0.88 * (CROWD_HIT + 0.002 * (rp.mix(size=.5, trucking=.5) - 75.0)) ** len(crowd)          # il voit venir le choc : un receveur costaud garde mieux le ballon
     if rp is fav:
         p_c += R.FAV_COMP
     if contested and "big_hitter" in best_d.p.traits:

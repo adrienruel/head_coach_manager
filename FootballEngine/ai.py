@@ -385,6 +385,9 @@ SCREEN_TASTE = {"screen": 0.3, "tunnel_screen": 0.6, "slip_screen": 0.6, "middle
 
 PASS_DEPTHS = {"short": 0.72, "intermediate": 0.19, "deep": 0.09}      # profondeur des passes d'un coordinateur neutre dans une situation normale (0,52 / 0,32 / 0,16 : 8,5 yards en l'air par passe réussie, contre 6 en NFL)
 
+DEPTH_TASTE = 0.16                # ce que la philosophie du coordinateur (pass_depth) déplace, du plus court au plus long
+DEPTH_LEAN = (0.75, 1.5)          # ce que le plan et la maîtrise réunis peuvent faire à une profondeur
+
 
 def distance_depths(s: State) -> Dict[str, float]:
     """
@@ -627,7 +630,7 @@ class OffenseAI:
             return OffCall(personnel, "run", play, None, form, self._motion("run", personnel, form, s, tend, opp_name, opp_dc))
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
         deep_bias = (self.oc.pass_depth - 50) / 100
-        weights = {"short": PASS_DEPTHS["short"] - 0.25 * deep_bias, "intermediate": PASS_DEPTHS["intermediate"], "deep": max(0.02, PASS_DEPTHS["deep"] + 0.25 * deep_bias)}
+        weights = {"short": PASS_DEPTHS["short"] - DEPTH_TASTE * deep_bias, "intermediate": PASS_DEPTHS["intermediate"], "deep": max(0.02, PASS_DEPTHS["deep"] + DEPTH_TASTE * deep_bias)}
         for d, m in distance_depths(s).items():
             weights[d] *= m
         if s.quarter in (2, 4) and s.clock < 40 and s.diff < 0:
@@ -636,18 +639,22 @@ class OffenseAI:
             weights["deep"] *= 0.35 if s.yard_line < 95 else 0.1
         elif s.yard_line <= 10:
             weights["deep"] *= 0.6
+        lean = dict.fromkeys(weights, 1.0)
         if self.plan and self.plan.offense:                      # le plan de match oriente d'abord la profondeur des passes
             gain = self.scheme.get("plan_adapt", 0.4) * self.plan.quality_off
             for d in weights:
                 if f"pass_{d}" in self.plan.offense:
-                    weights[d] *= 1.0 + gain * self.plan.w(f"pass_{d}")
+                    lean[d] *= 1.0 + gain * self.plan.w(f"pass_{d}")
         if self.know:                                                 # la profondeur suit aussi ce que l'attaque sait jouer (ses concepts les mieux connus)
             for d in weights:
                 memo = self._memo("depth", self.know, self.oc.play_calling, len(PASS_CONCEPTS))
                 if d not in memo:
                     ms = sorted((know_of(c.id) for c in PASS_CONCEPTS.values() if c.depth == d), reverse=True)[:DEPTH_BEST]
                     memo[d] = sum(ms) / len(ms) if ms else 1.0
-                weights[d] *= memo[d]
+                lean[d] *= memo[d]
+        usual = sum(weights[d] * lean[d] for d in weights) / sum(weights.values())          # plan et maîtrise ne se multiplient pas sans fin : une équipe taillée pour le long lance long une passe sur quatre, pas une sur deux
+        for d in weights:
+            weights[d] *= clip(lean[d] / usual, *DEPTH_LEAN)
         depth = _weighted(rng, weights)
         exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
