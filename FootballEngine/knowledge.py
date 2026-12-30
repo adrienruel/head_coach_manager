@@ -86,8 +86,8 @@ EVERYONE = Known()
 
 # --- maîtrise du playbook
 NEUTRAL = 66.0                # maîtrise « moyenne de la ligue » : aucun effet
-EXEC_SLOPE = 0.05             # points d'attributs par point de maîtrise
-EXEC_MIN, EXEC_MAX = -2.4, 1.7
+EXEC_SLOPE = 0.03             # points d'attributs par point de maîtrise
+EXEC_MIN, EXEC_MAX = -1.4, 1.0
 TECH_BASE, TECH_PER_YEAR = 28.0, 4.0      # techniques offensives (technique_default)
 
 
@@ -555,3 +555,26 @@ def qb_curve(attr: str, value: float) -> float:
     elif d > QB_STRONG_FROM:
         d = QB_STRONG_FROM + QB_STRONG_SLOPE * (d - QB_STRONG_FROM)
     return pivot + d
+
+
+# --- pente des notes dans le moteur : un point de plus à tous les joueurs d'une équipe valait un demi-yard par passe. Entre deux équipes de NFL l'écart est de 1 à 2 yards ;
+# les notes gardent leur ordre et leur moyenne, l'écart entre un bon et un moyen est resserré autour du titulaire moyen de la ligue
+ENGINE_SLOPE = 0.6
+ENGINE_PIVOTS = {
+    "QB": {"awareness": 81, "accuracy": 84, "arm_talent": 82, "speed": 71, "size": 83, "trucking": 45, "agility": 54},
+    "RB": {"awareness": 80, "speed": 85, "size": 82, "trucking": 73, "agility": 78, "vision": 88, "catching": 75, "route running": 73, "pass_block_footwork": 59, "pass_block_strenght": 55, "run_block_footwork": 61, "run_block_strength": 55, "tackle": 34},
+    "FB": {"awareness": 74, "speed": 56, "size": 86, "trucking": 70, "agility": 49, "vision": 61, "catching": 54, "route running": 40, "pass_block_footwork": 66, "pass_block_strenght": 65, "run_block_footwork": 82, "run_block_strength": 77, "tackle": 50, "strength": 53},
+    "WR": {"awareness": 76, "speed": 83, "size": 79, "trucking": 39, "agility": 70, "catching": 84, "route running": 82, "pass_block_footwork": 45, "pass_block_strenght": 45, "run_block_footwork": 46, "run_block_strength": 45, "tackle": 33},
+    "TE": {"awareness": 75, "speed": 78, "size": 81, "trucking": 56, "agility": 60, "catching": 83, "route running": 85, "pass_block_footwork": 58, "pass_block_strenght": 55, "run_block_footwork": 58, "run_block_strength": 54, "strength": 34},
+    "OL": {"awareness": 75, "speed": 54, "size": 82, "pass_block_footwork": 78, "pass_block_strenght": 80, "run_block_footwork": 78, "run_block_strength": 80},
+    "DL": {"awareness": 76, "speed": 68, "size": 83, "tackle": 83, "pass_rush_technique": 82, "pass_rush_strength": 75, "strength": 83, "block_shedding": 79},
+    "LB": {"awareness": 76, "speed": 80, "size": 79, "catching": 58, "tackle": 86, "pass_rush_technique": 77, "pass_rush_strength": 69, "strength": 75, "block_shedding": 76, "man_coverage": 74, "zone_coverage": 76},
+    "CB": {"awareness": 76, "speed": 84, "size": 78, "catching": 72, "tackle": 69, "pass_rush_technique": 37, "pass_rush_strength": 32, "strength": 68, "block_shedding": 64, "man_coverage": 81, "zone_coverage": 83},
+    "S": {"awareness": 77, "speed": 84, "size": 79, "catching": 71, "tackle": 79, "pass_rush_technique": 55, "pass_rush_strength": 50, "strength": 77, "block_shedding": 70, "man_coverage": 74, "zone_coverage": 87},
+}
+
+
+def engine_curve(position: str, attr: str, value: float) -> float:
+    """Note telle que le moteur de match la voit : ramenée vers le titulaire moyen de son poste."""
+    pivot = ENGINE_PIVOTS.get("LB" if position == "OLB" else position, {}).get(attr)
+    return value if pivot is None or value <= 15.0 else pivot + ENGINE_SLOPE * (value - pivot)
