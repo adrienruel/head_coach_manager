@@ -48,7 +48,68 @@ Mêmes actions, mêmes défenses, seul le QB change (73 concepts x 60, maîtrise
 
 À comparer entre moteurs seulement : les concepts sont tirés à parts égales, et ce banc ne reproduit pas les 7 % de Fox en saison. Dans le rapide, la précision pèse autant que l'awareness.
 
-## Correctif 1 (prioritaire) : faire peser le QB dans les interceptions du 2D, puis aligner le rapide
+## Direction retenue : des interceptions organiques (rien d'implémenté)
+
+Préférée au coefficient du « Correctif 1 » ci-dessous, qui décide de l'interception après coup. Ce qu'on veut : **awareness basse → mauvaise décision → interception**, visible sur le terrain.
+
+Deux sources d'interceptions à séparer :
+
+**1. La mauvaise décision (dépend du QB).**
+- Une bonne awareness doit la faire presque disparaître.
+- Une awareness basse la rend fréquente : un défenseur que le QB ne voit pas, une fenêtre qu'il croit ouverte, un ballon forcé.
+
+**2. La malchance (tout QB peut la subir).**
+- Ballon lâché par le receveur qui retombe dans les mains d'un défenseur. Aujourd'hui un drop finit toujours en passe incomplète (`w.mark("drop", ...)` dans `plays2d.py`).
+- Passe défendue ou déviée qui reste en l'air. Aujourd'hui seul le ballon touché **en vol** peut être intercepté (`TIP_INT`), pas celui cassé au point de réception (`breakup`).
+- Autres ricochets du même genre.
+
+Conséquence : baisser nettement la part « décision » des bons QB, et compenser par la part « malchance » pour garder la ligue à 0,75 à 0,8 interception par équipe et par match. Le moteur rapide devra ensuite suivre le 2D.
+
+**Repère mesuré (2D actuel, précision et bras à 82, seule l'awareness change)**, en interceptions pour 100 passes :
+
+| Awareness | 54 | 66 | 78 | 90 |
+|---|---|---|---|---|
+| Interceptions | 2,2 | 1,4 | 1,2 | 1,05 |
+
+L'awareness agit donc déjà dans le bon sens, mais trop peu.
+
+### Le défenseur que le QB ne voit pas (idée retenue, pas encore mesurée)
+
+**Principe :** plus l'awareness est basse, plus le QB a de chances de ne pas voir un défenseur en couverture quand il juge la fenêtre. Il la croit ouverte, lance vers ce défenseur, et l'interception vient de la position des joueurs.
+
+**Point de départ pour les réglages (à ajuster après mesure) :**
+
+```
+chance de ne pas voir un défenseur = clip(0,012 x (88 - awareness), 0, 0,6)
+```
+
+À 88 et plus il voit tout ; à 78 environ 12 % par défenseur ; à 54 environ 41 %. La formule tire un sort **par défenseur et par action** : avec plusieurs défenseurs, il en manque souvent au moins un. La valeur est sans doute trop forte pour les awareness basses, à mesurer.
+
+**Ce qui module le risque (l'awareness reste le facteur principal) :**
+
+- **La pression :** un QB bousculé voit moins le terrain.
+- **La maîtrise du jeu :** sur un jeu mal appris, il regarde moins au bon endroit.
+- **Le déguisement de la défense :** un bon coordinateur défensif le trompe plus souvent.
+
+**Précautions :**
+
+- **Quel défenseur peut disparaître :** surtout un linebacker ou un safety en zone, qui arrive de côté. Le défenseur collé à son receveur se voit toujours.
+- **Ne pas punir deux fois :** l'awareness joue déjà sur la lecture de la couverture (`read_ok`), le flou de ce qu'il voit (`noise_sd`) et le nombre de receveurs regardés (`max_reads`). Vérifier qu'un QB à 54 ne devient pas injouable (complétion comprise, qui baissera aussi).
+- **Option :** le défenseur pas vu a lu les yeux du QB et part plus tôt sur le ballon.
+
+**Où le brancher (`FootballEngine/plays2d.py`, lignes au 30/12) :**
+
+| Endroit | Ce qu'il faut faire |
+|---|---|
+| `pass_2d`, près de `read_ok = ...` (vers 3319) | tirer une fois par action la liste des défenseurs pas vus |
+| `_window` (vers 3006) | les ignorer, **seulement** pour ce que le QB perçoit |
+| `_lane` (vers 3776) | même chose pour le défenseur sur la trajectoire |
+| appels de la progression (vers 3520 à 3565) | passer la liste à `_window` et `_lane` |
+| `_throw_and_catch`, `d.info["ball_t"]` (vers 4340) | option du départ anticipé |
+
+Ne pas passer la liste aux autres appels de `_window` (par exemple le drapeau `qb_misread`), qui doivent rester exacts.
+
+## Correctif 1 (solution de repli) : un coefficient sur les interceptions du 2D
 
 **Pourquoi le 2D ne différencie pas.** Une interception n'arrive que sur un ballon disputé que le défenseur gagne, ou hors de portée du receveur. La chance ne dépend alors que des mains du défenseur et de la profondeur. Le QB n'agit qu'indirectement, et un QB imprécis exige un receveur plus démarqué (`THR_ACC`), ce qui le protège.
 
