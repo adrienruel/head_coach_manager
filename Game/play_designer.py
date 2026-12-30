@@ -14,6 +14,7 @@ from FootballEngine import custom_run as RUN
 from FootballEngine import team_settings as TS
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, STANDARD_PERSONNEL, formation_allowed
 
+LABEL_SNAPS = 300           # actions jouées pour étiqueter un jeu (la moitié par défense) : une dizaine de secondes
 RESULT: Dict = {}          # dernier test : {"team", "design", "base", "custom", "alert"}
 
 
@@ -356,9 +357,36 @@ def save_play(save, body: dict):
     if cp.concept:                                          # le jeu d'un concept neuf enregistre aussi le concept : sinon il ne serait jamais travaillé
         save_concept(save, {"concept": cp.concept})
     plays = [p for p in TS.get(save["team"]).get("custom_plays") or [] if p["name"] != name]
-    plays.append({"name": name, **CP.to_dict(cp)})
+    plays.append({"name": name, **CP.to_dict(replace(cp, beats=None))})          # le dessin a pu changer : ses étiquettes se mesurent à nouveau (label_plays)
     TS.update(save["team"], {"custom_plays": plays})
     return {"saved": plays}
+
+
+def label_plays(save, body: dict):
+    """Joue contre toutes les défenses les passes enregistrées qui n'ont pas encore d'étiquettes, et les leur met."""
+    from Game import engine
+    team = save["team"]
+    todo = [p["name"] for p in TS.get(team).get("custom_plays") or [] if p.get("beats") is None and CP.from_dict(p).kind == "pass"]
+    if not todo:
+        return {"started": False}
+
+    def job(progress):
+        for k, name in enumerate(todo):
+            progress(f"Running {name} against every defense to see what it beats ({k + 1}/{len(todo)})...")
+            label_play(team, name)
+
+    engine.run_job("Finding what your plays beat", job)
+    return {"started": True}
+
+
+def label_play(team: str, name: str, n: int = LABEL_SNAPS):
+    cp = saved_play(team, name)
+    if cp is None:
+        return None
+    found = LAB.labels(cp.play, cp, n)
+    plays = [dict(p, beats=found) if p["name"] == name else p for p in TS.get(team).get("custom_plays") or []]
+    TS.update(team, {"custom_plays": plays})
+    return found
 
 
 def delete_play(save, body: dict):

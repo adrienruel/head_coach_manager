@@ -50,9 +50,10 @@ class PlaybookArchitecture(unittest.TestCase):
 
     def test_beats_come_from_the_engine_data(self):
         from FootballEngine import concepts as C
-        self.assertIn("man", C.beats("mesh"))
-        self.assertNotIn("cover_3", C.beats("mesh"))             # mesh : -4 contre Cover 3
+        self.assertTrue({"man", "two_man", "cover_1"} & set(C.beats("mesh")))
+        self.assertNotIn("cover_3", C.beats("mesh"))
         self.assertIn("blitz", C.beats("screen"))
+        self.assertIn("cover_3", C.beats("sail"))
         self.assertIn("dime", C.beats("draw"))
         self.assertEqual(C.beats("rpo_bubble_left"), C.beats("bubble_screen") if C.beats("bubble_screen") else C.beats("rpo_bubble_left"))
         for k in C.beats("smash"):

@@ -151,7 +151,6 @@ def expected_coverage(tend: "Tendencies", opp_name: str, opp_dc: Coach, quality:
     return {c: v / tot for c, v in mix.items()}
 
 
-COVERAGE_BEATER = {"cover_1": "cover_1_beater", "cover_2": "cover_2_beater", "cover_3": "cover_3_beater", "cover_4": "cover_4_beater"}
 
 
 SPECIAL_TOP_FREE = 0.20          # part du jeu le plus appelé en 2-minute / 5-minute offense au-delà de laquelle l'attaque devient prévisible
@@ -380,10 +379,14 @@ GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1
 TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
 SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_leak": 2.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
+FIT_WEIGHT = 1.0              # poids, dans le choix de l'IA, de ce que le jeu bat (points mesurés, 3 par yard) contre les couvertures attendues
 SCREEN_TASTE = {"screen": 0.3, "tunnel_screen": 0.6, "slip_screen": 0.6, "middle_screen": 0.55, "bubble_screen": 0.6}          # part des écrans : 11 % des passes en NFL, 17,5 % mesurés avant
 
 
 PASS_DEPTHS = {"short": 0.72, "intermediate": 0.19, "deep": 0.09}      # profondeur des passes d'un coordinateur neutre dans une situation normale (0,52 / 0,32 / 0,16 : 8,5 yards en l'air par passe réussie, contre 6 en NFL)
+
+DEPTH_TASTE = 0.16                # ce que la philosophie du coordinateur (pass_depth) déplace, du plus court au plus long
+DEPTH_LEAN = (0.75, 1.5)          # ce que le plan et la maîtrise réunis peuvent faire à une profondeur
 
 
 def distance_depths(s: State) -> Dict[str, float]:
@@ -557,16 +560,6 @@ class OffenseAI:
             return default
         return _weighted(self.rng, table)
 
-    def _beater_tag(self, exp_cov: Dict[str, float], rng) -> str:
-        """Tag anti-couverture : si le coordinateur adverse s'appuie sur une couverture (ex. cover 3), le OC demande un « cover 3 beater » ;
-        sinon un tag de famille (man / zone) selon ce qui domine."""
-        man = sum(v for c, v in exp_cov.items() if COVERAGES[c].family == "man")
-        best = max(COVERAGE_BEATER, key=lambda c: exp_cov.get(c, 0.0) + rng.random() * 0.03)
-        share = exp_cov.get(best, 0.0)
-        if share >= 0.34 and rng.random() < clip(0.45 + 1.2 * (share - 0.34), 0.0, 0.92):
-            return COVERAGE_BEATER[best]
-        return "man_beater" if man > 0.5 else "zone_beater"
-
     def _style(self, play_id: str) -> float:
         """Goût du coordinateur pour ce jeu (philosophie : run_pass, tempo, agressivité, trick plays) : multiplicateur du poids du jeu."""
         return SCH.philosophy_weight(self.oc, play_id)
@@ -638,7 +631,7 @@ class OffenseAI:
             return OffCall(personnel, "run", play, None, form, self._motion("run", personnel, form, s, tend, opp_name, opp_dc))
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
         deep_bias = (self.oc.pass_depth - 50) / 100
-        weights = {"short": PASS_DEPTHS["short"] - 0.25 * deep_bias, "intermediate": PASS_DEPTHS["intermediate"], "deep": max(0.02, PASS_DEPTHS["deep"] + 0.25 * deep_bias)}
+        weights = {"short": PASS_DEPTHS["short"] - DEPTH_TASTE * deep_bias, "intermediate": PASS_DEPTHS["intermediate"], "deep": max(0.02, PASS_DEPTHS["deep"] + DEPTH_TASTE * deep_bias)}
         for d, m in distance_depths(s).items():
             weights[d] *= m
         if s.quarter in (2, 4) and s.clock < 40 and s.diff < 0:
@@ -647,18 +640,22 @@ class OffenseAI:
             weights["deep"] *= 0.35 if s.yard_line < 95 else 0.1
         elif s.yard_line <= 10:
             weights["deep"] *= 0.6
+        lean = dict.fromkeys(weights, 1.0)
         if self.plan and self.plan.offense:                      # le plan de match oriente d'abord la profondeur des passes
             gain = self.scheme.get("plan_adapt", 0.4) * self.plan.quality_off
             for d in weights:
                 if f"pass_{d}" in self.plan.offense:
-                    weights[d] *= 1.0 + gain * self.plan.w(f"pass_{d}")
+                    lean[d] *= 1.0 + gain * self.plan.w(f"pass_{d}")
         if self.know:                                                 # la profondeur suit aussi ce que l'attaque sait jouer (ses concepts les mieux connus)
             for d in weights:
                 memo = self._memo("depth", self.know, self.oc.play_calling, len(PASS_CONCEPTS))
                 if d not in memo:
                     ms = sorted((know_of(c.id) for c in PASS_CONCEPTS.values() if c.depth == d), reverse=True)[:DEPTH_BEST]
                     memo[d] = sum(ms) / len(ms) if ms else 1.0
-                weights[d] *= memo[d]
+                lean[d] *= memo[d]
+        usual = sum(weights[d] * lean[d] for d in weights) / sum(weights.values())          # plan et maîtrise ne se multiplient pas sans fin : une équipe taillée pour le long lance long une passe sur quatre, pas une sur deux
+        for d in weights:
+            weights[d] *= clip(lean[d] / usual, *DEPTH_LEAN)
         depth = _weighted(rng, weights)
         exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
@@ -670,7 +667,7 @@ class OffenseAI:
             concepts = [c for c in concepts if c.id in self.nh_package] or concepts
         if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60 + self.scheme.get("tailor", 0.0), 0.1, 0.9):      # reconnaît la faille probable de la défense
             def expected_fit(c):
-                fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * 2
+                fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * FIT_WEIGHT
                 return fit + c.fit_blitz * blitz_exp + 1.5 * math.log(taste_of("concepts", c.id) * SCREEN_TASTE.get(c.id, 1.0) * (0.2 if c.trick else 1.0)
                                                                     * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
@@ -688,8 +685,6 @@ class OffenseAI:
         if rng.random() < clip(0.10 + 0.5 * (pc - 50) / 50 + 0.12 * (self.oc.gameplanning - 60) / 40 + 0.5 * self.scheme.get("tailor", 0.0), 0.0, 0.7):
             if blitz_exp > 0.33 and rng.random() < 0.6:
                 tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
-            else:
-                tag = self._beater_tag(exp_cov, rng)
         form = canonical_formation(formation, personnel)
         return OffCall(personnel, "pass", concept.id, tag, form, self._motion("pass", personnel, form, s, tend, opp_name, opp_dc))
 

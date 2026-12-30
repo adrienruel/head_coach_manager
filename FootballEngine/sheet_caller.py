@@ -52,6 +52,22 @@ def _body_mult(call, s, mode: Optional[str]) -> float:
     return 1.0
 
 
+def _depth_mix(calls, raw, shape, taste: float):
+    """
+    La profondeur se choisit avant le jeu : un bon concept long ne fait pas lancer long à chaque passe. La part de chaque profondeur est à mi-chemin entre celle
+    d'un coordinateur (sa philosophie, la situation) et la place qu'elle a sur la feuille ; dans la profondeur, les poids disent quel jeu. Modifie `raw`.
+    """
+    of = {i: PASS_CONCEPTS[c.play].depth for i, c in enumerate(calls) if c.kind == "pass" and c.play in PASS_CONCEPTS}
+    if not of:
+        return
+    bias = (taste - 50.0) / 100.0
+    norm = {"short": A.PASS_DEPTHS["short"] - A.DEPTH_TASTE * bias, "intermediate": A.PASS_DEPTHS["intermediate"], "deep": max(0.02, A.PASS_DEPTHS["deep"] + A.DEPTH_TASTE * bias)}
+    share = {d: math.sqrt(norm[d] * shape[d] * list(of.values()).count(d) / len(of)) for d in set(of.values())}
+    total = {d: sum(raw[i] for i in of if of[i] == d) for d in share}
+    for i, d in of.items():
+        raw[i] *= share[d] / total[d]
+
+
 def offense_weights(game, me: str, s, calls: List) -> Optional[List[float]]:
     """Probabilité que le coordinateur donne à chaque appel de la case ; None : la case n'a rien pour cette situation (que des courses, et il faut lancer)."""
     oc, tend, them = game.ai_off[me], game.tend[me], game.teams[game.other(me)]
@@ -77,15 +93,12 @@ def offense_weights(game, me: str, s, calls: List) -> Optional[List[float]]:
             w *= math.exp(0.35 * side.get(play.side, 0.0) / 10.0)
         else:
             k = PASS_CONCEPTS[c.play]
-            fit = 2.0 * sum(k.fit.get(cid, 0.0) * v for cid, v in exp_cov.items()) + k.fit_blitz * blitz
+            fit = A.FIT_WEIGHT * sum(k.fit.get(cid, 0.0) * v for cid, v in exp_cov.items()) + k.fit_blitz * blitz
             if c.tag == "blitz_beater":
                 fit += 2.0 * (blitz - 0.30)
-            elif c.tag in ("man_beater", "zone_beater"):
-                fit += 2.0 * ((man if c.tag == "man_beater" else 1.0 - man) - 0.5)
-            elif c.tag:
-                fit += 2.5 * (sum(v for cid, v in exp_cov.items() if A.COVERAGE_BEATER.get(cid) == c.tag) - 0.28)
-            w *= depth[k.depth] * math.exp(0.8 * A.clip(fit, -3.0, 3.0))
+            w *= math.exp(0.5 * A.clip(fit, -3.0, 3.0))
         raw.append(max(1e-6, w) ** q / (1.0 + REPEAT * called.get(c.play, 0)))
+    _depth_mix(calls, raw, depth, oc.oc.pass_depth)
     p_pass = A.situation_pass_prob(s, oc.oc.run_pass)
     total = {k: sum(w for c, w in zip(calls, raw) if c.kind == k) for k in ("run", "pass")}
     if (not total["pass"] and p_pass > ONE_WAY) or (not total["run"] and 1.0 - p_pass > ONE_WAY):

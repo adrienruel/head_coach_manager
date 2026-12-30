@@ -31,45 +31,39 @@ class Lab(unittest.TestCase):
 class Tags(unittest.TestCase):
     """Tags offensifs (« cover 2 beater »...) dans le banc de test : choisis au mieux par l'attaque, bornés pour que le jeu ne devienne pas hors norme."""
 
-    def test_beater_tags_follow_the_call(self):
-        self.assertEqual(L.beater_tags(("cover_2", "none")), (None, "cover_2_beater"))
-        self.assertEqual(L.beater_tags(("man", "none")), (None, "man_beater"))
-        self.assertEqual(L.beater_tags(("cover_6", "none")), (None, "zone_beater"))
-        self.assertEqual(L.beater_tags(("cover_3", "lb")), (None, "cover_3_beater", "blitz_beater"))
+    def test_the_offense_only_chooses_its_protection(self):
+        self.assertEqual(L.protections(("cover_2", "none")), (None,))
+        self.assertEqual(L.protections(("cover_3", "lb")), (None, "blitz_beater"))
 
-    def test_every_beater_tag_is_one_the_game_knows(self):
-        from FootballEngine.playbook import OFFENSE_TAGS, COVERAGES, BLITZES
-        for c in COVERAGES:
-            for b in BLITZES:
-                for t in L.beater_tags((c, b)):
-                    self.assertTrue(t is None or t in OFFENSE_TAGS, (c, b, t))
-
-    def test_a_run_carries_no_tag(self):
-        with self.assertRaises(ValueError):
-            L.tag_swing("inside_center", ("cover_3", "none"), 4)
-
-    def test_the_right_tag_helps_the_wrong_one_costs(self):
-        plays = ["slant", "smash", "all_curls", "angle", "dagger", "four_verticals"]
-        plays = [p for p in plays if p in L.supported()][:4]
-        rows = [L.tag_swing(p, c, 40) for p in plays for c in (("cover_2", "none"), ("cover_3", "none"), ("man", "none"))]
-        gain = sum(r["gain"] for r in rows) / len(rows)
-        cost = sum(r["cost"] for r in rows) / len(rows)
-        self.assertGreater(gain, 0.3)
-        self.assertLess(gain, L.TAG_GAIN_MAX)
-        self.assertGreater(cost, 0.0)
+    def test_the_book_is_labelled_by_what_the_field_showed(self):
+        """Une étiquette du livre = au moins un yard de mieux que d'habitude contre cette défense, dans les mesures enregistrées."""
+        from FootballEngine import concepts, playbook
+        plays = playbook.PASS_MATCHUPS["plays"]
+        self.assertEqual({p for p in L.supported() if p in playbook.PASS_CONCEPTS}, set(plays))
+        for pid, gaps in plays.items():
+            for k in concepts.beats(pid):
+                self.assertGreaterEqual(gaps[k], 0.98, (pid, k))
 
     def test_prepared_pass_uses_an_offense_tag(self):
         r = L.prepared("slant", 12)
         self.assertIn("off_tag", r)
         self.assertEqual(L.prepared("inside_center", 12)["off_tag"], None)
 
-    def test_custom_play_takes_a_tag(self):
+    def test_a_label_does_not_help_the_play(self):
+        """« Cover 3 beater » est une étiquette : la même action se joue à l'identique avec ou sans elle."""
         from Tests.test_custom_play import smash
         call = ("cover_3", "none")
-        plain = L.sample("smash", call, 160, custom=smash(), drill=L.WORKED)
-        tagged = L.sample("smash", call, 160, custom=smash(), drill=L.WORKED, off_tag="cover_3_beater")
-        self.assertNotEqual(plain, tagged)
-        self.assertGreater(sum(tagged), sum(plain))
+        self.assertEqual(L.sample("smash", call, 40, custom=smash(), drill=L.WORKED),
+                         L.sample("smash", call, 40, custom=smash(), drill=L.WORKED, off_tag="cover_3_beater"))
+
+    def test_the_measured_label_is_saved_with_the_play(self):
+        from dataclasses import replace
+        from FootballEngine import custom_play as CP
+        from Tests.test_custom_play import smash
+        d = CP.to_dict(replace(smash(), beats=("cover_2", "blitz")))
+        self.assertEqual(CP.from_dict(d).beats, ("cover_2", "blitz"))
+        self.assertEqual(CP.from_dict({**d, "beats": ["cover_9"]}).beats, ())
+        self.assertIsNone(CP.from_dict({k: v for k, v in d.items() if k != "beats"}).beats)
 
     def test_grade_of_a_custom_play_reports_its_tag(self):
         from Tests.test_custom_play import smash
@@ -82,7 +76,7 @@ class Tags(unittest.TestCase):
         self.assertLessEqual(len([t for t in r["tags"] if t["kind"] == "beater"]), L.TAG_MAX_EACH)
         for t in r["tags"]:
             self.assertGreaterEqual(abs(t["gain"]), L.TAG_MIN_GAIN)
-            self.assertIn(t["tag"], L.OFFENSE_TAGS)
+            self.assertIn(t["against"], (*L.COVERAGES, "blitz"))
         self.assertEqual(set(r["values"]), set(L.COVERAGES) | {"blitz"})
 
     def test_profile_of_a_run_only_looks_at_the_blitz(self):

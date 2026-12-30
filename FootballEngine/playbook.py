@@ -2,6 +2,8 @@
 Vocabulaire tactique. Tout est dans des registres (dicts) : ajouter un concept de passe, une couverture ou un blitz = ajouter une entrée.
 Les valeurs d'adéquation sont en « points de notes » : elles s'ajoutent aux écarts de niveau entre joueurs (échelle ~0-100).
 """
+import json
+import os
 from functools import lru_cache
 from dataclasses import dataclass, field, replace
 from typing import Dict, Optional, Tuple
@@ -485,6 +487,28 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
 )}
 
 
+FIT_PER_YARD = 3.0          # points de fit par yard mesuré : un yard au-dessus de l'habitude fait une étiquette (PASS_BEAT)
+
+
+def _load_matchups(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "pass_matchups.json")) -> dict:
+    """
+    Ce que chaque passe du livre bat, MESURÉ sur le terrain (moteur 2D, play_lab.measure_book) : il remplace les points écrits à la main ci-dessus. Le 2D ne le
+    lit pas (l'espace décide) ; il sert aux étiquettes, au choix des jeux par l'IA et au moteur abstrait, qui n'a pas de terrain.
+    """
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    for pid, gaps in data["plays"].items():
+        if pid in PASS_CONCEPTS:
+            pts = {k: round(v * FIT_PER_YARD, 1) for k, v in gaps.items()}
+            PASS_CONCEPTS[pid] = replace(PASS_CONCEPTS[pid], fit_blitz=pts.pop("blitz", 0.0), fit=pts)
+    return data
+
+
+PASS_MATCHUPS = _load_matchups()
+
+
 def register_pass_concept(concept: PassConcept):
     PASS_CONCEPTS[concept.id] = concept
 
@@ -553,15 +577,15 @@ def blitz_of(blitz: str) -> Blitz:
 
 
 # ----------------------------------------------------------------------------- tags (anti-défense)
-OFFENSE_TAG_BONUS, OFFENSE_TAG_MALUS = 10.0, 9.0          # beater de famille : lu = environ +1,7 yard par passe, raté = -1,2 (mêmes passes avec et sans tag ; 18/16 donnait +3,4 / -2,0)
 DEFENSE_TAG1_BONUS, DEFENSE_TAG1_MALUS = 12.0, 12.0
 DEFENSE_TAG2_BONUS, DEFENSE_TAG2_MALUS = 12.0, 14.0       # le 2e tag est plus risqué et plus rémunérateur
 DEFENSE_TAGS1 = ("run", "pass")
 DEFENSE_TAGS2 = {"run": ("inside", "outside"), "pass": DEPTHS}
 
 
-OFFENSE_SPECIFIC_BONUS, OFFENSE_SPECIFIC_SAME_FAMILY, OFFENSE_SPECIFIC_MALUS = 13.0, 4.0, 9.0
-OFFENSE_TAGS = ("man_beater", "zone_beater", "cover_1_beater", "cover_2_beater", "cover_3_beater", "cover_4_beater", "blitz_beater")
+# Étiquettes d'un jeu de passe : ce que son dessin bat (« cover 3 beater »). Elles servent à ranger et à choisir un jeu, elles ne changent rien sur le terrain :
+# un zone beater bat la zone par ses routes. Seule « blitz_beater » est aussi un choix de protection : RB et TE restent bloquer.
+OFFENSE_TAGS = ("man_beater", "zone_beater", "cover_1_beater", "cover_2_beater", "cover_3_beater", "cover_4_beater", "cover_6_beater", "two_man_beater", "blitz_beater")
 # blitz_beater : protection renforcée (RB / TE restent bloquer) -> moins de pression, surtout face au blitz, mais seulement 2 lectures
 # ----------------------------------------------------------------------------- fronts défensifs (alignement de la ligne et des linebackers)
 @dataclass(frozen=True)
@@ -609,25 +633,6 @@ def front_allowed(front: str, personnel: str) -> bool:
 
 BLITZ_PROTECT_BONUS, BLITZ_PROTECT_VS_BLITZ = 7.0, 5.0
 BLITZ_PROTECT_OPENNESS_COST = 2.0
-
-
-def offense_tag_points(tag: Optional[str], coverage: Coverage) -> float:
-    """
-    « man_beater » / « zone_beater » (famille) : bonus si la défense joue cette famille, malus sinon.
-    « cover_2_beater » / « cover_3_beater »... (zone précise) : bonus plus fort si c'est exactement cette couverture, petit bonus si c'est une
-    autre zone, malus sinon. « blitz_beater » n'agit pas sur les receveurs (voir resolve_pass : protection).
-    """
-    if not tag or tag == "blitz_beater":
-        return 0.0
-    target = tag[:-len("_beater")] if tag.endswith("_beater") else tag
-    if target in ("man", "zone"):
-        return OFFENSE_TAG_BONUS if target == coverage.family else -OFFENSE_TAG_MALUS
-    if target == coverage.id:
-        return OFFENSE_SPECIFIC_BONUS
-    covered = COVERAGES.get(target)
-    if covered is not None and covered.family == coverage.family:
-        return OFFENSE_SPECIFIC_SAME_FAMILY
-    return -OFFENSE_SPECIFIC_MALUS
 
 
 PASS_READ_BOOST = 1.6

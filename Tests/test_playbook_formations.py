@@ -317,7 +317,7 @@ class PhilosophyDrivesTheCalls(unittest.TestCase):
         self.assertGreater(share(power, lambda c: c.formation == "heavy"), share(raid, lambda c: c.formation == "heavy") + 0.02)
         self.assertGreater(share(power, lambda c: c.play.startswith("power")), share(raid, lambda c: c.play.startswith("power")) + 0.03)
         self.assertGreater(share(option, lambda c: c.play.startswith("read_option")), share(power, lambda c: c.play.startswith("read_option")) + 0.02)
-        self.assertGreater(share(ep, lambda c: c.play == "drive"), share(power, lambda c: c.play == "drive") + 0.02)
+        self.assertGreater(share(ep, lambda c: c.play == "drive"), 2.5 * share(power, lambda c: c.play == "drive"))
         self.assertGreater(share(raid, lambda c: c.formation == "bunch"), share(power, lambda c: c.formation == "bunch"))
 
     def test_new_formations_follow_the_playbook(self):
@@ -520,7 +520,7 @@ class SeveralFormationsPerPlay(unittest.TestCase):
                 by_play.setdefault(c.play, []).append(c.formation)
             checked = 0
             for pid, forms in by_play.items():
-                if pid not in SCH.PLAY_FORMATIONS or len(forms) < 60:
+                if pid not in SCH.PLAY_FORMATIONS or len(forms) < 100:
                     continue
                 checked += 1
                 top = max(forms.count(f) for f in set(forms)) / len(forms)

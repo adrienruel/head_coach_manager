@@ -17,7 +17,7 @@ from FootballEngine.events import caught, fumble_roles
 from FootballEngine.motions import MOTIONS
 from FootballEngine import suggest
 from FootballEngine import looks as LK
-from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
+from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed, DEF_FRONTS
 from Game import boxscore, gameweek, memories, modes, super_bowl
 from Game import traits
 from Game import weather as WX
@@ -849,16 +849,6 @@ class LiveMatch:
                 "plays": [view2d.play_view(e) for e in list(g.events) if e.type not in ("timeout", "injury")]}
 
 
-BEAT_FROM = 3.0                 # un concept « bat » la couverture où il gagne au moins ce nombre de points de fit (comme le tag « beater » qui le fait valoir)
-
-
-def _beats(concept):
-    """Couvertures (et blitz) que ce concept bat le mieux, les plus fortes d'abord : « cover_3 », « man », « blitz »... Vide pour un concept sans point fort."""
-    fit = sorted(((k, v) for k, v in concept.fit.items() if v >= BEAT_FROM), key=lambda kv: -kv[1])
-    out = [k for k, v in fit if v >= fit[0][1] - 1.0][:2] if fit else []
-    return out + (["blitz"] if getattr(concept, "fit_blitz", 0.0) >= 5.0 else [])
-
-
 def _concept_label(pid):
     c = concepts.CONCEPTS.get(concepts.PLAY_CONCEPT.get(pid, ""))
     return c.label if c else ""
@@ -890,8 +880,8 @@ def options(team=None):
     return {"personnel": [{"id": k, "label": f"{k} · {p.rb} RB, {p.te} TE, {p.wr} WR" + (" · 6 OL" if p.ol > 5 else " · tackle-eligible" if p.tackle else "")} for k, p in OFF_PERSONNEL.items()],
             "categories": [{"id": k, "label": n} for k, n in concepts.GRAND_TYPES],           # grands types : l'interface n'affiche qu'une catégorie à la fois
             "run": [{"id": k, "label": v.name, "category": concepts.grand_type(k), "concept": concepts.PLAY_CONCEPT.get(k, ""), "concept_label": _concept_label(k)} for k, v in RUN_PLAYS.items()],
-            "pass": [{"id": k, "label": v.name, "depth": v.depth, "beats": _beats(v), "category": concepts.grand_type(k), "concept": concepts.PLAY_CONCEPT.get(k, ""), "concept_label": _concept_label(k)} for k, v in PASS_CONCEPTS.items()],
-            "tags": [{"id": t, "label": t.replace("_", " ")} for t in OFFENSE_TAGS],
+            "pass": [{"id": k, "label": v.name, "depth": v.depth, "beats": concepts.beats(k), "category": concepts.grand_type(k), "concept": concepts.PLAY_CONCEPT.get(k, ""), "concept_label": _concept_label(k)} for k, v in PASS_CONCEPTS.items()],
+            "tags": [{"id": "blitz_beater", "label": "Max protect"}],
             "motions": [{"id": m.id, "label": m.name, "kinds": list(m.kinds), "formations": list(m.formations) if m.formations else None, "text": m.text} for m in MOTIONS.values()],
             "formations": [{"id": k, "label": v["label"], "set": v["set"], "set_label": v["set_label"], "snap": v["snap"]} for k, v in FORMATIONS.items()],
             "formation_rules": {f: {code: [k for k in ("run", "pass") if formation_allowed(f, code, k)] for code in OFF_PERSONNEL} for f in FORMATIONS},

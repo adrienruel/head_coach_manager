@@ -10,7 +10,7 @@ import sys
 from FootballEngine import render_text, roster
 from FootballEngine.ai import DefCall, OffCall
 from FootballEngine.game import Game
-from FootballEngine.playbook import COVERAGES, DEFENSE_TAGS2, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine.playbook import COVERAGES, DEFENSE_TAGS2, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 
 
 def ask(prompt, options, default=None):
@@ -53,7 +53,7 @@ class ConsoleController:
         play = ask("Passing concept", list(PASS_CONCEPTS))
         if play is None:
             return None
-        tag = ask("Tag (Entry = none)", list(OFFENSE_TAGS), "")
+        tag = ask("Protection (Entry = normal)", ["blitz_beater"], "")
         return OffCall(personnel, "pass", play, tag or None)
 
     def defense_call(self, s, off_personnel, game):

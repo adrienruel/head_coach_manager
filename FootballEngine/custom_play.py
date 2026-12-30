@@ -16,7 +16,7 @@ from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import concept_eligibility as CE, concepts as C, custom_concept as CC, custom_formation as CF, custom_run as RUN, geometry as G, plays2d
 from FootballEngine import protections as PROT
-from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, STANDARD_PERSONNEL
+from FootballEngine.playbook import COVERAGES, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, STANDARD_PERSONNEL
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,7 @@ class CustomPlay:
     shift: Dict[str, Tuple[float, float]] = field(default_factory=dict)      # joueur déplacé avant le snap -> sa nouvelle place (dx, dy)
     shift_call: str = ""                        # nom du shift : « to:trips », « rule:flip » (FootballEngine/shifts.py) ; vide : déplacé à la main
     anchor: str = "start"                       # alignement sur lequel le concept se monte : « start » (anciens jeux) ou « snap »
+    beats: Optional[Tuple[str, ...]] = None     # étiquettes : les défenses qu'il bat, mesurées à la création (play_lab.labels) ; None : pas encore mesuré. Sans effet sur le terrain
 
     @property
     def aligned(self) -> Tuple[CF.Spot, ...]:
@@ -42,6 +43,9 @@ class CustomPlay:
     @property
     def kind(self) -> str:
         return "run" if self.play in RUN_PLAYS else "pass"
+
+
+BEATS = (*COVERAGES, "blitz")
 
 
 @dataclass
@@ -80,6 +84,8 @@ def to_dict(cp: CustomPlay) -> dict:
             extra["shift_call"] = cp.shift_call
     if cp.anchor != "start":
         extra["anchor"] = cp.anchor
+    if cp.beats is not None:
+        extra["beats"] = list(cp.beats)
     return {**extra, "play": cp.play, "personnel": cp.personnel, "snap": cp.snap, "side": cp.side, "choice": cp.choice, "changes": dict(cp.changes),
             "spots": [[s.label, s.group, s.dx, s.dy] for s in cp.spots]}
 
@@ -93,7 +99,8 @@ def from_dict(d: dict) -> CustomPlay:
     shift = {s.label: shift[s.label] for s in spots if s.label in shift and (abs(shift[s.label][0] - s.dx) > 0.05 or abs(shift[s.label][1] - s.dy) > 0.05)}
     cp = CustomPlay(CC.base_play(concept) if concept else str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
                     {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0), concept,
-                    _clean_motion(d.get("motion"), moved(spots, shift)), shift, str(d.get("shift_call") or "") if shift else "", "snap" if d.get("anchor") == "snap" else "start")
+                    _clean_motion(d.get("motion"), moved(spots, shift)), shift, str(d.get("shift_call") or "") if shift else "", "snap" if d.get("anchor") == "snap" else "start",
+                    None if d.get("beats") is None else tuple(b for b in d["beats"] if b in BEATS))
     if cp.play not in PASS_CONCEPTS and cp.play not in RUN_PLAYS or cp.personnel not in STANDARD_PERSONNEL:
         raise ValueError(f"unknown play or personnel: {cp.play} {cp.personnel}")
     return cp
@@ -361,6 +368,11 @@ def build(cp: CustomPlay) -> Built:
         out.errors.append(f"{family} is not possible on side {cp.side}: {found.reason or _why_not(cp, look, report)}")
         return out
     option = options[cp.choice]
+    near = report.numbers.get(cp.side, [])
+    if not cp.concept and cp.play in G.SIDE_CORE and len(near) >= 2:          # flood, sail, dagger... : le noyau est la combinaison du #1 et du #2, la même que dans le livre
+        two = dict(zip(near, G.SIDE_CORE[cp.play]["side"][:2]))
+        core = {**{lab: job for lab, job in option.core.items() if lab not in near}, **two}
+        option = CE.Option(option.side, core, [s.label for s in look if s.label not in core], option.plays)
     out.spots = {s.label: (s.dx, s.dy) for s in cp.aligned}
     out.start = {s.label: (s.dx, s.dy) for s in cp.spots if s.label in cp.shift}
     out.at = {s.label: (s.dx, s.dy) for s in look}
@@ -386,7 +398,7 @@ def build(cp: CustomPlay) -> Built:
             if (pts[-1][1] - pts[-2][1]) * out.concept.aim < 0:
                 out.errors.append(f"{carrier}'s motion takes him away from the play: run it to the other side")
     if cp.kind == "pass" and not out.errors:
-        default = G.concept_routes(cp.play, look)
+        default = G.concept_routes(cp.play, look, side={"left": 1, "right": -1}.get(cp.side, 0))
         out.routes = {s.label: default.get(s.label, "hitch") for s in look}
         if cp.concept and cp.concept["others"] != "default":
             out.routes.update({lab: cp.concept["others"] for lab in option.free})

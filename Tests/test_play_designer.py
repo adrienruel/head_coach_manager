@@ -58,6 +58,16 @@ class Designer(unittest.TestCase):
                 PD.save_formation(SAVE, body)
         self.assertEqual(PD.delete_formation(SAVE, {"name": "Doubles"})["my_formations"], [])
 
+    def test_a_new_play_is_labelled_by_the_engine(self):
+        """À la création, le moteur joue le jeu contre toutes les défenses et lui met ses étiquettes ; un dessin modifié repart de zéro."""
+        PD.save_play(SAVE, {"name": "My smash", "design": {**self.design(), "beats": ["cover_1"]}})
+        try:
+            self.assertIsNone(PD.saved_play(SAVE["team"], "My smash").beats)          # une étiquette se gagne sur le terrain
+            found = PD.label_play(SAVE["team"], "My smash", 60)
+            self.assertEqual(list(PD.saved_play(SAVE["team"], "My smash").beats), found)
+        finally:
+            PD.delete_play(SAVE, {"name": "My smash"})
+
     def test_save_call_and_delete(self):
         PD.save_play(SAVE, {"name": "My smash", "design": self.design()})
         self.assertIsNotNone(PD.saved_play("Patriots", "My smash"))

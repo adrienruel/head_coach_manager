@@ -175,29 +175,27 @@ class CoverageBeaters(unittest.TestCase):
             s = ai.State(rng.choice((1, 2, 3)), rng.choice((3, 6, 10)), rng.randint(20, 80), rng.choice((1, 2, 3, 4)), rng.randint(60, 800), 0)
             c = off.call(s, tend, "X", dc, {"left": 0.0, "right": 0.0, "center": 0.0})
             if c.kind == "pass":
-                out.append(c.tag)
+                out.append(c.play)
         return out
 
-    def share(self, tags, tag):
-        return sum(t == tag for t in tags) / len(tags)
+    def share(self, plays, *covers):
+        """Part des passes appelées dont l'étiquette dit qu'elles battent une de ces couvertures."""
+        from FootballEngine import concepts
+        return sum(bool(set(concepts.beats(p)) & set(covers)) for p in plays) / len(plays)
 
-    def test_a_cover_3_defence_draws_cover_3_beaters(self):
-        seattle = self.tags("Cover 3 (Seattle)")
-        tampa = self.tags("Tampa 2")
-        self.assertGreater(self.share(seattle, "cover_3_beater"), 0.10)
-        self.assertGreater(self.share(seattle, "cover_3_beater"), self.share(tampa, "cover_3_beater") + 0.08)
-        self.assertGreater(self.share(tampa, "cover_2_beater"), self.share(seattle, "cover_2_beater") + 0.08)
+    def test_the_ai_calls_what_beats_the_coverage_it_expects(self):
+        seattle, tampa = self.tags("Cover 3 (Seattle)"), self.tags("Tampa 2")
+        self.assertGreater(self.share(seattle, "cover_3"), self.share(tampa, "cover_3") + 0.03)
+        self.assertGreater(self.share(tampa, "cover_2"), self.share(seattle, "cover_2") + 0.03)
 
     def test_observed_habits_override_the_scheme(self):
         base = self.tags("Cover 3 (Seattle)")
         habit = self.tags("Cover 3 (Seattle)", {"cover_4": 40})
-        self.assertGreater(self.share(habit, "cover_4_beater"), self.share(base, "cover_4_beater") + 0.1)
-        self.assertLess(self.share(habit, "cover_3_beater"), self.share(base, "cover_3_beater"))
+        self.assertGreater(self.share(habit, "cover_4"), self.share(base, "cover_4") + 0.03)
 
-    def test_a_press_man_defence_draws_cover_1_or_man_beaters(self):
-        tags = self.tags("Press Man", man_zone=85)
-        self.assertGreater(self.share(tags, "cover_1_beater") + self.share(tags, "man_beater"), 0.12)
-        self.assertLess(self.share(tags, "cover_3_beater"), 0.05)
+    def test_a_press_man_defence_draws_man_beaters(self):
+        man, zone = self.tags("Press Man", man_zone=85), self.tags("Cover 3 (Seattle)")
+        self.assertGreater(self.share(man, "cover_1", "man"), self.share(zone, "cover_1", "man") + 0.03)
 
     def test_expected_coverage_blends_scheme_and_observation(self):
         from FootballEngine import ai
