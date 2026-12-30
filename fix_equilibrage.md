@@ -255,6 +255,18 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ---
 
+## 10. Le double team sur un DL désigné ne se fait qu'une fois sur deux (2D)
+
+**Symptôme (partie en cours, 31/12) :** un DL à 5 sacks alors qu'il est désigné « double team » depuis son 2e.
+
+**Mesure** (`22f7f73b`, matchs 2D, DL désigné dès le début) : à 4 rushers il reste toujours un lineman libre, mais le DL désigné n'est pris à deux que sur **47 %** des passes (206 sur 438). Tous rushs confondus : 37 à 41 % (6 à 10 % sans désignation). Ses sacks ne baissent pas sur l'échantillon (16 et 16 ; 10 sans, 11 avec pour un autre DL).
+
+**Cause :** dans `pass_2d` (`plays2d.py`), le lineman sans rusher reçoit `info["help"]`, mais n'engage que s'il passe à moins de 3 yards du DL (`help_t.dist(o) < 3.0`). C'est le lineman resté sans homme, souvent à l'opposé : écart latéral médian au snap de **4,5 yards** quand la prise à deux n'a pas lieu (227 cas sur 232 avec un aideur assigné), 2,1 quand elle a lieu.
+
+**À faire :** faire aider le voisin du DL désigné (et décaler les assignations), ou faire glisser la protection vers lui. Vérifier qu'à 4 rushers le DL désigné est pris à deux presque toujours et que ses sacks baissent. Le moteur rapide applique toujours son bonus : revérifier l'alignement des deux.
+
+---
+
 ## Vérifier après chaque fix
 
 - `Game/reports/league_health.txt` et `.csv` : `int_per_team_game`, `completion_pct`, `sacks_per_team_game`, `qb_rating_mean`, `points_per_team` (à partir de la saison 3).
