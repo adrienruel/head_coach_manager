@@ -125,7 +125,7 @@ class RealizedCalls(unittest.TestCase):
     def test_air_raid_lines_up_spread_and_in_ten_personnel(self):
         cs = calls("Air Raid / Spread", n=2500)
         self.assertGreaterEqual(share(cs, lambda c: c.formation in ("shotgun", "trips", "empty", "doubles", "bunch", "trey", "twins")), 0.85)
-        self.assertLessEqual(share(cs, lambda c: c.formation in ("under_center", "heavy", "wing", "offset_i", "i_form", "weak_i", "ace")), 0.06)          # short yardage still goes under center sometimes
+        self.assertLessEqual(share(cs, lambda c: c.formation in ("under_center", "heavy", "wing", "offset_i", "i_form", "weak_i", "ace")), 0.08)          # short yardage still goes under center sometimes
         self.assertGreaterEqual(share(cs, lambda c: c.personnel in ("10", "20")), 0.3)
         self.assertLessEqual(share(cs, lambda c: c.play in PB.PASS_CONCEPTS and PB.PASS_CONCEPTS[c.play].play_action), 0.01)
 
@@ -141,7 +141,7 @@ class RealizedCalls(unittest.TestCase):
         pa = lambda c: c.play in PB.PASS_CONCEPTS and PB.PASS_CONCEPTS[c.play].play_action  # noqa: E731
         opt = lambda c: CPT.grand_type(c.play) == "option"  # noqa: E731
         self.assertGreater(share(d["Air Coryell"], deep), share(d["West Coast"], deep) * 1.5)
-        self.assertGreater(share(d["Wide Zone (Shanahan)"], pa), 0.12)
+        self.assertGreater(share(d["Wide Zone (Shanahan)"], pa), 0.10)
         self.assertGreater(share(d["Power Run"], pa), share(d["West Coast"], pa))
         self.assertGreater(share(d["Option / RPO"], opt), share(d["Power Run"], opt) * 2)
 

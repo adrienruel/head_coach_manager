@@ -21,7 +21,7 @@ GAME_ID = "PRO_BOWL"
 CONFERENCES = ("AFC", "NFC")
 COLORS = {"AFC": {"primary": "#c8102e", "secondary": "#ffffff"}, "NFC": {"primary": "#0a3a82", "secondary": "#ffffff"}}
 # points du meilleur joueur du match, à partir de ses statistiques
-MVP_POINTS = {"pass_yds": 0.04, "pass_td": 4.0, "int_thrown": -3.0, "rush_yds": 0.1, "rush_td": 6.0, "rec_yds": 0.1, "rec_td": 6.0, "tackles": 0.8, "sacks": 5.0, "ints": 7.0,
+MVP_POINTS = {"pass_yds": 0.04, "pass_td": 4.0, "int_thrown": -3.0, "rush_yds": 0.1, "rush_td": 6.0, "rec_yds": 0.1, "rec_td": 6.0, "tackles": 0.8, "sacks": 4.2, "ints": 7.0,
               "forced_fum": 4.0, "fum_rec": 2.0, "def_td": 8.0, "kr_td": 8.0, "pr_td": 8.0, "fgm": 1.5}
 
 

@@ -13,7 +13,7 @@ CATEGORIES = {
                "pass_yds", ("pass_att", 1)),
     "Runs": ([("rush_att", "Att"), ("rush_yds", "Yds"), ("ypc", "Avg."), ("rush_td", "TD"), ("fumbles_lost", "Fum.")], "rush_yds", ("rush_att", 1)),
     "Receptions": ([("targets", "Targets"), ("rec", "Rec."), ("rec_yds", "Yds"), ("yac_avg", "Avg."), ("rec_td", "TD")], "rec_yds", ("targets", 1)),
-    "Defense": ([("tackles", "Tkl"), ("tfl", "TFL"), ("sacks", "Sacks"), ("ints", "INT"), ("forced_fum", "FF"), ("fum_rec", "FR"), ("def_td", "TD")], "tackles", None),
+    "Defense": ([("tackles", "Tkl"), ("assist_tackles", "Ast"), ("tfl", "TFL"), ("sacks", "Sacks"), ("ints", "INT"), ("forced_fum", "FF"), ("fum_rec", "FR"), ("def_td", "TD")], "tackles", None),
     "Coverage": ([("cov_targets", "Targets"), ("cov_cmp", "Cmp allowed"), ("cov_yds", "Yds allowed"), ("cov_avg", "Yds per target"), ("cov_td", "TD allowed"), ("pds", "Passes def."), ("ints", "INT")], "pds", ("cov_targets", 1)),
     "Pass rush": ([("pressures", "Pressures"), ("sacks", "Sacks"), ("tfl", "TFL")], "pressures", ("pressures", 1)),
     "Blocking": ([("pass_blocks", "Pass blocks"), ("press_allowed", "Press. allowed"), ("sacks_allowed", "Sacks allowed"), ("run_blocks", "Run blocks"), ("run_win_pct", "Won %"), ("line_value", "Value")], "line_value", ("pass_blocks", 1)),

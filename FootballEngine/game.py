@@ -40,8 +40,10 @@ from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
-               "tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kick_blocks", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
+               "tackles", "assist_tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kick_blocks", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
                "forced_fum", "fum_rec", "def_td"] + CREDIT.FIELDS
+ASSIST_2D, ASSIST_RAPID = 0.45, 0.32          # part des plaquages partagés (NFL : un sur trois environ) : en 2D quand un deuxième défenseur est au contact, sinon sur tous
+ASSIST_BY = {"LB": 1.0, "S": 0.8, "DL": 0.6, "CB": 0.5}
 BLOCK_TD, BLOCK_BACK_MEAN = 0.22, 4.0       # punt bloqué ramassé à ses 25 yards : part ramenée jusqu'à l'en-but (NFL : ~1 sur 4 ou 5), retour moyen sinon
 FG_BLOCK_LOOSE, FG_BLOCK_TD, FG_BLOCK_BACK_MEAN = 0.6, 0.09, 6.0      # field goal bloqué : part ramassée par la défense, part ramenée pour un touchdown, retour moyen sinon
 BLOCK_END_ZONE_TD = 0.55                    # ... bloqué dans l'en-but : part des touchdowns (le reste : safety)
@@ -289,6 +291,25 @@ class Game(gameclock.RealClock):
                 ev.matchups = {"injury": detail}
             ev.players = {"player": self._who(p)}
             self._emit(ev, ev.situation)
+
+    def _tackle(self, ev, dfn, res, tackler, team: str, tfl: int = 0):
+        """
+        Le plaquage au bilan. Une part des plaquages se fait à deux : celui qui est arrivé avec (en 2D le défenseur le plus proche du porteur, s'il est au contact ; sinon
+        un des onze au hasard de leur poste). Comme en NFL, `tackles` compte les deux joueurs et `assist_tackles` dit combien étaient partagés. Tirage à part : le match ne bouge pas.
+        """
+        rng = random.Random(f"{self._motion_key()}|{tackler.id}|assist")
+        helper = getattr(res, "helper", None)
+        if res.trace is None and helper is None and not (res.matchups or {}).get("engine") == "2d":
+            pool = [p for p in dfn.dl + dfn.lb + dfn.s + dfn.cb if p is not tackler]
+            helper = rng.choices(pool, [ASSIST_BY.get(p.position, 0.5) for p in pool])[0] if pool else None
+            chance = ASSIST_RAPID
+        else:
+            chance = ASSIST_2D
+        both = helper is not None and helper is not tackler and rng.random() < chance
+        self._bump(tackler, team, tackles=1, assist_tackles=int(both), tfl=tfl)
+        if both:
+            ev.players["assist"] = self._who(helper)
+            self._bump(helper, team, tackles=1, assist_tackles=1)
 
     def _bump(self, p: Optional[Player], team: str, **amounts):
         if p is None:
@@ -1074,6 +1095,8 @@ class Game(gameclock.RealClock):
             by = AU.caller_of(off_t, "offense")[0]
             new, info = AU.offense_audible(call, dcall, self._audible_sheet(off_t, "offense"), off.qb["awareness"], lambda pl: KN.mastery_of(off.qb, pl), key,
                                          {"down": self.down, "distance": self.dist, "yard_line": self.yard})
+            if info and sum(1 for e in self.events if e.situation.offense == off_t.name and e.offense_call and e.offense_call.get("audible") and e.offense_call.get("play") == info["to"]) >= AU.SEEN:
+                new, info = None, None                                          # la défense a déjà vu cette réponse plusieurs fois : on garde le jeu appelé
             if info:
                 info["by"] = by
                 ev_info["offense"] = info
@@ -1354,7 +1377,7 @@ class Game(gameclock.RealClock):
         if res.fumble_lost and not td:
             return self._fumble(ev, res, "run", res.carrier, res.tackler, off_t, def_t)
         if res.tackler and not td:
-            self._bump(res.tackler, def_t.name, tackles=1, tfl=int(yards < 0))
+            self._tackle(ev, dfn, res, res.tackler, def_t.name, int(yards < 0))
         if self.yard + yards <= 0:                                             # plaqué dans son propre en-but
             return self._safety(ev, off_t, def_t)
         self._advance(ev, yards, "rush", self._out_of_bounds(res, 0.12, 0.35, spatial_floor=0.09), off_t)
@@ -1424,7 +1447,7 @@ class Game(gameclock.RealClock):
             ev.type = "sack"
             yards = max(res.yards, -self.yard)
             ev.yards = yards
-            self._bump(res.defender, def_t.name, sacks=1)
+            self._bump(res.defender, def_t.name, sacks=1, tackles=1, tfl=1)                  # un sack est aussi un plaquage, pour perte
             if self.yard + yards <= 0:
                 return self._safety(ev, off_t, def_t)
             if res.fumble_lost:
@@ -1458,7 +1481,7 @@ class Game(gameclock.RealClock):
                 tackler = self.rng.choice(dfn.lb + dfn.s + dfn.cb) if not td else None
             if tackler:
                 ev.players["tackler"] = self._who(tackler)
-                self._bump(tackler, def_t.name, tackles=1)
+                self._tackle(ev, dfn, res, tackler, def_t.name)
             if res.fumble_lost and not td:
                 return self._fumble(ev, res, "pass", res.target, tackler, off_t, def_t)
             if self.yard + yards <= 0:

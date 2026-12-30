@@ -118,7 +118,7 @@ class Awards(unittest.TestCase):
         self.assertEqual((a["MVP"]["position"], a["Best offensive player"]["player_id"]), ("QB", "R0"))
 
     def test_sacks_and_interceptions_count_for_the_defender(self):
-        a = ST.awards(ST.season_totals(frame(row(player_id="T", name="T", team="X", position="LB", tackles=110), row(player_id="S", name="S", team="X", position="DL", tackles=60, sacks=16))))
+        a = ST.awards(ST.season_totals(frame(row(player_id="T", name="T", team="X", position="LB", tackles=110), row(player_id="S", name="S", team="X", position="DL", tackles=60, tfl=18, sacks=16))))
         self.assertEqual(a["Best defensive player"]["player_id"], "S")
 
     def test_empty_season(self):

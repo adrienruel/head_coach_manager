@@ -15,13 +15,13 @@
 
 | # | Point | État | Priorité |
 |---|---|---|---|
-| 1 | Le rapide creuse trop l'écart entre QB faibles et bons | ❌ **pas réglé** | **urgente** |
-| 2 | Interceptions 2D liées aux mauvaises décisions | 🟡 moyenne réglée (0,77), différence entre QB trop faible | haute |
-| 3 | Passe 2D | 🟡 moyennes proches de la NFL ; courte trop sûre, sacks bas | moyenne |
-| 4 | Gérer l'avance en 2e mi-temps | ❌ pas réglé | haute |
-| 5 | Éviter les bons défenseurs (Revis) | ❌ pas réglé | moyenne |
-| 6 | Plaquages assistés | ❌ pas codé (totaux 2D corrects, rapide bas) | basse |
-| 7 | Les mêmes équipes dominent | ❌ pas réglé, cause inconnue | à diagnostiquer |
+| 1 | Le rapide creuse trop l'écart entre QB faibles et bons | ✅ réglé le 30/12 : écart-type de complétion entre QB 6,9 dans les deux moteurs (11 avant en rapide) | faite |
+| 2 | Interceptions 2D liées aux mauvaises décisions | ✅ réglé le 30/12 : défenseur que le QB ne voit pas, ballon qui file derrière, ricochets ; 0,80 par match, 3 à 4 % pour une awareness de 61-73 contre 2,1 % au-dessus de 77 | faite |
+| 3 | Passe 2D | ✅ réglé le 30/12 : courte 71,7 % et 1,1 % d'interceptions, 2,5 sacks par match | faite |
+| 4 | Gérer l'avance en 2e mi-temps | ✅ réglé le 30/12 : +14 points, 48 % de passes au Q3, 38 % au début du Q4, 22 % à la fin (serré : 59 %) ; dosé par le head coach et le coordinateur | faite |
+| 5 | Éviter les bons défenseurs (Revis) | ✅ réglé le 30/12 : le meilleur quart des CB est visé 2,4 fois par match en 2D et 2,6 en rapide, contre 3,2 et 4,2 pour les autres | faite |
+| 6 | Plaquages assistés | ✅ réglé le 30/12 : colonne `assist_tackles`, `tackles` = total comme en NFL (63 à 68 par équipe), un sack compte un plaquage et un tfl ; meilleur total encore haut en 2D (environ 200) | faite |
+| 7 | Les mêmes équipes dominent | 🟡 cause trouvée et corrigée le 30/12, à confirmer sur 11 saisons | haute |
 | 8 | Petits points | ❌ | basse |
 | 9 | Attributs sans effet visible (vision du RB d'abord) | ❌ | moyenne |
 
@@ -217,7 +217,9 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ## 7. Les mêmes équipes dominent (à diagnostiquer)
 
-11 saisons sur `e661ab09` : persistance des victoires **0,59** (limite 0,42), écart de force réelle entre équipes 0,18 (limite 0,16, NFL ~0,145), 1,3 équipe à 15 victoires et plus par saison. **Cause inconnue** : mesurer effectifs, coachs, maîtrise du playbook, argent. L'écart entre QB (point 1) en est peut-être une partie, non vérifié.
+11 saisons sur `e661ab09` : persistance des victoires **0,59** (limite 0,42), écart de force réelle entre équipes 0,18 (limite 0,16, NFL ~0,145), 1,3 équipe à 15 victoires et plus par saison. **Cause trouvée (30/12)** : le **système de jeu**, pas les joueurs. Sur 5 saisons, la note du QB n'a aucun lien avec les victoires (corrélation autour de 0), le staff 0,1, les autres titulaires 0,35. Chaque équipe vivait sur un seul concept : `texas` 49 % des passes en West Coast, `rub_pick` 28 % en Erhardt-Perkins, `pa_leak` 25 % en Wide Zone, `swing` 17 % (3,7 yards) en Option. Un système dont le jeu favori rapporte beaucoup gagnait 8,1 yards par passe, un autre 5,5, et le système reste avec le coach. La maîtrise du playbook pèse aussi (0,6 avec les yards), surtout parce qu'elle suit ces jeux.
+
+**Corrigé :** un concept déjà appelé dans le match s'use, le goût du système pèse moins, un même audible ne sert que deux fois par match. Écart de points entre équipes : 7,6 → 5,8 (NFL environ 6). Reste à faire : `swing`, `bubble_screen` et les RPO rapportent encore trop peu, `verticals` et `pa_leak` beaucoup. Ancienne piste : mesurer effectifs, coachs, maîtrise du playbook, argent. L'écart entre QB (point 1) en est peut-être une partie, non vérifié.
 
 ---
 
@@ -238,7 +240,7 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 | Poste | Attribut | Écart mesuré | Remarque | Priorité |
 |---|---|---|---|---|
-| RB | vision | 0,2 (course) | trop peu pour LA note du poste : elle doit choisir le bon trou et le moment de couper | **haute** |
+| RB | vision | 0,2 → **1,3** (course) | ✅ réglé le 30/12 : il fonce dans le trou qu'il a vu, ou il cherche et piétine | faite |
 | RB | agilité | 0,3 (course) | devrait compter sur les coupes et les plaquages évités | moyenne |
 | OL | awareness | 0,0 | devrait servir à prendre les stunts, les blitz et le bon homme au 2e rideau | moyenne |
 | RB, TE | blocage de passe (2 notes) | 0,0 à 0,1 | ils n'aident qu'en deuxième rideau : à cinq rushers la ligne prend tout le monde ; la note doit décider quand il en vient six | moyenne |

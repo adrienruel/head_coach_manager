@@ -296,6 +296,30 @@ def hurry_window(deficit: int, aggressiveness: float = 50.0) -> int:
     return int(max(HURRY_BASE, min(HURRY_MAX, w)))
 
 
+MILK_FREE, MILK_PER_POINT, MILK_MAX = 7, 45, 1500          # avance qui ne change pas la fenêtre, secondes de plus par point au-delà, au plus (le milieu du 3e quart)
+
+
+def milk_window(lead: int, aggressiveness: float = 50.0) -> int:
+    """Secondes restantes à partir desquelles une équipe qui mène use l'horloge : 5:00 jusqu'à 7 points, plus tôt quand l'avance est grande ; un head coach prudent
+    s'y met plus tôt, un agressif continue d'attaquer (+-30 %)."""
+    w = MILK_Q4 + MILK_PER_POINT * max(0, lead - MILK_FREE)
+    return int(min(MILK_MAX, MILK_Q4 + (w - MILK_Q4) * (1.0 - 0.3 * (aggressiveness - 50.0) / 50.0)))
+
+
+LEAD_EARLY, LEAD_LATE, LEAD_CUT = 0.004, 0.013, 0.30
+
+
+def lead_cut(quarter: int, clock: int, lead: int, aggressiveness: float = 50.0, run_pass: float = 50.0) -> float:
+    """Part de passes en moins pour l'équipe qui mène en 2e mi-temps : elle grandit avec l'avance et avec le temps écoulé. Un écart d'un touchdown ne change rien au début
+    du 3e quart. Le head coach décide quand il gère (prudent : plus), le coordinateur de l'ampleur (un passeur court moins)."""
+    if quarter not in (3, 4) or lead <= 0:
+        return 0.0
+    gone = 1.0 - (clock + (900 if quarter == 3 else 0)) / 1800.0
+    safe = max(0.0, lead - 7.0 * (1.0 - gone))
+    taste = (1.0 - 0.5 * (aggressiveness - 50.0) / 50.0) * (1.0 - 0.3 * (run_pass - 50.0) / 50.0)
+    return min(LEAD_CUT, (LEAD_EARLY + LEAD_LATE * gone) * safe * max(0.3, taste))
+
+
 CHEW_Q4, CHEW_YARD = 240, 65     # à égalité ou menée de 2 points au plus, ballon déjà à portée (field goal d'environ 52 yards) : on écoule et on botte à la fin
 
 
@@ -312,7 +336,7 @@ def clock_mode(quarter: int, clock: int, diff: int, aggressiveness: float = 50.0
         return "hurry"
     if quarter == 4 and diff < 0 and clock <= hurry_window(-diff, aggressiveness):          # 2-minute offense : une appellation, pas l'horloge ; menée de 10 points elle démarre à 5:00
         return "hurry"
-    if quarter == 4 and clock <= MILK_Q4 and diff > 0:                                       # 5-minute offense : seulement l'équipe qui mène (à égalité, on ne cherche pas à user l'horloge)
+    if diff > 0 and (quarter == 4 and clock <= milk_window(diff, aggressiveness) or quarter == 3 and clock + 900 <= milk_window(diff, aggressiveness)):                                       # 5-minute offense : seulement l'équipe qui mène (à égalité, on ne cherche pas à user l'horloge)
         return "milk"
     return None
 
@@ -334,12 +358,14 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
         p += 0.22
     if s.quarter == 4 and s.diff < 0:
         p += min(0.20, 0.012 * (-s.diff) + (0.12 if s.clock < 300 else 0.0))
+    cut = lead_cut(s.quarter, s.clock, s.diff, s.aggressiveness, run_pass)
     if s.quarter == 4 and s.diff > 0 and s.clock < 420:
-        p -= min(0.30, 0.02 * s.diff + 0.12)
-    if s.mode() == "milk":                  # 5-minute offense : on court pour garder le ballon
+        cut = max(cut, min(0.30, 0.02 * s.diff + 0.12))
+    p -= cut
+    if s.mode() == "milk" and s.quarter == 4 and s.clock <= 420:                  # 5-minute offense : on court pour garder le ballon
         p -= 0.10
-    if s.quarter == 3 and s.diff:                                          # le scénario du match pèse dès le 3e quart : devant on court plus, derrière on lance plus
-        p += clip(-0.006 * s.diff, -0.08, 0.08)
+    if s.quarter == 3 and s.diff < 0:                                      # menée dès le 3e quart : on lance plus
+        p += min(-0.006 * s.diff, 0.08)
     return clip(p, 0.08, 0.95)
 
 
@@ -380,6 +406,7 @@ TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "come
 SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
 FIT_WEIGHT = 0.4              # poids, dans le choix de l'IA, de ce que le jeu bat (points mesurés, 3 par yard) contre les couvertures attendues
+TASTE_PULL, CALL_NOISE, STALE = 1.0, 1.2, 1.7          # ce que pèse le goût du système, le hasard du choix, et l'usure d'un concept déjà appelé : une équipe a des jeux préférés, pas un jeu unique
 FIT_CAP = 3.0                 # ... et ce qu'une seule couverture peut compter, en points : un jeu qui punit la cover 3 reste un jeu parmi d'autres, pas un appel sur cinq
 SCREEN_TASTE = {"screen": 0.3, "tunnel_screen": 0.6, "slip_screen": 0.6, "middle_screen": 0.55, "bubble_screen": 0.6}          # part des écrans : 11 % des passes en NFL, 17,5 % mesurés avant
 
@@ -467,6 +494,7 @@ class OffenseAI:
         self.know = None                       # play_id -> maîtrise moyenne des titulaires de l'attaque (posé par le match) ; None = ignorée
         self.scheme = SCH.offense_scheme(oc.scheme)
         self.plan = None                       # gameplan.Plan de la semaine : le coordinateur y oriente ses appels (selon l'adaptabilité de son schéma)
+        self.called = {}                       # concept de passe -> nombre d'appels dans ce match : la défense l'a sur son film, il perd de l'intérêt
         self.nh_package = None                 # jeux du paquet no huddle quand le prochain snap se joue sans huddle (posé par le match) ; None = huddle
         self.motion_rng = None                 # flux aléatoire à part pour les motions (posé par le match) : choisir une motion ne décale pas les autres tirages ; None = aucune motion
 
@@ -673,13 +701,14 @@ class OffenseAI:
         if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60 + self.scheme.get("tailor", 0.0), 0.1, 0.9):      # reconnaît la faille probable de la défense
             def expected_fit(c):
                 fit = sum(clip(c.fit.get(cid, 0.0), -FIT_CAP, FIT_CAP) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * FIT_WEIGHT
-                return fit + FIT_WEIGHT * clip(c.fit_blitz, -FIT_CAP, FIT_CAP) * blitz_exp + 1.5 * math.log(taste_of("concepts", c.id) * SCREEN_TASTE.get(c.id, 1.0) * (0.2 if c.trick else 1.0)
+                return fit + FIT_WEIGHT * clip(c.fit_blitz, -FIT_CAP, FIT_CAP) * blitz_exp + TASTE_PULL * math.log(taste_of("concepts", c.id) * SCREEN_TASTE.get(c.id, 1.0) * (0.2 if c.trick else 1.0)
                                                                     * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id))
-            concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
+            concept = max(concepts, key=lambda c: expected_fit(c) - STALE * math.log(1.0 + self.called.get(c.id, 0)) + rng.gauss(0, CALL_NOISE))
         else:
             cw = [taste_of("concepts", c.id) * (0.35 if c.play_action else 1.0) * (SCREEN_TASTE.get(c.id, 1.0))
-                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id) for c in concepts]
+                  * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id) / (1.0 + 0.6 * self.called.get(c.id, 0)) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
+        self.called[concept.id] = self.called.get(concept.id, 0) + 1
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
         elif concept.play_action and formation in ("shotgun", "trips", "bunch") and rng.random() < 0.3:

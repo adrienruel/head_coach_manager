@@ -75,7 +75,7 @@ def ready(b, t: float, early: float) -> bool:
         return (b.y - b.info["mesh"]) * way >= MESH_PAST - early
     if b.info.get("route") == "drag":                        # il se lance quand il a traversé le trafic du milieu
         return abs(b.y - b.y0) >= DRAG_AT - early
-    if b.info.get("route") == "flat":                        # il part vers la touche dès le départ : le ballon le mène, il n'attend pas qu'il y soit
+    if b.info.get("route") in ("flat", "swing"):                        # il part vers la touche dès le départ : le ballon le mène, il n'attend pas qu'il y soit
         return abs(b.y - b.y0) >= FLAT_AT - early
     k = break_index(b)
     return b.wp > k or not b.route or b.dist_to(*b.route[k]) < 0.8 + early

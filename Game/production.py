@@ -19,7 +19,8 @@ def value(totals):
     passing = c("pass_yds") + TD * c("pass_td") - 45.0 * c("int_thrown") - 5.0 * c("pass_att")
     rushing = c("rush_yds") + TD * c("rush_td") - 2.5 * c("rush_att")
     receiving = c("rec_yds") + TD * c("rec_td") + 5.0 * c("rec") - 3.0 * c("targets")
-    splash = 2.0 * c("tfl") + 5.0 * c("sacks") + 1.5 * c("pressures") + 4.0 * c("forced_fum") + 3.0 * c("fum_rec") + 6.0 * c("def_td")
+    splash = 2.0 * c("tfl") + 2.0 * c("sacks") + 1.5 * c("pressures") + 4.0 * c("forced_fum") + 3.0 * c("fum_rec") + 6.0 * c("def_td")
+    hits = c("tackles") - 0.5 * c("assist_tackles")                  # un sack compte déjà un plaquage et un tfl ; un plaquage partagé compte pour moitié
     cover = (9.0 * c("cov_targets") - c("cov_yds") - TD * c("cov_td")) / 10.0
     protect = (0.075 * c("pass_blocks") - c("press_allowed")) + 3.0 * (0.02 * c("pass_blocks") - c("sacks_allowed"))
     drive = lambda floor: c("run_wins") - floor * c("run_blocks")      # noqa: E731
@@ -30,10 +31,10 @@ def value(totals):
         "TE": receiving + rushing - fumbles + 1.5 * drive(0.45),
         "FB": receiving + rushing - fumbles + 6.0 * drive(0.60),
         "OL": protect + 0.5 * drive(0.82),
-        "DL": c("tackles") + splash + 6.0 * c("ints") + 2.0 * c("pds"),
-        "LB": c("tackles") + splash + 6.0 * c("ints") + 2.0 * c("pds") + 0.5 * cover,
-        "CB": 0.3 * c("tackles") + splash + 8.0 * c("ints") + 3.0 * c("pds") + cover,
-        "S": 0.5 * c("tackles") + splash + 8.0 * c("ints") + 3.0 * c("pds") + cover,
+        "DL": hits + splash + 6.0 * c("ints") + 2.0 * c("pds"),
+        "LB": hits + splash + 6.0 * c("ints") + 2.0 * c("pds") + 0.5 * cover,
+        "CB": 0.3 * hits + splash + 8.0 * c("ints") + 3.0 * c("pds") + cover,
+        "S": 0.5 * hits + splash + 8.0 * c("ints") + 3.0 * c("pds") + cover,
         "K": 3.0 * c("fgm") - 2.3 * c("fga"),
         "P": (c("punt_yds") - 40.0 * c("punts")) / 10.0 + c("punt_in20") - c("punt_tb"),
         "LS": 0.05 * c("long_snaps") - 3.0 * c("bad_snaps") + 2.0 * c("st_tackles"),

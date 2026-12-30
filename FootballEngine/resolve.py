@@ -51,12 +51,12 @@ class Tuning:
     NO_TARGET_AWAY = 0.08       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,22 : 9,8 % des tentatives, contre 7 % dans le 2D et 3 à 4 % en NFL)
     # --- passe
     COMP_BASE = {"short": 0.86, "intermediate": 0.90, "deep": 0.70}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
-    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0130, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
-    COMP_AWARE_SLOPE, COMP_AWARE_CENTER = 0.0070, 83.5      # il lance au bon moment dans la fenêtre qu'il a vue : part de l'awareness dans la réussite, recalée sur le 2D
+    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0065, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
+    COMP_AWARE_SLOPE, COMP_AWARE_CENTER = 0.0035, 83.5      # il lance au bon moment dans la fenêtre qu'il a vue : part de l'awareness dans la réussite, recalée sur le 2D
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
     YAC = {"short": 6.0, "intermediate": 1.75, "deep": 5.5}          # couverture à égalité (0 d'ouverture) ; voir YAC_OPEN
-    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.055, 0.0078, 0.02    # recalé (23 déc., health check : 0,49 interception par équipe et par match sur les 5 dernières saisons, NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
+    INT_BASE, INT_OPEN_SLOPE, INT_PRESSURE = 0.055, 0.0004, 0.02    # recalé (23 déc., health check : 0,49 interception par équipe et par match sur les 5 dernières saisons, NFL ~0,75) ; le reste vient de la conscience tactique et de la précision du QB
     COMP_CONTEXT = 0.5          # part des points de contexte qui compte pour la complétion
     INT_CONTEXT = 0.0           # part des points de contexte qui compte pour les interceptions (le 2D n'en montre presque pas)
     INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
@@ -65,7 +65,7 @@ class Tuning:
     INT_FLOOR = 0.05             # chance minimale d'interception d'un ballon non capté (0,004 : un QB au jeu court finissait à 1 interception en 587 passes)
     INT_FLOOR_OPEN = 8.0        # ... qui disparaît quand le receveur est largement démarqué
     INT_FLOOR_AWARE = 0.04       # ... et selon la lucidité du QB : moins pour un bon, plus pour un faible
-    INT_AWARE, INT_ACC = 0.0009, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
+    INT_AWARE, INT_ACC = 0.00003, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
     INT_DEPTH = {"short": 0.55, "intermediate": 0.8, "deep": 1.05}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0
@@ -85,9 +85,9 @@ class Tuning:
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.12, 0.06, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
-    MATCH_COMP, MATCH_SACK, MATCH_INT = 0.065, 0.02, 1.35          # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 30 déc.)
-    MATCH_YAC = {"short": 1.28, "intermediate": 1.28, "deep": 1.2, "screen": 1.0}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
-    MATCH_RUN_DEF = -0.6         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
+    MATCH_COMP, MATCH_SACK, MATCH_INT = 0.060, 0.11, 1.7          # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 30 déc.)
+    MATCH_YAC = {"short": 1.36, "intermediate": 1.36, "deep": 1.3, "screen": 1.1}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_RUN_DEF = -3.0         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
@@ -436,6 +436,7 @@ class RunResult:
     end_y: Optional[float] = None         # moteur 2D : position du ballon en largeur à la fin de l'action
     work: Optional[Dict] = None           # moteur 2D : qui a gagné ou perdu son bloc (FootballEngine/credit.py)
     fumble: Optional[Fumble] = None       # ballon perdu : ramassage et retour
+    helper: Optional[Player] = None       # moteur 2D : le deuxième défenseur arrivé sur le plaquage
     holds: Optional[list] = None          # moteur 2D : les bloqueurs battus qui se sont accrochés (fouls2d)
     called: Optional[dict] = None         # celui que l'arbitre a vu
 
@@ -618,6 +619,7 @@ class PassResult:
     return_yards: int = 0
     fumble: Optional[Fumble] = None       # ballon perdu (sack, ou receveur plaqué) : ramassage et retour
     tackler: Optional[Player] = None      # moteur 2D : qui a plaqué le receveur / le QB qui s'échappe
+    helper: Optional[Player] = None       # moteur 2D : le deuxième défenseur arrivé sur le plaquage
     trace: Optional[Dict] = None
     holds: Optional[list] = None          # moteur 2D : les bloqueurs battus qui se sont accrochés (fouls2d)
     called: Optional[dict] = None         # celui que l'arbitre a vu
@@ -688,6 +690,32 @@ def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Op
              "deep": (dfn.s + dfn.cb) or dfn.lb}
     pool = pools[depth]
     return pool[i % len(pool)] if pool else None
+
+
+# Un corner réputé se respecte : le coordinateur dessine la progression loin de lui, et un bon QB exige une fenêtre plus nette pour le viser (les deux moteurs)
+FEAR_FROM, FEAR_SCALE = 85.0, 4.0          # valeur de couverture à partir de laquelle un corner fait changer les plans, et points pour qu'on l'évite tout à fait
+FEAR_COACH = (0.20, 0.018, 0.10, 0.92)     # part des actions où le coordinateur s'en écarte : de base (à 50), par point, bornes
+FEAR_OPEN = 1.0                            # points d'ouverture qu'un QB lucide exige en plus face à lui (moteur rapide)
+
+
+def shutdown_corner(dfn: DefUnit) -> Tuple[Optional[Player], float]:
+    """(le meilleur corner sur le terrain, à quel point on l'évite : 0 à 1)."""
+    best, value = None, 0.0
+    for p in dfn.cb[:3]:
+        v = p.mix(man_coverage=.4, zone_coverage=.2, speed=.2, awareness=.2)
+        if best is None or v > value:
+            best, value = p, v
+    return best, clip((value - FEAR_FROM) / FEAR_SCALE, 0.0, 1.0)
+
+
+def coach_avoids(fear: float, oc_quality: float, rng) -> bool:
+    base, slope, lo, hi = FEAR_COACH
+    return fear > 0.0 and rng.random() < fear * clip(base + slope * (oc_quality - 50.0), lo, hi)
+
+
+def respect(fear: float, aware: float) -> float:
+    """Ce qu'un QB retient de la réputation : tout à 90 d'awareness, rien à 60."""
+    return fear * clip((aware - 60.0) / 30.0, 0.0, 1.0)
 
 
 STAR_ATTENTION = 1.8          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
@@ -871,6 +899,10 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     if protect:                                                # protection renforcée : le RB et le TE restés bloquer ne sortent pas en route (comme le moteur 2D)
         staying = {id(p) for p in off.rbs[:1] + off.tes[:1]}
         order = [t for t in order if id(t) not in staying] or order
+    feared, fear = shutdown_corner(dfn)
+    guard = lambda t: _man_defender(dfn, t, off) if cov.family == "man" else _zone_defender(dfn, t, off, depth)      # noqa: E731
+    if coach_avoids(0.5 * fear, oc_quality, rng):                    # ici la première option prend presque tout : la moitié suffit pour retrouver les cibles du 2D
+        order = sorted(order, key=lambda t: guard(t) is feared)
     candidates = order[:max(1, min(int(max_reads), 2) if protect else int(max_reads))]
     best = None
     bracket_ids = set(double_receivers or ())                  # le joueur a désigné des receveurs à doubler : bracket (ouverture en moins), les autres un peu plus libres
@@ -898,7 +930,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
              - Tuning.RZ_PASS * squeeze
              + rng.gauss(0, Tuning.OPEN_NOISE))
-        perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0)
+        perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0) - (FEAR_OPEN * respect(fear, aware) if d is feared else 0.0)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})
         if best is None or perceived > best[1]:
             best = (t, perceived, o, d, i)
