@@ -99,7 +99,7 @@ function prep(p){
   RMOV.plan(q,tr,i=>i===q.final||i===q.tk||i===q.last||i===q.star||!!q.ct&&(q.ct.by===i||q.ct.help.includes(i))||!!F0||!!q.fl&&(q.fl.p===i||q.fl.on===i));RMOV.moves(q);
   /* techniques de la course : le hinge (pas intérieur, puis les hanches s'ouvrent), le wrong arm (l'épaule extérieure passe sous le kick-out), le défenseur que le quarterback lit */
   q.hinge={};q.rip={};for(const m of tr.marks||[]){const i=who(m);if(i<0)continue;if(m.type==="hinge")q.hinge[i]={t:m.t,s:-m.side,end:m.until};if(m.type==="wrong_arm")q.rip[i]={t:m.t,s:-m.side}}
-  {const m=mk("read"),i=who(m);q.read=i<0?null:{i,t1:(q.ho||mk("fake")||{t:1.1}).t+.35}}
+  {const m=mk("read")||mk("key"),i=who(m);q.read=i<0?null:{i,t1:m.type==="key"?m.t+.3:(q.ho||mk("fake")||{t:1.1}).t+.35}}
   q.head=[];q.back=[];q.eng=[];
   const slew=1-Math.exp(-dt*6.2),turn=8.6*dt;                      // un joueur se tourne vite, jamais d'un coup
   for(let i=0;i<N;i++){const O=q.pl[i].t==="O",g=q.pl[i].g,HH=[],B=[],E=[];let h=O?PI:0;
@@ -454,7 +454,7 @@ function anchor(q,t){const o=ball.position,hand=i=>{const r=rigs[i];r.root.updat
     const u=sm(.40,.60,t);o.lerpVectors(H,spot,u);ball.rotation.set(mix(PI/2,.12,u),0,0);return"pose"}
   if(q.star>=0&&q.party===0&&!q.sk&&h===q.star){const k=t-q.end-(q.duck?1.25:.55)-.52;if(k>0){hand(h);const r=rigs[h].root,a=r.rotation.y+.5,u=Math.min(1,k/.11),v=k-.11;if(v<0){o.set(mix(o.x,r.position.x+Math.sin(a)*.8,u),mix(2.1,.14,u),mix(o.z,r.position.z+Math.cos(a)*.8,u));return"spike"}
     const y=v<.9?2.4*4*(v/.9)*(1-v/.9):v<1.35?.7*4*((v-.9)/.45)*(1-(v-.9)/.45):0,d=.8+Math.min(v,1.6)*1.5;o.set(r.position.x+Math.sin(a)*d,.14+y,r.position.z+Math.cos(a)*d);ball.rotation.set(Math.min(v,1.6)*15,.4,Math.min(v,1.6)*6);return"spike"}}
-  const lb=q.loose(t)?q.fum:q.bnc&&t>=q.bnc.t?q.bnc:q.inc&&t>=q.inc.t?q.inc:null;if(lb){loosePos(q,t,o,lb,lb===q.fum?1.1:lb===q.inc?q.inc.z:0);const H=lb.hops,d=t-lb.t,E=H[H.length-1][0]-lb.t,s=Math.min(d,E),w=s-.35*s*s/Math.max(E,.1);let k=0;while(k<H.length-2&&t>=H[k+1][0])k++;ball.rotation.set(PI/2+w*15,.8+k*1.1+w*2,w*(k%2?-9:7));return"libre"}                              // il tourne sur lui-même et repart de travers à chaque rebond
+  const lb=q.loose(t)?q.fum:q.bnc&&t>=q.bnc.t?q.bnc:q.inc&&t>=q.inc.t?q.inc:null;if(lb){loosePos(q,t,o,lb,lb===q.fum?1.1:lb===q.inc?q.inc.z:0);if(lb===q.inc&&lb.off){const k=1-sm(0,.55,t-lb.t);o.x+=lb.off[0]*k;o.z+=lb.off[1]*k}const H=lb.hops,d=t-lb.t,E=H[H.length-1][0]-lb.t,s=Math.min(d,E),w=s-.35*s*s/Math.max(E,.1);let k=0;while(k<H.length-2&&t>=H[k+1][0])k++;ball.rotation.set(PI/2+w*15,.8+k*1.1+w*2,w*(k%2?-9:7));return"libre"}                              // il tourne sur lui-même et repart de travers à chaque rebond
   if(q.fum&&h===q.fum.rb&&t<q.fum.rec+.28){two(h);return"ramasse"}
   if(h>=0){const qbHold=h===q.qb&&!(q.scr&&t>=q.scr.t)&&!(q.how!=="tackled"&&!q.th&&t>q.end);
     if(qbHold){if(q.th&&t>q.th.t-.40){hand(h);ball.rotation.set(1.2,rigs[h].root.rotation.y,0);return"bras"}two(h);return"deux"}
@@ -463,7 +463,7 @@ function anchor(q,t){const o=ball.position,hand=i=>{const r=rigs[i];r.root.updat
     const p=V();hand(h);rigs[h].torso.getWorldPosition(p);o.lerp(p,.25);ball.rotation.y=rigs[h].root.rotation.y;return"porteur"+h}
   flown(q,t,o);const n=flown(q,Math.min(q.T,t+.04),V()).sub(o);
   if(q.got&&q.th&&t>q.landT-.2&&t<q.landT){const i=q.pl.findIndex(x=>x.i===q.got.player);if(i>=0){const f=o.clone(),H=V();if(q.spec&&q.spec.k==="one")H.copy(hand(i));else{const e=ball.rotation.clone();two(i);H.copy(o);ball.rotation.copy(e)}const w=sm(q.landT-.2,q.landT-.01,t);if(f.distanceTo(H)<5)o.lerpVectors(f,H,w);else o.copy(f)}}  /* la fin du vol rejoint les mains, pas les pieds */
-  if(q.inc&&q.touch>=0&&t>q.landT-.22&&t<q.landT){const f=o.clone(),H=V(),e=ball.rotation.clone();if(q.drop>=0)two(q.touch);else hand(q.touch);H.copy(o);ball.rotation.copy(e);const w=sm(q.landT-.22,q.landT-.01,t);if(f.distanceTo(H)<3.2)o.lerpVectors(f,H,w);else o.copy(f);q.inc.z=clamp(H.y,1.0,2.6)}          // la main qui le claque, ou celles qui le lâchent, le touchent vraiment
+  if(q.inc&&q.touch>=0&&t>q.landT-.30&&t<q.landT){const f=o.clone(),H=V(),e=ball.rotation.clone();if(q.drop>=0)two(q.touch);else hand(q.touch);H.copy(o);ball.rotation.copy(e);const fr=f.distanceTo(H),w=1-sm(.2,3,fr);if(fr<3)o.lerpVectors(f,H,w);else o.copy(f);q.inc.z=clamp(H.y,1.0,2.6);const L=flight(q,q.landT,V());q.inc.off=[(o.x-L.x),(o.z-L.z)]}          // la main qui le claque, ou celles qui le lâchent, le touchent vraiment
   if(n.lengthSq()>1e-5){ball.quaternion.setFromUnitVectors(V(0,1,0),n.normalize());if(q.th&&t<(q.landT||q.T)||q.kt==="punt"&&!q.blk&&o.y>.5)ball.rotateY(t*28);else ball.rotateX(t*14)}return"fly"}
 function fx(q,t){
   /* option : le défenseur que le quarterback lit, cerclé jusqu'à ce qu'il donne ou garde le ballon */
@@ -621,6 +621,7 @@ let cp,ct;function cam(q,t,dt){cp=cp||V();ct=ct||V();const b=q?ball.position:V(0
   else if(FIXED.includes(api.cam))({p,l,fov}=seat(z0,b));
   else if(q&&q.ret){const k=clamp(Math.round(q.landT/q.dt),0,q.n-1),far=q.b[k][1]+13,z=t<q.landT?far:mix(far,b.z+13,sm(0,.8,t-q.landT)),d=Math.max(12,z-b.z);p=V(b.x*.7,7,Math.min(z,20.5));l=V(b.x*.85,Math.max(.9,b.y*.8),b.z-(t<q.landT?0:5));fov=clamp(840/d,19,42)}
   else{const d=Math.max(0,z0-b.z),lag=.28*Math.min(d,8)+.04*Math.max(0,d-8);p=V(bx*.7,6.9+Math.min(2.1,d*.11),b.z<z0?b.z+16.6+lag:z0+16.6);l=V(bx,.9,Math.min(z0-5.5,b.z-5));
+    if(!q||t<1.1){const u=q?1-sm(.25,1.1,t):1,wd=clamp(1.75/asp,.9,1.25);p.y=mix(p.y,9.2,u);p.z=mix(p.z,z0+23.5*wd,u);fov=mix(fov,51,u)}                                                  // au snap, plan large : on voit tout l'alignement, receveurs extérieurs compris, puis la caméra se rapproche
     if(q&&!q.th&&t>0){const h=q.holder(t);if(h>=0&&h!==q.qb){const u=1-sm(7,15,d);p.y=mix(p.y,11.2,u);p.z=mix(p.z,b.z+13.2,u);l.z=mix(l.z,b.z-2.6,u)}}                                 // course : une fois le ballon donné, la caméra monte et regarde par-dessus les bloqueurs, sinon la ligne cache le porteur
     if(q&&q.fum&&t>q.fum.t){const u=sm(0,.35,t-q.fum.t)*(q.fum.pile?1:1-sm(.1,.9,t-q.fum.rec));p.lerp(V(b.x*.7,6.4,b.z+7.4),u);l.lerp(V(b.x,.4,b.z-.3),u)}                       // ballon par terre : la caméra descend près de la mêlée
     if(q&&(q.got&&(q.got.type==="interception"||q.fgr)&&t>q.got.t||q.fum&&!q.fum.pile&&t>q.fum.rec)){const u=sm(0,1.1,t-(q.fum?q.fum.rec:q.got.t));p.z=mix(p.z,Math.min(20.5,b.z+15),u);l.z=mix(l.z,b.z-3,u)}}               // plus l'action s'éloigne, plus la caméra la rattrape

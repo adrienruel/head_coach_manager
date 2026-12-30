@@ -414,6 +414,9 @@ def _defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequenc
     return out, jobs
 
 
+TOO_FAR = 9.0             # yards de côté au-delà desquels un défenseur ne traverse pas pour prendre son homme
+
+
 def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y, pinned: Optional[Dict[int, Slot]] = None):
     pool = list(cover)
     deep = []
@@ -427,7 +430,7 @@ def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y, 
         n_deep = 1 if coverage == "cover_1" else 2
         for k, s in enumerate(safeties[:n_deep]):
             pool.remove(s)
-            ly = ball_y if n_deep == 1 else (FIELD_W * 0.72 if k == 0 else FIELD_W * 0.28)
+            ly = ball_y if n_deep == 1 else FIELD_W * (0.72 if s.y == max(x.y for x in safeties[:n_deep]) else 0.28)          # chacun garde sa moitié
             jobs[id(s.player)] = Job("deep_free", x=los + (15.0 if n_deep == 1 else 17.0), y=ly, deep=True)
             deep.append(s)
     pref = {"WR": ("CB", "S", "LB"), "TE": ("S", "LB", "CB"), "RB": ("LB", "S", "CB")}
@@ -438,6 +441,10 @@ def _man_jobs(coverage, cover: List[Slot], recv: List[Slot], jobs, los, ball_y, 
                 d = min(cands, key=lambda s: abs(s.y - r.y) + (0 if g != "CB" else 0.01 * cover.index(s)))
                 if r.group == "WR" and g == "CB":
                     d = cands[0]                                  # corners dans l'ordre : CB1 sur le premier receveur
+                    if abs(d.y - r.y) > TOO_FAR:                  # son corner blitze ou est de l'autre côté : le plus proche le prend, safety compris
+                        d = min((s for s in pool if s.group in ("CB", "S")), key=lambda s: abs(s.y - r.y))
+                elif abs(d.y - r.y) > TOO_FAR:                    # personne ne traverse la formation quand un autre est en face
+                    d = min(pool, key=lambda s: abs(s.y - r.y) + (3.0 if s.group == "LB" and r.group != "RB" else 0.0))
                 pool.remove(d)
                 jobs[id(d.player)] = Job("man", r.player)
                 break
@@ -522,13 +529,16 @@ def _custom_jobs(mine, dfn, cover: List[Slot], recv: List[Slot], jobs, los, ball
 
 # landmarks profonds par couverture : (groupes préférés, profondeur, y absolu)
 DEEP = {
-    "cover_2": ((("S", "CB"), 17.0, FIELD_W * 0.75), (("S", "CB"), 17.0, FIELD_W * 0.25)),
+    "cover_2": ((("S", "CB"), 17.0, FIELD_W * 0.70), (("S", "CB"), 17.0, FIELD_W * 0.30)),          # au milieu de sa moitié, entre la hash et les numéros
     "cover_3": ((("CB", "S"), 15.0, FIELD_W * 0.84), (("S", "CB"), 16.0, MID), (("CB", "S"), 15.0, FIELD_W * 0.16)),
     "cover_4": ((("CB", "S"), 15.0, FIELD_W * 0.86), (("S", "CB"), 16.0, FIELD_W * 0.62), (("S", "CB"), 16.0, FIELD_W * 0.38),
                 (("CB", "S"), 15.0, FIELD_W * 0.14)),
     "cover_6": ((("CB", "S"), 15.0, FIELD_W * 0.86), (("S", "CB"), 16.0, FIELD_W * 0.62), (("S", "CB"), 17.0, FIELD_W * 0.25)),
 }
 FLATS = {"cover_2": 2, "cover_6": 1}          # corners qui jouent le flat (cover 2 : les deux ; cover 6 : côté cover 2)
+
+
+STAY_HIGH = 1.5           # yards de côté que vaut un yard de profondeur pour choisir qui prend une zone profonde
 
 
 def _zone_jobs(coverage, cover: List[Slot], jobs, los, ball_y):
@@ -540,7 +550,7 @@ def _zone_jobs(coverage, cover: List[Slot], jobs, los, ball_y):
         for g in groups:
             cands = [s for s in pool if s.group == g]
             if cands:
-                chosen = min(cands, key=lambda s: abs(s.y - ly))
+                chosen = min(cands, key=lambda s: abs(s.y - ly) + STAY_HIGH * max(0.0, los + depth - s.x))       # celui qui est déjà profond le reste : deux safeties étagés ne se croisent pas
                 break
         if chosen is None and pool:
             chosen = max(pool, key=lambda s: s.x)
@@ -819,12 +829,21 @@ def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple
     return out, settle
 
 
+SIGNATURE = {"shallow": "drag", "drive": "drag", "mesh": "drag", "y_cross": "deep_cross", "pa_leak": "leak", "smash": "corner", "dagger": "dig", "stick": "stick"}
+
+
 def concept_routes(play_id: str, slots: Sequence, default: str = "short") -> Dict[str, str]:
     """
     Route de chaque receveur pour ce concept depuis cet alignement. La table CONCEPT_ROUTES va par étiquette ; Levels dépend
     de la place : du côté le plus chargé, dig court (5 yards) pour le receveur extérieur, dig long pour celui à l'intérieur.
     """
     table = CONCEPT_ROUTES.get(play_id, CONCEPT_ROUTES.get(default, {}))
+    sig = SIGNATURE.get(play_id)
+    if sig and all(table.get(s.label) != sig for s in slots if s.group in ("WR", "TE")):            # la route qui donne son nom au jeu est toujours courue
+        here = {s.label for s in slots if s.group in ("WR", "TE")}
+        for lab in ("SL", "SR", "SL2", "Y2", "H", "Y"):
+            if lab in here:
+                return {**table, lab: sig}
     if play_id != "levels":
         return table
     ball_y = next((s.y for s in slots if s.label == "C"), MID)

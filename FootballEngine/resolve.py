@@ -50,8 +50,8 @@ class Tuning:
     SAFE_MIN, SAFE_AWAY = -6.0, 0.04
     NO_TARGET_AWAY = 0.08       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,22 : 9,8 % des tentatives, contre 7 % dans le 2D et 3 à 4 % en NFL)
     # --- passe
-    COMP_BASE = {"short": 0.84, "intermediate": 0.855, "deep": 0.505}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
-    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0054, 0.0051, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
+    COMP_BASE = {"short": 0.87, "intermediate": 0.915, "deep": 0.71}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
+    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0051, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
     YAC = {"short": 6.0, "intermediate": 1.75, "deep": 5.5}          # couverture à égalité (0 d'ouverture) ; voir YAC_OPEN
@@ -65,7 +65,7 @@ class Tuning:
     INT_FLOOR_OPEN = 8.0        # ... qui disparaît quand le receveur est largement démarqué
     INT_FLOOR_AWARE = 0.04       # ... et selon la lucidité du QB : moins pour un bon, plus pour un faible
     INT_AWARE, INT_ACC = 0.0009, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
-    INT_DEPTH = {"short": 0.35, "intermediate": 1.1, "deep": 1.15}     # une passe profonde ratée est plus souvent interceptée
+    INT_DEPTH = {"short": 0.55, "intermediate": 0.8, "deep": 1.05}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0
     # --- profil du receveur : la distance de la passe dépend de qui la reçoit (WR). Un sprinteur, surtout plus rapide que précis dans ses tracés, va chercher
@@ -84,7 +84,7 @@ class Tuning:
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.12, 0.06, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
-    MATCH_YAC = {"short": 2.0, "intermediate": 1.4, "deep": 0.6, "screen": 0.70}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_YAC = {"short": 2.2, "intermediate": 0.9, "deep": 0.6, "screen": 0.95}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
     MATCH_RUN_DEF = -0.6         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     BEATER_SCALE = 0.85          # les beaters offensifs valent plus en abstrait qu'en 2D (la référence) à points égaux : +2,3 contre +1,7 yard par passe lue (0,65 donnait trop peu : +1,3)

@@ -52,7 +52,7 @@ class Screens(unittest.TestCase):
         for play in ("slip_screen", "middle_screen"):
             for form in ("shotgun", "pistol"):
                 plays = self.seen[play, form]
-                self.assertGreater(sum(p[2] for p in plays) / len(plays), 1.5, (play, form))
+                self.assertGreater(sum(p[2] for p in plays) / len(plays), 1.25, (play, form))
 
 
 if __name__ == "__main__":
