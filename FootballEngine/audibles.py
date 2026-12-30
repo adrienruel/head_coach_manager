@@ -98,14 +98,19 @@ def situation_cost(here, alt, situation: Optional[dict]) -> float:
     return cost
 
 
+# Ce que cachent les deux lectures possibles, à peu près selon les appels de la ligue
+FAMILY_MIX = {"cover_3": {"cover_3": 0.45, "cover_2": 0.25, "cover_4": 0.2, "cover_6": 0.1}, "cover_1": {"cover_1": 0.6, "two_man": 0.25, "man": 0.15}}
+
+
 def call_value(call, cov_id: str, blitz: bool) -> float:
     """Valeur d'un appel offensif contre une couverture et un blitz supposés (points pour l'attaque, même échelle que les fit des concepts)."""
     cov = COVERAGES[cov_id]
     if call.kind == "pass":
         c = PASS_CONCEPTS[call.play]
-        v = c.fit.get(cov_id, 0.0) - 0.5 * cov.depth_strength.get(c.depth, 0.0)
+        mix = FAMILY_MIX.get(cov_id, {cov_id: 1.0})                  # le QB voit « homme » ou « zone », pas laquelle
+        v = sum(w * max(-ai_mod.FIT_CAP, min(ai_mod.FIT_CAP, c.fit.get(k, 0.0))) for k, w in mix.items()) - 0.5 * cov.depth_strength.get(c.depth, 0.0)
         if blitz:
-            v += c.fit_blitz
+            v += max(-ai_mod.FIT_CAP, min(ai_mod.FIT_CAP, c.fit_blitz))
         elif call.tag == "blitz_beater":
             v -= 0.5
         return v

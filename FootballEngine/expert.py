@@ -161,7 +161,7 @@ class Expert:
             base = prior_value(c.id, self.engine)
             if base is None:
                 return -99.0
-            fit = sum(c.fit.get(cid, 0.0) * info["cov"].get(cid, 0.0) for cid in COVERAGES) * FIT_WEIGHT + FIT_WEIGHT * c.fit_blitz * info["blitz"]
+            fit = sum(max(-ai_mod.FIT_CAP, min(ai_mod.FIT_CAP, c.fit.get(cid, 0.0))) * info["cov"].get(cid, 0.0) for cid in COVERAGES) * FIT_WEIGHT + FIT_WEIGHT * c.fit_blitz * info["blitz"]
             if c.play_action:
                 fit += THREAT_WEIGHT * (info["threat"] - 1.0)
             known = max(0.2, ai._known(c.id))

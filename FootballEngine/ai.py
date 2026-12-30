@@ -380,6 +380,7 @@ TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "come
 SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
 FIT_WEIGHT = 0.4              # poids, dans le choix de l'IA, de ce que le jeu bat (points mesurés, 3 par yard) contre les couvertures attendues
+FIT_CAP = 3.0                 # ... et ce qu'une seule couverture peut compter, en points : un jeu qui punit la cover 3 reste un jeu parmi d'autres, pas un appel sur cinq
 SCREEN_TASTE = {"screen": 0.3, "tunnel_screen": 0.6, "slip_screen": 0.6, "middle_screen": 0.55, "bubble_screen": 0.6}          # part des écrans : 11 % des passes en NFL, 17,5 % mesurés avant
 
 
@@ -670,8 +671,8 @@ class OffenseAI:
             concepts = [c for c in concepts if c.id in self.nh_package] or concepts
         if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60 + self.scheme.get("tailor", 0.0), 0.1, 0.9):      # reconnaît la faille probable de la défense
             def expected_fit(c):
-                fit = sum(c.fit.get(cid, 0.0) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * FIT_WEIGHT
-                return fit + FIT_WEIGHT * c.fit_blitz * blitz_exp + 1.5 * math.log(taste_of("concepts", c.id) * SCREEN_TASTE.get(c.id, 1.0) * (0.2 if c.trick else 1.0)
+                fit = sum(clip(c.fit.get(cid, 0.0), -FIT_CAP, FIT_CAP) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * FIT_WEIGHT
+                return fit + FIT_WEIGHT * clip(c.fit_blitz, -FIT_CAP, FIT_CAP) * blitz_exp + 1.5 * math.log(taste_of("concepts", c.id) * SCREEN_TASTE.get(c.id, 1.0) * (0.2 if c.trick else 1.0)
                                                                     * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id))
             concept = max(concepts, key=lambda c: expected_fit(c) + rng.gauss(0, 1.0))
         else:
