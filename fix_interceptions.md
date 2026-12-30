@@ -193,6 +193,12 @@ Idée : l'IA titularise le remplaçant quand le titulaire dépasse un seuil d'in
 
 Il faut donc revoir les conditions `quarter == 4` de `clock_mode` et de `situation_pass_prob`, en raisonnant sur le temps restant dans le match. Valeurs à mesurer.
 
+**La prudence dépend de la philosophie du coach.** Toutes les équipes ne gèrent pas une avance de la même façon :
+
+- Un head coach prudent commence à gérer plus tôt et court davantage ; un agressif continue d'attaquer plus longtemps.
+- C'est déjà fait pour l'équipe menée : `hurry_window` prend `aggressiveness` et décale sa fenêtre de +-30 %. Même principe à appliquer en sens inverse pour l'équipe devant.
+- La philosophie course / passe du coordinateur (`run_pass`) peut moduler de combien la part de passes baisse.
+
 **Vérifier après :** `stat_max_pass_td`, `top_qb_yards`, `points_per_team`, et les remontées (un meneur trop prudent se fait rattraper plus souvent : `one_score_share`, `blowout_share`).
 
 Non vérifié : la part des TD et des yards des meilleurs QB qui est marquée avec une grosse avance.
