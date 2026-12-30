@@ -1,0 +1,9 @@
+{
+ "name": "base",
+ "label": "Starting league (after the season 2025, 25 years simulated)",
+ "kind": "template",
+ "year": 2026,
+ "phase": "setup",
+ "team": null,
+ "created": "2026-12-30 11:09:43"
+}

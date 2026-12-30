@@ -1,0 +1,9 @@
+{
+ "name": "ready",
+ "label": "Offseason 2026 ready (instant start)",
+ "kind": "template",
+ "year": 2026,
+ "phase": "resign",
+ "team": null,
+ "created": "2026-12-30 11:10:18"
+}
