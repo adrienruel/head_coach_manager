@@ -1,6 +1,6 @@
 # Équilibrage : à corriger
 
-**Remesuré sur `b621c162`** (avec e52bc3a1). Numéros de ligne indicatifs (relevés sur `6b966ab0`). **Aucun des points ci-dessous n'est implémenté.**
+**Remesuré sur `e661ab09`** (avec e52bc3a1 et 7cff20cd ; le second ne touche que le 2D). Numéros de ligne indicatifs (relevés sur `6b966ab0`). **Aucun des points ci-dessous n'est implémenté.**
 
 **Mesure :** une saison de 17 journées de la ligue 2050 dans chaque moteur, sans blessures ni apprentissage en cours de saison. Ce qui demande plusieurs saisons vient du health check précédent (`6b966ab0`) et est marqué *(ancien)*.
 
@@ -17,7 +17,7 @@
 |---|---|---|
 | 1 | Le rapide creuse trop l'écart entre QB faibles et bons | réglage, **urgent** |
 | 2 | Interceptions dues aux mauvaises décisions (2D) | conception |
-| 3 | Passe 2D : trop efficace, courte trop sûre | réglage |
+| 3 | Passe 2D : courte encore trop sûre, sacks bas | réglage |
 | 4 | Gérer l'avance en 2e mi-temps | règle d'IA |
 | 5 | Éviter les bons défenseurs (Revis) | règle d'IA |
 | 6 | Plaquages assistés | stats |
@@ -30,17 +30,17 @@
 
 | Par équipe et par match | Rapide | 2D | NFL |
 |---|---|---|---|
-| Points | 24,1 | 26,2 | 22-23 |
-| Yards par course | 3,97 | 4,14 | 4,2-4,4 |
-| Yards par tentative | 6,85 | **7,37** | 7,0 |
-| Complétion | **60,7 %** | 67,0 % | 65 % |
-| Yards à la passe | 250 | 267 | 220 |
-| TD à la passe | 1,80 | **2,03** | 1,4 |
-| Interceptions | 0,88 | **0,59** | 0,75-0,8 |
-| Sacks | 2,32 | 1,90 | 2,4 |
-| Rating médian des titulaires | 98 | **106** | 92 |
+| Points | 24,1 | 25,6 | 22-23 |
+| Yards par course | 3,97 | 4,16 | 4,2-4,4 |
+| Yards par tentative | 6,85 | 7,07 | 7,0 |
+| Complétion | **60,7 %** | 64,4 % | 65 % |
+| Yards à la passe | 250 | 261 | 220 |
+| TD à la passe | 1,80 | **1,90** | 1,4 |
+| Interceptions | 0,88 | 0,67 | 0,75-0,8 |
+| Sacks | 2,32 | **1,69** | 2,4 |
+| Rating médian des titulaires | 98 | 98 | 92 |
 | QB à 4 000 yards | 17 | **22** | 10 |
-| Receveurs à 1 000 yards | 41 | 37 | 25-30 |
+| Receveurs à 1 000 yards | 41 | 34 | 25-30 |
 
 ---
 
@@ -50,18 +50,18 @@ Matchs complets, titulaires groupés par précision :
 
 | Précision | QB | Complétion rapide / 2D | Yards par tentative rapide / 2D | INT rapide / 2D |
 |---|---|---|---|---|
-| ≤ 78 | 4 | **46,8** / 58,5 % | **5,1** / 6,2 | **4,1** / 2,0 % |
-| 79-84 | 9 | 61,5 / 69,6 % | 6,9 / 7,7 | 2,2 / 1,5 % |
-| 85-90 | 14 | 63,8 / 68,7 % | 7,6 / 7,8 | 1,9 / 1,3 % |
-| 91+ | 5 | 66,3 / 67,6 % | 7,0 / 7,2 | 2,8 / 2,1 % |
+| ≤ 78 | 4 | **46,8** / 57,7 % | **5,1** / 5,9 | **4,1** / 2,5 % |
+| 79-84 | 9 | 61,5 / 65,3 % | 6,9 / 7,1 | 2,2 / 1,5 % |
+| 85-90 | 14 | 63,8 / 65,9 % | 7,6 / 7,6 | 1,9 / 1,9 % |
+| 91+ | 5 | 66,3 / 67,4 % | 7,0 / 7,2 | 2,8 / 1,5 % |
 
 - Pires cas en rapide : 36,7 % de complétion et 3,1 yards par tentative (awareness 50) ; 37,5 % et 38,9 % pour d'autres.
-- Interceptions par note du QB (< 76 / 76-82 / 82+) : **4,16 / 2,33 / 1,02 %** en rapide, **1,91 / 1,56 / 1,34 %** en 2D.
-- Un QB à **47 interceptions** en une saison (2D : 18 au maximum).
+- Interceptions par note du QB (< 76 / 76-82 / 82+) : **4,16 / 2,33 / 1,02 %** en rapide, **2,39 / 1,68 / 1,65 %** en 2D.
+- Un QB à **47 interceptions** en une saison (2D : 19 au maximum).
 
 **Cause probable :** e52bc3a1 a monté le poids de la précision (`COMP_ACC_SLOPE` 0,0051 → 0,0130) et ajouté celui de l'awareness (`COMP_AWARE_SLOPE = 0.0070`), en plus de l'amplification des écarts à `QB_REF` (précision 89, awareness 83), au-dessus de la moyenne des titulaires. `MATCH_INT = 1.35` s'applique par-dessus.
 
-**Et les bons sont trop récompensés** (health check sur `b621c162`, saisons 2 et 3) :
+**Et les bons sont trop récompensés** (health check sur `b621c162`, saisons 2 et 3 ; moteur rapide inchangé depuis) :
 
 | | Saison 2 | Saison 3 | NFL |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Un QB à 79 % de complétion (445 sur 566, record NFL environ 74 %). Saison 1, p
 
 **But : awareness basse → mauvaise décision → interception.** Une bonne awareness doit presque supprimer ces erreurs.
 
-**Constat :** 0,59 par équipe et par match (NFL 0,75-0,8). Entre un QB noté < 76 et un 82+, l'écart n'est que de 1,91 à 1,34 %. À précision et bras égaux (banc 2D), l'awareness 54 / 66 / 78 / 90 donne 2,4 / 1,8 / 0,9 / 1,0 %.
+**Constat :** 0,67 par équipe et par match (NFL 0,75-0,8). Entre un QB noté < 76 et un 82+, l'écart n'est que de 2,39 à 1,65 %. À précision et bras égaux (banc 2D), l'awareness 54 / 66 / 78 / 90 donne 2,6 / 1,7 / 1,0 / 1,0 % : rien ne change au-delà de 78.
 
 **Cause :** en 2D la chance d'interception dépend des mains du défenseur et de la profondeur, pas du QB. Un QB imprécis exige même plus de séparation (`THR_ACC`), ce qui le protège.
 
@@ -125,21 +125,23 @@ Les autres appels de `_window` (drapeau `qb_misread`) restent exacts.
 
 ---
 
-## 3. Passe 2D : trop efficace, courte trop sûre
+## 3. Passe 2D : courte encore trop sûre, sacks bas
 
 | Passe (yards aériens) | Complétion rapide / 2D | INT rapide / 2D | Part rapide / 2D |
 |---|---|---|---|
-| Courte (< 8) | 69,4 / **78,8 %** | 1,7 / **0,4 %** | 67 / 54 % |
-| Moyenne (8-17) | 60,7 / 61,4 % | 3,3 / 2,8 % | 24 / 35 % |
-| Profonde (18+) | 36,5 / **44,7 %** | **7,1** / 4,0 % | 9 / 10 % |
-| Ballons jetés | 5,7 % | 2,9 % | |
+| Courte (< 8) | 69,4 / **76,1 %** | 1,7 / **0,5 %** | 67 / 53 % |
+| Moyenne (8-17) | 60,7 / 58,8 % | 3,3 / 3,0 % | 24 / 36 % |
+| Profonde (18+) | 36,5 / 41,3 % | **7,1** / 4,7 % | 9 / 11 % |
+| Ballons jetés | 5,7 % | 2,4 % | |
 
-**À faire en 2D :**
+7cff20cd a déjà nettement rapproché le 2D de la NFL (complétion 67 → 64,4 %, rating médian 106 → 98, profonde 45 → 41 %).
 
-1. Courte : baisser la complétion vers 70 % et remonter les interceptions.
-2. Profonde : légèrement haute (NFL 35-45 %) ; le rapide, à 36,5 %, est dans la norme.
-3. Sacks : les remonter (1,90 par match).
-4. Vérifier que TD, yards et rating médian redescendent.
+**Reste à faire en 2D :**
+
+1. Courte : baisser la complétion de 76 vers 70 % et remonter les interceptions.
+2. Sacks : **1,69 par match** (NFL 2,4), en baisse avec ce commit.
+3. TD (1,90) et QB à 4 000 yards (22) encore hauts.
+4. Profonde : dans la norme (NFL 35-45 %).
 
 ---
 
@@ -172,11 +174,11 @@ Les autres appels de `_window` (drapeau `qb_misread`) restent exacts.
 
 **But :** bons coachs et bons QB ne lancent pas vers un corner comme Revis : il doit être **nettement le moins visé**.
 
-| CB par quart de note (73 / 77 / 79 / 86) | Rapide | 2D |
+| CB par quart de note, faible → meilleur | Rapide | 2D |
 |---|---|---|
-| Cibles par joueur | 76 / 102 / 92 / 79 | 56 / 58 / 53 / 56 |
-| Yards par cible | 6,6 / 7,2 / 6,4 / 6,0 | 7,6 / 8,1 / 7,2 / 7,2 |
-| Complétion | 69 / 62 / 61 / 58 % | 70 / 64 / 63 / 60 % |
+| Cibles par joueur | 76 / 102 / 92 / 79 | 61 / 57 / 57 / 56 |
+| Yards par cible | 6,6 / 7,2 / 6,4 / 6,0 | 7,0 / 7,4 / 7,8 / 6,8 |
+| Complétion | 69 / 62 / 61 / 58 % | 67 / 62 / 65 / 57 % |
 
 Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surtout en 2D).
 
@@ -194,13 +196,13 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 | Meilleur joueur | Rapide | 2D | NFL |
 |---|---|---|---|
-| Plaquages | 149 | 203 | 170+ (assistés compris) |
-| Plaquages pour perte | **10** | 35 | 20-30 |
+| Plaquages | 149 | 198 | 170+ (assistés compris) |
+| Plaquages pour perte | **10** | 32 | 20-30 |
 
 - **Aucun plaquage assisté** : un seul plaqueur par action (`game.py` ~1357 course, ~1461 passe).
 - **`tfl` sur les courses seulement** : un sack n'ajoute que `sacks=1`.
 
-**À faire :** 1 ou 2 assistants dans une colonne `assist_tackles`, et un sack compté aussi en plaquage et `tfl`. **Attention :** en 2D le meilleur est déjà à 203 en solo ; ajouter des assistés impose de répartir les plaquages solo. Adapter `stat_max_tackles` (`Game/league_health.py`) et `Game/boxscore.py`.
+**À faire :** 1 ou 2 assistants dans une colonne `assist_tackles`, et un sack compté aussi en plaquage et `tfl`. **Attention :** en 2D le meilleur est déjà à 198 en solo ; ajouter des assistés impose de répartir les plaquages solo. Adapter `stat_max_tackles` (`Game/league_health.py`) et `Game/boxscore.py`.
 
 ---
 
@@ -212,7 +214,7 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ## 8. Petits points
 
-- Interceptions par poste (rapide / 2D) : CB 42 / 32 %, LB 30 / 27 %, S 28 / 41 %.
+- Interceptions par poste (rapide / 2D) : CB 42 / 22 %, LB 30 / 31 %, S 28 / 47 % (en 2D les safeties en font trop, les CB trop peu).
 - Audible oublié *(ancien)* : 3,1 yards d'écart avec l'audible appelé (limite 2,5).
 - Fullbacks qui dérivent *(ancien)* : bloc de passe +10, catching -7, plus jeunes.
 - Coordinateurs *(ancien)* : 2 saisons en moyenne.
