@@ -3479,7 +3479,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         if next_read is not None and t >= next_read and i_read == 0 and not keyed and not screen and not pressured:       # la clé : un défenseur pris entre deux routes
             keyed = True
             pair = PR.key_pair(concept.id, w.off, r)
-            seen = _key_defender(w, qb, pair, vb) if pair is not None else None
+            seen = _key_defender(w, qb, pair, vb, concept.id) if pair is not None else None
             if seen is not None:
                 key, goes = seen                                                # goes : 0 il prend la première route, 1 la seconde
                 pick = pair[1 - goes] if read_ok else pair[goes]
@@ -3723,11 +3723,18 @@ def _tipped(w: World, qb: Body, tried: set, bx: float, by: float) -> Optional[Bo
     return None
 
 
-def _key_defender(w: World, qb: Body, pair, vb: float):
+def _key_defender(w: World, qb: Body, pair, vb: float, concept_id: str = ""):
     """(défenseur lu, indice de la route qu'il prend) : le plus proche du milieu des deux routes, et vers laquelle il va ; None s'il n'y a personne à lire."""
     a, b = (_aim(w, qb, x, vb)[:2] for x in pair)
     mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
     near = [d for d in w.dfn if d.pair is None and d.state != "down" and (d.job is None or d.job.kind != "rush") and d.dist_to(mx, my) < PR.KEY_R]
+    side = 1.0 if my >= w.ball_y else -1.0
+    if concept_id in PR.READ_CORNER:                         # le corner de ce côté, court ou profond
+        cbs = [d for d in w.dfn if d.group == "CB" and d.pair is None and d.state != "down" and (d.job is None or d.job.kind != "rush") and (d.y - w.ball_y) * side > 6.0]
+        near = sorted(cbs, key=lambda d: -(d.y - w.ball_y) * side)[:1] or near
+    elif concept_id in PR.READ_FLAT:                         # le défenseur le plus large qui ne soit pas profond
+        low = [d for d in near if not (d.job is not None and d.job.deep)]
+        near = sorted(low, key=lambda d: -(d.y - w.ball_y) * side)[:1] or near
     if not near:
         return None
     key = min(near, key=lambda d: d.dist_to(mx, my))

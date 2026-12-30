@@ -82,6 +82,9 @@ KEYS = {"smash": ("corner", "hitch"), "double_smash": ("corner", "hitch"), "curl
         "rub_pick": ("slant", "quick_out"), "corner": ("corner", "flat"), "y_cross": ("deep_cross", "seam"), "bang8": ("post", "dig"),
         "pa_post": ("post", "deep_cross"), "pa_boot": ("out", "deep_cross"), "waggle": ("deep_cross", "out"), "pa_leak": ("leak", "post"),
         "pa_te_corner": ("corner", "flat"), "sprint_out": ("corner", "flat"), "pa_sprint": ("corner", "flat"), "spacing": ("stick", "flat")}
+# Qui est la clé : le corner (hitch dessous, corner dessus), le défenseur du flat, ou sinon celui du milieu, pris entre les deux routes.
+READ_CORNER = {"smash", "double_smash", "corner", "snag", "flood", "sprint_out", "pa_sprint", "pa_te_corner"}
+READ_FLAT = {"curl", "slant", "glance", "stick", "sail", "spacing", "hi_lo", "rub_pick"}
 KEY_R = 9.0                # le défenseur lu est à moins de cette distance du milieu des deux routes
 
 

@@ -529,7 +529,7 @@ def _custom_jobs(mine, dfn, cover: List[Slot], recv: List[Slot], jobs, los, ball
 
 # landmarks profonds par couverture : (groupes préférés, profondeur, y absolu)
 DEEP = {
-    "cover_2": ((("S", "CB"), 17.0, FIELD_W * 0.75), (("S", "CB"), 17.0, FIELD_W * 0.25)),
+    "cover_2": ((("S", "CB"), 17.0, FIELD_W * 0.70), (("S", "CB"), 17.0, FIELD_W * 0.30)),          # au milieu de sa moitié, entre la hash et les numéros
     "cover_3": ((("CB", "S"), 15.0, FIELD_W * 0.84), (("S", "CB"), 16.0, MID), (("CB", "S"), 15.0, FIELD_W * 0.16)),
     "cover_4": ((("CB", "S"), 15.0, FIELD_W * 0.86), (("S", "CB"), 16.0, FIELD_W * 0.62), (("S", "CB"), 16.0, FIELD_W * 0.38),
                 (("CB", "S"), 15.0, FIELD_W * 0.14)),
