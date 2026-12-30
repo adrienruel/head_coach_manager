@@ -3446,6 +3446,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             pressured, w.threat = True, threat
             flags.append("pressure")
             max_after = 1 + (aware >= 88)
+            if boot:                                                         # sur le bootleg, pressé, il ne cherche plus que ce qui est devant lui, du côté où il court, le plus proche d'abord
+                rest = [p for p in order[i_read:] if (w.body(p).y - ball_y) * boot_side > 0.0]
+                order = order[:i_read] + (sorted(rest, key=lambda p: w.body(p).dist(qb)) or order[i_read:])
             order = order[:min(len(order), i_read + max_after)]
             if next_read is not None:
                 next_read = min(next_read, t + 0.2)
@@ -3561,6 +3564,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if best is not None and not pressured and best[0] < T2.FORCE_MIN and \
                     rng.random() < R.clip(T2.SAFE_AWAY + 0.01 * (aware - 75.0), 0.05, 0.9):
                 outcome = "throwaway"                                           # poche propre, personne d'ouvert : il ne force pas
+                break
+            if best is not None and boot and pressured and (best[4] - ball_y) * boot_side < 0.0:
+                outcome = "throwaway"                                           # personne de son côté : il jette le ballon en touche plutôt que de lancer à travers le terrain
                 break
             if best is not None and (not imminent or best[0] > -2.5):
                 target_b, outcome = best[1], "throw"
