@@ -92,7 +92,7 @@ def test_trait_fouls_throw_a_flag(monkeypatch):
     home, away = roster.load_team("Patriots"), roster.load_team("Chiefs")
     found, big = traits.for_match((home, away), save={})
     events = simulate_game(home, away, seed=3, engine="2d", traits=found, big_game=big).events
-    pairs = [(events[i - 1], e) for i, e in enumerate(events) if "foul_taunting" in e.flags]
+    pairs = [(next(x for x in reversed(events[:i]) if x.type != "penalty"), e) for i, e in enumerate(events) if "foul_taunting" in e.flags]          # deux fautes peuvent suivre la même action
     assert pairs
     for play, _ in pairs:
         assert any(m["type"] == "flag" for m in play.trace["marks"])

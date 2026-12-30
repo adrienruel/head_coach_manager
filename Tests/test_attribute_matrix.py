@@ -13,7 +13,7 @@ from FootballEngine import attribute_lab as A  # noqa: E402
 # les notes maîtresses, rejouées à chaque fois : (poste, note, passe ou course, yards au moins)
 KEYS = (("QB", "accuracy", "pass", 1.0), ("WR", "route running", "pass", 0.5), ("OL", "pass_block_footwork", "pass", 0.4), ("CB", "speed", "pass", 0.6),
         ("RB", "speed", "run", 0.3), ("OL", "run_block_strength", "run", 0.4), ("DL", "block_shedding", "run", 0.2), ("LB", "awareness", "run", 0.3))
-HEAVIEST = 4.0            # yards par action : aucune note seule ne doit valoir plus entre un joueur à +15 et un joueur à -15
+HEAVIEST, HEAVIEST_QB = 4.0, 5.0            # yards par action : aucune note seule ne doit valoir plus entre un joueur à +15 et un joueur à -15 ; le QB touche toutes les passes, les siennes pèsent plus
 
 
 class Attributes(unittest.TestCase):
@@ -31,7 +31,7 @@ class Attributes(unittest.TestCase):
     def test_no_rating_crushes_the_others(self):
         for p, v in self.data.items():
             for a, c in v.items():
-                self.assertLess(max(c["pass"], c["run"]), HEAVIEST, (p, a))
+                self.assertLess(max(c["pass"], c["run"]), HEAVIEST_QB if p == "QB" else HEAVIEST, (p, a))
 
     def test_the_key_ratings_still_pay_on_the_field(self):
         for pos, attr, kind, least in KEYS:

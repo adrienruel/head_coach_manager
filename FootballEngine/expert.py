@@ -43,7 +43,7 @@ FD_VALUE, TO_COST = 4.0, 30.0  # valeur d'un premier essai et coût d'une perte 
 TEMPERATURE = 0.6              # yards : l'expert varie entre les jeux presque équivalents (sinon le carnet de la défense le lit)
 ALL = ("fit", "look", "run", "fourth", "matchups", "audible")
 CONVERT = {1: .68, 2: .58, 3: .51, 4: .46, 5: .42, 6: .38, 7: .35, 8: .32, 9: .29, 10: .27}
-FIT_WEIGHT = 1.0               # même poids que l'IA : points de « fit » d'un concept contre la couverture attendue
+FIT_WEIGHT = 0.4               # même poids que l'IA : points de « fit » d'un concept contre la couverture attendue
 THREAT_WEIGHT = 2.5            # play-action : bonus par unité de menace de la course au-dessus de 1
 AUDIBLE_YARDS = 0.5            # gain minimal (yards par jeu) pour changer de jeu à la ligne : le QB peut aussi oublier l'audible
 MIX_WINDOW, MIX_KIND, MIX_DETAIL, MIX_PROB = 6, 0.67, 0.84, 0.6      # variété : sur les 6 derniers jeux, 4 du même type ou 5 du même détail déclenchent un changement
@@ -161,7 +161,7 @@ class Expert:
             base = prior_value(c.id, self.engine)
             if base is None:
                 return -99.0
-            fit = sum(c.fit.get(cid, 0.0) * info["cov"].get(cid, 0.0) for cid in COVERAGES) * FIT_WEIGHT + c.fit_blitz * info["blitz"]
+            fit = sum(c.fit.get(cid, 0.0) * info["cov"].get(cid, 0.0) for cid in COVERAGES) * FIT_WEIGHT + FIT_WEIGHT * c.fit_blitz * info["blitz"]
             if c.play_action:
                 fit += THREAT_WEIGHT * (info["threat"] - 1.0)
             known = max(0.2, ai._known(c.id))
@@ -306,7 +306,7 @@ class Expert:
         info = {"cov": cov, "blitz": 0.45 if box >= 8 and deep >= 1 and press == 0 else 0.15, "threat": game._run_threat(self.team, game.other(self.team))}
 
         def fitpts(pc):
-            return sum(pc.fit.get(k, 0.0) * v for k, v in cov.items()) * FIT_WEIGHT + pc.fit_blitz * info["blitz"]
+            return sum(pc.fit.get(k, 0.0) * v for k, v in cov.items()) * FIT_WEIGHT + FIT_WEIGHT * pc.fit_blitz * info["blitz"]
         cur_pc = PASS_CONCEPTS.get(call.play) if call.kind == "pass" else None
         if cur_pc is not None:                                         # même profondeur : le concept qui bat le mieux la coquille vue
             best, gain = None, AUDIBLE_YARDS

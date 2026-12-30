@@ -1,0 +1,660 @@
+{
+"QB": {
+"accuracy": {
+"pass": 4.22,
+"pass_se": 0.32,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"arm_talent": {
+"pass": 3.19,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"awareness": {
+"pass": 3.59,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"speed": {
+"pass": 0.02,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.13,
+"run_se": 0.16,
+"run_same": false
+},
+"agility": {
+"pass": 0.21,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.07,
+"run_se": 0.16,
+"run_same": false
+},
+"size": {
+"pass": 0.09,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.09,
+"run_se": 0.16,
+"run_same": false
+}
+},
+"RB": {
+"speed": {
+"pass": 0.48,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 1.23,
+"run_se": 0.16,
+"run_same": false
+},
+"agility": {
+"pass": 0.39,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.27,
+"run_se": 0.17,
+"run_same": false
+},
+"vision": {
+"pass": 0.05,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.2,
+"run_se": 0.16,
+"run_same": false
+},
+"trucking": {
+"pass": 0.2,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.74,
+"run_se": 0.16,
+"run_same": false
+},
+"carrying": {
+"pass": 0.0,
+"pass_se": 0.33,
+"pass_same": true,
+"run": 0.05,
+"run_se": 0.16,
+"run_same": false
+},
+"catching": {
+"pass": 0.46,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"route running": {
+"pass": 0.48,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"size": {
+"pass": 0.15,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.31,
+"run_se": 0.16,
+"run_same": false
+},
+"awareness": {
+"pass": 0.16,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.01,
+"run_se": 0.16,
+"run_same": false
+},
+"pass_block_footwork": {
+"pass": -0.04,
+"pass_se": 0.32,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"pass_block_strenght": {
+"pass": -0.04,
+"pass_se": 0.32,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+}
+},
+"WR": {
+"speed": {
+"pass": 3.41,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.27,
+"run_se": 0.16,
+"run_same": false
+},
+"agility": {
+"pass": 0.82,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.14,
+"run_se": 0.16,
+"run_same": false
+},
+"catching": {
+"pass": 2.16,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"route running": {
+"pass": 2.05,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"size": {
+"pass": 0.91,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.12,
+"run_se": 0.16,
+"run_same": false
+},
+"awareness": {
+"pass": 0.21,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.01,
+"run_se": 0.16,
+"run_same": false
+},
+"run_block_footwork": {
+"pass": 0.06,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.09,
+"run_se": 0.16,
+"run_same": false
+},
+"run_block_strength": {
+"pass": 0.08,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.06,
+"run_se": 0.16,
+"run_same": false
+}
+},
+"TE": {
+"speed": {
+"pass": 0.74,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.1,
+"run_se": 0.16,
+"run_same": false
+},
+"agility": {
+"pass": 0.49,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.06,
+"run_se": 0.16,
+"run_same": false
+},
+"catching": {
+"pass": 0.47,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"route running": {
+"pass": 0.61,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"size": {
+"pass": 0.12,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.12,
+"run_se": 0.16,
+"run_same": false
+},
+"awareness": {
+"pass": 0.04,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.04,
+"run_se": 0.16,
+"run_same": false
+},
+"trucking": {
+"pass": 0.12,
+"pass_se": 0.32,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"run_block_footwork": {
+"pass": 0.0,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.44,
+"run_se": 0.16,
+"run_same": false
+},
+"run_block_strength": {
+"pass": -0.01,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.51,
+"run_se": 0.16,
+"run_same": false
+},
+"pass_block_footwork": {
+"pass": 0.08,
+"pass_se": 0.32,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"pass_block_strenght": {
+"pass": 0.09,
+"pass_se": 0.32,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+}
+},
+"OL": {
+"pass_block_footwork": {
+"pass": 0.68,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"pass_block_strenght": {
+"pass": 0.77,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"run_block_footwork": {
+"pass": 0.03,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 1.34,
+"run_se": 0.15,
+"run_same": false
+},
+"run_block_strength": {
+"pass": 0.05,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 1.15,
+"run_se": 0.15,
+"run_same": false
+},
+"size": {
+"pass": 0.34,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.27,
+"run_se": 0.16,
+"run_same": false
+},
+"speed": {
+"pass": 0.04,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.13,
+"run_se": 0.16,
+"run_same": false
+},
+"awareness": {
+"pass": 0.02,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.02,
+"run_se": 0.16,
+"run_same": false
+}
+},
+"DL": {
+"pass_rush_technique": {
+"pass": 0.52,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"pass_rush_strength": {
+"pass": 0.8,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"block_shedding": {
+"pass": 0.03,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 1.34,
+"run_se": 0.16,
+"run_same": false
+},
+"strength": {
+"pass": 0.03,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.81,
+"run_se": 0.16,
+"run_same": false
+},
+"size": {
+"pass": 0.06,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.3,
+"run_se": 0.16,
+"run_same": false
+},
+"speed": {
+"pass": 0.01,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.45,
+"run_se": 0.16,
+"run_same": false
+},
+"tackle": {
+"pass": 0.09,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.86,
+"run_se": 0.16,
+"run_same": false
+},
+"awareness": {
+"pass": -0.52,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.18,
+"run_se": 0.17,
+"run_same": false
+}
+},
+"LB": {
+"speed": {
+"pass": 1.46,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.78,
+"run_se": 0.16,
+"run_same": false
+},
+"tackle": {
+"pass": 0.15,
+"pass_se": 0.32,
+"pass_same": false,
+"run": 0.36,
+"run_se": 0.16,
+"run_same": false
+},
+"awareness": {
+"pass": 0.71,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.78,
+"run_se": 0.16,
+"run_same": false
+},
+"block_shedding": {
+"pass": 0.04,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.38,
+"run_se": 0.16,
+"run_same": false
+},
+"strength": {
+"pass": 0.0,
+"pass_se": 0.32,
+"pass_same": false,
+"run": 0.14,
+"run_se": 0.16,
+"run_same": false
+},
+"size": {
+"pass": -0.05,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": false
+},
+"man_coverage": {
+"pass": 0.1,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"zone_coverage": {
+"pass": 1.67,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"pass_rush_technique": {
+"pass": 0.11,
+"pass_se": 0.32,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"pass_rush_strength": {
+"pass": 0.15,
+"pass_se": 0.32,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"catching": {
+"pass": 0.09,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+}
+},
+"CB": {
+"speed": {
+"pass": 2.89,
+"pass_se": 0.34,
+"pass_same": false,
+"run": 0.68,
+"run_se": 0.17,
+"run_same": false
+},
+"man_coverage": {
+"pass": 2.23,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"zone_coverage": {
+"pass": 1.31,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"awareness": {
+"pass": 1.61,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 1.03,
+"run_se": 0.15,
+"run_same": false
+},
+"tackle": {
+"pass": 0.39,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.28,
+"run_se": 0.16,
+"run_same": false
+},
+"catching": {
+"pass": 0.26,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"size": {
+"pass": 0.1,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.01,
+"run_se": 0.16,
+"run_same": false
+},
+"strength": {
+"pass": -0.0,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"block_shedding": {
+"pass": 0.01,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.35,
+"run_se": 0.15,
+"run_same": false
+}
+},
+"S": {
+"speed": {
+"pass": 1.26,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.47,
+"run_se": 0.16,
+"run_same": false
+},
+"man_coverage": {
+"pass": 0.11,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"zone_coverage": {
+"pass": 0.84,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"awareness": {
+"pass": 0.78,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.21,
+"run_se": 0.15,
+"run_same": false
+},
+"tackle": {
+"pass": 0.15,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.22,
+"run_se": 0.16,
+"run_same": false
+},
+"catching": {
+"pass": 0.1,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.0,
+"run_se": 0.16,
+"run_same": true
+},
+"size": {
+"pass": -0.03,
+"pass_se": 0.33,
+"pass_same": false,
+"run": -0.02,
+"run_se": 0.16,
+"run_same": false
+},
+"strength": {
+"pass": 0.01,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.03,
+"run_se": 0.16,
+"run_same": false
+},
+"block_shedding": {
+"pass": 0.02,
+"pass_se": 0.33,
+"pass_same": false,
+"run": 0.06,
+"run_se": 0.16,
+"run_same": false
+}
+}
+}

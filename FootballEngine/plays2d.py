@@ -128,7 +128,7 @@ class T2:
     DEEP_FROM, THR_DEEP = 20.0, 1.0          # au-delà de DEEP_FROM yards, le QB exige THR_DEEP yards de fenêtre en plus
     # --- correspondance avec le moteur de ligue (mesurée joueur par joueur et équipe par équipe)
     SKILL_CTX = 0.7                          # poids du terme « receveur contre défenseur » du moteur de ligue dans le contexte (l'espace seul pesait trop peu le talent)
-    ERR_ACC = 0.05                           # imprécision du lancer par point de précision sous 85
+    ERR_ACC, ERR_QB, ERR_BASE = 0.040, 87.0, 0.90          # imprécision du lancer : par point de précision, autour d'un titulaire moyen, et la sienne
     FATIGUE = 2.0                            # receveur déjà très visé dans le match : la défense le surveille (x resolve.TARGET_FATIGUE)
     MAX_AIR, FAR_PENALTY = 28.0, 7.0         # au-delà de MAX_AIR yards en l'air, le QB hésite (FAR_PENALTY yards de fenêtre en moins)
     RUSH_SHUFFLE = 0.0                       # chance que les valeurs de rush soient redistribuées entre les rushers à chaque action : le front garde son niveau, sans que le même joueur fasse tous les sacks
@@ -3826,6 +3826,7 @@ def _key_defender(w: World, qb: Body, pair, vb: float, concept_id: str = ""):
 KEY_DEEP = 4.0             # yards
 
 
+HELP_COST = 30.0           # un back ou un TE tient moins bien un rusher qu'un lineman : sa note de blocage de passe décide
 PICK_R, PICK_LATE = 3.5, 0.35         # le back ramasse un rusher libre à moins de 3,5 yards ; encore 0,35 s après être parti en route
 
 
@@ -3993,7 +3994,7 @@ def _new_pass_blocks(w: World, common: float):
             rv = d.info.get("rv", 70.0)
             bv = o.p.mix(pass_block_footwork=.5, pass_block_strenght=.5)
             if o.group in ("RB", "TE"):
-                bv = R.help_block_value(o.p) - 18.0
+                bv = R.help_block_value(o.p) - HELP_COST
             bv += ANCHOR * (o.p["size"] - d.p["size"])                    # le poids : l'un s'ancre, l'autre pousse
             w.engage(o, d, bv - rv - common + (w.rng.gauss(0.0, T2.RUSH_NOISE) if T2.RUSH_NOISE else 0.0), "pass")
             break
@@ -4331,7 +4332,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     px, py, T = _aim(w, qb, r, vb)
     depth = "short" if px - los < 8.0 else "intermediate" if px - los < 18.0 else "deep"          # la vraie profondeur du lancer, pas celle du jeu : un checkdown sur un jeu long reste une passe courte
     span = math.hypot(px - qb.x, py - qb.y)                      # la vraie longueur du lancer : une out de 10 yards côté opposé est un ballon de 30 yards
-    sd = _spread_sd(max(px - los, span - DROP_SPAN)) * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * _arm_strain(span, qb.p["arm_talent"])
+    sd = _spread_sd(max(px - los, span - DROP_SPAN)) * max(0.4, T2.ERR_BASE + T2.ERR_ACC * (T2.ERR_QB - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * _arm_strain(span, qb.p["arm_talent"])
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T

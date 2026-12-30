@@ -93,7 +93,7 @@ def offense_weights(game, me: str, s, calls: List) -> Optional[List[float]]:
             w *= math.exp(0.35 * side.get(play.side, 0.0) / 10.0)
         else:
             k = PASS_CONCEPTS[c.play]
-            fit = A.FIT_WEIGHT * sum(k.fit.get(cid, 0.0) * v for cid, v in exp_cov.items()) + k.fit_blitz * blitz
+            fit = A.FIT_WEIGHT * sum(k.fit.get(cid, 0.0) * v for cid, v in exp_cov.items()) + A.FIT_WEIGHT * k.fit_blitz * blitz
             if c.tag == "blitz_beater":
                 fit += 2.0 * (blitz - 0.30)
             w *= math.exp(0.5 * A.clip(fit, -3.0, 3.0))

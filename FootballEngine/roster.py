@@ -199,7 +199,7 @@ def _records(df: pd.DataFrame) -> List[dict]:
 
 BASE_OFFENSE_PATH = "Teams/base_offense.csv"          # écrit par Game/playbook_learning.py : jeux de base de chaque attaque
 BASE_DEFENSE_PATH = "Teams/base_defense.csv"          # écrit par Game/playbook_learning.py : fronts, couvertures et blitzes de base de chaque défense
-PLAYBOOK_SELECTION = 1.0                           # poids de la maîtrise du playbook dans le choix des titulaires par le staff (1 = comme le moteur)
+PLAYBOOK_SELECTION = 1.65                          # poids de la maîtrise du playbook dans le choix des titulaires par le staff (1 = ses seuls points d'exécution ; au-delà : il court aussi ses routes trop court)
 
 
 def load_base_offense(path: str = BASE_OFFENSE_PATH) -> Dict[str, List[str]]:
