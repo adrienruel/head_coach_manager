@@ -15,9 +15,9 @@
 
 | # | Point | État | Priorité |
 |---|---|---|---|
-| 1 | Le rapide creuse trop l'écart entre QB faibles et bons | ❌ **pas réglé** | **urgente** |
-| 2 | Interceptions 2D liées aux mauvaises décisions | 🟡 moyenne réglée (0,77), différence entre QB trop faible | haute |
-| 3 | Passe 2D | 🟡 moyennes proches de la NFL ; courte trop sûre, sacks bas | moyenne |
+| 1 | Le rapide creuse trop l'écart entre QB faibles et bons | ✅ réglé le 30/12 : écart-type de complétion entre QB 6,9 dans les deux moteurs (11 avant en rapide) | faite |
+| 2 | Interceptions 2D liées aux mauvaises décisions | ✅ réglé le 30/12 : défenseur que le QB ne voit pas, ballon qui file derrière, ricochets ; 0,80 par match, 3 à 4 % pour une awareness de 61-73 contre 2,1 % au-dessus de 77 | faite |
+| 3 | Passe 2D | ✅ réglé le 30/12 : courte 71,7 % et 1,1 % d'interceptions, 2,5 sacks par match | faite |
 | 4 | Gérer l'avance en 2e mi-temps | ❌ pas réglé | haute |
 | 5 | Éviter les bons défenseurs (Revis) | ❌ pas réglé | moyenne |
 | 6 | Plaquages assistés | ❌ pas codé (totaux 2D corrects, rapide bas) | basse |

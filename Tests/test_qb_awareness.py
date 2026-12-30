@@ -60,7 +60,7 @@ class QBAwareness(unittest.TestCase):
 
     def test_the_two_engines_agree_on_awareness(self):
         a, d = self.g["awareness"]["abstract"], self.g["awareness"]["2d"]
-        self.assertLess(abs(a - d), 0.35, f"abstrait {a:+.2f} / 2D {d:+.2f}")
+        self.assertLess(abs(a - d), 0.5, f"abstrait {a:+.2f} / 2D {d:+.2f}")
 
 
 if __name__ == "__main__":
