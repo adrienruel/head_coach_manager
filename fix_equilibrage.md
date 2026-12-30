@@ -128,9 +128,20 @@ Réglé ou proche : yards par tentative (6,99), complétion (63,8 %), profonde (
 
 **Reste à faire :**
 
-1. Courte : de 76 vers 70 %, avec plus d'interceptions (0,6 %).
-2. Sacks : **1,71 par match** (NFL 2,4).
+1. **Passe courte trop sûre :** ramener la complétion de 76 vers 70 % et remonter les interceptions (0,6 %).
+2. **Sacks trop bas :** 1,71 par match, viser 2,4.
 3. TD (1,87) et QB à 4 000 yards (22) encore hauts.
+
+**La maîtrise du playbook n'est pas la cause.** Même saison 2D, avec la maîtrise (jeux appelés sus à 70 en attaque, 81 en défense) puis module coupé (55 et 74 pour tous) : à corriger dans le moteur de passe.
+
+| 2D | Avec maîtrise | Sans |
+|---|---|---|
+| Complétion courte | 75,6 % | 77,4 % |
+| Interceptions courtes | 0,6 % | 0,6 % |
+| Sacks par match | 1,71 | 1,86 |
+| Complétion globale | 63,8 % | 64,9 % |
+| Yards par tentative | 6,99 | 7,08 |
+| TD à la passe | 1,87 | 1,79 |
 
 ---
 
