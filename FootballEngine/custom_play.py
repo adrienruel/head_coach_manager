@@ -368,6 +368,11 @@ def build(cp: CustomPlay) -> Built:
         out.errors.append(f"{family} is not possible on side {cp.side}: {found.reason or _why_not(cp, look, report)}")
         return out
     option = options[cp.choice]
+    near = report.numbers.get(cp.side, [])
+    if not cp.concept and cp.play in G.SIDE_CORE and len(near) >= 2:          # flood, sail, dagger... : le noyau est la combinaison du #1 et du #2, la même que dans le livre
+        two = dict(zip(near, G.SIDE_CORE[cp.play]["side"][:2]))
+        core = {**{lab: job for lab, job in option.core.items() if lab not in near}, **two}
+        option = CE.Option(option.side, core, [s.label for s in look if s.label not in core], option.plays)
     out.spots = {s.label: (s.dx, s.dy) for s in cp.aligned}
     out.start = {s.label: (s.dx, s.dy) for s in cp.spots if s.label in cp.shift}
     out.at = {s.label: (s.dx, s.dy) for s in look}
