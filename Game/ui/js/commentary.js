@@ -35,6 +35,10 @@ const COMM=(()=>{
     if(th&&bump(th.t+.08)&&qb){const land=got||int||mark(p,"incomplete","breakup","drop"),far=(land?land.t:th.t)-th.t>1.55;say(far?pick("deep",[`${qb} goes deep...`,`${qb} lets it fly...`,`${qb} is looking for the big one...`]):pick("thr",[`${qb} throws...`,`${qb} gets it out...`,`${qb} fires...`,`${qb} pulls the trigger...`,`Here is the pass from ${qb}...`]),1.6,far?"cut":false)}
     if(got&&bump(got.t+.08)){const w=name(p,got);if(w)say(pick("got",[`Caught by ${w}!`,`${w} has it!`,`${w} makes the catch.`,`Complete to ${w}.`]),1.8,p.hl||p.first?"cut":false)}
     if(int&&bump(int.t+.05))say(pick("int",["Picked off!","It's intercepted!",`${name(p,int)||"The defense"} steps in front of it!`]),2.4,"cut");
+    const rd=mark(p,"read"),fk=mark(p,"fake"),rn=rd&&name(p,rd);                       // option : qui le quarterback lit, ce que cet homme fait, et donc à qui va le ballon
+    if(rd&&rn&&bump(.12))say(pick("rd",[`${qb||"The quarterback"} is reading ${rn}...`,`Eyes on ${rn}...`]),1.2,false);
+    if(rd&&rn&&ho&&bump(ho.t+.1)){const w=name(p,ho);return say(rd.how==="crash"?`${rn} dives in, ${w||"he"} has the ball.`:`${rn} stays home, so they give it to ${w||"the back"}.`,2,false)}
+    if(rd&&rn&&!ho&&fk&&bump(fk.t+.1))return say(rd.how==="crash"?`${rn} dives on the back, so ${qb||"the quarterback"} keeps it!`:`${qb||"The quarterback"} keeps it himself.`,2,false);
     if(ho&&bump(ho.t+.1)){const w=name(p,ho);if(w)say(pick("run",[`Handoff to ${w}.`,`${w} takes it.`,`${w} looks for a hole.`,`They give it to ${w}.`]),1.6,false)}
     if(scr&&bump(scr.t+.1)&&qb)say(pick("scr",[`${qb} takes off!`,`Nobody open, ${qb} runs.`]),1.8,"cut");
     const T=p.trace.frames.length*p.trace.dt;if(p.hl==="td"&&T>4&&bump(T-1.1)&&(p.yards||0)>=20)say(pick("gone",["Nobody is going to catch him!","He could go all the way!","There is only grass ahead!"]),1.6,"cut")}

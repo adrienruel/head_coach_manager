@@ -114,7 +114,7 @@ class RunsIn2D(unittest.TestCase):
         for play in ("inside_center", "outside_left"):          # plusieurs affiches : une seule mesurait surtout les deux effectifs en présence
             ys, ref = [], []
             for off_name, def_name in pairs:
-                for s in range(30):
+                for s in range(120):          # 30 tirages : l'erreur (0,5 yard) dépassait la marge
                     a, b, off, dfn = units(off_name=off_name, def_name=def_name)
                     ys.append(plays2d.run_2d(off, dfn, PB.RUN_PLAYS[play], PB.COVERAGES["cover_3"], (None, None), 70, 70, random.Random(s), formation="under_center",
                                              blitz=PB.BLITZES["none"], los=30, record=False).yards)

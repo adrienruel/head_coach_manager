@@ -39,6 +39,19 @@ class Rules(unittest.TestCase):
         self.assertEqual((odd["C"], odd["Y"]), (("down", 0.0), ("down", 4.0)))
         self.assertEqual({k for k, v in odd.items() if v[0].startswith("sweep")}, {"LT", "LG"})
 
+    def test_a_fan_block_is_the_mirror_of_a_down_block(self):
+        """Le même front : vers le centre pour un down block, vers la touche pour un fan. Le centre sort l'homme du côté du jeu. Personne dehors : son homme, sinon il monte."""
+        defense = front(-5.6, -3.2, 1.2, 3.2, 5.6)
+        self.assertEqual(solve({"LG": "down"}, defense)["LG"], ("down", 1.2))
+        self.assertEqual(solve({"LG": "out"}, defense)["LG"], ("out", 3.2))
+        self.assertEqual(solve({"RG": "out"}, defense)["RG"], ("out", -3.2))
+        self.assertEqual(solve({"C": "out"}, defense)["C"], ("out", 1.2))
+        self.assertEqual(solve({"LG": "out", "LT": "out"}, defense), {"LG": ("out", 3.2), "LT": ("out", 5.6)})
+        self.assertEqual(solve({"LG": "out", "LT": "out"}, front(-4.4, 1.2, 4.4))["LT"], ("out", 4.4))          # l'ailier en face du tackle reste au tackle
+        self.assertEqual(solve({"LG": "out", "LT": "down"}, front(-4.4, 4.4))["LG"], ("out", 4.4))               # le tackle part à l'intérieur : le guard sort l'ailier
+        self.assertEqual(solve({"RT": "out"}, front(-3.4, 1.2))["RT"], ("base", -3.4))
+        self.assertEqual(solve({"RT": "out"}, front(0.0, 1.2))["RT"][0], "climb")
+
     def test_an_uncovered_lineman_helps_then_climbs(self):
         zone = solve({k: "zone" for k in OL}, front(-5.6, -1.2, 1.2, 5.6), hole=2.0)
         self.assertEqual({v[1] for v in zone.values()}, {-5.6, -1.2, 1.2, 5.6})     # chaque joueur de ligne a un bloqueur...
@@ -121,6 +134,26 @@ class InTheEditor(unittest.TestCase):
         self.assertEqual(built.concept.rules, {near: "down", "Y": "reach"})
         turned = CP.oriented(cp, "right" if cp.side == "left" else "left")
         self.assertEqual(turned.concept.rules, {far: "down", "Y": "reach"})
+
+    def test_a_fan_block_moves_the_man_toward_the_sideline(self):
+        """Dessiné à l'éditeur puis joué : son homme finit plus près de la touche qu'avec un down block sur le voisin."""
+        built = CP.build(drawn({"pg": "out", "c": "down"}, hole="a", scheme="gap_power"))
+        self.assertTrue(built.legal, built.errors)
+        s, label = (1.0, "LG") if built.concept.rules.get("LG") == "out" else (-1.0, "RG")
+        moved = []
+        for seed in range(40):
+            off = R.build_off_unit(roster.load_team("Lions").fresh(), OFF_PERSONNEL["11"], "run")
+            dfn = R.build_def_unit(roster.load_team("Bears").fresh(), DEF_PERSONNEL["4-3"])
+            dfn.front = "over"
+            t = P.run_2d(off, dfn, built.concept, COVERAGES["cover_3"], (None, None), 70, 70, random.Random(seed), formation="under_center", los=30, spots=built.spots, start=built.start).trace
+            names = [p["label"] for p in t["players"]]
+            for b, d, t0, t1, *_ in t["duels"]:
+                if names[b] == label and t0 < 0.8:
+                    y = [t["frames"][min(len(t["frames"]) - 1, round(u / t["dt"]))][2 * d + 1] / t["scale"] for u in (t0, t0 + 0.8)]
+                    moved.append(s * (y[1] - y[0]))
+                    break
+        self.assertGreater(len(moved), 20)
+        self.assertGreater(sum(moved) / len(moved), 0.2)
 
     def test_auto_keeps_the_concept_as_it_was(self):
         plain = drawn({})

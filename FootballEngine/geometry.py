@@ -7,6 +7,7 @@ Repère (décisions de cadrage 2D-0) :
 Les données sont des tables lisibles (décalages en yards par rapport au ballon) : ajouter une formation, une route ou une couverture = une entrée.
 Aucune dépendance graphique ni aléatoire : les mêmes entrées donnent toujours le même alignement.
 """
+import random
 from FootballEngine.playbook import CUSTOM_FRONT_SPOTS
 from FootballEngine import custom_coverage as CC
 from FootballEngine.run_schemes import attached
@@ -28,6 +29,7 @@ class Slot:
     x: float
     y: float
     side: int = 0         # +1 = à gauche du ballon (y croissants), -1 = à droite
+    book: Optional[Tuple[float, float]] = None      # place dessinée, quand il s'est aligné à côté (stance)
 
 
 def clamp(v, lo, hi):
@@ -273,6 +275,29 @@ def defense_alignment(dfn, coverage: str, rushers: Sequence, off_slots: Sequence
             for slot, (dx, dy) in zip(mine, theirs):
                 slot.x, slot.y = los + dx, ball_y + dy
     return out, jobs
+
+
+STANCE = {"DL": (0.0, 0.25), "LB": (0.6, 0.6), "S": (1.2, 1.0)}          # écart moyen (yards, en profondeur et de côté) entre la place dessinée et celle où il s'aligne vraiment
+STANCE_AWARE = 0.02       # ... ce qu'en retire chaque point d'awareness au-dessus de 80 : un joueur intelligent s'aligne mieux
+
+
+def stance(slots: Sequence[Slot], los: float, key: str) -> None:
+    """
+    Personne ne s'aligne deux fois exactement au même endroit : un linebacker triche d'un pas, un tackle se décale d'un pied. Le front reste le même, mais les angles
+    de bloc et le trou ouvert changent d'un snap à l'autre. La même clé donne le même alignement : le joueur voit avant le snap celui qui sera joué.
+    """
+    rng = random.Random(f"{key}|stance")
+    for s in slots:
+        ex, ey = rng.gauss(0.0, 1.0), rng.gauss(0.0, 1.0)
+        dx, dy = STANCE.get(s.group, (0.0, 0.0))
+        if s.player is None or dx + dy == 0.0:
+            continue
+        if s.group != "DL" and s.x < los + 2.6:                 # monté sur la ligne : il s'aligne sur un homme, comme un joueur de ligne
+            dx, dy = STANCE["DL"]
+        s.book = (s.x, s.y)
+        loose = clamp(1.0 - STANCE_AWARE * (s.player["awareness"] - 80.0), 0.5, 1.6)
+        s.x += clamp(ex, -1.8, 1.8) * dx * loose
+        s.y = clamp(s.y + clamp(ey, -1.8, 1.8) * dy * loose, 1.0, FIELD_W - 1.0)
 
 
 def pinned_receivers(matchups: Optional[Dict[str, str]], dfn, recv: Sequence[Slot]) -> Dict[int, Slot]:
