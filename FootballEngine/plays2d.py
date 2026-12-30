@@ -3756,8 +3756,25 @@ def _picks_up(w: World, rb: Body, qb: Body, t: float) -> bool:
     return True
 
 
+HOLE_R, HOLE_MOVE = 5.0, 2.5            # receveur arrêté face à une zone : il s'écarte du défenseur à moins de cette distance, au plus de HOLE_MOVE yards
+
+
+def _find_hole(w: World, b: Body):
+    """Arrêté devant une zone, il glisse vers l'espace, loin des deux défenseurs les plus proches ; un bon route runner le trouve mieux."""
+    near = sorted((d for d in w.dfn if d.pair is None and d.state != "down" and (d.job is None or d.job.kind != "rush") and d.dist(b) < HOLE_R), key=lambda d: d.dist(b))[:2]
+    x0, y0 = b.route[-1]
+    if not near:
+        b.info["hole"] = None
+        return
+    push = sum((1.0 if b.y >= d.y else -1.0) * (HOLE_R - d.dist(b)) / HOLE_R for d in near)
+    reach = HOLE_MOVE * R.clip(0.5 + (b.attr("route running") - 60.0) / 60.0, 0.3, 1.0)
+    b.info["hole"] = (x0, G.clamp(y0 + R.clip(push * 2.5, -1.0, 1.0) * reach, 1.5, G.FIELD_W - 1.5))
+
+
 def _option_read(w: World, b: Body):
     """Route à lecture : arrivé au bout de la première partie, le receveur regarde un défenseur et choisit la suite (une seule fois)."""
+    if b.settle and b.wp >= len(b.route) and b.route and b.group in ("WR", "TE") and b.info.get("route") not in SCREEN_ROUTES:
+        _find_hole(w, b)
     kind = G.OPTION_ROUTES.get(b.info.get("route", ""))
     if not kind or b.info.get("read_done") or b.state != "route" or b.wp < len(b.route):
         return
@@ -3825,7 +3842,10 @@ def _route_step(b: Body, t: float):
             v_end = b.vmax * max(0.25, min(1.0, 0.55 + 0.45 * cos_t + 0.004 * (rr - 75.0)))
         b.steer(tx, ty, factor=carry_speed_factor(b.vmax), arrive=last and b.settle, acc_mult=1.0 + (rr - 75.0) / 100.0, v_end=v_end)
     elif b.settle:
-        b.hold(0.4)
+        if b.info.get("hole"):
+            b.steer(*b.info["hole"], factor=0.45)
+        else:
+            b.hold(0.4)
     else:
         sp = b.speed
         ux, uy = (b.vx / sp, b.vy / sp) if sp > 0.3 else (1.0, 0.0)

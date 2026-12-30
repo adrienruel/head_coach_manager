@@ -580,10 +580,10 @@ def _zone_jobs(coverage, cover: List[Slot], jobs, los, ball_y):
 # ----------------------------------------------------------------------------- routes
 # waypoints (dx en profondeur depuis le départ, d_in vers l'intérieur du terrain) ; « settle » = le receveur s'arrête et se présente au QB
 ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
-    "hitch": (((6.0, 0.0), (5.2, 0.4)), True),
-    "quick_out": (((5.0, 0.0), (5.6, -7.0)), False),
-    "quick_in": (((5.0, 0.0), (5.8, 8.0), (6.0, 16.0)), False),
-    "stick": (((5.0, 0.0), (5.0, 0.5)), True),
+    "hitch": (((7.6, 0.0), (6.8, 0.4)), True),
+    "quick_out": (((6.0, 0.0), (6.4, -7.0)), False),
+    "quick_in": (((6.0, 0.0), (6.8, 8.0), (7.0, 16.0)), False),
+    "stick": (((7.0, 0.0), (6.9, 0.5)), True),
     "flat": (((1.5, -2.5), (3.0, -10.0), (3.5, -14.0)), False),
     "checkdown": (((1.0, -3.0), (4.0, -5.0)), True),
     "dig": (((13.5, 0.0), (14.0, 14.0), (14.5, 26.0)), False),

@@ -56,7 +56,7 @@ class Tuning:
     INT_CONTEXT = 0.0           # part des points de contexte qui compte pour les interceptions (le 2D n'en montre presque pas)
     INT_OPEN_FLOOR = -12.0      # au-delà, un receveur encore mieux fermé n'augmente plus le risque : les corners d'élite finissaient à 15-20 interceptions
     READ_SLOPE = 0.0145         # chance de bien lire la défense par point de lecture (awareness + maîtrise du jeu) ; 0,588 pour une lecture de 78 (la moyenne des QB titulaires)
-    READ_EDGE, READ_P_REF = 3.0, 0.62     # lecture de la défense : un QB qui a bien lu le jeu trouve une fenêtre plus ouverte que celle qu'il a, un QB qui s'est trompé lance dans une défense qu'il n'a pas vue ; écart en points d'ouverture, centré sur la lecture moyenne de la ligue (READ_P_REF : part des jeux bien lus) pour que la moyenne ne bouge pas
+    READ_EDGE, READ_P_REF = 1.5, 0.62     # lecture de la défense : un QB qui a bien lu le jeu trouve une fenêtre plus ouverte que celle qu'il a, un QB qui s'est trompé lance dans une défense qu'il n'a pas vue ; écart en points d'ouverture, centré sur la lecture moyenne de la ligue (READ_P_REF : part des jeux bien lus) pour que la moyenne ne bouge pas
     INT_AWARE, INT_ACC = 0.0009, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
     INT_DEPTH = {"short": 0.55, "intermediate": 0.8, "deep": 1.05}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
@@ -815,7 +815,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     read_ok = rng.random() < p_read
     if not read_ok:
         flags.append("qb_misread")
-    noise_sd = 3.0 if read_ok else 9.0
+    noise_sd = 3.0 if read_ok else 7.0
     max_reads = (1 + (aware >= 88)) if pressured else (1 + (aware >= 60) + (aware >= 75) + (aware >= 88))
     acc = throw_skill(q, depth)
     threshold = 2.0 - 0.08 * (q["accuracy"] - 80)
