@@ -193,7 +193,7 @@ class T2:
     SCREEN_YAC = {"rb_mid": 26.0, "slip": 16.0}       # au milieu, on plaque de tous les côtés : casser un plaquage y est plus rare
     SCREEN_TOUCH = 0.82                      # vitesse d'une passe d'écran
     SCREEN_DROP = 2.0                        # écran du back : le QB recule plus loin pour attirer les rushers
-    SCREEN_RELEASE_BACK = 1.15               # ... et la ligne tient ses blocs un peu plus longtemps avant de sortir
+    SCREEN_RELEASE_BACK = 0.9                # ... au même moment pour un écran du back : à 1,15 s ses bloqueurs partaient trop tard pour être devant lui à la réception
     SCREEN_RELEASE = 0.9                     # écran : les OL lâchent leurs blocs
     UNLEARNED_FROM = 47.0                    # jeu mal su : sous cette maîtrise (moyenne de la ligue : knowledge.NEUTRAL_OFFENSE)
     UNLEARNED_DEPTH = 0.005                  # ... profondeur perdue par point de maîtrise manquant
@@ -4102,12 +4102,23 @@ DEEP_OVER, DEEP_RUN = 5.0, 0.35      # dernier défenseur : yards gardés au-des
 MAN_STEM, MAN_TOP, MAN_LEAD = 3.0, 1.5, 0.2      # individuelle : profondeur sous laquelle une cassure n'est peut-être qu'un départ ; yards gardés au-dessus de lui ensuite ; anticipation
 SPLIT = 0.42               # ... part du chemin qu'il fait vers le deuxième
 CARRY_LEAD = 0.35          # ... ce qu'il anticipe de la vitesse du receveur qu'il accompagne
+SAT_DOWN, SAT_CUSHION = 3.0, 2.5          # zone profonde : vitesse sous laquelle un receveur est « posé », et yards que le corner garde derrière lui
+SLIDE, SLIDE_SEE = 4.5, 13.0          # zone courte vide : yards qu'il s'autorise à glisser, et jusqu'où il regarde
 HOOK_REACH = 5.0           # zone courte : un receveur qui monte à cette distance de lui est à lui, il se retourne et court avec
+CB_OVER = 1.5              # le corner, seul sur son côté, reste assez près pour jouer aussi la route qui s'arrête
 CB_OUT = 0.5              # corner en zone profonde : un demi-yard à l'extérieur du #1
 
 
 MAN_DRIVE = True
 RUB_R, RUB_SLOW, RUB_FACTOR, RUB_X = 1.6, 0.45, 0.35, 7.0          # croisement : distance du corps gênant, temps perdu (secondes), vitesse pendant ce temps, profondeur où ça se joue
+
+
+def _belongs_outside(w: World, d: Body, r: Body) -> bool:
+    """Le receveur le plus large de son côté est au corner : un défenseur intérieur ne quitte pas sa zone pour l'accompagner."""
+    side = 1.0 if r.y0 > w.ball_y else -1.0
+    if any(o is not r and o.group in ("WR", "TE") and (o.y0 - r.y0) * side > 0.0 for o in w.off):
+        return False
+    return any(c is not d and c.group == "CB" and (c.y0 - d.y0) * side > 2.0 for c in w.dfn)
 
 
 def _banjo(w: World, los: float) -> None:
@@ -4230,7 +4241,7 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     lx, ly = min(job.x, DEEPEST), job.y
     if job.deep and d.group == "CB" and abs(ly - w.ball_y) > 8.0:          # corner en tiers ou en quart : il recule au-dessus du #1, pas le long de la touche
         side = 1.0 if ly > w.ball_y else -1.0
-        one = max((r for r in w.off if r.group in ("WR", "TE") and r.state in ("route", "ball") and (r.y - w.ball_y) * side > 2.0), key=lambda r: (r.y - w.ball_y) * side, default=None)
+        one = max((r for r in w.off if r.group in ("WR", "TE") and r.state in ("route", "ball") and (r.y - w.ball_y) * side > 2.0 and (t < 1.0 or r.x > los + 5.0)), key=lambda r: (r.y - w.ball_y) * side, default=None)          # celui qui file dans le flat n'est plus à lui
         if one is not None:
             ly = G.clamp(one.y + CB_OUT * side, min(ly, w.ball_y + 8.0 * side), max(ly, w.ball_y + 8.0 * side))
             if one.x > los + 7.0:                                    # deux verticales dans son tiers : il se place entre les deux et partira sur le ballon
@@ -4263,20 +4274,27 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         if help_on is not None:
             d.steer(lx + 0.6 * (help_on.x - lx), ly + 0.6 * (help_on.y - ly), factor=0.8)
         else:
-            d.steer(lx, ly, factor=0.8)
+            near = None if job.deep else min((r for r in w.off if r.state in ("route", "ball") and r.group in ("WR", "TE") and r.x > los + 2.5 and id(r) not in d.info.get("let", ()) and abs(r.y - ly) < SLIDE_SEE), key=lambda r: abs(r.y - ly), default=None)
+            if near is not None:                                     # personne chez lui : il ne garde pas de l'herbe, il glisse vers le receveur le plus proche sans quitter sa zone
+                d.steer(max(lx, min(near.x - 1.0, lx + 4.0)), ly + R.clip(near.y - ly, -SLIDE, SLIDE), factor=0.8)
+            else:
+                d.steer(lx, ly, factor=0.8)
         return
-    if not job.deep and threat.group != "RB" and threat.vx > 5.0 and abs(threat.y - d.y) < HOOK_REACH and -1.0 < threat.x - los < 14.0 and d.x > threat.x - 3.5:
+    if not job.deep and threat.group != "RB" and threat.vx > 5.0 and abs(threat.y - d.y) < HOOK_REACH and -1.0 < threat.x - los < 14.0 and d.x > threat.x - 3.5 and not _belongs_outside(w, d, threat):
         d.info["carry"] = threat
     if job.match:
         d.job = G.Job("man", threat.p)
         d.info["matched"], d.info["lag"] = True, T2.MAN_LAG
     if job.deep:                                             # reste au-dessus du receveur (coussin) et dans son couloir
-        tx = min(DEEPEST, max(lx - 1.0, threat.x + DEEP_OVER + DEEP_RUN * max(0.0, threat.vx)))          # plus profond que le plus profond : il se retourne et court avant d'être dépassé
+        tx = min(DEEPEST, max(lx - 1.0, threat.x + (CB_OVER if d.group == "CB" else DEEP_OVER) + DEEP_RUN * max(0.0, threat.vx)))          # plus profond que le plus profond : il se retourne et court avant d'être dépassé
         also = [r.y for r in w.off if r is not threat and r.state == "route" and r.x > threat.x - 6.0 and r.x > los + 8.0 and abs(r.y - ly) <= radius]
         aim = threat.y if not also else (threat.y + min(also, key=lambda y: abs(y - w.ball_y))) / 2.0          # deux routes profondes chez lui : il se place entre les deux, prêt à partir sur le ballon
         if threat is not d.info.get("over") and (aim - ly) * (w.ball_y - ly) > 0.0 and abs(ly - w.ball_y) > 4.0:          # la menace est à l'intérieur de son couloir : il glisse un peu, mais garde le levier extérieur ; il partira sur le ballon
             aim = ly + LANE_KEEP * (aim - ly)
         ty = G.clamp(aim, ly - radius, ly + radius)
+        if d.group == "CB" and threat.speed < SAT_DOWN and threat.x < d.x and not also and threat.x > los + 6.0:          # son receveur s'est arrêté devant lui et personne ne monte : il plante et revient dessus
+            d.steer(threat.x + SAT_CUSHION, threat.y, arrive=True)
+            return
         d.steer(tx, ty, arrive=False, v_end=max(threat.vx, 0.0) if threat.vx > 3.0 else 0.0 if tx - d.x < 0.5 else None)
         return
     lag = int(round(d.info.get("zreact", 0.3) / DT))

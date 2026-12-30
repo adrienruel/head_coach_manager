@@ -7,7 +7,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
-from FootballEngine import ai as A, gameplan, plays2d as P, playbook as PB, resolve as R, roster, show_blitz as SB  # noqa: E402
+from FootballEngine import compare2d, ai as A, gameplan, plays2d as P, playbook as PB, resolve as R, roster, show_blitz as SB  # noqa: E402
 from FootballEngine.game import simulate_game  # noqa: E402
 
 CONCEPTS = ("slant", "stick", "hitch", "curl", "dig", "levels", "out", "flood", "post", "deep", "verticals", "y_cross")
@@ -31,6 +31,7 @@ def value(blitz, hot, n=9600):
         th, ta, off, dfn = units(i % 800, ("nickel", "4-3", "nickel", "3-4")[i % 4])
         cov = PB.COVERAGES[rng.choice(("cover_1", "cover_2", "cover_3", "cover_3", "cover_4", "man"))]
         b = PB.BLITZES[rng.choice(("lb", "dog", "safety", "zone"))] if blitz else PB.BLITZES["none"]
+        compare2d.learned(off, dfn, CONCEPTS[(i // 4) % len(CONCEPTS)])                  # des jeux jamais travaillés rendent le lancer rapide toujours meilleur
         r = P.pass_2d(off, dfn, PB.PASS_CONCEPTS[CONCEPTS[(i // 4) % len(CONCEPTS)]], cov, b, None, (None, None), 70, 70, random.Random(i), 60,
                       formation="shotgun", record=False, show=True, hot=hot)
         total += (r.yards if r.kind in ("complete", "sack", "scramble") else 0) - 45 * (r.kind == "interception")
