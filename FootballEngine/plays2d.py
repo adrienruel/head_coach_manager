@@ -37,7 +37,7 @@ from FootballEngine import presnap2d as PRE
 from FootballEngine import resolve as R
 from FootballEngine import show_blitz as SHOW
 from FootballEngine.playbook import (BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST, FORMATIONS, Blitz, Coverage, PassConcept, RunPlay,
-                                     defense_tag_points, formation_cover_points, offense_tag_points, run_bonus)
+                                     defense_tag_points, formation_cover_points, run_bonus)
 from FootballEngine.sim2d import BACK_LINE, CONTACT, DT, SCALE_TRACE, Body, Recorder, closest_approach, intercept_point, logistic
 
 RUN_PLAYS_2D = frozenset({"inside_left", "inside_center", "inside_right", "outside_left", "outside_right", "draw", "counter_left",
@@ -2880,7 +2880,7 @@ def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, o
     """Points de contexte par receveur (mêmes termes que resolve_pass, sans les écarts de joueurs que l'espace mesure déjà)."""
     depth = concept.depth
     trick = "play_action" if concept.play_action else "screen" if concept.id == "screen" else None      # comme resolve_pass : deviner « passe » face à l'écran, c'est tomber dans le piège
-    common = (offense_tag_points(off_tag, cov) - T2.TAG_PASS_SCALE * defense_tag_points(def_tags, "pass", depth, trick)
+    common = (-T2.TAG_PASS_SCALE * defense_tag_points(def_tags, "pass", depth, trick)
               - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0) + plan_off - plan_def + _ctx_coach(oc_q, dc_q)
               + (concept.fit_blitz if blitz.extra_rushers else 0.0) - 0.5 * cov.depth_strength[depth] + formation_cover_points(formation, cov))
     skills = {id(t): R._receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
@@ -2985,8 +2985,10 @@ def _space_routes(w: "World", off, concept: PassConcept):
     bodies.sort(key=lambda b: order.index(id(b.p)) if id(b.p) in order else len(order))
     runners = [{"start": (b.x, b.y), "pts": b.route, "settle": b.settle, "back": b.group == "RB", "route": b.info.get("route", ""),
                 "release": b.info.get("release", 0.0)} for b in bodies]
-    for b, r in zip(bodies, RS.adjust(runners, w.ball_y, concept.play_action)):
+    for b, r in zip(bodies, RS.adjust(runners, w.ball_y, concept.play_action, concept.id in RS.MESH_CONCEPTS)):
         b.route = r["pts"]
+        if r.get("mesh"):
+            b.info["mesh"] = r["mesh"]
 
 
 def _boot_side(slots, routes: dict, ball_y: float):
@@ -3259,6 +3261,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     # --- progression
     p_read = R.clip(R.read_probability(aware, dc_quality, oc_quality, read_bonus) + READ_AWARE * (aware - 78.0), 0.2, 0.98)
     read_ok = rng.random() < p_read
+    key_ok = read_ok or rng.random() < KEY_SEEN                            # lire un seul défenseur est plus simple que reconnaître la couverture
     flags: List[str] = []
     noise_sd = (T2.OPEN_NOISE if read_ok else T2.MISREAD_NOISE) + SEES * max(0.0, 90.0 - aware)          # ce qu'il voit de la fenêtre, plus ou moins juste
     max_reads = 1 + (aware >= 60) + (aware >= 75) + (aware >= 88)
@@ -3344,7 +3347,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     first_read, hot_done = drop_time - (0.25 if formation != "under_center" and not pa else 0.0), False
     faked = False
     away_at = 0.0
-    keyed, sold = False, None
+    keyed, sold, held = False, None, None
     slow = R.clip(1.0 + 0.02 * (80.0 - aware), 0.6, 1.5)          # il passe d'un receveur à l'autre plus ou moins vite
     looked = None                                            # moment où il a posé les yeux sur le receveur qu'il regarde
     early = max(0.0, min(2.5, T2.EARLY + T2.EARLY_AWARE * (aware - 75.0)))
@@ -3476,7 +3479,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             chased = threat is not None and qb.dist(threat) < 3.2
             if screen and t < T2.SCREEN_WAIT and (px < qb.x + T2.BACKWARD or not chased) and (px < qb.x + T2.SCREEN_AHEAD or r.dist_to(*r.route[-1]) > 3.5):      # l'écran n'est pas encore en place : il recule encore un peu et attend
                 next_read = t + DT
-            elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and t - looked < T2.WAIT_ROUTE and (not PR.ready(r, t, early) or boot and (py - ball_y) * boot_side < 0.0):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
+            elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and (t - looked < T2.WAIT_ROUTE or r.info.get("mesh") is not None) and (not PR.ready(r, t, early) or boot and (py - ball_y) * boot_side < 0.0):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
                 next_read = t + DT
         if next_read is not None and t >= next_read and i_read == 0 and not keyed and not screen and not pressured:       # la clé : un défenseur pris entre deux routes
             keyed = True
@@ -3484,9 +3487,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             seen = _key_defender(w, qb, pair, vb, concept.id) if pair is not None else None
             if seen is not None:
                 key, goes = seen                                                # goes : 0 il prend la première route, 1 la seconde
-                pick = pair[1 - goes] if read_ok else pair[goes]
-                sold = None if read_ok else pick
-                w.mark("key", player=key.p.id, on=pair[goes].p.id, to=pick.p.id, ok=read_ok)
+                pick = pair[1 - goes] if key_ok else pair[goes]
+                sold, held = (None, pair[goes].p) if key_ok else (pick, None)
+                w.mark("key", player=key.p.id, on=pair[goes].p.id, to=pick.p.id, ok=key_ok)
                 order = [pick.p] + [x.p for x in pair if x is not pick] + [x for x in order if x is not pair[0].p and x is not pair[1].p]
                 if pick is not r:                                              # il change de receveur dans le même mouvement
                     r = pick
@@ -3501,6 +3504,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 perceived -= LANE_COST * max(0.0, LANE_R - _lane(w, qb, px, py, T)) * (1.0 if read_ok else 0.0)
             if boot and (py - ball_y) * boot_side < 0.0:                          # à travers son corps, en courant de l'autre côté : le lancer qu'on n'apprend à personne
                 perceived -= 8.0
+            if r.p is held:                                                     # la clé est sur lui : il l'a vu, il ne lance pas là
+                perceived -= KEY_HELD
             if r is sold:                                                       # il a mal lu sa clé : il croit cette route ouverte
                 perceived += T2.KEY_FOOLED
             if r.p is fav:
@@ -3685,6 +3690,7 @@ def _stunt(w: World, rush, ol, down: int, to_go):
     return ([o for o in facing if o is not None], [tackle, end], 0.55)
 
 
+KEY_SEEN, KEY_HELD = 0.60, 3.0           # il lit mal la couverture mais voit quand même où va sa clé ; yards de fenêtre en moins sur le receveur que la clé a pris
 HESITATE = 0.0             # il n'a pas reconnu la couverture : il se fait confirmer la fenêtre avant de lâcher le ballon (secondes)
 READ_AWARE, SEES = 0.010, 0.25           # awareness : chance de lire juste en plus par point, et flou de ce qu'il voit (yards) par point sous 90
 MISREAD_BY = 5.0           # yards de fenêtre d'écart entre ce qu'il voyait et la réalité, à partir desquels on parle d'erreur de lecture
@@ -4004,6 +4010,32 @@ DEEP_OVER, DEEP_RUN = 2.0, 0.35      # dernier défenseur : yards gardés au-des
 CB_OUT = 0.5              # corner en zone profonde : un demi-yard à l'extérieur du #1
 
 
+MAN_DRIVE = True
+RUB_R, RUB_SLOW, RUB_FACTOR, RUB_X = 1.6, 0.45, 0.35, 7.0          # croisement : distance du corps gênant, temps perdu (secondes), vitesse pendant ce temps, profondeur où ça se joue
+
+
+def _traffic(w: World, d: Body, r: Body) -> bool:
+    """
+    Couverture individuelle : son receveur traverse le terrain et il doit passer au milieu des autres (croisées, rub). Un corps sur son chemin l'oblige à le
+    contourner : il perd un pas ou deux. Un défenseur agile qui lit bien passe mieux. Vrai s'il est en train de contourner quelqu'un.
+    """
+    if w.t < d.info.get("rubbed", 0.0):
+        d.steer(r.x, r.y, factor=RUB_FACTOR, arrive=False)
+        return True
+    if r.x > w.los + RUB_X or abs(r.vy) < 3.0 or abs(r.vy) < abs(r.vx):
+        return False
+    for b in w.off + w.dfn:
+        if b in (d, r) or b.pair is not None or b.state in ("down", "block") or b.group in ("OL", "DL", "QB") or id(b) in d.info.setdefault("rubs", set()):
+            continue
+        ahead = (b.x - d.x) * d.vx + (b.y - d.y) * d.vy
+        if ahead > 0.0 and d.dist(b) < RUB_R:
+            d.info["rubs"].add(id(b))
+            d.info["rubbed"] = w.t + RUB_SLOW * R.clip(1.0 - 0.02 * (d.p.mix(agility=.5, awareness=.5) - 75.0), 0.5, 1.5)
+            w.mark("rub", player=d.p.id, on=b.p.id)
+            return True
+    return False
+
+
 def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     job = d.job
     d.inside = True
@@ -4052,6 +4084,11 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         # coussin de départ qui se referme (le défenseur recule en miroir au lieu de foncer sur son receveur), puis il colle à la trace
         cushion = max(0.6, (d.x0 - r.x0) - 1.5 * t)
         tx = max(hx + cushion + 0.35 * max(0.0, r.vx), d.x0 - 1.0)   # recule en anticipant la vitesse du receveur, ne redescend jamais
+        if _traffic(w, d, r):
+            return
+        if MAN_DRIVE and abs(r.vy) > 3.0 and abs(r.vy) > abs(r.vx):          # il a cassé vers l'intérieur ou l'extérieur : le défenseur quitte son coussin et vient dans sa hanche
+            d.steer(hx + 0.4, hy, arrive=False, v_end=max(r.speed, 1.0))
+            return
         d.steer(tx, hy, arrive=False, v_end=max(r.speed, 1.0))
         return
     # zone (et safety libre) : on recule vers le landmark, puis on se place sur le receveur le plus menaçant de la zone

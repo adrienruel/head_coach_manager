@@ -82,7 +82,7 @@ class Reads(unittest.TestCase):
                 slots = G.offense_alignment(off, "shotgun", 30.0, G.MID)
                 r = plays2d.pass_2d(off, dfn, PB.PASS_CONCEPTS[play], PB.COVERAGES["cover_3"], PB.BLITZES["none"], None, (None, None), 70, 70, random.Random(seed), 70, record=False)
                 if r.target is not None:
-                    names = {str(s.player.id): G.concept_routes(play, slots).get(s.label.replace("SR", "SL")) for s in slots}
+                    names = {str(s.player.id): G.concept_routes(play, slots).get(s.label) for s in slots}
                     n += 1
                     hit += names.get(str(r.target.id)) in good
             self.assertGreater(hit / n, 0.6, play)

@@ -77,13 +77,9 @@ def offense_weights(game, me: str, s, calls: List) -> Optional[List[float]]:
             w *= math.exp(0.35 * side.get(play.side, 0.0) / 10.0)
         else:
             k = PASS_CONCEPTS[c.play]
-            fit = 2.0 * sum(k.fit.get(cid, 0.0) * v for cid, v in exp_cov.items()) + k.fit_blitz * blitz
+            fit = A.FIT_WEIGHT * sum(k.fit.get(cid, 0.0) * v for cid, v in exp_cov.items()) + k.fit_blitz * blitz
             if c.tag == "blitz_beater":
                 fit += 2.0 * (blitz - 0.30)
-            elif c.tag in ("man_beater", "zone_beater"):
-                fit += 2.0 * ((man if c.tag == "man_beater" else 1.0 - man) - 0.5)
-            elif c.tag:
-                fit += 2.5 * (sum(v for cid, v in exp_cov.items() if A.COVERAGE_BEATER.get(cid) == c.tag) - 0.28)
             w *= depth[k.depth] * math.exp(0.8 * A.clip(fit, -3.0, 3.0))
         raw.append(max(1e-6, w) ** q / (1.0 + REPEAT * called.get(c.play, 0)))
     p_pass = A.situation_pass_prob(s, oc.oc.run_pass)

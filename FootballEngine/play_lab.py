@@ -3,21 +3,22 @@ Banc de test d'un jeu, joué bien travaillé par l'attaque (moteur 2D). Deux que
 
     mauvais   : contre une défense qui ne l'a pas préparé (appel au hasard, aucun tag, maîtrise faible), il ne rapporte rien ;
     trop fort : contre une défense qui l'attend (meilleure couverture et blitz, tags justes, maîtrise complète), il rapporte encore.
-                Le tag offensif (« cover 2 beater », « man beater », « blitz beater ») est choisi au mieux par l'attaque pour chaque appel :
-                la défense cherche l'appel qui limite le plus le jeu avec son meilleur tag.
+                L'attaque garde le choix de sa protection : la défense cherche l'appel qui limite le plus le jeu avec la meilleure.
 
 Valeur = yards par action, une interception ou un fumble perdu comptant -45. Les effectifs sont tirés au hasard dans la ligue : on juge le
 jeu, pas les joueurs de celui qui l'a dessiné. On prévient, rien n'est bloqué.
 
     python -m FootballEngine.play_lab [tirages]        # note tous les jeux joués en 2D (environ 12 minutes sur 2 coeurs à 360)
 """
+import json
+import os
 import random
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from typing import Dict, List, Optional
 
 from FootballEngine import assignments as AS, custom_play as CP, knowledge as KN, plays2d, resolve as R, roster, schemes as SCH
-from FootballEngine.playbook import (BLITZES, COVERAGES, DEF_PERSONNEL, OFFENSE_TAGS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed)
+from FootballEngine.playbook import (BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed)
 
 CALLS = [(c, b) for c in COVERAGES for b in ("none", "lb", "db", "all_out")]
 TURNOVER = 45.0
@@ -30,17 +31,11 @@ BLITZ_MIX = {"none": 0.75, "lb": 0.14, "db": 0.08, "all_out": 0.03}
 # courses : médiane 0,5, 9e décile 2,05, max 4,1). Refaire la mesure quand le moteur bouge : python -m FootballEngine.play_lab 180
 BAD = {"pass": 4.3, "run": 2.8}
 TOO_STRONG = {"pass": 7.5, "run": 2.5}
-# tags offensifs (27 décembre 2026, beaters à 10 points, 37 jeux de passe x 4 appels, 80 tirages) : le tag juste rapporte 2,8 yards en moyenne dans ce banc de test
-# (interceptions comptées, 9e décile 4,0, max 5,9), le tag à côté coûte 1,7. Un jeu dont le tag juste rapporte plus du double est hors norme.
-TAG_GAIN_MAX = 6.0
-TAG_CALLS = (("cover_2", "none"), ("cover_3", "none"), ("man", "none"), ("cover_3", "lb"))
 
 
-def beater_tags(call) -> tuple:
-    """Tags offensifs qu'une attaque qui lit la défense peut annoncer contre cet appel : aucun, le tag de la couverture, celui du blitz."""
-    cov = COVERAGES[call[0]]
-    own = f"{cov.id}_beater" if f"{cov.id}_beater" in OFFENSE_TAGS else f"{cov.family}_beater"
-    return (None, own) + (("blitz_beater",) if call[1] != "none" else ())
+def protections(call) -> tuple:
+    """Ce que l'attaque peut choisir contre cet appel : protection normale, ou renforcée si la défense blitze."""
+    return (None, "blitz_beater") if call[1] != "none" else (None,)
 
 
 def _look(play: str):
@@ -142,7 +137,7 @@ def _best_tag(play: str, call, n: int, seed: int, tags, custom, kind: str):
     """(tag offensif, valeur) : l'attaque annonce le tag qui rapporte le plus contre cet appel ; une course n'en porte pas."""
     if kind == "run":
         return None, _mean(sample(play, call, n, seed=seed, tags=tags, drill=WORKED, custom=custom))
-    scored = {t: _mean(sample(play, call, n, seed=seed, tags=tags, drill=WORKED, custom=custom, off_tag=t)) for t in beater_tags(call)}
+    scored = {t: _mean(sample(play, call, n, seed=seed, tags=tags, drill=WORKED, custom=custom, off_tag=t)) for t in protections(call)}
     best = max(scored, key=scored.get)
     return best, scored[best]
 
@@ -154,8 +149,8 @@ def prepared(play: str, n: int = 200, held: int = 100_000, custom=None) -> Dict:
     detail = (own or RUN_PLAYS[play]).gap if kind == "run" else (own or PASS_CONCEPTS[play]).depth
     right = (kind, detail)
     # recherche en deux temps : avec peu de tirages par appel, la vraie meilleure réponse passe souvent inaperçue (vu sur dagger : 7 yards d'écart)
-    # premier tour : l'attaque annonce le tag de la couverture ; second tour : elle choisit son meilleur tag contre chaque finaliste
-    first = (lambda c: beater_tags(c)[1]) if kind == "pass" else (lambda c: None)
+    # premier tour : protection normale ; second tour : l'attaque choisit la meilleure contre chaque finaliste
+    first = lambda c: None      # noqa: E731
     rough = {c: _mean(sample(play, c, max(1, n // 6), tags=right, drill=WORKED, custom=custom, off_tag=first(c))) for c in CALLS}
     finalists = sorted(rough, key=rough.get)[:5]
     close = {c: _best_tag(play, c, n, 40_000, right, custom, kind)[1] for c in finalists}
@@ -165,23 +160,6 @@ def prepared(play: str, n: int = 200, held: int = 100_000, custom=None) -> Dict:
     tags = min(options, key=lambda t: _mean(sample(play, call, n, seed=60_000, tags=t, drill=WORKED, custom=custom, off_tag=off_tag)))
     return {"value": _mean(sample(play, call, n, seed=held, tags=tags, drill=WORKED, custom=custom, off_tag=off_tag)),
             "call": call, "tags": tags, "off_tag": off_tag}
-
-
-def tag_swing(play: str, call, n: int = 200, custom=None) -> Dict:
-    """
-    Ce que valent les tags offensifs d'un jeu de passe contre un appel : sans tag, tag juste (la couverture de l'appel), tag à côté
-    (une autre zone ou l'autre famille). Le tag juste ne doit pas rendre le jeu hors norme, le tag à côté doit coûter.
-    """
-    kind = "run" if play in RUN_PLAYS else "pass"
-    if kind == "run":
-        raise ValueError("run plays carry no offense tag")
-    cov = COVERAGES[call[0]]
-    right = beater_tags(call)[1]
-    wrong = "zone_beater" if cov.family == "man" else "man_beater"
-    value = lambda t: _mean(sample(play, call, n, seed=20_000, drill=WORKED, custom=custom, off_tag=t))
-    none, ok, bad = value(None), value(right), value(wrong)
-    return {"play": play, "call": call, "none": none, "right": ok, "wrong": bad, "right_tag": right, "wrong_tag": wrong,
-            "gain": ok - none, "cost": none - bad}
 
 
 def verdict(kind: str, unprepared_value: float, prepared_value: float) -> str:
@@ -209,24 +187,19 @@ def grade_all(n: int = 360, plays: Optional[List[str]] = None) -> List[Dict]:
 def check(custom: CP.CustomPlay, n: int = 360) -> Dict:
     """Jeu personnalisé contre son jeu de base ; `alert` si la version du joueur est trop forte (on prévient, rien n'est bloqué)."""
     new = grade(custom.play, n, custom)
-    tags = tags_check(custom.play, n, custom)
-    return {"base": grade(custom.play, n), "custom": new, "tags": tags, "profile": profile(custom.play, n, custom),
-            "alert": new["verdict"] == "too_strong" or tags["too_strong"]}
-
-
-def tags_check(play: str, n: int = 360, custom=None) -> Dict:
-    """Tags offensifs d'un jeu de passe : gain moyen du tag juste et coût du tag à côté sur quelques appels ; `too_strong` si le gain dépasse la norme."""
-    if play in RUN_PLAYS:
-        return {"gain": 0.0, "cost": 0.0, "too_strong": False}
-    rows = [tag_swing(play, c, max(20, n // 3), custom) for c in TAG_CALLS]
-    gain, cost = _mean([r["gain"] for r in rows]), _mean([r["cost"] for r in rows])
-    return {"gain": gain, "cost": cost, "too_strong": gain > TAG_GAIN_MAX}
+    return {"base": grade(custom.play, n), "custom": new, "profile": profile(custom.play, n, custom),
+            "alert": new["verdict"] == "too_strong"}
 
 
 # ----------------------------------------------------------------------------- étiquettes : contre quoi le jeu est bon
-TAG_MIN_GAIN = 1.0              # yards par action au-dessus de la moyenne du jeu : seuil d'une étiquette (en plus de 2 écarts-types du tirage)
+# Le jeu est joué contre chaque couverture et deux blitz. Une couverture se juge par rapport à ce que le jeu fait d'habitude ET à ce que toutes les passes du
+# livre font contre elle (`usual` : une couverture qui donne deux yards de plus à tout le monde n'est pas « battue » par ce jeu-là).
+# L'étiquette dit ce que le terrain a montré : elle range les jeux et aide l'IA à choisir, elle ne change rien à l'action.
+MATCHUP_CALLS = tuple((c, "none") for c in COVERAGES) + (("cover_3", "lb"), ("cover_1", "db"))
+MATCHUP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pass_matchups.json")
+LONG, LOSS = 25.0, -20.0        # un seul long touchdown ou une seule interception ne fait pas une étiquette
+TAG_MIN_GAIN = 1.0              # yards par action : seuil d'une étiquette (en plus de 1,5 écart-type du tirage)
 TAG_MAX_EACH = 2                # au plus 2 « beater » et 2 « faible contre » par jeu : un jeu étiqueté partout ne dit plus rien
-BLITZ_CALLS = ("lb", "db", "all_out")
 
 
 def _sd(v):
@@ -234,30 +207,65 @@ def _sd(v):
     return (sum((x - m) ** 2 for x in v) / max(1, len(v) - 1)) ** 0.5
 
 
+def _short(v):
+    return [max(LOSS, min(LONG, x)) for x in v]
+
+
+def usual() -> Dict[str, float]:
+    """Yards que chaque couverture (et le blitz) donne en plus ou en moins à l'ensemble des passes du livre."""
+    from FootballEngine.playbook import PASS_MATCHUPS
+    return PASS_MATCHUPS.get("usual", {})
+
+
 def profile(play: str, n: int = 360, custom=None) -> Dict:
     """
-    Contre quoi le jeu est bon : valeur du jeu bien travaillé, sans tag, contre chaque couverture (sans blitz) et chaque famille de blitz.
-    Une cible est étiquetée « beater » si le jeu y rapporte nettement plus que sa moyenne (au moins `TAG_MIN_GAIN` yards et deux écarts-types),
-    « faible » si nettement moins. Une course n'est jugée que contre le blitz : la couverture change peu son tracé.
-    Les étiquettes reprennent celles des tags offensifs (cover 2 beater, man beater, blitz beater...).
+    Contre quoi le jeu est bon : yards contre chaque couverture sans blitz et contre le blitz. Une cible est « beater » si le jeu y rapporte nettement plus que
+    d'habitude, « weak » si nettement moins. Une course n'est jugée que contre le blitz : la couverture change peu son tracé.
     """
     kind = "run" if play in RUN_PLAYS else "pass"
     each = max(30, n // 2)
-    run = lambda call: sample(play, call, each, seed=70_000, drill=WORKED, custom=custom)
-    by_cov = {c: run((c, "none")) for c in COVERAGES} if kind == "pass" else {"cover_3": run(("cover_3", "none"))}
-    ref_mean = _mean([_mean(v) for v in by_cov.values()])
-    targets = [(beater_tags((c, "none"))[1], c, v) for c, v in by_cov.items()] if kind == "pass" else []
-    pooled = [x for b in BLITZ_CALLS for x in run(("cover_3", b))]
-    targets.append(("blitz_beater", "blitz", pooled))
-    found = {}
-    for tag, against, v in targets:
-        gap = _mean(v) - ref_mean
-        se = (_sd(v) ** 2 / len(v) + _sd([x for w in by_cov.values() for x in w]) ** 2 / (len(by_cov) * each)) ** 0.5
-        if abs(gap) >= max(TAG_MIN_GAIN, 2 * se) and tag not in found:
-            found[tag] = {"tag": tag, "against": against, "gain": gap, "kind": "beater" if gap > 0 else "weak"}
-    rows = sorted(found.values(), key=lambda r: -abs(r["gain"]))
-    return {"play": play, "mean": ref_mean, "values": {c: _mean(v) for c, v in by_cov.items()} | {"blitz": _mean(pooled)},
+    run = lambda call: _short(sample(play, call, each, seed=70_000, custom=custom))
+    by = {c: run((c, "none")) for c in COVERAGES} if kind == "pass" else {"cover_3": run(("cover_3", "none"))}
+    mean, ref = _mean([_mean(v) for v in by.values()]), usual() if kind == "pass" else {}
+    by["blitz"] = [x for call in MATCHUP_CALLS[-2:] for x in run(call)]
+    rows = []
+    for k, v in by.items():
+        gap, se = _mean(v) - mean - ref.get(k, 0.0), _sd(v) / len(v) ** 0.5
+        if (kind == "pass" or k == "blitz") and abs(gap) >= max(TAG_MIN_GAIN, 1.5 * se):
+            rows.append({"tag": f"{k}_beater", "against": k, "gain": gap, "kind": "beater" if gap > 0 else "weak"})
+    rows.sort(key=lambda r: -abs(r["gain"]))
+    return {"play": play, "mean": mean, "values": {k: _mean(v) for k, v in by.items()},
             "tags": [r for r in rows if r["kind"] == "beater"][:TAG_MAX_EACH] + [r for r in rows if r["kind"] == "weak"][:TAG_MAX_EACH]}
+
+
+def labels(play: str, custom=None, n: int = 300) -> List[str]:
+    """Étiquettes d'un jeu : les défenses qu'il bat, la meilleure d'abord."""
+    return [t["against"] for t in profile(play, n, custom)["tags"] if t["kind"] == "beater"]
+
+
+def _matchup(args):
+    play, call, n = args
+    return play, call, _mean(_short(sample(play, call, n, seed=5000)))
+
+
+def measure_book(n: int = 500, path: str = MATCHUP_FILE) -> Dict:
+    """Rejoue toutes les passes du livre contre toutes les défenses et écrit `pass_matchups.json` : à refaire quand le moteur ou un tracé change."""
+    plays = [p for p in supported() if p in PASS_CONCEPTS]
+    with ProcessPoolExecutor() as pool:
+        got = {(p, c): v for p, c, v in pool.map(_matchup, [(p, c, n) for p in plays for c in MATCHUP_CALLS])}
+    return write_book(got, path)
+
+
+def write_book(got: Dict, path: str = MATCHUP_FILE) -> Dict:
+    """`got` : {(jeu, appel): yards}. Écart de chaque jeu à son habitude et à l'habitude de la couverture."""
+    plays, base = sorted({p for p, _ in got}), MATCHUP_CALLS[:-2]
+    row = {p: _mean([got[p, c] for c in base]) for p in plays}
+    gap = {p: {**{c[0]: got[p, c] - row[p] for c in base}, "blitz": _mean([got[p, c] - row[p] for c in MATCHUP_CALLS[-2:]])} for p in plays}
+    habit = {k: _mean([gap[p][k] for p in plays]) for k in gap[plays[0]]}
+    out = {"usual": {k: round(v, 2) for k, v in habit.items()}, "plays": {p: {k: round(v - habit[k], 2) for k, v in gap[p].items()} for p in plays}}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=0)
+    return out
 
 
 def table(rows: List[Dict]) -> str:
@@ -266,4 +274,7 @@ def table(rows: List[Dict]) -> str:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["matchups"]:                         # python -m FootballEngine.play_lab matchups 500
+        measure_book(int(sys.argv[2]) if len(sys.argv) > 2 else 500)
+        raise SystemExit
     print(table(grade_all(int(sys.argv[1]) if len(sys.argv) > 1 else 360)))

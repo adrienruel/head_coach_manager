@@ -20,13 +20,17 @@ def team(name):
 
 
 class Tags(unittest.TestCase):
-    def test_offense_tag_bonus_when_defense_plays_the_target_coverage(self):
-        cov = playbook.COVERAGES
-        self.assertGreater(playbook.offense_tag_points("man_beater", cov["cover_1"]), 0)
-        self.assertLess(playbook.offense_tag_points("man_beater", cov["cover_3"]), 0)
-        self.assertGreater(playbook.offense_tag_points("zone_beater", cov["cover_4"]), 0)
-        self.assertGreater(playbook.offense_tag_points("cover_3_beater", cov["cover_3"]), 0)
-        self.assertEqual(playbook.offense_tag_points(None, cov["cover_3"]), 0)
+    def test_a_beater_label_changes_nothing_on_the_field(self):
+        """« Zone beater » range un jeu : c'est son dessin qui doit battre la zone, pas l'étiquette."""
+        from FootballEngine import plays2d, resolve
+        from FootballEngine.playbook import BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS
+        off = resolve.build_off_unit(team("Patriots").fresh(), OFF_PERSONNEL["11"], "pass")
+        dfn = resolve.build_def_unit(team("Bills").fresh(), DEF_PERSONNEL["nickel"])
+        play = lambda f, tag, i: f(off, dfn, PASS_CONCEPTS["smash"], COVERAGES["cover_2"], BLITZES["none"], tag, (None, None), 70, 70, random.Random(i), 70)
+        for f in (plays2d.pass_2d, resolve.resolve_pass):
+            for i in range(12):
+                a, b, c = (play(f, t, i) for t in (None, "cover_2_beater", "man_beater"))
+                self.assertEqual({(r.kind, r.yards) for r in (a, b, c)}, {(a.kind, a.yards)})
 
     def test_defense_second_tag_is_riskier_and_more_rewarding(self):
         p = playbook.defense_tag_points
@@ -167,15 +171,6 @@ class FullGame(unittest.TestCase):
 
 
 class ZoneTagsAndProtection(unittest.TestCase):
-    def test_specific_zone_tag_pays_more_when_exact_and_little_for_another_zone(self):
-        c = playbook.COVERAGES
-        exact = playbook.offense_tag_points("cover_2_beater", c["cover_2"])
-        other_zone = playbook.offense_tag_points("cover_2_beater", c["cover_3"])
-        man = playbook.offense_tag_points("cover_2_beater", c["cover_1"])
-        self.assertGreater(exact, playbook.offense_tag_points("zone_beater", c["cover_2"]))
-        self.assertTrue(exact > other_zone > man)
-        self.assertLess(man, 0)
-
     def test_blitz_beater_reduces_pressure_especially_against_the_blitz(self):
         a, b = synthetic_league.team("Offense"), synthetic_league.team("Defense")          # équipes construites à la main : indépendant des données
         off = resolve.build_off_unit(a, playbook.OFF_PERSONNEL["11"])

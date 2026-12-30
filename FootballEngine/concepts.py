@@ -75,6 +75,7 @@ DEFENSES: Dict[str, Tuple[str, str]] = {
     "cover_6": ("Cover 6", "coverage"), "man": ("Man / Cover 0", "coverage"), "two_man": ("2-Man", "coverage"), "blitz": ("Blitz", "pressure"),
     "4-3": ("Package 4-3", "package"), "3-4": ("Package 3-4", "package"), "nickel": ("Package nickel", "package"), "dime": ("Package dime", "package"),
 }
+MAX_BEATS = 3
 PASS_BEAT, RUN_BEAT, BLITZ_BEAT = 3.0, 0.8, 1.5      # seuils en points d'avantage pour l'attaque
 
 
@@ -106,8 +107,9 @@ def beats(pid: str) -> List[str]:
     """Défenses que le jeu bat, de la plus favorable à la moins favorable."""
     thr = RUN_BEAT if pid in RUN_PLAYS and not RUN_PLAYS[pid].rpo else PASS_BEAT
     f = fits(pid)
-    keep = [(k, v) for k, v in f.items() if v >= (BLITZ_BEAT if k == "blitz" else thr)]
-    return [k for k, _ in sorted(keep, key=lambda kv: -kv[1])]
+    keep = [(k, v) for k, v in f.items() if v >= (thr if k != "blitz" else PASS_BEAT if pid in PASS_CONCEPTS else BLITZ_BEAT)]
+    keep = [k for k, _ in sorted(keep, key=lambda kv: -kv[1])]
+    return keep[:MAX_BEATS] if pid in PASS_CONCEPTS else keep
 
 
 def grand_type(pid: str) -> str:

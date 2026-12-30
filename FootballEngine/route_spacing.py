@@ -73,20 +73,40 @@ def space(runners):
             for dx, dy in VARIANTS:
                 pts = _moved(r["start"], shape, dx, dy) if (dx or dy) else shape
                 path = _positions(r["start"], list(r.get("via", ())) + pts, r["settle"], r["release"])
-                gap = min((_gap(path, other, BACKS_FROM if r["back"] and back else FROM) for other, back in placed), default=0.0)
+                gap = min((_gap(path, other, BACKS_FROM if r["back"] and back else FROM) for other, back, mesh in placed if not (mesh and r.get("mesh"))), default=0.0)
+                if r.get("mesh") and (dx or dy):                                # le croisement est réglé : ce sont les autres qui s'écartent
+                    continue
                 score = (min(gap, 0.0), -(abs(dx) + abs(dy) + 6.0 * mirrored))     # d'abord personne au même endroit, puis le moins de retouche
                 if best is None or score > best[0]:
                     best = (score, pts, path)
         r["pts"] = best[1]
-        placed.append((best[2], r["back"]))
+        placed.append((best[2], r["back"], bool(r.get("mesh"))))
     return runners
 
 
-def adjust(runners, ball_y: float, play_action: bool):
+MESH_DEPTH, MESH_GAP = 5.5, 1.0           # profondeur du croisement (depuis le départ du receveur) et écart entre les deux croiseurs : ils se frôlent
+
+
+def _mesh(runners, ball_y: float):
+    """Mesh : les deux croiseurs venus des deux côtés se frôlent au milieu, à la même hauteur ; en individuelle, leurs défenseurs se gênent."""
+    pair = [r for r in runners if not r["back"] and r["route"] == "drag" and r["pts"]]
+    if len(pair) != 2 or (pair[0]["start"][1] - ball_y) * (pair[1]["start"][1] - ball_y) >= 0:
+        return
+    mid = (pair[0]["start"][1] + pair[1]["start"][1]) / 2
+    for k, r in enumerate(sorted(pair, key=lambda r: abs(r["start"][1] - ball_y))):          # le plus à l'intérieur (le tight end) passe dessus
+        x0, y0 = r["start"]
+        way, deep = 1.0 if mid > y0 else -1.0, MESH_DEPTH + (MESH_GAP if k == 0 else 0.0)
+        r["pts"] = [(x0 + 0.3 * deep, y0 + 0.7 * way), (x0 + deep, mid - 1.0 * way), (x0 + deep, mid + 4.0 * way), (x0 + deep + 1.0, min(FIELD_W - 1.0, max(1.0, mid + 26.0 * way)))]
+        r["mesh"] = mid
+
+
+def adjust(runners, ball_y: float, play_action: bool, mesh: bool = False):
     """
     La règle complète, pour le match comme pour le schéma du playbook. runners : ceux de `space`, avec en plus "route" (nom du tracé).
     En play action le croiseur passe au-dessus du back qui sort, et le back avale quelques yards vers la ligne avant son tracé.
     """
+    if mesh:
+        _mesh(runners, ball_y)
     drags = [r["pts"][-1][1] - ball_y for r in runners if not r["back"] and r["route"] == "drag" and r["pts"]]
     for r in runners:
         x0 = r["start"][0]

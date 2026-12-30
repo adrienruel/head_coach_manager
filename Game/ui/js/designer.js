@@ -176,7 +176,7 @@ async function dsgPreset(personnel,formation){
 }
 async function dsgTest(){try{await api("/api/designer_test",{design:DSG.design});watchJob()}catch(e){toast(e.message,true)}}
 async function dsgSave(){
-  try{DSG.meta.saved=(await api("/api/designer_save",{name:DSG.name,design:DSG.design})).saved;delete cache.playbook;toast("Play saved");dsgDraw()}catch(e){toast(e.message,true)}
+  try{DSG.meta.saved=(await api("/api/designer_save",{name:DSG.name,design:DSG.design})).saved;delete cache.playbook;dsgDraw();toast("Play saved");if((await api("/api/designer_label",{})).started)watchJob()}catch(e){toast(e.message,true)}
 }
 async function dsgDelete(i){
   try{DSG.meta.saved=(await api("/api/designer_delete",{name:DSG.meta.saved[i].name})).saved;delete cache.playbook;dsgDraw()}catch(e){toast(e.message,true)}
@@ -247,13 +247,11 @@ function dsgDrag(){
 }
 function dsgResult(){
   const r=DSG.result;if(!r||!r.custom)return "";
-  const same=dsgStable(r.design)===dsgStable(dsgKey());
+  const {beats:_,...tested}=r.design,same=dsgStable(tested)===dsgStable(dsgKey());
   const row=(n,x)=>`<tr><td>${n}</td><td>${x.unprepared.toFixed(1)}</td><td>${x.value.toFixed(1)}</td></tr>`;
   const word={too_strong:`<b class="bad">Too strong: it still gains against a defense that expects it.</b>`,bad:`<b class="warn">Weak: it gains little even against an unprepared defense.</b>`,ok:`<b class="good">Balanced.</b>`}[r.custom.verdict];
-  const tg=r.tags&&r.custom.kind==="pass"?(r.tags.too_strong?`<p><b class="bad">Tags too strong: a correct "beater" tag adds ${r.tags.gain.toFixed(1)} yards per snap (normal: about 3).</b></p>`
-    :`<p class="muted fs12">Offense tags (cover 2 beater, man beater...): the right tag adds ${r.tags.gain.toFixed(1)} yards, a wrong one costs ${r.tags.cost.toFixed(1)}.</p>`):"";
   const pf=r.profile&&r.profile.tags?dsgProfile(r.profile):"";
-  return `<div class="card"><h2>Play test</h2>${same?"":`<p class="warn">You changed the play since this test.</p>`}<p>${word}</p>${tg}${pf}
+  return `<div class="card"><h2>Play test</h2>${same?"":`<p class="warn">You changed the play since this test.</p>`}<p>${word}</p>${pf}
     <table><thead><tr><th>Yards per snap</th><th>Unprepared defense</th><th>Prepared defense</th></tr></thead><tbody>${row("Your play",r.custom)}${row(r.design.concept?(r.design.concept.kind==="run"?"Book run of the same family":"Book pass of the same depth"):"Original play",r.base)}</tbody></table>
     <p class="muted fs12">An interception or lost fumble counts as -45 yards. The warning never blocks you.</p></div>`;
 }
@@ -398,7 +396,7 @@ function dsgDraw(){
           <button class="btn primary" onclick="dsgSaveFormation()" ${p.concepts.length?"":"disabled"}>Save formation</button></div>
         ${(m.my_formations||[]).map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · ${esc(x.snap.replace("_"," "))}</span><span class="ml-auto"><button class="btn" onclick="dsgOpenFormation(${i})">Open</button> <button class="btn" onclick="dsgDeleteFormation(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No saved formation yet.</p>`}
         ${p.concepts.length?`<details class="mb8"><summary>Concepts this formation allows: ${p.concepts.filter(c=>c.ok).length} / ${p.concepts.length}</summary>${p.concepts.map(c=>`<div class="fs12 ${c.ok?"good":"muted"}">${c.ok?"✓":"✗"} ${esc(c.label)}${c.ok?"":" — "+esc(c.reason)}</div>`).join("")}</details>`:""}`:"";
-  const playsBlock=tool==="play"?`<h3 style="font-size:13px">My plays</h3>${m.saved.length?m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.concept?x.concept.name:x.play.replace(/_/g," "))} · ${esc(x.personnel)}</span><span class="ml-auto"><button class="btn" onclick="dsgLoad(${i})">Open</button> <button class="btn" onclick="dsgDelete(${i})">Delete</button></span></div>`).join(""):`<p class="muted">No saved play yet.</p>`}`:"";
+  const playsBlock=tool==="play"?`<h3 style="font-size:13px">My plays</h3>${m.saved.length?m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.concept?x.concept.name:x.play.replace(/_/g," "))} · ${esc(x.personnel)}</span>${(x.beats||[]).map(k=>`<span class="chip good">beats ${esc(k.replace(/_/g," "))}</span>`).join("")}<span class="ml-auto"><button class="btn" onclick="dsgLoad(${i})">Open</button> <button class="btn" onclick="dsgDelete(${i})">Delete</button></span></div>`).join(""):`<p class="muted">No saved play yet.</p>`}`:"";
   custMain().innerHTML=`<div class="card"><h2>${TITLE}</h2>
     <p class="muted fs12">${INTRO}</p>
     ${stepBar}<div class="row mb8" ${tool==="play"&&step!=="start"?"hidden":""}>

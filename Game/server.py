@@ -533,6 +533,7 @@ POST = {
     "/api/coverage_delete": lambda s, b: coverage_designer.delete_coverage(s, b),
     "/api/playbook_check": lambda s, b: playbook_import.check(s, b),
     "/api/playbook_import": lambda s, b: playbook_import.apply(s, b),
+    "/api/designer_label": lambda s, b: play_designer.label_plays(s, b),
     "/api/designer_test": lambda s, b: play_designer.start_test(s, b),
     "/api/designer_save": lambda s, b: play_designer.save_play(s, b),
     "/api/designer_delete": lambda s, b: play_designer.delete_play(s, b),

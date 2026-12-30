@@ -10,12 +10,12 @@ const nameOf=(o,e)=>e.custom||((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label
 const mineOf=(b,e)=>e.custom&&b?(b.custom_plays||[]).find(x=>x.name===e.custom):null;
 const kindOf=(o,b,e)=>{if(!e.custom)return e.kind;const m=mineOf(b,e);return m&&!m.concept&&o.run.some(x=>x.id===m.play)?"run":"pass"}, persOf=(b,e)=>e.custom?(mineOf(b,e)||{}).personnel||"–":e.personnel;
 function detail(o,e){if(e.custom)return "your play";const f=o.formations.find(x=>x.id===e.formation),m=(o.motions||[]).find(x=>x.id===e.motion);
-  return [f?f.label:"",m?m.label:"",e.strength?"strong "+e.strength:"",e.tag?e.tag.replace(/_/g," "):""].filter(Boolean).join(", ")}
+  return [f?f.label:"",m?m.label:"",e.strength?"strong "+e.strength:"",e.tag==="blitz_beater"?"max protect":""].filter(Boolean).join(", ")}
 const tally=n=>n?`<u title="Called ${n} time${n>1?"s":""} in this game">${"<s>||||</s> ".repeat(Math.floor(n/5))}${"|".repeat(n%5)}</u>`:"";
-const COVL={cover_1:"Cover 1",cover_2:"Cover 2",cover_3:"Cover 3",cover_4:"Cover 4",cover_6:"Cover 6",man:"Man",two_man:"Two man",blitz:"Blitz"};
-/* ce que la passe bat le mieux (rouge) : la lecture de la défense qui la rend payante, comme le tag « beater » du même nom */
-const beatsOf=(o,e)=>e.custom||e.kind!=="pass"?[]:((o.pass||[]).find(x=>x.id===e.play)||{}).beats||[];
-const beatTag=(o,e)=>{const l=beatsOf(o,e);return l.length?`<em class="beat" title="Pays most against ${esc(l.map(k=>COVL[k]||k).join(" or "))}. Call it with the matching beater tag when you expect it.">${esc(l.map(k=>COVL[k]||k).join(" · "))}</em>`:""};
+const COVL={cover_1:"Cover 1",cover_2:"Cover 2",cover_3:"Cover 3",cover_4:"Cover 4",cover_6:"Cover 6",zone:"Zone",man:"Man",two_man:"2-Man",blitz:"Blitz"};
+/* ce que la passe bat (rouge) : ce que le moteur a mesuré en jouant le jeu contre toutes les défenses ; l'étiquette range les jeux, elle ne change rien sur le terrain */
+const beatsOf=(o,e)=>e.custom?((mineOf(cache.playbook,e)||{}).beats||[]):e.kind!=="pass"?[]:((o.pass||[]).find(x=>x.id===e.play)||{}).beats||[];
+const beatTag=(o,e)=>{const l=beatsOf(o,e);return l.length?`<em class="beat" title="Built to beat ${esc(l.map(k=>COVL[k]||k).join(" or "))}.">${esc(l.map(k=>COVL[k]||k).join(" · "))}</em>`:""};
 const same=(a,b)=>["custom","personnel","kind","play","formation","motion","tag","strength"].every(k=>(a[k]||"")===(b[k]||""));
 /* une ligne de la feuille */
 function row(o,b,e,x={}){const d=detail(o,e),n=x.called&&e.play&&x.called[e.play];
@@ -39,7 +39,7 @@ function focusBar(p,def){const f=fx(),o=LIVE.options,d=p.focus?dbl(p):[],b=(on,j
   const m=def&&p.focus&&p.focus.defenders&&p.focus.defenders.length?mu(p):null,
     pairs=!m?"":`<span><em>Man match-ups</em>${p.focus.defenders.slice(0,p.focus.max_matchups||3).map(c=>`<label title="In man coverage this corner follows his man wherever he lines up (slot, outside, tight end). Stays on until you change it.">${esc(COMM.surname(c.name))} on <select onchange="CS.mu('${c.id}',this.value)"><option value="">staff decides</option>${p.focus.targets.map(x=>`<option value="${x.id}" ${m[c.id]===x.id?"selected":""}>${esc(COMM.surname(x.name))} ${esc(x.position)}</option>`).join("")}</select></label>`).join(" ")}</span>`;
   return `<div class="csfocus" role="group" aria-label="Focus of this play"><b>Focus</b>${def?`<span>${b(f.t1==="run",`CS.fx('t1','run')`,"Stop the run","Bigger win if they run, burned if they pass")}${b(f.t1==="pass",`CS.fx('t1','pass')`,"Stop the pass","Bigger win if they pass, burned if they run")}${f.t1?o.def_tags.second[f.t1].map(t=>b(f.t2===t,`CS.fx('t2','${t}')`,"Sell out "+t,"Riskier: only pays if they go there")).join(""):""}${b(f.press,"CS.fx('press',true)","Press","Jams the short routes, exposes the deep ones")}</span>`
-    :`<span>${[["man_beater","Beat man"],["zone_beater","Beat zone"],["blitz_beater","Beat the blitz"]].map(([k,t])=>b(f.tag===k,`CS.fx('tag','${k}')`,t,"For your next pass. Pays if they play it, costs if they don't.")).join("")}</span><span><em>Strong side</em>${[["left","Left"],["right","Right"]].map(([k,t])=>b(f.strength===k,`CS.fx('strength','${k}')`,t,"Where your tight ends and receivers line up on this play. Nothing selected: the staff decides.")).join("")}</span>`}${names}${pairs}</div>`}
+    :`<span>${b(f.tag==="blitz_beater",`CS.fx('tag','blitz_beater')`,"Max protect","For your next pass: the back and the tight end stay in to block. Safer against the blitz, but fewer receivers.")}</span><span><em>Strong side</em>${[["left","Left"],["right","Right"]].map(([k,t])=>b(f.strength===k,`CS.fx('strength','${k}')`,t,"Where your tight ends and receivers line up on this play. Nothing selected: the staff decides.")).join("")}</span>`}${names}${pairs}</div>`}
 /* ---------- match : attaque ---------- */
 /* la case du moment arrive du serveur dans l'ordre où le coordinateur la jouerait ; `also` : ses idées hors de votre feuille quand elle est courte */
 function nowBox(p,same){const n=p.sheet||{entries:[],from:"staff",situation:LIVE.call_sheet.now[0]},list=n.entries;
@@ -91,10 +91,10 @@ function allPlays(c,action){
   const cats=[...(own.length?[{id:"_mine",label:"My plays",n:own.length}]:[]),...(o.categories||[]).map(k=>({...k,n:all.filter(x=>x.category===k.id).length})).filter(k=>k.n)];
   if(!cats.some(k=>k.id===s.cat))s.cat=(cats.find(k=>k.id==="run")||cats[0]||{}).id;
   const t=(s.q||"").trim().toLowerCase(),hit=x=>(x.label||x.name||"").toLowerCase().includes(t)||(x.concept_label||"").toLowerCase().includes(t);
-  const byB=s.by==="beater"&&!t,shown=t?all.filter(hit):byB?all.filter(x=>(x.beats||[]).length):all.filter(x=>x.category===s.cat),groups=[];
+  const byB=s.by==="beater"&&!t,shown=t?all.filter(hit):byB?[...own.filter(x=>(x.beats||[]).length),...all.filter(x=>(x.beats||[]).length)]:all.filter(x=>x.category===s.cat),groups=[];
   shown.forEach(x=>{const k=byB?"Beats "+(COVL[x.beats[0]]||x.beats[0]):x.concept_label||"Other";let g=groups.find(y=>y.k===k);if(!g)groups.push(g={k,list:[]});g.list.push(x)});
   const called=live(c)?LIVE.call_sheet.called:null;
-  const line=x=>row(o,b,{kind:x.kind,play:x.id,personnel:x.kind==="run"?"R":"P"},{on:s.play===x.id,click:`CS.pick('${c}','${x.id}')`,called});
+  const line=x=>own.includes(x)?row(o,b,{custom:x.name},{on:s.custom===x.name,click:`CS.pickMine('${c}',${own.indexOf(x)})`}):row(o,b,{kind:x.kind,play:x.id,personnel:x.kind==="run"?"R":"P"},{on:s.play===x.id,click:`CS.pick('${c}','${x.id}')`,called});
   const mine=(t?own.filter(hit):s.cat==="_mine"&&!byB?own:[]).map(x=>row(o,b,{custom:x.name},{on:s.custom===x.name,click:`CS.pickMine('${c}',${own.indexOf(x)})`})).join("");
   const cols=(mine?`<section class="csbox"><h3>My plays</h3>${mine}</section>`:"")+groups.map(g=>`<section class="csbox"><h3>${esc(g.k)}</h3>${g.list.map(line).join("")}</section>`).join("");
   const order=Object.keys(COVL).map(k=>"Beats "+COVL[k]);if(byB)groups.sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k));
@@ -114,7 +114,7 @@ function chosen(c,all,action){
   if(s.formation){const k=s.formation+"|"+s.personnel,fd=(cache.fdiag||{})[k];g=fd?fd[x.id]||g:g;
     if(!fd&&!(cache.fdiagLoading||{})[k]){(cache.fdiagLoading=cache.fdiagLoading||{})[k]=true;api("/api/play_diagrams?formation="+encodeURIComponent(s.formation)+"&personnel="+encodeURIComponent(s.personnel)).then(r=>{(cache.fdiag=cache.fdiag||{})[k]=r;redraw(c)}).catch(()=>{}).finally(()=>{cache.fdiagLoading[k]=false})}}
   const sel=(k,t,list,none)=>`<label>${t}<select onchange="CS.set('${c}','${k}',this.value)">${none?`<option value="">${none}</option>`:""}${list.map(y=>`<option value="${esc(y.id)}" ${y.id===s[k]?"selected":""} ${y.text?`title="${esc(y.text)}"`:""}>${esc(y.label)}</option>`).join("")}</select></label>`;
-  return `<h4>${esc(x.label)}</h4>${g?playSvg(g,true):""}<div class="csset">${sel("personnel","Personnel",o.personnel)}${sel("formation","Formation",fits,"Best for the play")}${mo.length?sel("motion","Motion",mo,"None"):""}${sel("strength","Strength",[{id:"left",label:"Strong left"},{id:"right",label:"Strong right"}],"Staff decides")}${x.kind==="pass"?sel("tag","Built to beat",o.tags,"No tag"):""}</div>${action}${d&&d.note?`<p class="muted">${esc(d.note)}</p>`:""}`}
+  return `<h4>${esc(x.label)}</h4>${g?playSvg(g,true):""}<div class="csset">${sel("personnel","Personnel",o.personnel)}${sel("formation","Formation",fits,"Best for the play")}${mo.length?sel("motion","Motion",mo,"None"):""}${sel("strength","Strength",[{id:"left",label:"Strong left"},{id:"right",label:"Strong right"}],"Staff decides")}${x.kind==="pass"?sel("tag","Protection",o.tags,"Normal"):""}</div>${action}${d&&d.note?`<p class="muted">${esc(d.note)}</p>`:""}`}
 
 /* ---------- défense (match et lundi) ---------- */
 const PK={"4-3":"4-3","3-4":"3-4",nickel:"Nic",dime:"Dim","3-3-5":"335"},D0={d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",press:false,show:false};

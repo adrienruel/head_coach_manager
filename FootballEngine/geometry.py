@@ -829,13 +829,27 @@ def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple
     return out, settle
 
 
-SIGNATURE = {"shallow": "drag", "drive": "drag", "mesh": "drag", "y_cross": "deep_cross", "pa_leak": "leak", "smash": "corner", "dagger": "dig", "stick": "stick"}
+SIGNATURE = {"shallow": "drag", "drive": "drag", "mesh": "drag", "y_cross": "deep_cross", "pa_leak": "leak", "dagger": "dig", "stick": "stick"}
 
 
-def concept_routes(play_id: str, slots: Sequence, default: str = "short") -> Dict[str, str]:
+# Jeux dont le conflit se joue entre deux voisins : `side` = les routes du #1, du #2 (et du #3) du côté joué, `far` = le plus à l'intérieur de l'autre côté,
+# `back` : le back complète le triangle, on joue de son côté ; `not_away` : routes qu'on ne double pas de l'autre côté, remplacées par `away` (receveur, tight end).
+SIDE_CORE = {
+    "levels": {"side": ("quick_in", "dig"), "back": False, "not_away": ("quick_in", "dig"), "away": ("go", "stick")},
+    "flood": {"side": ("go", "deep_out", "out"), "far": "drag", "back": True, "not_away": ("corner", "out", "go"), "away": ("curl", "curl")},
+    "sail": {"side": ("go", "out", "flat"), "far": "drag", "back": True, "not_away": ("out", "go"), "away": ("curl", "curl")},
+    "dagger": {"side": ("dig", "seam"), "far": "drag", "back": False, "not_away": ("dig", "seam"), "away": ("curl", "drag")},
+    "mills": {"side": ("post", "dig"), "far": "drag", "back": False, "not_away": ("dig", "post"), "away": ("curl", "drag")},
+    "switch": {"side": ("switch_in", "switch_out"), "back": False, "not_away": ("switch_in", "switch_out"), "away": ("go", "seam")},
+    "smash": {"side": ("hitch", "corner", "flat"), "far": "drag", "wide": "post", "back": False, "not_away": ("corner",), "away": ("hitch", "drag")},      # le post opposé garde les safeties au milieu
+    "snag": {"side": ("spot", "corner", "flat"), "back": True, "not_away": ("spot", "corner"), "away": ("hitch", "stick")},
+}
+
+
+def concept_routes(play_id: str, slots: Sequence, default: str = "short", side: int = 0) -> Dict[str, str]:
     """
-    Route de chaque receveur pour ce concept depuis cet alignement. La table CONCEPT_ROUTES va par étiquette ; Levels dépend
-    de la place : du côté le plus chargé, dig court (5 yards) pour le receveur extérieur, dig long pour celui à l'intérieur.
+    Route de chaque receveur pour ce concept depuis cet alignement. La table CONCEPT_ROUTES va par étiquette ; les jeux de
+    SIDE_CORE dépendent de la place : leur combinaison se monte entre deux voisins, du côté le plus chargé.
     """
     table = CONCEPT_ROUTES.get(play_id, CONCEPT_ROUTES.get(default, {}))
     sig = SIGNATURE.get(play_id)
@@ -844,19 +858,34 @@ def concept_routes(play_id: str, slots: Sequence, default: str = "short") -> Dic
         for lab in ("SL", "SR", "SL2", "Y2", "H", "Y"):
             if lab in here:
                 return {**table, lab: sig}
-    if play_id != "levels":
+    core = SIDE_CORE.get(play_id)
+    if core is None:
         return table
-    ball_y = next((s.y for s in slots if s.label == "C"), MID)
+    drawn = bool(slots) and not hasattr(slots[0], "y")                          # places dessinées par le joueur : écart au ballon
+    ball_y = 0.0 if drawn else next((s.y for s in slots if s.label == "C"), MID)
+    off = lambda s: (s.dy if drawn else s.y) - ball_y      # noqa: E731
     recv = [s for s in slots if s.group in ("WR", "TE")]
-    side = max(([s for s in recv if s.y > ball_y], [s for s in recv if s.y <= ball_y]), key=len)     # à égalité : la gauche
-    if len(side) < 2:
+    back = next((s for s in slots if s.label == "RB"), None)
+    routes, best = dict(table), None
+    for sign in ((side,) if side else (1, -1)):                                                        # le côté le plus chargé ; à égalité celui du back s'il en est, puis celui dont le #2 est un receveur ; sinon la gauche
+        near = sorted((s for s in recv if off(s) * sign > 0), key=lambda s: -abs(off(s)))
+        if len(near) >= 2:
+            score = (len(near), bool(core["back"]) and back is not None and off(back) * sign > 0.5, near[1].group == "WR", sign)
+            if best is None or score > best[0]:
+                best = (score, near)
+    if best is None:
         return table
-    outer, inner = sorted(side, key=lambda s: -abs(s.y - ball_y))[:2]
-    routes = dict(table)
-    for s in recv:                                                              # les autres ne courent pas un second dig
-        if routes.get(s.label) in ("quick_in", "dig"):
-            routes[s.label] = "go" if s.group == "WR" else "stick"
-    routes[outer.label], routes[inner.label] = "quick_in", "dig"
+    near = best[1]
+    for s in recv:
+        if s not in near and routes.get(s.label) in core["not_away"]:
+            routes[s.label] = core["away"][0 if s.group == "WR" else 1]
+    for s, r in zip(near, core["side"]):
+        routes[s.label] = r
+    far = sorted((s for s in recv if s not in near), key=lambda s: abs(off(s)))
+    if core.get("far") and far:                                                 # le plus à l'intérieur de l'autre côté
+        routes[far[0].label] = core["far"]
+    if core.get("wide") and far:
+        routes[far[-1].label] = core["wide"]
     return routes
 
 

@@ -13,7 +13,7 @@ from FootballEngine import rotation
 from Players import roles
 from FootballEngine.playbook import (FORMATIONS, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
                                      OffPersonnel, PassConcept, RunPlay, BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST,
-                                     defense_tag_points, formation_cover_points, offense_tag_points, run_bonus)
+                                     defense_tag_points, formation_cover_points, run_bonus)
 from FootballEngine.roster import Player, TeamSheet
 
 
@@ -80,7 +80,6 @@ class Tuning:
     MATCH_YAC = {"short": 2.2, "intermediate": 0.9, "deep": 0.6, "screen": 0.95}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
     MATCH_RUN_DEF = -0.6         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
-    BEATER_SCALE = 0.85          # les beaters offensifs valent plus en abstrait qu'en 2D (la référence) à points égaux : +2,3 contre +1,7 yard par passe lue (0,65 donnait trop peu : +1,3)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
     COACH_POINTS = 0.42
@@ -851,7 +850,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
             d = _zone_defender(dfn, t, off, depth)
             dskill = (0.5 * (coverage_value(d, d.mix(zone_coverage=.55, awareness=.2, speed=.25)) if d else 60.0)
                       + 0.5 * _avg(coverage_value(p, p.mix(zone_coverage=.55, awareness=.2, speed=.25)) for p in unit))
-        o = (Tuning.REC_SCALE * RECEIVER_WEIGHT * (_receiver_skill(t, depth) - COVERAGE_REF) - Tuning.COV_SCALE * (dskill - COVERAGE_REF) - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0) + Tuning.BEATER_SCALE * offense_tag_points(off_tag, cov)
+        o = (Tuning.REC_SCALE * RECEIVER_WEIGHT * (_receiver_skill(t, depth) - COVERAGE_REF) - Tuning.COV_SCALE * (dskill - COVERAGE_REF) - cov.depth_strength[depth] + concept.fit.get(cov.id, 0.0)
              + formation_cover_points(formation, cov)
              - defense_tag_points(def_tags, "pass", depth, "play_action" if concept.play_action else ("screen" if concept.id == "screen" else None))
              + blitz.coverage_penalty * 0.6 - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0)

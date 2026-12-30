@@ -415,7 +415,7 @@ def diagram(play_id, formation=None, personnel=None):
         if runners and not set(table.values()) & set(plays2d.SCREEN_ROUTES):          # la même règle d'espacement qu'en match (les écrans sont à part)
             reads = [pos for pos, _ in concept.reads] if concept else []
             runners.sort(key=lambda r: reads.index(r["slot"].group) if r["slot"].group in reads else len(reads))
-            RS.adjust(runners, by, bool(concept and concept.play_action))
+            RS.adjust(runners, by, bool(concept and concept.play_action), play_id in RS.MESH_CONCEPTS)
         target = next((r for r in runners if r["route"] in plays2d.SCREEN_ROUTES), None)
         if target is not None:                                                  # écran : trois linemen sortent devant le receveur
             ty = target["pts"][-1][1]

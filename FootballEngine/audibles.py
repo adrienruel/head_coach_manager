@@ -99,9 +99,6 @@ def call_value(call, cov_id: str, blitz: bool) -> float:
             v += c.fit_blitz
         elif call.tag == "blitz_beater":
             v -= 0.5
-        tag = call.tag
-        if tag in ("man_beater", "zone_beater"):
-            v += 1.0 if tag.startswith(cov.family) else -1.0
         return v
     r = RUN_PLAYS[call.play]
     return (r.fit.get("blitz", 0.0) if blitz else 0.0) + (1.0 if blitz and r.style == "draw" else 0.0)

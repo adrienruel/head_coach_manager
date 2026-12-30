@@ -16,7 +16,7 @@ async function pbiFile(input){
   pbiDraw();
 }
 async function pbiImport(){
-  try{PBI.report=await api("/api/playbook_import",{text:PBI.text});toast(`${PBI.report.imported} items imported`);pbiDraw()}catch(e){toast(e.message,true)}
+  try{PBI.report=await api("/api/playbook_import",{text:PBI.text});toast(`${PBI.report.imported} items imported`);pbiDraw();if((await api("/api/designer_label",{})).started)watchJob()}catch(e){toast(e.message,true)}
 }
 /* ce qui n'est pas passé, à renvoyer à l'IA */
 async function pbiCopy(){

@@ -43,7 +43,7 @@ FD_VALUE, TO_COST = 4.0, 30.0  # valeur d'un premier essai et coût d'une perte 
 TEMPERATURE = 0.6              # yards : l'expert varie entre les jeux presque équivalents (sinon le carnet de la défense le lit)
 ALL = ("fit", "look", "run", "fourth", "matchups", "audible")
 CONVERT = {1: .68, 2: .58, 3: .51, 4: .46, 5: .42, 6: .38, 7: .35, 8: .32, 9: .29, 10: .27}
-FIT_WEIGHT = 2.0               # même poids que l'IA : points de « fit » d'un concept contre la couverture attendue
+FIT_WEIGHT = 1.0               # même poids que l'IA : points de « fit » d'un concept contre la couverture attendue
 THREAT_WEIGHT = 2.5            # play-action : bonus par unité de menace de la course au-dessus de 1
 AUDIBLE_YARDS = 0.5            # gain minimal (yards par jeu) pour changer de jeu à la ligne : le QB peut aussi oublier l'audible
 MIX_WINDOW, MIX_KIND, MIX_DETAIL, MIX_PROB = 6, 0.67, 0.84, 0.6      # variété : sur les 6 derniers jeux, 4 du même type ou 5 du même détail déclenchent un changement
@@ -182,12 +182,7 @@ class Expert:
     def _tag(info, current):
         if info["blitz"] > 0.33:
             return "blitz_beater"
-        cov = info["cov"]
-        best = max(ai_mod.COVERAGE_BEATER, key=lambda c: cov.get(c, 0.0))
-        if cov.get(best, 0.0) >= 0.34:
-            return ai_mod.COVERAGE_BEATER[best]
-        man = sum(v for c, v in cov.items() if COVERAGES[c].family == "man")
-        return "man_beater" if man > 0.5 else "zone_beater"
+        return None
 
     def _best_run(self, game, s, call, info, side):
         play = RUN_PLAYS.get(call.play)
