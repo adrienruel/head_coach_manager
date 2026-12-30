@@ -150,6 +150,7 @@ def _player(row, mastery=None, traits=None, wear=None, body=None, morale=None) -
             attrs[k] = float(v)
     if str(row["position"]) == "QB":                           # courbe du QB : pente réduite au-dessus de la moyenne, renforcée en dessous (knowledge.qb_curve)
         attrs = {k: (knowledge.qb_curve(k, v) if k in knowledge.QB_PIVOTS else v) for k, v in attrs.items()}
+    attrs = {k: knowledge.engine_curve(str(row["position"]), k, v) for k, v in attrs.items()}
     role = row.get("role")
     pid = str(row["player_id"])
     exp, age = row.get("exp"), row.get("age")

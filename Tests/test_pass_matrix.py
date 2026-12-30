@@ -19,7 +19,7 @@ CLASSICS = (("wheel", MAN, ZONE), ("mesh_wheel", MAN, ZONE), ("curl", ("cover_3"
 
 
 def yards(play, covers, n=N, seed=90_000):
-    return statistics.mean(x for c in covers for x in L._short(L.sample(play, (c, "none"), n, seed=seed)))
+    return statistics.mean(x for c in covers for x in L._short(L.sample(play, (c, "none"), n, seed=seed, drill=L.READY)))
 
 
 class Matrix(unittest.TestCase):

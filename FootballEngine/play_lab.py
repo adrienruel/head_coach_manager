@@ -24,6 +24,7 @@ from FootballEngine.playbook import (BLITZES, COVERAGES, DEF_PERSONNEL, OFF_PERS
 
 CALLS = [(c, b) for c in COVERAGES for b in ("none", "lb", "db", "all_out")]
 TURNOVER = 45.0
+READY = 70.0                         # matrice et étiquettes : une défense qui connaît son appel, face à un jeu bien su
 WORKED, UNWORKED = 100.0, 30.0        # maîtrise d'un jeu bien travaillé / jamais travaillé
 COV_MIX = {"cover_3": 0.3, "cover_1": 0.2, "cover_2": 0.15, "cover_4": 0.15, "man": 0.07, "cover_6": 0.08, "two_man": 0.05}
 BLITZ_MIX = {"none": 0.75, "lb": 0.14, "db": 0.08, "all_out": 0.03}
@@ -226,7 +227,7 @@ def profile(play: str, n: int = 360, custom=None) -> Dict:
     """
     kind = "run" if play in RUN_PLAYS else "pass"
     each = max(30, n // 2)
-    run = lambda call: _short(sample(play, call, each, seed=70_000, custom=custom))
+    run = lambda call: _short(sample(play, call, each, seed=70_000, drill=READY, custom=custom))
     by = {c: run((c, "none")) for c in COVERAGES} if kind == "pass" else {"cover_3": run(("cover_3", "none"))}
     mean, ref = _mean([_mean(v) for v in by.values()]), usual() if kind == "pass" else {}
     by["blitz"] = [x for call in MATCHUP_CALLS[-2:] for x in run(call)]
@@ -247,7 +248,7 @@ def labels(play: str, custom=None, n: int = 300) -> List[str]:
 
 def _matchup(args):
     play, call, n = args
-    return play, call, _mean(_short(sample(play, call, n, seed=5000)))
+    return play, call, _mean(_short(sample(play, call, n, seed=5000, drill=READY)))
 
 
 def measure_book(n: int = 500, path: str = MATCHUP_FILE) -> Dict:

@@ -123,7 +123,7 @@ class T2:
     RB_SHIFT = 9.0                           # yards ajoutés aux routes de sortie des backs (partis du backfield, ils finissaient derrière la ligne)
     SCREEN_SHIFT = 3.0                       # idem pour l'écran du back (toujours derrière la ligne)
     RB_SLOW = 1.0                            # part de sa vitesse qu'un back garde en attrapant (réception face au jeu, sans extension)
-    RB_REACT, RB_REACT_R = 0.4, 7.0          # secondes avant que les défenseurs à moins de RB_REACT_R yards réagissent à la passe de soupape
+    RB_REACT, RB_REACT_R = 0.1, 7.0          # secondes avant que les défenseurs à moins de RB_REACT_R yards réagissent à la passe de soupape
     RB_YAC = 8.0                             # points de contexte en moins contre un back après la réception (face à des linebackers, en espace)
     DEEP_FROM, THR_DEEP = 20.0, 1.0          # au-delà de DEEP_FROM yards, le QB exige THR_DEEP yards de fenêtre en plus
     # --- correspondance avec le moteur de ligue (mesurée joueur par joueur et équipe par équipe)
@@ -154,8 +154,8 @@ class T2:
     MAN_LAG, MAN_SLOPE = 0.22, 0.012         # retard en couverture individuelle (route running contre man coverage)
     ZONE_REACT = 0.20
     BALL_REACT = 0.15                        # temps de réaction des défenseurs quand la balle part
-    ERR_DIST, ERR_DIST_FROM = 0.33, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+33 % par 10 yards au-delà de 18)
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.46, 0.80, 1.60          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
+    ERR_DIST, ERR_DIST_FROM = 0.18, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+18 % par 10 yards au-delà de 18)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.58, 1.25, 1.60          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     ERR_PRESSURE = 2.0                       # lancer sous pression : imprécision multipliée (1,45 : 53 % de réussite et presque autant de yards que dans une poche propre)
     CATCH_R, PLAY_R = 1.35, 1.45
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.985, 0.004, 0.09
@@ -1035,6 +1035,9 @@ def _last_man(w: World, d: Body, c: Body) -> bool:
     return True
 
 
+TURN_TO_BLOCK = 0.5
+
+
 def _carry(w: World, c: Body, ctx: float, flags: List[str], max_t: float, slide_after: Optional[float] = None):
     """Le porteur court jusqu'au plaquage, à la sortie du terrain ou à l'en-but ; tous les défenseurs libres le poursuivent."""
     side_pref = 1.0 if w.rng.random() < 0.5 else -1.0
@@ -1043,7 +1046,7 @@ def _carry(w: World, c: Body, ctx: float, flags: List[str], max_t: float, slide_
         b.inside = False
     for o in w.off:
         if o is not c and o.state in ("route", "ball"):
-            o.state = "block"
+            o.state, o.stun = "block", max(o.stun, 0.0 if c.info.get("route") in SCREEN_ROUTES else TURN_TO_BLOCK)          # il courait sa route : le temps de voir la réception et de se retourner avant de bloquer
     while w.t < max_t:
         w.t += DT
         _open_field(w, c, side_pref)
@@ -1179,7 +1182,7 @@ ANCHOR, MASS = 0.12, 0.18            # points de duel par point d'écart de gaba
 SEE_LB, OL_AWARE = 0.25, 75.0        # points de duel par point d'awareness d'un lineman qui monte sur un linebacker
 
 
-STALK, STALK_BLOCK, STALK_AVG = -8.0, 0.8, 45.0          # duel moyen d'un receveur contre un DB, ce que pèse son bloc, bloc moyen d'un receveur
+STALK, STALK_BLOCK, STALK_AVG = -13.0, 0.8, 45.0          # duel moyen d'un receveur contre un DB, ce que pèse son bloc, bloc moyen d'un receveur
 DB_SHED, DB_SHED_AVG = 0.6, 64.0                          # dégagement d'un DB : poids de plus face à un lineman ou un tight end, note moyenne
 
 
@@ -3179,13 +3182,16 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if b.group == "WR" and name not in SCREEN_ROUTES:                  # profil : le menaceur vertical descend plus loin, le technicien coupe plus court
                 deep = T2.WR_DEPTH * R.air_profile(b.p) / (1.0 + R.Tuning.WR_AIR)
                 pts = [(b.x + (x - b.x) * deep, y) for x, y in pts]
+            elif b.group == "RB" and name == "flat":                          # il sort de côté, sous les linebackers, et ne prend de la profondeur qu'en arrivant dans le flat
+                way = 1.0 if side > 0 else -1.0
+                pts = [(los + dx, G.clamp(b.y + dy * way, 1.0, G.FIELD_W - 1.0)) for dx, dy in BACK_FLAT]
             elif b.group == "RB" and name in RB_OUTLETS:
-                pts = [(x + T2.RB_SHIFT, y) for x, y in pts]
+                pts = [(x + (T2.RB_SHIFT if name != "angle" else ANGLE_SHIFT), y) for x, y in pts]
             pts = [(min(x, 109.0), y) for x, y in pts]                         # zone rouge : les routes s'arrêtent au fond de l'en-but
             short, late = _unlearned(b.p, concept.id) if name != "block" else (1.0, 0.0)
             if short < 1.0:                                       # jeu mal su : route coupée trop court, départ hésitant
                 pts = [(b.x + (x - b.x) * short, y) for x, y in pts]
-            b.route, b.settle, b.wp = pts, settle and b.group != "RB", 0      # le back ne s'arrête pas : il se présente en mouvement
+            b.route, b.settle, b.wp = pts, settle, 0
             b.state = "block" if name == "block" else "route"
             b.info["route"] = name
             b.info["release"] = late
@@ -3289,7 +3295,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             carrier = off.rbs[0] if off.rbs else None
             pa_pts = 0.9 + 0.1 * ((carrier.mix(speed=.3, vision=.4, trucking=.3) if carrier else 70.0) - 80.0) + FORMATIONS[formation]["play_action"]
             tag_run = def_tags and def_tags[0] == "run"
-            d.info["bite"] = max(0.0, min(1.3, 0.55 + 0.05 * pa_pts - 0.012 * (aw - 75.0) + (0.35 if tag_run else 0.0))) * run_threat
+            d.info["bite"] = max(0.0, min(BITE_MAX, BITE + 0.05 * pa_pts - 0.012 * (aw - 75.0) + (0.35 if tag_run else 0.0))) * run_threat
     if plan is not None and plan.edge is not None and concept.protection == "naked":     # naked boot : personne ne le bloque, la fausse course le retient
         plan.edge.info["bite"] = max(plan.edge.info.get("bite", 0.0), (T2.PA_DL_BITE + (0.2 if def_tags and def_tags[0] == "run" else 0.0)) * run_threat)
     # --- progression
@@ -3733,6 +3739,7 @@ def _stunt(w: World, rush, ol, down: int, to_go):
     return ([o for o in facing if o is not None], [tackle, end], 0.55)
 
 
+BITE, BITE_MAX = 0.20, 0.8            # fausse remise : temps qu'un linebacker moyen passe à venir vers la ligne avant de voir que c'est une passe (deux pas, pas une course entière)
 KEY_SEEN, KEY_HELD = 0.60, 3.0           # il lit mal la couverture mais voit quand même où va sa clé ; yards de fenêtre en moins sur le receveur que la clé a pris
 HESITATE = 0.0             # il n'a pas reconnu la couverture : il se fait confirmer la fenêtre avant de lâcher le ballon (secondes)
 READ_AWARE, SEES = 0.010, 0.25           # awareness : chance de lire juste en plus par point, et flou de ce qu'il voit (yards) par point sous 90
@@ -4106,6 +4113,8 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         d.steer(qb.x, qb.y + (1.6 * side if edge else 0.0), arrive=False)
         return
     bite = d.info.get("bite", 0.0)
+    if bite and t < bite and t > 0.35 and job.kind != "rush" and any(r.state == "route" and r.group in ("WR", "TE") and r.x > d.x - 1.0 and r.x > los + 1.0 and r.dist(d) < 5.0 for r in w.off):
+        bite = d.info["bite"] = t                              # un receveur le dépasse : ce n'est pas une course, il se retourne
     if bite and t < bite:                                    # mord à la fausse course : avance vers la ligne
         d.steer(los + 1.0, d.y + 0.3 * (w.ball_y - d.y), factor=0.7)
         return
@@ -4132,6 +4141,9 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         cushion = max(0.6, (d.x0 - r.x0) - 1.5 * t)
         tx = max(hx + cushion + 0.35 * max(0.0, r.vx), d.x0 - 1.0)   # recule en anticipant la vitesse du receveur, ne redescend jamais
         if _traffic(w, d, r):
+            return
+        if r.group == "RB" and r.x < los + 1.0 and not d.info.get("green"):          # le back est encore derrière la ligne : le défenseur le suit de côté sans entrer dans le champ arrière, il l'attend à la sortie
+            d.steer(max(los + 2.5, min(d.x0, los + 5.0)), G.clamp(hy + 0.45 * r.vy, 1.0, G.FIELD_W - 1.0), arrive=False, v_end=max(r.speed, 1.0))
             return
         if MAN_DRIVE and abs(r.vy) > 3.0 and abs(r.vy) > abs(r.vx):          # il a cassé vers l'intérieur ou l'extérieur : le défenseur quitte son coussin et vient dans sa hanche
             d.steer(hx + 0.4, hy, arrive=False, v_end=max(r.speed, 1.0))
@@ -4230,13 +4242,19 @@ CROWD_R = 2.4               # défenseur assez près du point de chute pour se m
 CROWD_ARMS, CROWD_HIT = 0.9, 0.86          # chaque défenseur de plus : des bras en plus pour casser la passe ; et la part des ballons gardés malgré le choc
 
 
+ANGLE_SHIFT = 5.5          # texas : le back coupe à 5 yards, juste derrière les linebackers, pas au niveau des safeties
+DROP_SPAN = 9.0           # recul moyen du QB : une passe droit devant de 10 yards après la ligne fait 19 yards
+BACK_FLAT = ((-1.5, 4.0), (0.5, 9.0), (2.5, 14.0))
+
+
 def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, acc_mix: float, pressured: bool, ctx: Dict[int, float],
                      flags: List[str], reads, matchups, los: float, boot: bool, concept: PassConcept):
     rng = w.rng
     cx = ctx.get(id(r.p), 0.0)
     px, py, T = _aim(w, qb, r, vb)
     depth = "short" if px - los < 8.0 else "intermediate" if px - los < 18.0 else "deep"          # la vraie profondeur du lancer, pas celle du jeu : un checkdown sur un jeu long reste une passe courte
-    sd = _spread_sd(px - los) * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * _arm_strain(px - qb.x, qb.p["arm_talent"])
+    span = math.hypot(px - qb.x, py - qb.y)                      # la vraie longueur du lancer : une out de 10 yards côté opposé est un ballon de 30 yards
+    sd = _spread_sd(max(px - los, span - DROP_SPAN)) * max(0.4, 1.0 + T2.ERR_ACC * (85.0 - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * _arm_strain(span, qb.p["arm_talent"])
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
