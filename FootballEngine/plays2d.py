@@ -73,7 +73,7 @@ RB_OUTLETS = ("checkdown", "flat", "angle")
 class T2:
     """Constantes du moteur 2D (réglées par FootballEngine.compare2d contre le moteur abstrait et les cibles NFL)."""
     # --- course : duels de blocage
-    RUN_SHED, RUN_SCALE = 0.027, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
+    RUN_SHED, RUN_SCALE = 0.050, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
     RUN_PUSH = 0.07                          # yd/s de recul (ou de pénétration) par point d'écart
     ST_CONTACT = 1.7                         # retours : distance à laquelle un bloqueur prend son homme en terrain ouvert (1,35 en ligne)
     ST_SHED = 0.15                           # retours de coups de pied : taux de dégagement des blocs en terrain ouvert
@@ -97,7 +97,7 @@ class T2:
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
     RUN_TACKLE = -0.5                        # course : écart au plaquage moyen
-    TACKLE_BIAS, TACKLE_SCALE = 2.0, 16.0   # 1,5 puis 1,65 : trop de plaquages cassés (courses et réceptions) quand la ligue connaît son playbook ; 2,0 : 4,8 yards par course
+    TACKLE_BIAS, TACKLE_SCALE = 2.3, 16.0   # 1,5 puis 1,65 : trop de plaquages cassés (courses et réceptions) quand la ligue connaît son playbook ; 2,0 : 4,8 yards par course
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
     TACKLE_CTX = 14.0                        # points de contexte pour 1 point de logit
@@ -204,7 +204,7 @@ class T2:
     STICKS_MAX = 12.0                        # au-delà de 3e & 12, pas de conversion (on prend ce qui vient)
     STICKS_DEPTH = 1.0                       # la route se pose 1 yard au-delà de la ligne
     RZ_GOAL = 12                             # à 12 yards ou moins de l'en-but : routes et lecture visent l'en-but
-    STICKS_READ = 5.0                        # yards de fenêtre perçue en plus (ou en moins) selon que le receveur est au-delà de la ligne
+    STICKS_READ = 2.5                        # yards de fenêtre perçue en plus (ou en moins) selon que le receveur est au-delà de la ligne
 
 
 def _ctx_coach(oc_quality, dc_quality):
@@ -396,6 +396,7 @@ class World:
         self.edge = "squeeze"                   # ce que fait un ailier qui voit le down block : squeeze ou spill (schemes.edge_of)
         self.flow: List[float] = []             # course : déplacement moyen de la ligne, l'autre clé des linebackers
         self.trail = {}                         # course : positions du back pas à pas (ce que les linebackers voient, en retard)
+        self.long_down = False                 # 3e ou 4e et long : tout le monde s'attend à la passe
         self.protect = False                    # le back et le TE restent bloquer : moins de receveurs, donc des défenseurs libres pour aider
         self.off = [Body(s.player, "O", s.label, s.group, s.x, s.y, s.side) for s in off_slots]
         self.dfn = [Body(s.player, "D", s.label, s.group, min(s.x, DEEPEST), s.y, s.side) for s in def_slots]
@@ -608,7 +609,7 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
                 lam *= min(1.0, SHED_MIN + (w.t - p.t0) / SHED_TIME)
         else:
             lam = T2.RUSH_RATE * math.exp(-p.edge / T2.RUSH_SCALE)
-            lam *= max(RUSH_FIRST, min(RUSH_LAST, (w.t - p.t0) / RUSH_TIME))          # mains, épaule, contre-mouvement : un duel se gagne avec le temps, pas au premier contact
+            lam *= max(RUSH_FIRST, min(RUSH_LAST, (w.t - p.t0 + (EARS_BACK if w.long_down else 0.0)) / RUSH_TIME))          # mains, épaule, contre-mouvement : un duel se gagne avec le temps, pas au premier contact
             if w.t < d.info.get("bite", 0.0):                    # play action : le rusher joue d'abord la course, il ne cherche pas à passer
                 lam = 0.0
         if p.grab is not None:
@@ -1178,11 +1179,11 @@ def _lead_block(w: World, o: Body, c: Body):
     o.steer(tgt.x + ux * lead, tgt.y + uy * lead, arrive=False)
 
 
-ANCHOR, MASS = 0.12, 0.18            # points de duel par point d'écart de gabarit : bloc de passe, bloc de course
+ANCHOR, MASS = 0.12, 0.12            # points de duel par point d'écart de gabarit : bloc de passe, bloc de course
 SEE_LB, OL_AWARE = 0.25, 75.0        # points de duel par point d'awareness d'un lineman qui monte sur un linebacker
 
 
-STALK, STALK_BLOCK, STALK_AVG = -13.0, 0.8, 45.0          # duel moyen d'un receveur contre un DB, ce que pèse son bloc, bloc moyen d'un receveur
+STALK, STALK_BLOCK, STALK_AVG = -18.0, 0.8, 45.0          # duel moyen d'un receveur contre un DB, ce que pèse son bloc, bloc moyen d'un receveur
 DB_SHED, DB_SHED_AVG = 0.6, 64.0                          # dégagement d'un DB : poids de plus face à un lineman ou un tight end, note moyenne
 
 
@@ -3263,6 +3264,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         unblocked.remove(d)
         taken.add(id(d))
     # --- couverture : temps de réaction et retards
+    w.long_down = long_down = to_go is not None and down >= 3 and to_go >= LONG_DOWN
+    if pa and to_go is not None:                                     # la situation parle aussi : personne ne croit à la course sur 3e et 9
+        run_threat *= PA_LONG_3RD if long_down else PA_LONG_2ND if down == 2 and to_go >= 8 else 1.0
     for d in w.dfn:
         job = d.job
         aw = d.attr("awareness")
@@ -3271,6 +3275,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             d.info["bite"] = (T2.PA_DL_BITE + (0.2 if def_tags and def_tags[0] == "run" else 0.0)) * run_threat       # la défense ne croit à la fausse remise que si la course est une menace
         if job is None or job.kind == "rush":
             continue
+        if long_down and job.kind == "zone" and not job.deep and not job.match:          # 3e et long : il laisse la passe courte et se pose à la ligne du 1er essai, d'autant mieux qu'il connaît la situation
+            line = los + min(float(to_go), ZONE_STICKS_MAX) - ZONE_STICKS_UNDER
+            if line > job.x:
+                d.job = job = replace(job, x=job.x + (line - job.x) * R.clip(ZONE_STICKS + 0.012 * (aw - 75.0), 0.3, 1.0))
         if job.kind == "man":
             r = w.body(job.target)
             rr = r.p.mix(route__running=.6, speed=.25, agility=.15) if r is not None else 70.0
@@ -3739,6 +3747,10 @@ def _stunt(w: World, rush, ol, down: int, to_go):
     return ([o for o in facing if o is not None], [tackle, end], 0.55)
 
 
+LONG_DOWN = 6                       # 3e ou 4e essai et au moins 6 : la défense joue la ligne du 1er essai
+ZONE_STICKS, ZONE_STICKS_UNDER, ZONE_STICKS_MAX = 0.85, 0.0, 13.0          # part du chemin que fait un défenseur moyen vers cette ligne, yards qu'il garde devant elle, profondeur maximale
+EARS_BACK = 0.25                    # 3e et long : le rusher n'a plus la course à lire, son attaque part plus tôt (secondes)
+PA_LONG_3RD, PA_LONG_2ND = 0.35, 0.8        # crédit donné à la fausse remise sur une situation de passe
 BITE, BITE_MAX = 0.20, 0.8            # fausse remise : temps qu'un linebacker moyen passe à venir vers la ligne avant de voir que c'est une passe (deux pas, pas une course entière)
 KEY_SEEN, KEY_HELD = 0.60, 3.0           # il lit mal la couverture mais voit quand même où va sa clé ; yards de fenêtre en moins sur le receveur que la clé a pris
 HESITATE = 0.0             # il n'a pas reconnu la couverture : il se fait confirmer la fenêtre avant de lâcher le ballon (secondes)
