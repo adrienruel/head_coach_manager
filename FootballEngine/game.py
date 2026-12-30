@@ -1095,6 +1095,8 @@ class Game(gameclock.RealClock):
             by = AU.caller_of(off_t, "offense")[0]
             new, info = AU.offense_audible(call, dcall, self._audible_sheet(off_t, "offense"), off.qb["awareness"], lambda pl: KN.mastery_of(off.qb, pl), key,
                                          {"down": self.down, "distance": self.dist, "yard_line": self.yard})
+            if info and sum(1 for e in self.events if e.situation.offense == off_t.name and e.offense_call and e.offense_call.get("audible") and e.offense_call.get("play") == info["to"]) >= AU.SEEN:
+                new, info = None, None                                          # la défense a déjà vu cette réponse plusieurs fois : on garde le jeu appelé
             if info:
                 info["by"] = by
                 ev_info["offense"] = info

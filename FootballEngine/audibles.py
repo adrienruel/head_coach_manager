@@ -21,6 +21,7 @@ from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, PASS_MATCHUPS, RUN
 ENABLED = True               # False : aucun audible dans les matchs (tests, comparaisons)
 CALLERS = ("coordinator", "hc", "gm")
 GM_BASELINE = 38.0            # un GM n'a pas le métier du terrain : lecture médiocre sauf s'il a un profil de jeu (attribut play_calling éventuel)
+SEEN = 2                      # un même audible ne sert pas plus de deux fois par match
 MARGIN = 2.0                  # gain minimum (points de fit) pour qu'un audible vaille le coup
 DEF_MARGIN = 1.5
 SAMPLE_NOISE = 1.6            # bruit du choix des cibles quand la feuille est écrite par un staff médiocre (points de fit)

@@ -21,7 +21,7 @@
 | 4 | Gérer l'avance en 2e mi-temps | ✅ réglé le 30/12 : +14 points, 48 % de passes au Q3, 38 % au début du Q4, 22 % à la fin (serré : 59 %) ; dosé par le head coach et le coordinateur | faite |
 | 5 | Éviter les bons défenseurs (Revis) | ✅ réglé le 30/12 : le meilleur quart des CB est visé 2,4 fois par match en 2D et 2,6 en rapide, contre 3,2 et 4,2 pour les autres | faite |
 | 6 | Plaquages assistés | ✅ réglé le 30/12 : colonne `assist_tackles`, `tackles` = total comme en NFL (63 à 68 par équipe), un sack compte un plaquage et un tfl ; meilleur total encore haut en 2D (environ 200) | faite |
-| 7 | Les mêmes équipes dominent | ❌ pas réglé, cause inconnue | à diagnostiquer |
+| 7 | Les mêmes équipes dominent | 🟡 cause trouvée et corrigée le 30/12, à confirmer sur 11 saisons | haute |
 | 8 | Petits points | ❌ | basse |
 | 9 | Attributs sans effet visible (vision du RB d'abord) | ❌ | moyenne |
 
@@ -217,7 +217,9 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ## 7. Les mêmes équipes dominent (à diagnostiquer)
 
-11 saisons sur `e661ab09` : persistance des victoires **0,59** (limite 0,42), écart de force réelle entre équipes 0,18 (limite 0,16, NFL ~0,145), 1,3 équipe à 15 victoires et plus par saison. **Cause inconnue** : mesurer effectifs, coachs, maîtrise du playbook, argent. L'écart entre QB (point 1) en est peut-être une partie, non vérifié.
+11 saisons sur `e661ab09` : persistance des victoires **0,59** (limite 0,42), écart de force réelle entre équipes 0,18 (limite 0,16, NFL ~0,145), 1,3 équipe à 15 victoires et plus par saison. **Cause trouvée (30/12)** : le **système de jeu**, pas les joueurs. Sur 5 saisons, la note du QB n'a aucun lien avec les victoires (corrélation autour de 0), le staff 0,1, les autres titulaires 0,35. Chaque équipe vivait sur un seul concept : `texas` 49 % des passes en West Coast, `rub_pick` 28 % en Erhardt-Perkins, `pa_leak` 25 % en Wide Zone, `swing` 17 % (3,7 yards) en Option. Un système dont le jeu favori rapporte beaucoup gagnait 8,1 yards par passe, un autre 5,5, et le système reste avec le coach. La maîtrise du playbook pèse aussi (0,6 avec les yards), surtout parce qu'elle suit ces jeux.
+
+**Corrigé :** un concept déjà appelé dans le match s'use, le goût du système pèse moins, un même audible ne sert que deux fois par match. Écart de points entre équipes : 7,6 → 5,8 (NFL environ 6). Reste à faire : `swing`, `bubble_screen` et les RPO rapportent encore trop peu, `verticals` et `pa_leak` beaucoup. Ancienne piste : mesurer effectifs, coachs, maîtrise du playbook, argent. L'écart entre QB (point 1) en est peut-être une partie, non vérifié.
 
 ---
 
