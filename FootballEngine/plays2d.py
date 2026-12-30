@@ -3334,6 +3334,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     if protect:
         max_reads = min(max_reads, 2)
     order = [t for t in _progression(w, off, concept, rng, boot_side if boot else 0.0) if w.body(t) is not None and w.body(t).state == "route"]
+    feared, fear = R.shutdown_corner(dfn)                            # le corner qu'on évite : le coordinateur commence la progression ailleurs, le QB exige plus face à lui
+    lock = w.body(feared) if fear > 0.0 else None
+    locked = _shadowed(w, lock) if lock is not None else None
+    if locked is not None and R.coach_avoids(fear, oc_quality, rng):
+        far = [t for t in order if t is not locked.p]
+        k = next((n for n, t in enumerate(far) if w.body(t).info.get("route") == "checkdown"), len(far))
+        order = far[:k] + [t for t in order if t is locked.p] + far[k:]
     if sticks is not None:                                            # 3e essai : d'abord les routes qui passent la ligne du 1er essai, les autres servent de sortie
         order.sort(key=lambda t: max([x for x, _ in w.body(t).route] or [0.0]) < los + sticks - 0.5)
     if hot_b is not None and hot_b.state == "route":                  # la route chaude se lit d'abord, puis la progression normale
@@ -3595,6 +3602,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 thr += T2.THR_DEEP
             if r is hot_b:
                 thr -= T2.HOT_THR
+            if lock is not None and (r is locked or d_near is lock):
+                thr += FEAR_THR * R.respect(fear, aware)
             if r is trusted and win > -KEY_DARE:
                 thr -= KEY_TRUST
             if "gunslinger" in q.traits:
@@ -4543,6 +4552,17 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     res.trace = w.rec.export(slow=not w.st)
     res.end_y = end_y
     return res
+
+
+FEAR_THR = 3.5             # yards de fenêtre qu'un QB lucide exige en plus face au corner qu'on évite
+
+
+def _shadowed(w: World, d: Body) -> Optional[Body]:
+    """Le receveur que ce corner a en face de lui : son homme, ou en zone le receveur le plus large aligné devant lui."""
+    if d.job is not None and d.job.kind == "man":
+        return w.body(d.job.target)
+    near = [r for r in w.off if r.group in ("WR", "TE") and r.state == "route" and abs(r.y0 - d.y0) < 6.0]
+    return min(near, key=lambda r: abs(r.y0 - d.y0)) if near else None
 
 
 UNSEEN, UNSEEN_FROM, UNSEEN_MAX = 0.014, 86.0, 0.45          # chance par défenseur de zone et par point d'awareness sous UNSEEN_FROM que le QB ne le voie pas

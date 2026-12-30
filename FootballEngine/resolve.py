@@ -690,6 +690,32 @@ def _zone_defender(dfn: DefUnit, target: Player, off: OffUnit, depth: str) -> Op
     return pool[i % len(pool)] if pool else None
 
 
+# Un corner réputé se respecte : le coordinateur dessine la progression loin de lui, et un bon QB exige une fenêtre plus nette pour le viser (les deux moteurs)
+FEAR_FROM, FEAR_SCALE = 85.0, 4.0          # valeur de couverture à partir de laquelle un corner fait changer les plans, et points pour qu'on l'évite tout à fait
+FEAR_COACH = (0.20, 0.018, 0.10, 0.92)     # part des actions où le coordinateur s'en écarte : de base (à 50), par point, bornes
+FEAR_OPEN = 1.0                            # points d'ouverture qu'un QB lucide exige en plus face à lui (moteur rapide)
+
+
+def shutdown_corner(dfn: DefUnit) -> Tuple[Optional[Player], float]:
+    """(le meilleur corner sur le terrain, à quel point on l'évite : 0 à 1)."""
+    best, value = None, 0.0
+    for p in dfn.cb[:3]:
+        v = p.mix(man_coverage=.4, zone_coverage=.2, speed=.2, awareness=.2)
+        if best is None or v > value:
+            best, value = p, v
+    return best, clip((value - FEAR_FROM) / FEAR_SCALE, 0.0, 1.0)
+
+
+def coach_avoids(fear: float, oc_quality: float, rng) -> bool:
+    base, slope, lo, hi = FEAR_COACH
+    return fear > 0.0 and rng.random() < fear * clip(base + slope * (oc_quality - 50.0), lo, hi)
+
+
+def respect(fear: float, aware: float) -> float:
+    """Ce qu'un QB retient de la réputation : tout à 90 d'awareness, rien à 60."""
+    return fear * clip((aware - 60.0) / 30.0, 0.0, 1.0)
+
+
 STAR_ATTENTION = 1.8          # points d'ouverture perdus par point de talent au-dessus de la moyenne des receveurs : la défense double / surveille la vedette
 DOUBLE_BRACKET, DOUBLE_SPILL = 6.0, 1.5     # receveur désigné par la défense : points d'ouverture en moins (x qualité du coordinateur) ; les autres en gagnent un peu (un défenseur est pris par le bracket)
 TARGET_COMFORT, TARGET_FATIGUE = 6, 6.0   # cibles dans le match au-delà desquelles la défense double la vedette (points d'ouverture perdus par cible en plus) : 7 / 4,0 ramènent le receveur le plus ciblé de ~175 à ~160 cibles par saison (max ligue < 200)
@@ -871,6 +897,10 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     if protect:                                                # protection renforcée : le RB et le TE restés bloquer ne sortent pas en route (comme le moteur 2D)
         staying = {id(p) for p in off.rbs[:1] + off.tes[:1]}
         order = [t for t in order if id(t) not in staying] or order
+    feared, fear = shutdown_corner(dfn)
+    guard = lambda t: _man_defender(dfn, t, off) if cov.family == "man" else _zone_defender(dfn, t, off, depth)      # noqa: E731
+    if coach_avoids(0.5 * fear, oc_quality, rng):                    # ici la première option prend presque tout : la moitié suffit pour retrouver les cibles du 2D
+        order = sorted(order, key=lambda t: guard(t) is feared)
     candidates = order[:max(1, min(int(max_reads), 2) if protect else int(max_reads))]
     best = None
     bracket_ids = set(double_receivers or ())                  # le joueur a désigné des receveurs à doubler : bracket (ouverture en moins), les autres un peu plus libres
@@ -898,7 +928,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
              - Tuning.RZ_PASS * squeeze
              + rng.gauss(0, Tuning.OPEN_NOISE))
-        perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0)
+        perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0) - (FEAR_OPEN * respect(fear, aware) if d is feared else 0.0)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})
         if best is None or perceived > best[1]:
             best = (t, perceived, o, d, i)
