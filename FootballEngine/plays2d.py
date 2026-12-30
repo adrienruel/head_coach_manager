@@ -2994,7 +2994,7 @@ def _aim(w: World, qb: Body, r: Body, vb: float) -> Tuple[float, float, float]:
     for _ in range(3):
         px, py = _project(r, T, w.t)
         T = math.hypot(px - qb.x, py - qb.y) / vb + 0.15
-    return px, py, T
+    return px, G.clamp(py, min(AIM_IN, r.y), max(G.FIELD_W - AIM_IN, r.y)), T
 
 
 def _window(w: World, qb: Body, r: Body, vb: float, ctx: float) -> Tuple[float, float, float, float, Optional[Body]]:
@@ -3187,6 +3187,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 pts = [(los + dx, G.clamp(b.y + dy * way, 1.0, G.FIELD_W - 1.0)) for dx, dy in BACK_FLAT]
             elif b.group == "RB" and name in RB_OUTLETS:
                 pts = [(x + (T2.RB_SHIFT if name != "angle" else ANGLE_SHIFT), y) for x, y in pts]
+            if name == "flat" and pts:                                         # il s'arrête avant la touche, tourné vers le QB, qui garde la place de lui lancer le ballon
+                settle = True
+                pts = [(x, G.clamp(y, min(b.y, FLAT_IN), max(b.y, G.FIELD_W - FLAT_IN))) for x, y in pts]
             pts = [(min(x, 109.0), y) for x, y in pts]                         # zone rouge : les routes s'arrêtent au fond de l'en-but
             short, late = _unlearned(b.p, concept.id) if name != "block" else (1.0, 0.0)
             if short < 1.0:                                       # jeu mal su : route coupée trop court, départ hésitant
@@ -3807,7 +3810,11 @@ def _key_defender(w: World, qb: Body, pair, vb: float, concept_id: str = ""):
         return None
     key = min(near, key=lambda d: d.dist_to(mx, my))
     x, y = key.x + 0.4 * key.vx, key.y + 0.4 * key.vy
-    return key, 0 if math.hypot(x - a[0], y - a[1]) <= math.hypot(x - b[0], y - b[1]) else 1
+    lean = KEY_DEEP if a[0] > b[0] + 2.0 else 0.0            # entre les deux, il prend la route qui rapporte : on ne lui donne le flat que si le défenseur s'enfonce vraiment
+    return key, 0 if math.hypot(x - a[0], y - a[1]) + lean <= math.hypot(x - b[0], y - b[1]) else 1
+
+
+KEY_DEEP = 4.0             # yards
 
 
 PICK_R, PICK_LATE = 3.5, 0.35         # le back ramasse un rusher libre à moins de 3,5 yards ; encore 0,35 s après être parti en route
@@ -3918,7 +3925,8 @@ def _route_step(b: Body, t: float):
         sp = b.speed
         ux, uy = (b.vx / sp, b.vy / sp) if sp > 0.3 else (1.0, 0.0)
         ty = b.y + uy * 3.0
-        wall = ty < 1.5 or ty > G.FIELD_W - 1.5
+        room = TOUCH_ROOM if abs(uy) > 0.5 and b.x < BACK_LINE - 3.0 else 1.5          # une route vers la touche remonte avant la ligne : elle laisse au QB la place de lancer
+        wall = ty < room or ty > G.FIELD_W - room
         if b.x > BACK_LINE - 3.0:                            # au fond de l'en-but : il glisse le long de la ligne de fond, puis revient vers l'intérieur s'il est aussi contre la touche
             turn = b.info.get("back_line")
             if turn is None:
@@ -3933,6 +3941,9 @@ def _route_step(b: Body, t: float):
 
 
 SEE_FREE = 0.06
+TOUCH_ROOM = 5.0           # yards devant la touche (à trois yards de course) où un receveur redresse sa route
+FLAT_IN = 9.0             # yards de la touche où une route flat arrête de s'écarter
+AIM_IN = 2.0              # le QB vise toujours à l'intérieur du terrain, à cette distance de la touche
 
 
 def _pass_block_move(w: World, o: Body, qb: Body, los: float):
