@@ -1780,7 +1780,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     res.work = {"blocks": _run_blocks(w)}
     res.motion = w.motion
     res.holds = w.holds
-    res.trace = w.rec.export()
+    res.trace = w.rec.export(slow=not w.st)
     res.end_y = fin[1]
     return res
 
@@ -3644,7 +3644,7 @@ def _finish(res, w: World, qb: Body, end_y: Optional[float] = None, broken: bool
         w.frame()
     res.motion = getattr(w, "motion", None)
     res.holds = w.holds
-    res.trace = w.rec.export()
+    res.trace = w.rec.export(slow=not w.st)
     res.end_y = qb.y if end_y is None else end_y
     return res
 
@@ -4259,7 +4259,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     w.frame()
     res.motion = getattr(w, "motion", None)
     res.holds = w.holds
-    res.trace = w.rec.export()
+    res.trace = w.rec.export(slow=not w.st)
     res.end_y = end_y
     return res
 

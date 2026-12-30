@@ -196,6 +196,41 @@ def carry_style(b: "Body") -> str:
     return "power" if gap >= STYLE_GAP else "shifty" if gap <= -STYLE_GAP else ""
 
 
+# Le rythme montré : la simulation fait partir tout le monde trop vite (ballon lancé à 2,2 s, course finie à 2,7 s). Le début de l'action est étiré à l'image, de moins en moins :
+# quand les joueurs sont lancés, le temps montré est le temps joué. Rien de ce qui est simulé ne change.
+SLOW_BY, SLOW_FADE = 0.65, 1.7
+
+
+def shown_time(t: float) -> float:
+    return t + SLOW_BY * (1.0 - math.exp(-t / SLOW_FADE)) if t > 0 else t
+
+
+def _played_time(s: float) -> float:
+    lo, hi = max(0.0, s - SLOW_BY), s
+    for _ in range(24):
+        mid = (lo + hi) / 2.0
+        lo, hi = (mid, hi) if shown_time(mid) < s else (lo, mid)
+    return (lo + hi) / 2.0
+
+
+def slowed(trace: dict) -> dict:
+    """La trace au rythme montré : images rééchantillonnées, moments clés et duels déplacés avec elles."""
+    def at(rows, s, ball=False):
+        x = min(len(rows) - 1.0, _played_time(s) / DT)
+        k = min(len(rows) - 2, int(x))
+        u = 1.0 if ball and k == 0 and x > 0 else x - k             # le snap : au sol, puis dans les mains, pas entre les deux
+        return [int(round(a + (b - a) * u)) for a, b in zip(rows[k], rows[k + 1])]
+    if len(trace["frames"]) < 2:
+        return trace
+    n = int(round(shown_time((len(trace["frames"]) - 1) * DT) / DT))
+    move = lambda t: None if t is None else round(shown_time(t), 1)      # noqa: E731
+    out = dict(trace, frames=[at(trace["frames"], k * DT) for k in range(n + 1)], ball=[at(trace["ball"], k * DT, True) for k in range(n + 1)],
+               marks=[{**m, "t": move(m["t"]), **({"to": move(m["to"])} if m["type"] == "clutch" and isinstance(m.get("to"), (int, float)) else {})} for m in trace["marks"]])
+    if trace.get("duels"):
+        out["duels"] = [[d[0], d[1], move(d[2]), move(d[3])] + list(d[4:]) for d in trace["duels"]]
+    return out
+
+
 class Recorder:
     """Positions de tous les corps à chaque pas + ballon + moments clés ; rien n'est lu par la simulation (la trace ne change jamais le résultat)."""
 
@@ -245,7 +280,7 @@ class Recorder:
         if self.on:
             self.marks.append({"t": round(t, 1), "type": kind, **kw})
 
-    def export(self) -> Optional[dict]:
+    def export(self, slow: bool = False) -> Optional[dict]:
         if not self.on:
             return None
         out = {"dt": DT, "scale": SCALE_TRACE, "los": self.los, "ball_y": round(self.ball_y, 2),
@@ -260,7 +295,7 @@ class Recorder:
                             for p in self.duels if id(p.b) in at and id(p.d) in at]
             out["duels"] += [[at[id(b)], at[id(d)], round(t0, 1), None if t1 is None else round(t1, 1), int(round(p.edge)), 0]
                              for b, d, t0, t1, p in self.helps if id(b) in at and id(d) in at and (t1 is None or t1 - t0 > 0.05)]
-        return out
+        return slowed(out) if slow else out
 
 
 # ----------------------------------------------------------------------------- bac à sable
