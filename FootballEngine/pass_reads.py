@@ -28,7 +28,7 @@ READS = {k: tuple(v.split()) for k, v in {
 
 VERTICAL = {"go", "seam", "fade", "stick_go", "slant_go", "double_move", "switch_in", "switch_out", "wheel"}
 VERTICAL_AT = 11.0         # une route verticale se lance quand le receveur a pris cette profondeur (yards depuis son départ)
-DRAG_AT = 9.0              # une drag se lance quand le receveur a couru cette distance vers l'autre côté
+DRAG_AT = 4.0              # une drag se lance quand le receveur a couru cette distance vers l'autre côté
 SEAM_AT = 8.0              # une seam se lance plus tôt, entre les linebackers et les safeties
 BREAK = math.radians(28)   # changement de direction qui fait une cassure
 

@@ -110,7 +110,7 @@ class T2:
     RUN_DRIVE = 2.9                         # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.155, 11.0        # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.17, 11.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 5.0
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
@@ -146,7 +146,7 @@ class T2:
     KEY_FOOLED = 9.0                         # clé mal lue : yards de fenêtre qu'il croit voir en plus
     WINDUP = 0.2                             # secondes entre la décision et le ballon qui part
     WAIT_ROUTE, WAIT_MAX = 1.3, 3.0          # le QB attend la cassure d'une route au plus ce temps, et jamais au-delà de WAIT_MAX secondes après le snap
-    EARLY, EARLY_AWARE = 0.6, 0.04           # yards avant la cassure où il sait déjà lancer (plus avec de l'awareness)
+    EARLY, EARLY_AWARE = 1.4, 0.04           # yards avant la cassure où il sait déjà lancer (plus avec de l'awareness)
     THR_BASE, THR_ACC, THR_STEP = -3.0, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
     OPEN_NOISE, MISREAD_NOISE = 0.8, 6.0
     CTX_WIN = 0.12                           # yards de fenêtre par point de contexte (concept contre couverture, tags, plans)
