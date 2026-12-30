@@ -65,7 +65,7 @@ class Tuning:
     INT_FLOOR = 0.05             # chance minimale d'interception d'un ballon non capté (0,004 : un QB au jeu court finissait à 1 interception en 587 passes)
     INT_FLOOR_OPEN = 8.0        # ... qui disparaît quand le receveur est largement démarqué
     INT_FLOOR_AWARE = 0.04       # ... et selon la lucidité du QB : moins pour un bon, plus pour un faible
-    INT_AWARE, INT_ACC = 0.0002, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
+    INT_AWARE, INT_ACC = 0.00003, 0.0004      # par point de conscience tactique sous 80 / de précision sous 85
     INT_DEPTH = {"short": 0.55, "intermediate": 0.8, "deep": 1.05}     # une passe profonde ratée est plus souvent interceptée
     DPI_RATE = {"short": 0.01, "intermediate": 0.03, "deep": 0.07}
     OPEN_NOISE = 5.0

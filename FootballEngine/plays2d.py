@@ -155,14 +155,14 @@ class T2:
     ZONE_REACT = 0.20
     BALL_REACT = 0.15                        # temps de réaction des défenseurs quand la balle part
     ERR_DIST, ERR_DIST_FROM = 0.18, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+18 % par 10 yards au-delà de 18)
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.75, 1.25, 1.60          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.70, 1.25, 1.60          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     ERR_PRESSURE = 2.0                       # lancer sous pression : imprécision multipliée (1,45 : 53 % de réussite et presque autant de yards que dans une poche propre)
     CATCH_R, PLAY_R = 1.35, 1.45
-    CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.975, 0.004, 0.09
+    CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.985, 0.004, 0.09
     CONTEST_BIAS, CONTEST_DIST, CONTEST_SCALE = -0.4, 1.3, 14.0       # -1,5 : réussite du 2D trop loin sous le moteur de ligue
     READ_EDGE, READ_P_REF = 0.0, 0.62        # (20 -> 24 avec les plaquages plus sûrs : +10 d awareness rapporte toujours ~0,28 yard par dropback, 39 % de la précision) voir Tuning.READ_EDGE : points de contexte gagnés / perdus selon la lecture du QB ; le 2D lit un peu moins souvent (mouvement, fenêtres)
     QB_CTX, SACK_MOB = 0.4, 0.02             # poids du QB propre au 2D : anticipation (fenêtres), mobilité face au sack
-    INT_SHARE = 0.115
+    INT_SHARE = 0.107
     INT_STRAY = 0.16                        # ballon hors de portée du receveur : chance qu'un défenseur proche l'intercepte (avant sa qualité de mains)
     CATCH_SHORT = 0.0            # passes courtes : part des ballons bien lances que le recepteur lache en plus (neutre depuis le recalage de la passe)
     INT_DEPTH = {"short": 0.45, "intermediate": 1.5, "deep": 1.05}     # interceptions selon la profondeur : x3 du court au profond (NFL : ~1,2 % / 2,2 % / 4,5 % des passes) ; calé sur le moteur de ligue : ~0,73 par équipe et par match
