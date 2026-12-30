@@ -201,7 +201,7 @@ class T2:
     STICKS_MAX = 12.0                        # au-delà de 3e & 12, pas de conversion (on prend ce qui vient)
     STICKS_DEPTH = 1.0                       # la route se pose 1 yard au-delà de la ligne
     RZ_GOAL = 12                             # à 12 yards ou moins de l'en-but : routes et lecture visent l'en-but
-    STICKS_READ = 2.5                        # yards de fenêtre perçue en plus (ou en moins) selon que le receveur est au-delà de la ligne
+    STICKS_READ = 5.0                        # yards de fenêtre perçue en plus (ou en moins) selon que le receveur est au-delà de la ligne
 
 
 def _ctx_coach(oc_quality, dc_quality):
@@ -3265,6 +3265,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     if protect:
         max_reads = min(max_reads, 2)
     order = [t for t in _progression(w, off, concept, rng, boot_side if boot else 0.0) if w.body(t) is not None and w.body(t).state == "route"]
+    if sticks is not None:                                            # 3e essai : d'abord les routes qui passent la ligne du 1er essai, les autres servent de sortie
+        order.sort(key=lambda t: max([x for x, _ in w.body(t).route] or [0.0]) < los + sticks - 0.5)
     if hot_b is not None and hot_b.state == "route":                  # la route chaude se lit d'abord, puis la progression normale
         order = [hot_b.p] + [t for t in order if t is not hot_b.p]          # elle coûte une lecture
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
