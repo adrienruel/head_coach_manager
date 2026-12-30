@@ -47,7 +47,8 @@ class Tuning:
     NO_TARGET_AWAY = 0.08       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,22 : 9,8 % des tentatives, contre 7 % dans le 2D et 3 à 4 % en NFL)
     # --- passe
     COMP_BASE = {"short": 0.86, "intermediate": 0.90, "deep": 0.70}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
-    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0051, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
+    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0130, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
+    COMP_AWARE_SLOPE, COMP_AWARE_CENTER = 0.0070, 83.5      # il lance au bon moment dans la fenêtre qu'il a vue : part de l'awareness dans la réussite, recalée sur le 2D
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
     YAC = {"short": 6.5, "intermediate": 1.75, "deep": 5.5}          # couverture à égalité (0 d'ouverture) ; voir YAC_OPEN
@@ -77,8 +78,8 @@ class Tuning:
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.12, 0.06, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
-    MATCH_COMP, MATCH_SACK = -0.055, 0.06          # écart entre le banc de calage et un vrai match : passes complétées et sacks sous pression (réglés sur le 2D, 144 matchs du preset, 30 déc.)
-    MATCH_YAC = {"short": 1.18, "intermediate": 1.18, "deep": 1.1, "screen": 1.0}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_COMP, MATCH_SACK, MATCH_INT = 0.065, 0.02, 1.35          # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 30 déc.)
+    MATCH_YAC = {"short": 1.28, "intermediate": 1.28, "deep": 1.2, "screen": 1.0}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
     MATCH_RUN_DEF = -0.6         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
@@ -892,7 +893,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     context = plan_off - plan_def - defense_tag_points(def_tags, "pass", depth, None) - Tuning.RZ_PASS * squeeze
     seen = chosen_o - (1.0 - Tuning.COMP_CONTEXT) * context
     open_c = seen if seen < 0 else Tuning.COMP_OPEN_HIGH * seen
-    p_comp = clip(Tuning.COMP_BASE[depth] + fit_comp + Tuning.COMP_OPEN_SLOPE * open_c + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER)
+    p_comp = clip(Tuning.COMP_BASE[depth] + fit_comp + Tuning.COMP_OPEN_SLOPE * open_c + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER) + Tuning.COMP_AWARE_SLOPE * (aware - Tuning.COMP_AWARE_CENTER)
                   - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + concept.comp_adj + (Tuning.MATCH_COMP if in_game else 0.0), 0.04, 0.95)
     if chosen is fav:
         p_comp = clip(p_comp + FAV_COMP, 0.04, 0.95)
@@ -936,7 +937,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         return res
     bold = (GUN_INT if "gunslinger" in q.traits else 1.0) * (CHECK_INT if pressured and "checkdown" in q.traits else 1.0)
     bold *= (GAMBLE_INT if chosen_d is not None and "gambler" in chosen_d.traits else 1.0) * (FAV_FORCED_INT if chosen is fav and chosen_o < 0 else 1.0)
-    if rng.random() < bold * fit_int * clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * max(chosen_o - (1.0 - Tuning.INT_CONTEXT) * context, Tuning.INT_OPEN_FLOOR) + (Tuning.INT_PRESSURE if pressured else 0.0))
+    if rng.random() < bold * fit_int * (Tuning.MATCH_INT if in_game else 1.0) * clip(Tuning.INT_DEPTH[depth] * (Tuning.INT_BASE - Tuning.INT_OPEN_SLOPE * max(chosen_o - (1.0 - Tuning.INT_CONTEXT) * context, Tuning.INT_OPEN_FLOOR) + (Tuning.INT_PRESSURE if pressured else 0.0))
                            + Tuning.INT_AWARE * (80 - aware) - Tuning.INT_ACC * (acc - 85)
                            + (ARM_INT * max(0.0, ARM_REF - q["arm_talent"]) if depth == "deep" else 0.0), 0.004, 0.30):
         taker = chosen_d if chosen_d else (dfn.s + dfn.cb + dfn.lb)[0]

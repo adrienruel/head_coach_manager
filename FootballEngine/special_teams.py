@@ -66,7 +66,7 @@ def exec_points(mastery: float) -> float:
 # Coups de pied bloqués : ce que vaut une équipe qui charge (PR, FGB) ou qui protège (PUNT, FG). Le travail pèse le plus : la préparation (temps d'entraînement
 # donné aux équipes spéciales, 50 à 100) et la connaissance de la phase par les onze, puis le talent des joueurs alignés et le coordinateur.
 BLOCK_ROLE = {"PR": "rush", "FGB": "rush", "PUNT": "protect", "FG": "protect"}
-BLOCK_AVERAGE = {"ready": 70.0, "known": 57.0, "teaching": 84.0, "PR": 43.0, "FGB": 81.0, "PUNT": 61.0, "FG": 66.0}        # moyennes de la ligue (mesurées)
+BLOCK_AVERAGE = {"ready": 70.0, "known": 57.0, "teaching": 84.0, "PR": 40.4, "FGB": 79.2, "PUNT": 56.8, "FG": 62.3}        # moyennes de la ligue (mesurées)
 BLOCK_WEIGHT = {"ready": 0.45 / 30, "known": 0.45 / 30, "skill": 0.30 / 4, "teaching": 0.10 / 10}
 BLOCK_EDGE_MAX = 1.5                                       # au plus 4,5 fois plus (ou moins) de blocages que la moyenne
 

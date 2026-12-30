@@ -32,7 +32,8 @@ class Work(unittest.TestCase):
     def factor(self, rushing, protecting):
         g = game()
         level(g.teams[A], *protecting), level(g.teams[B], *rushing)
-        return g._block_edge(B, A, False), g._block_edge(B, A, True)
+        with mock.patch.dict(ST.BLOCK_WEIGHT, skill=0.0):                    # à talent égal : seuls le travail et la connaissance changent
+            return g._block_edge(B, A, False), g._block_edge(B, A, True)
 
     def test_practice_and_knowledge_block_more_kicks(self):
         for hard, normal, easy in zip(self.factor((95, 80), (70, 57)), self.factor((70, 57), (70, 57)), self.factor((50, 40), (70, 57))):

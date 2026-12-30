@@ -58,7 +58,11 @@ def _play(args):
     try:
         passes, runs = [], []
         if "pass" in kinds:
+            stays = pos in ("TE", "RB") and attr.startswith("pass_block")          # sa note de blocage ne sert que quand il reste bloquer : protection max contre un blitz à six
             for i, c in enumerate(PASSES):
+                if stays:
+                    passes += short(lab.sample(c, (COVERS[i % 5], ("double_a", "all_out")[i % 2]), n, seed=1000 * i, drill=lab.READY, off_tag="blitz_beater"))
+                    continue
                 passes += short(lab.sample(c, (COVERS[i % 5], "none"), n // 2, seed=1000 * i, drill=lab.READY))
                 passes += short(lab.sample(c, (COVERS[(i + 2) % 5], BLITZES_[i % 4]), n // 2, seed=1000 * i + 500, drill=lab.READY))
         if "run" in kinds:

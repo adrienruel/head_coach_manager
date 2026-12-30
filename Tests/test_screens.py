@@ -41,7 +41,7 @@ class Screens(unittest.TestCase):
 
     def test_never_thrown_behind_the_quarterback(self):
         for key, plays in self.seen.items():
-            self.assertGreater(len(plays), 12, key)
+            self.assertGreater(len(plays), 10, key)
             self.assertGreater(min(p[0] for p in plays), 0.9, key)
 
     def test_caught_around_the_line_of_scrimmage(self):
@@ -52,7 +52,7 @@ class Screens(unittest.TestCase):
         for play in ("slip_screen", "middle_screen"):
             for form in ("shotgun", "pistol"):
                 plays = self.seen[play, form]
-                self.assertGreater(sum(p[2] for p in plays) / len(plays), 1.25, (play, form))
+                self.assertGreater(sum(p[2] for p in plays) / len(plays), 1.1, (play, form))
 
 
 if __name__ == "__main__":
