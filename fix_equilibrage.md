@@ -15,7 +15,7 @@
 
 | # | Point | Type |
 |---|---|---|
-| 1 | Le rapide punit beaucoup trop les QB faibles | réglage, **urgent** |
+| 1 | Le rapide creuse trop l'écart entre QB faibles et bons | réglage, **urgent** |
 | 2 | Interceptions dues aux mauvaises décisions (2D) | conception |
 | 3 | Passe 2D : trop efficace, courte trop sûre | réglage |
 | 4 | Gérer l'avance en 2e mi-temps | règle d'IA |
@@ -44,7 +44,7 @@
 
 ---
 
-## 1. Le rapide punit beaucoup trop les QB faibles
+## 1. Le rapide creuse trop l'écart entre QB faibles et bons
 
 Matchs complets, titulaires groupés par précision :
 
@@ -61,7 +61,18 @@ Matchs complets, titulaires groupés par précision :
 
 **Cause probable :** e52bc3a1 a monté le poids de la précision (`COMP_ACC_SLOPE` 0,0051 → 0,0130) et ajouté celui de l'awareness (`COMP_AWARE_SLOPE = 0.0070`), en plus de l'amplification des écarts à `QB_REF` (précision 89, awareness 83), au-dessus de la moyenne des titulaires. `MATCH_INT = 1.35` s'applique par-dessus.
 
-**À faire :** réduire ces pentes jusqu'à retrouver le 2D sur les quatre groupes, sur des matchs complets.
+**Et les bons sont trop récompensés** (health check sur `b621c162`, saisons 2 et 3) :
+
+| | Saison 2 | Saison 3 | NFL |
+|---|---|---|---|
+| Meilleur rating | **134** | **131** | record 122,5 |
+| Rating moyen des titulaires | 91 | 95 | 92 |
+| QB à plus de 122,5 de rating | 3 et plus | 3 et plus | |
+| Lien note - rating | 0,72 | 0,51 | |
+
+Un QB à 79 % de complétion (445 sur 566, record NFL environ 74 %). Saison 1, playbooks à zéro : 55 % de complétion, rating moyen 77.
+
+**À faire :** réduire ces pentes jusqu'à retrouver le 2D sur les quatre groupes, sur des matchs complets. Vérifier les deux bouts, pas seulement les faibles.
 
 ---
 
