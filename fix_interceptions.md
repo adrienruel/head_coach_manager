@@ -203,3 +203,49 @@ Il faut donc revoir les conditions `quarter == 4` de `clock_mode` et de `situati
 
 Non vérifié : la part des TD et des yards des meilleurs QB qui est marquée avec une grosse avance.
 
+---
+
+## Autre point : éviter les bons défenseurs (effet Revis)
+
+**Voulu :** les bons coachs et les bons QB s'éloignent des bons défenseurs. Contre un corner comme Revis, personne ne lance de son côté.
+
+**Aujourd'hui, ce n'est pas le cas** (saisons 2042 et 2043 du health check, CB avec 30 cibles ou plus, par quart de note) :
+
+| CB | Note moyenne | Cibles par saison | Complétion | Yards par cible | TD | INT |
+|---|---|---|---|---|---|---|
+| Faibles | 72 | 70 | 65,8 % | 8,05 | 6,5 % | 2,3 % |
+| Moyens - | 77 | 86 | 65,0 % | 7,89 | 6,1 % | 3,1 % |
+| Moyens + | 81 | 96 | 62,6 % | 8,09 | 6,6 % | 3,3 % |
+| Meilleurs | 86 | **97** | 60,5 % | **8,41** | **7,3 %** | 4,6 % |
+
+Les meilleurs corners sont les plus visés. Edwards (man coverage 99) reçoit 101 cibles, Booker (93) 145 puis 167, pour une médiane de 46 chez les CB à 15 matchs et plus (remplaçants compris). Réserve : le temps de jeu et le fait de couvrir le meilleur receveur jouent sur ces chiffres.
+
+**Dans le code :** la couverture du défenseur baisse l'ouverture du receveur sur l'action (`resolve.py`, vers 875-905), mais rien ne fait éviter un défenseur **avant** le snap. La progression ne change pas, et l'appel de jeu ne le cible pas moins. `STAR_ATTENTION` ne concerne que les receveurs.
+
+**Piste :**
+
+- **Le coach (appel de jeu) :** il construit la progression pour commencer loin du meilleur corner, d'autant plus que son gameplanning est bon (`_progression`, `plays2d.py` vers 329 ; liste `candidates` dans `resolve.py`).
+- **Le QB :** il exige une fenêtre plus nette face à un défenseur réputé ; un bon QB (awareness) applique cette méfiance, un mauvais lance quand même.
+- **Dans les deux moteurs.** Le receveur couvert par la star perd des cibles au profit des autres.
+
+**À mesurer :** cibles des meilleurs CB (elles doivent passer sous la moyenne), yards du WR1 face à eux, interceptions de ces CB (moins visés, donc moins d'occasions).
+
+---
+
+## Autres bizarreries relevées (saison régulière, 2042 et 2043)
+
+| Statistique (meilleur joueur) | Jeu | NFL, à peu près |
+|---|---|---|
+| Interceptions d'un défenseur | **16** (un safety, 67 cibles) | record 14 |
+| Passes défendues | 32 | environ 20 à 25 pour le meilleur |
+| Plaquages | **111 à 124** | 170 et plus |
+| Plaquages pour perte | **9 à 10** | 20 et plus |
+| Yards à la réception | 2 049 | record 1 964 |
+| Yards à la passe | 5 917 | record 5 477 |
+
+- Interceptions par poste : CB 47 %, **LB 28 %**, S 25 %. La part des LB paraît haute par rapport à la NFL.
+- Intercepteurs les plus prolifiques : surtout des CB de bonne couverture, pas spécialement rapides ; un à 48 d'awareness en réussit 10.
+- Côté QB, le taux d'interceptions suit bien l'awareness chez les titulaires (corrélation -0,62).
+
+Les repères NFL sont donnés de mémoire, à vérifier avant de caler quoi que ce soit dessus.
+
