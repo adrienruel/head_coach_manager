@@ -3199,6 +3199,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             elif b.group == "RB" and name == "flat":                          # il sort de côté, sous les linebackers, et ne prend de la profondeur qu'en arrivant dans le flat
                 way = 1.0 if side > 0 else -1.0
                 pts = [(los + dx, G.clamp(b.y + dy * way, 1.0, G.FIELD_W - 1.0)) for dx, dy in BACK_FLAT]
+            elif b.group == "RB" and name == "swing":                          # il s'écarte à plat et prend le ballon lancé, juste derrière la ligne, d'où qu'il soit parti
+                way = 1.0 if side > 0 else -1.0
+                pts = [(max(b.x, los - 5.5) + dx, G.clamp(b.y + dy * way, 4.0, G.FIELD_W - 4.0)) for dx, dy in BACK_SWING]
             elif b.group == "RB" and name in RB_OUTLETS:
                 pts = [(x + (T2.RB_SHIFT if name != "angle" else ANGLE_SHIFT), y) for x, y in pts]
             if name == "flat" and pts:                                         # il s'arrête avant la touche, tourné vers le QB, qui garde la place de lui lancer le ballon
@@ -4331,6 +4334,7 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         return
     ux, uy = _unit(qb.x - hx, qb.y - hy)
     tx, ty = hx + ux * 1.2, hy + uy * 1.2
+    tx = max(tx, los + 3.0)                                      # un défenseur de zone n'entre pas dans le champ arrière : il attend la route devant la ligne
     far = CARRY if threat.vx > 5.5 and (abs(threat.y - ly) < 6.0 or threat is d.info.get("carry")) else radius * 1.25          # une route verticale dans sa zone : il l'accompagne jusqu'aux safeties au lieu de la laisser filer
     if math.hypot(tx - lx, ty - ly) > far:
         ux, uy = _unit(tx - lx, ty - ly)
@@ -4373,6 +4377,7 @@ CROWD_ARMS, CROWD_HIT = 0.9, 0.86          # chaque défenseur de plus : des bra
 
 ANGLE_SHIFT = 5.5          # texas : le back coupe à 5 yards, juste derrière les linebackers, pas au niveau des safeties
 DROP_SPAN = 9.0           # recul moyen du QB : une passe droit devant de 10 yards après la ligne fait 19 yards
+BACK_SWING = ((0.0, 4.0), (1.5, 9.0), (4.5, 13.0), (9.0, 14.5))          # swing : en arc derrière la ligne, puis il remonte le long de la touche
 BACK_FLAT = ((-1.5, 4.0), (0.5, 9.0), (2.5, 14.0))
 
 
