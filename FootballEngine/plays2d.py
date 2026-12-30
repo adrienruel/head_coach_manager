@@ -723,19 +723,23 @@ def _summarize_duels(w: World, kind: str):
 
 
 # ----------------------------------------------------------------------------- porteur de balle et plaquages
+SEE_FIELD = 0.03
+
+
 def _open_field(w: World, c: Body, side_pref: float):
     """Porteur en terrain ouvert : vers l'en-but en s'écartant des défenseurs libres devant lui, loin des lignes de touche."""
     fx, fy = 1.0, 0.0
+    sees = T2.EVADE_R * (R.clip(1.0 + SEE_FIELD * (c.p["vision"] - 82.0), 0.6, 1.4) if c.group == "RB" and c.p is not None else 1.0)          # un back avec de la vision voit venir le défenseur de plus loin et commence à l'éviter plus tôt
     for d in w.dfn:
         if d.pair is not None or d.state == "down":
             continue
         dx, dy = d.x - c.x, d.y - c.y
         dist = math.hypot(dx, dy)
-        if dist > T2.EVADE_R or dx < -2.0:
+        if dist > sees or dx < -2.0:
             continue
-        wt = (T2.EVADE_R - dist) / T2.EVADE_R
+        wt = (sees - dist) / sees
         lateral = dy / (abs(dy) + 0.6) if abs(dy) > 0.15 else -side_pref
-        fy -= lateral * wt * T2.EVADE
+        fy -= lateral * wt * T2.EVADE * (sees / T2.EVADE_R)
         if dx > 0:
             fx -= 0.22 * wt * dx / (dist + 0.1)
     if c.y < 2.5:
@@ -1165,6 +1169,21 @@ def _lead_block(w: World, o: Body, c: Body):
     o.steer(tgt.x + ux * lead, tgt.y + uy * lead, arrive=False)
 
 
+ANCHOR, MASS = 0.12, 0.18            # points de duel par point d'écart de gabarit : bloc de passe, bloc de course
+SEE_LB, OL_AWARE = 0.25, 75.0        # points de duel par point d'awareness d'un lineman qui monte sur un linebacker
+
+
+STALK, STALK_BLOCK, STALK_AVG = -8.0, 0.8, 45.0          # duel moyen d'un receveur contre un DB, ce que pèse son bloc, bloc moyen d'un receveur
+DB_SHED, DB_SHED_AVG = 0.6, 64.0                          # dégagement d'un DB : poids de plus face à un lineman ou un tight end, note moyenne
+
+
+def _stalk_edge(o: Body, d: Body) -> float:
+    """Receveur (ou back) qui bloque un corner ou un safety : son bloc contre le block shedding, puis le plaquage et la vitesse du DB."""
+    mine = o.p.mix(run_block_strength=.45, run_block_footwork=.55) - STALK_AVG
+    his = 0.75 * (d.p["block_shedding"] - DB_SHED_AVG) + 0.15 * (d.p["tackle"] - 72.0) + 0.1 * (d.p["speed"] - 82.0)
+    return STALK + STALK_BLOCK * mine - 1.3 * his
+
+
 def _block_value_run(b: Body, inside: bool) -> float:
     p = b.p
     return p.mix(run_block_strength=.55, run_block_footwork=.45) if inside else p.mix(run_block_footwork=.6, run_block_strength=.4)
@@ -1261,6 +1280,14 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
                 edge = st_block_value(o) - st_shed_value(d) + T2.RUN_CTX_W * ctx
             elif kind == "run":
                 edge = (_block_value_run(o, inside) - _shed_value(d, inside) + _leverage(w, o, d) if not _is_reach(w, o, d) else _reach_edge(w, o, d)) + T2.RUN_CTX_W * ctx
+                if o.group in ("WR", "RB") and d.group in ("CB", "S"):          # bloc de receveur : il se place devant le DB et le tient à distance, le DB se dégage ou non
+                    edge = _stalk_edge(o, d) + T2.RUN_CTX_W * ctx
+                elif d.group in ("CB", "S"):
+                    edge -= DB_SHED * (d.p["block_shedding"] - DB_SHED_AVG)
+                if o.group == "OL" and d.group == "DL":              # la masse contre la masse, surtout droit devant
+                    edge += (MASS if inside else 0.5 * MASS) * (o.p["size"] - d.p["size"])
+                elif o.group == "OL" and d.group == "LB":            # au deuxième rideau, c'est l'angle : il voit où le linebacker va passer
+                    edge += SEE_LB * (o.attr("awareness") - OL_AWARE)
                 if DUEL_SD > 0.0:                                 # le même duel ne se joue jamais deux fois pareil : départ, placement des mains, appuis
                     edge += w.rng.gauss(0.0, DUEL_SD)
                 if o.info.get("hinge") and d is tgt:
@@ -1624,7 +1651,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             if t >= next_lane_t:
                 follow = guide is not None and inside and guide.info.get("turned")          # il suit son guard dans le trou que celui-ci a choisi
                 if (zone_in or not inside and not gap_front and c.group == "RB" and option is None and not toss and not any(g.info.get("sweep") for g in guides)):
-                    if cuts < 1 and c.x < los - CUT_BY:               # une lecture en approchant, une seule coupe, puis il fonce
+                    if cuts < 1 and c.x < los - R.clip(CUT_BY - 0.03 * (vision - 82.0), 0.4, 2.2):               # une lecture en approchant, une seule coupe, puis il fonce
                         new = _zone_read(w, c, aim_y, vision, los, toward, inside)
                         if abs(new - lane) > 1.0 and abs(new - aim_y) > 1.0:
                             cuts += 1
@@ -1811,7 +1838,7 @@ def _zone_read(w: World, c: Body, aim_y: float, vision: float, los: float, s: fl
         for o in w.off:
             if o is not c and o.pair is not None and o.group in ("OL", "TE") and o.pair.b is o and o.x < los + 2.0:
                 closed += 0.5 * max(0.0, 1.0 - abs(o.y - y) / 0.9)
-        v = -closed - LANE_FAR * abs(y - aim_y) - (0.0 if gap else LANE_MOVE) * abs(y - c.y) + w.rng.gauss(0.0, 0.05 + 0.012 * max(0.0, 100.0 - vision))
+        v = -closed - LANE_FAR * abs(y - aim_y) - (0.0 if gap else LANE_MOVE) * abs(y - c.y) + w.rng.gauss(0.0, 0.05 + SEE_HOLE * max(0.0, 100.0 - vision))
         if v > best_v:
             best, best_v = y, v
     return best
@@ -1820,6 +1847,7 @@ def _zone_read(w: World, c: Body, aim_y: float, vision: float, los: float, s: fl
 COUNTER_MESH = (-0.3, 0.4)          # counter : côté de l'échange (yards vers le jeu), en shotgun et sous le centre : il a déjà planté, il prend le ballon tourné vers le trou
 PLANT = 0.2               # counter : part de son élan de côté qu'il garde après avoir planté
 SPILL_OUT = 1.0           # le back contourne le tas à cette distance de la place de départ de l'ailier
+SEE_HOLE = 0.035          # flou de sa lecture par point de vision sous 100
 LOOK = 0.15               # temps entre deux regards du back sur la ligne et les linebackers
 LANES_IN, LANES_OUT = (-4, 3), (-6, 2)      # couloirs que le back compare sur une zone, du plus loin derrière au plus loin devant
 LANE_STEP = 1.1           # écart entre deux couloirs que le back compare
@@ -1849,7 +1877,7 @@ def _choose_lane(w: World, c: Body, aim_y: float, width: float, vision: float, l
                 danger += max(0.0, 4.5 - dist) ** 2
             else:
                 danger += 0.5 * max(0.0, 1.8 - dist) ** 2
-        s = -danger - 0.35 * abs(ly - aim_y) - 0.25 * abs(ly - c.y) + w.rng.gauss(0.0, 0.5 + 0.12 * max(0.0, 100.0 - vision))
+        s = -danger - 0.35 * abs(ly - aim_y) - 0.25 * abs(ly - c.y) + w.rng.gauss(0.0, 0.5 + 0.17 * max(0.0, 100.0 - vision))
         if s > best_s:
             best, best_s = ly, s
     return best
@@ -3330,7 +3358,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         t = o.info.get("target")
         if t is not None:
             rv = t.p.mix(pass_rush_technique=.55, pass_rush_strength=.45)
-            bv = o.p.mix(pass_block_footwork=.5, pass_block_strenght=.5) if o.group == "OL" else R.Tuning.PICKED_UP_VALUE
+            bv = o.p.mix(pass_block_footwork=.5, pass_block_strenght=.5) if o.group == "OL" else R.help_block_value(o.p)
             rush_matchups.append((o, t, rv - bv + common))
     for d in unblocked:
         rush_matchups.append((None, d, d.p.mix(pass_rush_technique=.55, pass_rush_strength=.45) - R.Tuning.UNBLOCKED_VALUE + common))
@@ -3763,7 +3791,7 @@ def _picks_up(w: World, rb: Body, qb: Body, t: float) -> bool:
     """Le back vérifie la protection avant de sortir : un rusher a battu son bloqueur et file vers le QB devant lui, il le prend."""
     if rb.state != "route" or rb.pair is not None or t > rb.info.get("release", 0.0) + PICK_LATE:
         return False
-    free = [d for d in w.dfn if d.pair is None and d.job is not None and d.job.kind == "rush" and d.stun <= 0 and d.x < w.los - 0.3 and d.dist(rb) < PICK_R and rb.dist(qb) < d.dist(qb) + 0.5]
+    free = [d for d in w.dfn if d.pair is None and d.job is not None and d.job.kind == "rush" and d.stun <= 0 and d.x < w.los - 0.3 and d.dist(rb) < PICK_R + 0.05 * (rb.attr("awareness") - 75.0) and rb.dist(qb) < d.dist(qb) + 0.5]
     if not free:
         return False
     rb.state, rb.info["target"] = "block", min(free, key=lambda d: d.dist(qb))
@@ -3781,7 +3809,7 @@ def _find_hole(w: World, b: Body):
         b.info["hole"] = None
         return
     push = sum((1.0 if b.y >= d.y else -1.0) * (HOLE_R - d.dist(b)) / HOLE_R for d in near)
-    reach = HOLE_MOVE * R.clip(0.5 + (b.attr("route running") - 60.0) / 60.0, 0.3, 1.0)
+    reach = HOLE_MOVE * R.clip(0.7 + (b.p.mix(route__running=.4, awareness=.6) - 75.0) / 40.0, 0.2, 1.4)          # sentir la zone, c'est surtout de l'awareness
     b.info["hole"] = (x0, G.clamp(y0 + R.clip(push * 2.5, -1.0, 1.0) * reach, 1.5, G.FIELD_W - 1.5))
 
 
@@ -3878,6 +3906,9 @@ def _route_step(b: Body, t: float):
         b.steer(b.x + ux * 3.0, G.clamp(b.y + uy * 3.0, 1.0, G.FIELD_W - 1.0), factor=carry_speed_factor(b.vmax), arrive=False)
 
 
+SEE_FREE = 0.06
+
+
 def _pass_block_move(w: World, o: Body, qb: Body, los: float):
     if o.stun > 0:
         o.hold(0.6)
@@ -3888,7 +3919,7 @@ def _pass_block_move(w: World, o: Body, qb: Body, los: float):
         if help_t is not None and help_t.pair is not None and help_t.dist(o) < 3.0:
             w.engage(o, help_t, 0.0, "pass")
             return
-        free = [d for d in w.dfn if d.pair is None and d.job is not None and d.job.kind == "rush" and d.dist(o) < 4.0]
+        free = [d for d in w.dfn if d.pair is None and d.job is not None and d.job.kind == "rush" and d.dist(o) < R.clip(4.0 + SEE_FREE * (o.attr("awareness") - OL_AWARE), 2.5, 5.5)]          # il voit de plus ou moins loin celui que personne n'a pris
         if free:
             o.info["target"] = tgt = min(free, key=lambda d: d.dist(qb))
         else:
@@ -3916,7 +3947,8 @@ def _new_pass_blocks(w: World, common: float):
             rv = d.info.get("rv", 70.0)
             bv = o.p.mix(pass_block_footwork=.5, pass_block_strenght=.5)
             if o.group in ("RB", "TE"):
-                bv = max(bv, R.Tuning.PICKED_UP_VALUE - 18.0)
+                bv = R.help_block_value(o.p) - 18.0
+            bv += ANCHOR * (o.p["size"] - d.p["size"])                    # le poids : l'un s'ancre, l'autre pousse
             w.engage(o, d, bv - rv - common + (w.rng.gauss(0.0, T2.RUSH_NOISE) if T2.RUSH_NOISE else 0.0), "pass")
             break
 
@@ -4290,7 +4322,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     if contested:
         d_skill = best_d.p.mix(man_coverage=.35, zone_coverage=.25, catching=.2, size=.2)
         d_skill = R.coverage_value(best_d.p, d_skill)
-        r_skill = R.COVERAGE_REF + R.RECEIVER_WEIGHT * (rp.mix(catching=.5, size=.3, route__running=.2) - R.COVERAGE_REF)
+        r_skill = R.COVERAGE_REF + R.RECEIVER_WEIGHT * (rp.mix(catching=.45, size=.3, route__running=.1, awareness=.15) - R.COVERAGE_REF)
         z = T2.CONTEST_BIAS + (dr - dd) * T2.CONTEST_DIST + (d_skill - r_skill) / T2.CONTEST_SCALE - 0.05 * cx + CROWD_ARMS * sum(1.0 - 0.5 * d.dist_to(bx, by) / CROWD_R for d in crowd)
         if rng.random() < logistic(z):
             p_int = T2.INT_SHARE * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40.0) / 45.0, 0.2, 1.3) * (1.3 if dd < dr else 0.75) * _int_pos(best_d)
