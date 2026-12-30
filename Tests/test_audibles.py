@@ -177,7 +177,7 @@ class Situation(unittest.TestCase):
     """L'audible tient compte de la situation : pas de screen à 3rd and 9 à la place d'un jeu profond (mesuré : -2,8 yards par action sans cela)."""
 
     def test_a_short_play_costs_yards_against_a_deep_one(self):
-        deep, short = ocall("pass", "drive"), ocall("pass", "middle_screen")
+        deep, short = ocall("pass", "yankee"), ocall("pass", "stick")          # mesuré : 8 à 9 yards contre 5 à 6
         self.assertGreater(AU.situation_cost(deep, short, {"down": 1, "distance": 10, "yard_line": 40}), 2.0)
         self.assertLess(AU.situation_cost(short, deep, {"down": 1, "distance": 10, "yard_line": 40}), 0.0)
 
@@ -191,7 +191,7 @@ class Situation(unittest.TestCase):
         self.assertEqual(AU.situation_cost(ocall("pass", "drive"), ocall("pass", "middle_screen"), None), 0.0)
 
     def test_near_the_goal_line_yards_beyond_the_end_zone_do_not_count(self):
-        deep, short = ocall("pass", "drive"), ocall("pass", "middle_screen")
+        deep, short = ocall("pass", "drive"), ocall("pass", "stick")
         self.assertLess(AU.situation_cost(deep, short, {"down": 1, "distance": 3, "yard_line": 97}), 0.5)
 
     def test_an_audible_from_a_deep_play_to_a_screen_is_not_called_at_third_and_nine(self):

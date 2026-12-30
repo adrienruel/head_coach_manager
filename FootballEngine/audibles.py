@@ -16,7 +16,7 @@ from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import ai as ai_mod
 from FootballEngine.concepts import PLAY_CONCEPT
-from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, RUN_PLAYS
+from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, PASS_MATCHUPS, RUN_PLAYS
 
 ENABLED = True               # False : aucun audible dans les matchs (tests, comparaisons)
 CALLERS = ("coordinator", "hc", "gm")
@@ -27,12 +27,14 @@ SAMPLE_NOISE = 1.6            # bruit du choix des cibles quand la feuille est �
 OPPORTUNITY = 0.55            # part des occasions où le quarterback va vraiment à la ligne regarder la défense
 DEF_OPPORTUNITY = 0.40
 DEF_WEIGHTS = {"short": 0.5, "intermediate": 0.3, "deep": 0.2}
-# Situation : les « points de fit » disent qui bat le blitz, pas combien de yards le jeu rapporte. Mesuré sur 3 saisons simulées : un audible vers un screen
-# (4 yards par action) remplaçait un drive ou une roue (8 à 10 yards), même à 3rd and 9 : l'audible coûtait 2,8 yards par action. Le choix pèse donc aussi les yards.
-EV_YARDS = {"short": 4.0, "intermediate": 7.5, "deep": 11.0}      # gain moyen d'un jeu de passe selon sa profondeur (mesuré)
-RUN_EV = 4.3
-YARD_WEIGHT = 2.0             # points de fit par yard d'espérance perdu (400 matchs : à 1,0 l'audible coûtait encore 1 yard par action, à 2,0 il en rapporte 0,6)
-STICK_WEIGHT = 0.6            # points par yard manquant pour le premier down (3e et 4e down) en plus
+# Situation : les « points de fit » disent quelle couverture un jeu bat, pas combien il rapporte d'habitude. Le choix pèse donc aussi les yards que chaque jeu gagne
+# sur le terrain (mesurés avec les étiquettes, pass_matchups.json) : quitter un bon jeu pour un jeu moyen « adapté » coûte plus qu'il ne rapporte.
+EV_YARDS = {"short": 6.5, "intermediate": 7.4, "deep": 8.5}      # jeu jamais mesuré : gain moyen selon sa profondeur
+RUN_EV = 4.4
+YARD_WEIGHT = 3.0             # points de fit par yard d'espérance perdu : la même échelle que les étiquettes (playbook.FIT_PER_YARD)
+STICK_REACH = {"short": 6.0, "intermediate": 11.0, "deep": 17.0}      # où le jeu envoie le ballon : sur 3e et 9, une moyenne de 6 yards ne dit pas si la ligne est atteinte
+SCREEN_REACH = 3.0
+STICK_WEIGHT = 1.0            # points par yard manquant pour le premier down (3e et 4e down) en plus
 SHEET_YARD_WEIGHT = 0.4       # la feuille préfère aussi, à fit égal, des jeux qui gagnent des yards
 
 
@@ -66,11 +68,18 @@ def read_accuracy(quality: float) -> float:
 
 
 def expected_yards(call) -> float:
-    """Gain moyen du jeu appelé (course : moyenne ; passe : selon la profondeur du concept ; les écrans ajoutent leurs yards après la réception)."""
+    """Gain moyen du jeu appelé (course : moyenne ; passe : ce que le jeu rapporte sur le terrain)."""
     if call.kind == "pass":
-        c = PASS_CONCEPTS[call.play]
-        return EV_YARDS.get(c.depth, 6.0)
+        measured = PASS_MATCHUPS.get("mean", {}).get(call.play)
+        return measured if measured is not None else EV_YARDS.get(PASS_CONCEPTS[call.play].depth, 6.5)
     return RUN_EV
+
+
+def reach(call) -> float:
+    """Yards que le jeu vise (course : son gain moyen)."""
+    if call.kind != "pass":
+        return RUN_EV
+    return SCREEN_REACH if PLAY_CONCEPT.get(call.play) == "screens" else STICK_REACH.get(PASS_CONCEPTS[call.play].depth, 6.0)
 
 
 def situation_cost(here, alt, situation: Optional[dict]) -> float:
@@ -85,7 +94,7 @@ def situation_cost(here, alt, situation: Optional[dict]) -> float:
     ev_here, ev_alt = min(expected_yards(here), room), min(expected_yards(alt), room)
     cost = YARD_WEIGHT * clip(ev_here - ev_alt, -2.0, 8.0)
     if int(situation.get("down", 1)) >= 3:
-        cost += STICK_WEIGHT * (max(0.0, need - ev_alt) - max(0.0, need - ev_here))
+        cost += STICK_WEIGHT * (max(0.0, need - reach(alt)) - max(0.0, need - reach(here)))
     return cost
 
 

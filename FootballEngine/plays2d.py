@@ -73,7 +73,7 @@ RB_OUTLETS = ("checkdown", "flat", "angle")
 class T2:
     """Constantes du moteur 2D (réglées par FootballEngine.compare2d contre le moteur abstrait et les cibles NFL)."""
     # --- course : duels de blocage
-    RUN_SHED, RUN_SCALE = 0.050, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
+    RUN_SHED, RUN_SCALE = 0.060, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
     RUN_PUSH = 0.07                          # yd/s de recul (ou de pénétration) par point d'écart
     ST_CONTACT = 1.7                         # retours : distance à laquelle un bloqueur prend son homme en terrain ouvert (1,35 en ligne)
     ST_SHED = 0.15                           # retours de coups de pied : taux de dégagement des blocs en terrain ouvert
@@ -96,7 +96,7 @@ class T2:
     TAG_RUN_SCALE, TAG_PASS_SCALE = 0.42, 1.0          # poids des tags défensifs (playbook) sur la course et sur la passe en 2D : la géométrie ajoute déjà un effet sur la course
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    RUN_TACKLE = -0.5                        # course : écart au plaquage moyen
+    RUN_TACKLE = -0.35                        # course : écart au plaquage moyen
     TACKLE_BIAS, TACKLE_SCALE = 2.3, 16.0   # 1,5 puis 1,65 : trop de plaquages cassés (courses et réceptions) quand la ligue connaît son playbook ; 2,0 : 4,8 yards par course
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
@@ -233,6 +233,7 @@ HOT_EXEMPT = frozenset({"screen", "bubble_screen", "tunnel_screen", "slip_screen
 STICK_ROUTES = frozenset({"hitch", "stick", "curl", "out", "quick_out", "quick_in", "dig"})
 
 
+READ_CUSHION = 5.5    # yards que le safety garde au-dessus du #2 pendant sa lecture
 READ_DEPTH = 8.0      # yards : au-delà, le #2 est « vertical »
 
 
@@ -393,6 +394,7 @@ class World:
         self.edge = "squeeze"                   # ce que fait un ailier qui voit le down block : squeeze ou spill (schemes.edge_of)
         self.flow: List[float] = []             # course : déplacement moyen de la ligne, l'autre clé des linebackers
         self.trail = {}                         # course : positions du back pas à pas (ce que les linebackers voient, en retard)
+        self.banjos: set = set()               # paires de défenseurs qui ont déjà vu leurs receveurs se croiser
         self.long_down = False                 # 3e ou 4e et long : tout le monde s'attend à la passe
         self.protect = False                    # le back et le TE restent bloquer : moins de receveurs, donc des défenseurs libres pour aider
         self.off = [Body(s.player, "O", s.label, s.group, s.x, s.y, s.side) for s in off_slots]
@@ -1608,8 +1610,11 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                     w.mark("handoff", player=c.p.id)
         elif not has_ball:
             if style == "draw":
-                qb.steer(los - 6.2, ball_y, factor=0.6)
-                c.steer(mesh[0], mesh[1] - 0.8, factor=0.4)
+                qb.steer(los - 5.6, ball_y, factor=0.75)
+                if t > t_hand - 0.1 and qb.dist(c) < ARM:                         # le QB arrive à sa hauteur : il avance déjà quand il prend le ballon
+                    c.steer(los - 2.0, c.y, factor=0.55, arrive=False)
+                else:
+                    c.steer(mesh[0] - 0.3, mesh[1] - 0.8, factor=0.5)
             else:
                 if style == "draw":
                     pass
@@ -1731,7 +1736,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                 continue
             if style == "draw" and d.group in ("LB", "S", "CB") and (d.job is None or d.job.kind != "rush") and t < t_hand - 0.35 + _recognize(d):          # ... et le second rideau recule en couverture tant qu'il croit à la passe
                 if d.group == "LB" or d.x < los + 9.0:
-                    d.steer(los + 8.0, d.y0 * 0.6 + d.y * 0.4, factor=DRAW_DROP, arrive=False)
+                    d.steer(los + 7.5, d.y0 * 0.6 + d.y * 0.4, factor=DRAW_DROP)
                 else:
                     d.steer(d.x + 1.5, d.y, factor=0.5, arrive=False)
                 continue
@@ -1740,7 +1745,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
             if d.info.get("chase") is False and t < t_hand + _recognize(d) and d.dist(c) > 2.0:         # il serre le long de la ligne en surveillant le QB, tant qu'il n'a pas vu qui a le ballon
                 d.steer(los + 0.1, d.y0 + 1.6 * toward, factor=0.6)
                 continue
-            if d.group in ("LB", "S") and d is not read_d and (d.job is None or d.job.kind != "rush") and d.x < los + 9.0:      # il joue ce qu'il voit : le back, avec un temps de retard, et les linemen qui tirent
+            if d.group in ("LB", "S") and d is not read_d and (d.job is None or d.job.kind != "rush") and d.x < los + (13.0 if style == "draw" and d.group == "LB" else 9.0):      # il joue ce qu'il voit : le back, avec un temps de retard, et les linemen qui tirent
                 seen = _keys(w, d, c, decoy, t, t_hand, los)
                 if t > max(d.react, t_hand + 0.1) and (decoy is None or c is decoy or t > t_hand + _recognize(d)) and _shoots(w, d, c, t, los):
                     _pursue(w, d, c)
@@ -3474,6 +3479,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 d.steer(screen_b.route[-1][0] + 1.0, screen_b.route[-1][1], factor=0.85, arrive=False)
                 continue
             _cover_step(w, d, qb, t, los)
+        if 0.4 < t < 2.2:
+            _banjo(w, los)
         _update_pairs(w, (qb.x, qb.y), None, ball_y)
         _new_pass_blocks(w, common)
         if screen:                                           # les bloqueurs de l'écran ne reprennent pas les rushers laissés passer
@@ -3992,6 +3999,8 @@ def _backpedal(w: World, d: Body, role: int, one, key, t: float):
         return
     cushion = max(2.5, (d.x0 - r.x0) - 1.5 * t)
     tx = max(r.x + cushion + 0.35 * max(0.0, r.vx), d.x0)
+    if role == 1:                                            # le safety reste presque à plat en lisant le #2 : il ne recule que quand celui-ci arrive sur lui
+        tx = max(d.x0 + min(2.0, 1.5 * t), r.x + READ_CUSHION + 0.35 * max(0.0, r.vx))
     d.steer(tx, r.y if role == 0 else d.y0, arrive=tx - d.x < 0.5, v_end=max(r.speed, 1.0))
 
 
@@ -4053,6 +4062,7 @@ def _read_two(w: World, d: Body, t: float, los: float):
     r1 = w.body(one) if one is not None else None            # aide : au-dessus du #1, à l'intérieur
     y = job.y if r1 is None else r1.y + (-2.0 if r1.y > w.ball_y else 2.0)
     d.job = G.Job("zone", x=job.x, y=y, deep=True)
+    d.info["over"] = r1
 
 
 def _double_team_target(w: World, d: Body, max_dist: float = 40.0) -> Optional[Body]:
@@ -4063,12 +4073,46 @@ def _double_team_target(w: World, d: Body, max_dist: float = 40.0) -> Optional[B
 
 LANE_KEEP = 0.25           # zone profonde de côté : part du chemin faite vers une menace à l'intérieur
 CARRY = 13.0               # zone courte : jusqu'où il accompagne une route verticale (yards depuis sa place)
-DEEP_OVER, DEEP_RUN = 2.0, 0.35      # dernier défenseur : yards gardés au-dessus du receveur, et ce qu'il y ajoute selon sa vitesse
+DEEP_OVER, DEEP_RUN = 5.0, 0.35      # dernier défenseur : yards gardés au-dessus du receveur, et ce qu'il y ajoute selon sa vitesse
+MAN_STEM, MAN_TOP, MAN_LEAD = 3.0, 1.5, 0.2      # individuelle : profondeur sous laquelle une cassure n'est peut-être qu'un départ ; yards gardés au-dessus de lui ensuite ; anticipation
+SPLIT = 0.42               # ... part du chemin qu'il fait vers le deuxième
+CARRY_LEAD = 0.35          # ... ce qu'il anticipe de la vitesse du receveur qu'il accompagne
+HOOK_REACH = 5.0           # zone courte : un receveur qui monte à cette distance de lui est à lui, il se retourne et court avec
 CB_OUT = 0.5              # corner en zone profonde : un demi-yard à l'extérieur du #1
 
 
 MAN_DRIVE = True
 RUB_R, RUB_SLOW, RUB_FACTOR, RUB_X = 1.6, 0.45, 0.35, 7.0          # croisement : distance du corps gênant, temps perdu (secondes), vitesse pendant ce temps, profondeur où ça se joue
+
+
+def _banjo(w: World, los: float) -> None:
+    """
+    Individuelle : deux receveurs du même côté se croisent au départ (switch, rub, stack). Les deux défenseurs qui se parlent s'échangent leurs hommes : celui de dehors
+    prend celui qui sort, celui de dedans prend celui qui rentre. Il faut l'avoir vu tous les deux : c'est l'awareness du moins attentif qui compte. Sinon chacun suit
+    le sien au milieu du trafic.
+    """
+    men = [(d, w.body(d.job.target)) for d in w.dfn if d.job is not None and d.job.kind == "man" and not d.info.get("matched") and d.group in ("CB", "S") and d.state != "down"]
+    men = [(d, r) for d, r in men if r is not None and r.group in ("WR", "TE") and r.state == "route"]
+    for i, (d, r) in enumerate(men):
+        for e, q in men[i + 1:]:
+            pair = frozenset((id(d), id(e)))
+            if pair in w.banjos or (r.y0 - w.ball_y) * (q.y0 - w.ball_y) <= 0.0 or abs(r.y0 - q.y0) > BANJO_SPLIT or min(r.x, q.x) > los + BANJO_X:
+                continue
+            if (r.y - q.y) * (r.y0 - q.y0) >= 0.0 or abs(r.vy - q.vy) < 4.0:          # ils ne se sont pas encore croisés, ou pas franchement
+                continue
+            w.banjos.add(pair)
+            if (d.y - e.y) * (r.y - q.y) >= 0.0:                                       # déjà chacun devant le bon homme
+                continue
+            seen = min(d.attr("awareness"), e.attr("awareness"))
+            if w.rng.random() < R.clip(BANJO + 0.015 * (seen - 75.0), 0.1, 0.9):
+                d.job, e.job = G.Job("man", q.p), G.Job("man", r.p)
+                for b, m in ((d, q), (e, r)):
+                    b.info["rubbed"], b.info["lag"] = 0.0, min(b.info.get("lag", 0.3), BANJO_LAG)
+                w.mark("banjo", player=d.p.id, on=e.p.id)
+
+
+BANJO, BANJO_LAG = 0.55, 0.15          # échange réussi pour deux défenseurs moyens, et retard au plus sur le nouveau receveur (il le voit venir)
+BANJO_SPLIT, BANJO_X = 9.0, 7.0        # receveurs assez proches au départ, et profondeur au-delà de laquelle c'est trop tard
 
 
 def _traffic(w: World, d: Body, r: Body) -> bool:
@@ -4149,7 +4193,8 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
             d.steer(max(los + 2.5, min(d.x0, los + 5.0)), G.clamp(hy + 0.45 * r.vy, 1.0, G.FIELD_W - 1.0), arrive=False, v_end=max(r.speed, 1.0))
             return
         if MAN_DRIVE and abs(r.vy) > 3.0 and abs(r.vy) > abs(r.vx):          # il a cassé vers l'intérieur ou l'extérieur : le défenseur quitte son coussin et vient dans sa hanche
-            d.steer(hx + 0.4, hy, arrive=False, v_end=max(r.speed, 1.0))
+            low = d.x0 - 1.0 if r.x < los + MAN_STEM else hx + MAN_TOP          # il casse au départ : ça peut encore monter, il glisse de côté sans perdre sa profondeur
+            d.steer(max(hx + 0.4 + MAN_LEAD * max(0.0, r.vx), min(d.x, low)), hy, arrive=False, v_end=max(r.speed, 1.0))
             return
         d.steer(tx, hy, arrive=False, v_end=max(r.speed, 1.0))
         return
@@ -4163,13 +4208,17 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         one = max((r for r in w.off if r.group in ("WR", "TE") and r.state in ("route", "ball") and (r.y - w.ball_y) * side > 2.0), key=lambda r: (r.y - w.ball_y) * side, default=None)
         if one is not None:
             ly = G.clamp(one.y + CB_OUT * side, min(ly, w.ball_y + 8.0 * side), max(ly, w.ball_y + 8.0 * side))
+            if one.x > los + 7.0:                                    # deux verticales dans son tiers : il se place entre les deux et partira sur le ballon
+                two = max((r for r in w.off if r is not one and r.state == "route" and r.x > los + 7.0 and r.vx > 4.0 and 4.0 < (r.y - w.ball_y) * side < (one.y - w.ball_y) * side), key=lambda r: r.x, default=None)
+                if two is not None:
+                    ly += SPLIT * (two.y - ly)
     if t < d.info.get("zreact", 0.3) + 0.4:
         d.steer(lx, ly, factor=0.85)
         return
     radius = 11.0 if job.deep else 7.5
     threat, tscore = None, -1e9
     for r in w.off:
-        if r.state != "route":
+        if r.state != "route" and not (r.state == "ball" and r.info.get("route") not in SCREEN_ROUTES):          # le ballon est parti mais il ne l'a pas encore vu : il garde son receveur
             continue
         if job.deep:                                         # zone profonde : les receveurs qui montent dans son couloir
             if r.x < los + 6.0 or abs(r.y - ly) > radius or lx - r.x > 14.0:
@@ -4177,9 +4226,9 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
             score = r.x + 0.5 * max(0.0, r.vx) - 0.3 * abs(r.y - ly)
         else:
             dist = math.hypot(r.x - lx, r.y - ly)
-            if dist > (CARRY if r.vx > 5.5 and abs(r.y - ly) < 6.0 and d.x > r.x - 2.0 else radius):
+            if dist > (CARRY if r.vx > 5.5 and (abs(r.y - ly) < 6.0 and d.x > r.x - 2.0 or r is d.info.get("carry")) else radius):
                 continue
-            score = -dist - 0.3 * max(0.0, r.x - lx)
+            score = -dist - 0.3 * max(0.0, r.x - lx) + (4.0 if r is d.info.get("carry") and r.vx > 4.0 else 0.0)
         if score > tscore:
             threat, tscore = r, score
     if threat is None:
@@ -4189,6 +4238,8 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         else:
             d.steer(lx, ly, factor=0.8)
         return
+    if not job.deep and threat.group != "RB" and threat.vx > 5.0 and abs(threat.y - d.y) < HOOK_REACH and -1.0 < threat.x - los < 14.0 and d.x > threat.x - 3.5:
+        d.info["carry"] = threat
     if job.match:
         d.job = G.Job("man", threat.p)
         d.info["matched"], d.info["lag"] = True, T2.MAN_LAG
@@ -4196,16 +4247,19 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         tx = min(DEEPEST, max(lx - 1.0, threat.x + DEEP_OVER + DEEP_RUN * max(0.0, threat.vx)))          # plus profond que le plus profond : il se retourne et court avant d'être dépassé
         also = [r.y for r in w.off if r is not threat and r.state == "route" and r.x > threat.x - 6.0 and r.x > los + 8.0 and abs(r.y - ly) <= radius]
         aim = threat.y if not also else (threat.y + min(also, key=lambda y: abs(y - w.ball_y))) / 2.0          # deux routes profondes chez lui : il se place entre les deux, prêt à partir sur le ballon
-        if (aim - ly) * (w.ball_y - ly) > 0.0 and abs(ly - w.ball_y) > 4.0:          # la menace est à l'intérieur de son couloir : il glisse un peu, mais garde le levier extérieur ; il partira sur le ballon
+        if threat is not d.info.get("over") and (aim - ly) * (w.ball_y - ly) > 0.0 and abs(ly - w.ball_y) > 4.0:          # la menace est à l'intérieur de son couloir : il glisse un peu, mais garde le levier extérieur ; il partira sur le ballon
             aim = ly + LANE_KEEP * (aim - ly)
         ty = G.clamp(aim, ly - radius, ly + radius)
         d.steer(tx, ty, arrive=False, v_end=max(threat.vx, 0.0) if threat.vx > 3.0 else 0.0 if tx - d.x < 0.5 else None)
         return
     lag = int(round(d.info.get("zreact", 0.3) / DT))
     hx, hy = threat.hist[-1 - lag] if len(threat.hist) > lag else (threat.x, threat.y)
+    if threat is d.info.get("carry") and threat.vx > 4.0 and threat.x < lx + CARRY:          # il monte vers lui : il ne descend pas à sa rencontre, il se met sur sa route, se retourne et court avec
+        d.steer(max(d.x, threat.x + 1.0 + CARRY_LEAD * threat.vx), threat.y + 0.2 * threat.vy, arrive=False, v_end=threat.speed)
+        return
     ux, uy = _unit(qb.x - hx, qb.y - hy)
     tx, ty = hx + ux * 1.2, hy + uy * 1.2
-    far = CARRY if threat.vx > 5.5 and abs(threat.y - ly) < 6.0 else radius * 1.25          # une route verticale dans sa zone : il l'accompagne jusqu'aux safeties au lieu de la laisser filer
+    far = CARRY if threat.vx > 5.5 and (abs(threat.y - ly) < 6.0 or threat is d.info.get("carry")) else radius * 1.25          # une route verticale dans sa zone : il l'accompagne jusqu'aux safeties au lieu de la laisser filer
     if math.hypot(tx - lx, ty - ly) > far:
         ux, uy = _unit(tx - lx, ty - ly)
         tx, ty = lx + ux * far, ly + uy * far
@@ -4300,6 +4354,9 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
             else:
                 _cover_step(w, d, qb, w.t, los)
         _update_pairs(w, (qb.x, qb.y), None, w.ball_y)
+        for b in w.off:                                              # tant qu'un défenseur n'a pas vu partir le ballon, il suit encore son receveur
+            if b.state in ("route", "ball"):
+                b.hist.append((b.x, b.y))
         w.frame()
         tip = _tipped(w, qb, tried, bx, by) if passed is None else None
         if tip is not None:
