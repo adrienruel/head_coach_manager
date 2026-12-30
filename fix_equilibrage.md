@@ -11,7 +11,7 @@
 | 3 | [Éviter les bons défenseurs](#3-éviter-les-bons-défenseurs-effet-revis) (effet Revis) | règle d'IA | `ai.py`, `plays2d.py`, `resolve.py` |
 | 4 | [Plaquages](#4-plaquages-assistés-et-plaquages-pour-perte) assistés et pour perte | stats manquantes | `game.py` |
 | 5 | [Les mêmes équipes dominent](#5-les-mêmes-équipes-dominent) | **à diagnostiquer** | inconnu |
-| 6 | [Passe : volume et écarts entre moteurs](#6-passe-volume-profondeur-et-écarts-entre-moteurs) | réglage | les deux moteurs |
+| 6 | [Passe](#6-passe-volume-profondeur-et-écarts-entre-moteurs) : courte trop sûre en 2D, volume, écarts entre moteurs | réglage | les deux moteurs |
 | 7 | [Petits points](#7-petits-points) | divers | |
 
 ## Règles pour le fix
@@ -197,19 +197,31 @@ Le temps de jeu et la couverture du meilleur receveur gonflent sans doute une pa
 
 **Volume :** environ 50 receveurs à 1 000 yards et 17 QB à 4 000 yards par saison (NFL : 25-30 et 10). Records dépassés : 2 049 yards à la réception (NFL 1 964).
 
-**Profondeur, mesurée sur la version actuelle** (200 matchs de la ligue 2050, par moteur) :
+### Diagnostic par profondeur (version actuelle, 200 matchs de la ligue 2050 par moteur)
 
 | Passe | Complétion rapide | Complétion 2D | INT rapide | INT 2D | Part des passes rapide / 2D |
 |---|---|---|---|---|---|
 | Courte (moins de 8 yards) | 71,4 % | **78,9 %** | 1,8 % | **0,4 %** | 68 / 56 % |
 | Moyenne (8 à 17) | 61,1 % | 60,3 % | 2,9 % | 3,2 % | 24 / 34 % |
 | Profonde (18 et plus) | 44,4 % | 42,2 % | **8,1 %** | 3,9 % | 8 / 10 % |
-| Ensemble | 66,7 % | 69,0 % | 2,6 % | 1,7 % | |
 
-- **Profond :** dans le haut de la fourchette NFL (35 à 45 %). Ressenti : encore un peu fort ; baisse légère seulement.
-- **Court en 2D :** très haut (NFL : environ 70 %) et presque sans interception.
-- **Écarts entre moteurs à régler :** complétion courte, interceptions courtes et profondes.
-- La complétion du health check (59-61 %) est plus basse que sur la ligue 2050 : ne pas la faire baisser davantage.
+Ce tableau ne compte pas les ballons jetés (ils n'ont pas de profondeur). Avec eux, comme en NFL :
+
+| Ensemble | Rapide | 2D | NFL, à peu près |
+|---|---|---|---|
+| Complétion | 63,6 % | **67,2 %** | 65 % |
+| Interceptions par tentative | 2,45 % | 1,69 % | 2,3 % |
+| Ballons jetés, part des tentatives | 4,7 % | 2,6 % | |
+| Sacks, part des dropbacks | 5,6 % | 4,6 % | 6,5 à 7 % |
+
+### Conclusions
+
+1. **La passe profonde n'est plus le problème** : 42-44 %, dans le haut de la fourchette NFL (35 à 45 %). Au mieux une baisse légère.
+2. **La passe courte en 2D est trop sûre** : 79 % de complétion (NFL : environ 70 %) et presque aucune interception. C'est le 2D qui a tort ici, donc à corriger avant d'aligner le rapide dessus.
+3. **Les moteurs s'écartent** sur la complétion courte (71 / 79 %), les interceptions courtes (1,8 / 0,4 %) et profondes (8,1 / 3,9 %).
+4. **Les sacks sont bas** dans les deux moteurs, surtout en 2D.
+
+Les chiffres mesurés plus tôt dans la journée (2D : 70 / 60 / 49 %) venaient d'une autre version et d'une autre méthode : ne pas les comparer à ceux-ci.
 
 ---
 
