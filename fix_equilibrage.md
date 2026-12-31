@@ -395,3 +395,26 @@ Le point 7 tenait en partie à deux limites arbitraires : « pas plus de deux fo
 - Un audible répété s'entend : la défense reconnaît le mot. Le staff prépare donc deux réponses par lecture, et le QB passe à l'autre quand la première est usée.
 - Résultat : le jeu le plus appelé d'un système passe sous 28 % des passes (`texas` en West Coast était à 43 % sans les deux derniers ajouts).
 - `double_move` : le receveur tournait autour de sa fausse cassure et le QB lançait dessus. Corrigé pour toutes les routes : un receveur emporté par sa vitesse repart d'où il est. La feinte rapporte maintenant 6,9 → 8,6 yards.
+
+## Domination, bonus cachés, renouvellement des coachs (31/12)
+
+**Bonus cachés retirés.** Jeu signature (+1,2), adéquation au système (jusqu'à ±2), ajustement de mi-temps (+1,5 à 2), points de procédure lue (jusqu'à 12), points du counter (jusqu'à 8). En 2D aussi : points de front, de formation et de couverture par jeu. À la place, ce que la défense a vu se joue sur le terrain : le linebacker qui reconnaît la course file au trou (jusqu'à −0,9 yard), trompé il part de l'autre côté (+1 yard). À la mi-temps, ce que le staff a revu compte comme vu 4 fois de plus.
+
+**Encore en place, à savoir :** qualité des coachs (`COACH_POINTS`), focus du plan de match, préparation aux situations, mentalité de 3e essai, moral et cohésion. Le moteur rapide garde ses points par jeu (`play.fit`, `play.bonus`) : il n'a pas de terrain, ils servent à le caler sur le 2D.
+
+**Playbook personnel (`coach_book.py`) :** 8 à 12 favoris, 2 formations, 2 ou 3 habitudes par coordinateur offensif ; 2 couvertures, une pression, 1 ou 2 habitudes en défense.
+
+**Film (`film.py`, `Teams/film.json`) :** une fiche par coach, qui le suit d'équipe en équipe. Un favori se lit après 4 à 6 matchs, davantage s'il marche et si le coach gagne. La moitié s'oublie à l'intersaison. Un novice n'a aucun film : seule sa philosophie est connue, puis la présaison donne une idée (elle compte à moitié et chacun cache son jeu).
+
+**Renouvellement :** semaines 5, 9, 13 et intersaison. Le coach remplace ses jeux usés et ses habitudes lues, et invente des passes (`coach_lab.py`) répétées en 2D avant d'être gardées. Play calling : nombre d'idées et choix du moment. Gameplanning : qualité de l'analyse, pour ses jeux comme pour ceux des autres.
+
+**Vestiaire (`locker_life.py`) :** réunion, titulaire sous son niveau, match piège, suffisance, ego, coordinateur courtisé, fatigue. Chaque événement part d'un fait mesuré. Deux semaines au moins entre deux événements.
+
+**Élan :** il vient de la surprise, et un favori mené se crispe.
+
+**Trouvé en route :**
+- En rapide, blitzer coûtait 0,65 yard par passe à la défense, alors qu'en 2D ça lui en rapporte 0,3. Les coachs qui blitzent perdaient toutes leurs saisons. Corrigé.
+- En rapide, un jeu créé (coach ou joueur) rapportait 3 yards de trop : aucun calage. Corrigé.
+- Une équipe qui changeait ses deux coordinateurs et s'effondrait pouvait finir à −34 points par match. Elle revient maintenant aux bases et son moral remonte plus vite.
+
+**À revoir :** en rapide, les notes des titulaires expliquent peu les victoires (QB environ 0,25, les autres postes autour de 0). Les unités pèsent pourtant dans leur secteur (QB et yards à la passe 0,6 ; block shedding des DL et course encaissée 0,65). C'est le prochain point.
