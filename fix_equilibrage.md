@@ -267,6 +267,23 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ---
 
+## 11. Pénalités : animation de l'arbitre et choix d'accepter ou refuser (ajout, priorité basse)
+
+- **Animation :** l'arbitre annonce la faute avec le geste correspondant (le match 3D lance déjà le mouchoir, `replay3d.js`).
+- **Choix :** proposer au coach **accepter ou refuser** la pénalité, avec les deux situations affichées (down, distance, position). Aujourd'hui je n'ai trouvé aucune logique de refus dans le moteur. L'IA doit faire ce choix elle aussi (refuser quand le résultat du jeu est meilleur), dans les deux moteurs.
+
+---
+
+## 12. Gestion du temps par l'IA (à revoir)
+
+Cas signalés en partie (avant les correctifs d'équilibrage, à revérifier) :
+- temps morts pris beaucoup trop tôt ;
+- fin de match, menée de 2 points et déjà à portée de field goal : l'IA se presse pour marquer un touchdown au lieu de faire tourner l'horloge et de taper au dernier moment.
+
+À revoir : temps morts (`timeout_choice`, `staff_timeout`), rythme (`clock_mode`), coup de pied avant le 4e down (`kick_before_fourth`) dans `ai.py`, spike et genou dans `game.py`. Le point 4 (gérer l'avance) ne couvre que l'équipe qui mène.
+
+---
+
 ## Vérifier après chaque fix
 
 - `Game/reports/league_health.txt` et `.csv` : `int_per_team_game`, `completion_pct`, `sacks_per_team_game`, `qb_rating_mean`, `points_per_team` (à partir de la saison 3).
