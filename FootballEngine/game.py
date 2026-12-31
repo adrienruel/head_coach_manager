@@ -42,7 +42,7 @@ from FootballEngine import special_teams as ST_
 STAT_FIELDS = ["pass_att", "pass_cmp", "pass_yds", "pass_td", "rush_att", "rush_yds", "rush_td", "targets", "rec", "rec_yds", "rec_td",
                "tackles", "assist_tackles", "tfl", "fga", "fgm", "punts", "punt_yds", "punt_in20", "punt_tb", "sacks", "ints", "int_thrown", "fumbles_lost", "long_snaps", "bad_snaps", "st_snaps", "st_tackles", "kick_blocks", "kr_att", "kr_yds", "kr_td", "pr_att", "pr_yds", "pr_td",
                "forced_fum", "fum_rec", "def_td"] + CREDIT.FIELDS
-ASSIST_2D, ASSIST_RAPID = 0.45, 0.32          # part des plaquages partagés (NFL : un sur trois environ) : en 2D quand un deuxième défenseur est au contact, sinon sur tous
+ASSIST_2D, ASSIST_RAPID = 0.38, 0.32          # part des plaquages partagés (NFL : un sur trois environ) : en 2D quand un deuxième défenseur est au contact, sinon sur tous
 ASSIST_BY = {"LB": 1.0, "S": 0.8, "DL": 0.6, "CB": 0.5}
 BLOCK_TD, BLOCK_BACK_MEAN = 0.22, 4.0       # punt bloqué ramassé à ses 25 yards : part ramenée jusqu'à l'en-but (NFL : ~1 sur 4 ou 5), retour moyen sinon
 FG_BLOCK_LOOSE, FG_BLOCK_TD, FG_BLOCK_BACK_MEAN = 0.6, 0.09, 6.0      # field goal bloqué : part ramassée par la défense, part ramenée pour un touchdown, retour moyen sinon

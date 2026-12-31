@@ -581,8 +581,9 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     if play.max_yards:
         yards = min(yards, play.max_yards)
     yards = int(round(yards))
-    tackler_pool = dfn.lb + dfn.s + dfn.dl
-    weights = [max(1.0, p["tackle"]) ** 2 * (1.6 if p in front else 1.0) for p in tackler_pool]        # le défenseur du côté du jeu plaque plus souvent
+    tackler_pool = dfn.lb + dfn.s + dfn.dl + dfn.cb
+    spot = {id(p): w for pool, w in ((dfn.lb, 1.0), (dfn.s, 0.75), (dfn.dl, 0.45), (dfn.cb, 0.30)) for p in pool}          # qui plaque sur une course, comme en 2D : les linebackers d'abord, la ligne un quart du temps
+    weights = [max(1.0, p["tackle"]) ** 2 * spot[id(p)] * (1.6 if p in front else 1.0) for p in tackler_pool]        # le défenseur du côté du jeu plaque plus souvent
     tackler = rng.choices(tackler_pool, weights)[0] if tackler_pool else None
     if carrier.traits or (tackler is not None and tackler.traits):
         if "extra_yard" in carrier.traits and yards > 0 and rng.random() < 0.3:

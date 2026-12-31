@@ -332,7 +332,7 @@ def clock_mode(quarter: int, clock: int, diff: int, aggressiveness: float = 50.0
     « milk » = 5-minute offense (course, rester dans le terrain, écouler chaque seconde de l'horloge de jeu), None = jeu normal."""
     if chew_clock(quarter, clock, diff, yard_line):                                          # un field goal suffit : pas la peine de se presser
         return "milk"
-    if quarter == 2 and clock <= HURRY_Q2 and diff <= 3:
+    if quarter == 2 and clock <= HURRY_Q2 and diff <= 10:
         return "hurry"
     if quarter == 4 and diff < 0 and clock <= hurry_window(-diff, aggressiveness):          # 2-minute offense : une appellation, pas l'horloge ; menée de 10 points elle démarre à 5:00
         return "hurry"
@@ -929,15 +929,15 @@ def two_point_choice(diff_after_td: int, quarter: int, clock: int, hc: Coach) ->
     return diff_after_td in (-2, -5, -10, 5) or (diff_after_td == -1 and hc.aggressiveness > 60) or (diff_after_td == 1 and quarter == 4 and clock < 360)
 
 
-RUNAWAY_YARDS, RUNAWAY_FIRSTS = 40, 3
+RUNAWAY_YARDS, RUNAWAY_FIRSTS, RUNAWAY_AT = 60, 5, 75          # une série vraiment subie : cinq premiers essais, et l'adversaire à 25 yards de votre en-but
 
 
 def staff_timeout(game, team: str) -> bool:
     """
-    Head coach de l'équipe du joueur (coordinateur, délégation) : un temps mort pour casser une série adverse qui s'emballe. Une fois par mi-temps, avec trois temps morts
-    en main, quand l'adversaire vient d'enchaîner au moins RUNAWAY_FIRSTS premiers essais et RUNAWAY_YARDS yards et entre dans votre moitié de terrain.
+    Head coach de l'équipe du joueur (coordinateur, délégation) : un temps mort pour casser une série adverse qui s'emballe. Seulement en 1re mi-temps (en 2e, les trois
+    servent à la fin du match), avec trois temps morts en main, quand l'adversaire vient d'enchaîner RUNAWAY_FIRSTS premiers essais et RUNAWAY_YARDS yards et approche de votre en-but.
     """
-    if game.offense == team or game.timeouts.get(team, 0) < 3 or game.quarter > 4 or game.yard < 50:
+    if game.offense == team or game.timeouts.get(team, 0) < 3 or game.quarter > 2 or game.yard < RUNAWAY_AT:
         return False
     yards = firsts = 0
     for e in reversed(game.events):
@@ -946,7 +946,7 @@ def staff_timeout(game, team: str) -> bool:
         if e.type not in ("run", "pass", "sack") or e.situation.offense == team or e.turnover:
             break
         yards, firsts = yards + (e.yards or 0), firsts + bool(e.first_down)
-    return yards >= RUNAWAY_YARDS and firsts >= RUNAWAY_FIRSTS and game.rng.random() < 0.4
+    return yards >= RUNAWAY_YARDS and firsts >= RUNAWAY_FIRSTS and game.rng.random() < 0.3
 
 
 def garbage_tier(quarter: int, clock: int, diff: int, now: int = 0) -> int:
@@ -980,7 +980,9 @@ def timeout_choice(quarter: int, clock: int, diff: int, on_offense: bool, yard_l
         return False
     if quarter == 4:
         if diff < 0:                                        # menée : la défense arrête l'horloge dans les 3 dernières minutes (4 s'il faut deux possessions),
-            window = 120 if on_offense else 180 if diff >= -8 else 240     # l'attaque garde les siens pour la toute fin
+            window = 120 if on_offense else 165 if diff >= -8 else 220     # l'attaque garde les siens pour la toute fin
+        elif not on_offense and chew_clock(4, clock, -diff, 100 - yard_line):          # devant d'un ou deux points (ou à égalité), l'adversaire fait couler l'horloge à portée de field goal : garder du temps pour répondre
+            window = 150
         else:
             window = 100 if diff == 0 else 0                # à égalité en fin de match : on préserve le dernier tir
     elif quarter == 2:
