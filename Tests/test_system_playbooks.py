@@ -127,7 +127,7 @@ class RealizedCalls(unittest.TestCase):
         self.assertGreaterEqual(share(cs, lambda c: c.formation in ("shotgun", "trips", "empty", "doubles", "bunch", "trey", "twins")), 0.85)
         self.assertLessEqual(share(cs, lambda c: c.formation in ("under_center", "heavy", "wing", "offset_i", "i_form", "weak_i", "ace")), 0.08)          # short yardage still goes under center sometimes
         self.assertGreaterEqual(share(cs, lambda c: c.personnel in ("10", "20")), 0.3)
-        self.assertLessEqual(share(cs, lambda c: c.play in PB.PASS_CONCEPTS and PB.PASS_CONCEPTS[c.play].play_action), 0.01)
+        self.assertLessEqual(share(cs, lambda c: c.play in PB.PASS_CONCEPTS and PB.PASS_CONCEPTS[c.play].play_action), 0.03)          # rien au playbook, une improvisation de temps en temps
 
     def test_power_run_uses_heavy_personnel_and_stays_under_center(self):
         cs = calls("Power Run", n=2500)

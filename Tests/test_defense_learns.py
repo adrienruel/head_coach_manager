@@ -51,9 +51,9 @@ class DefenseLearns(unittest.TestCase):
 
     def test_the_quarterback_drops_a_worn_audible(self):
         from FootballEngine import ai
-        here, alt = (ai.OffCall("11", "pass", c, None, None, None) for c in ("curl", "texas"))
+        here, alt = (ai.OffCall("11", "pass", c, None, None, None) for c in ("pa_leak", "slant"))
         s = {"down": 1, "distance": 10, "yard_line": 40}
-        self.assertGreater(AU.situation_cost(here, alt, {**s, "known": {"texas": 0.8}}), AU.situation_cost(here, alt, s))
+        self.assertGreater(AU.situation_cost(here, alt, {**s, "known": {"slant": 0.8}}), AU.situation_cost(here, alt, s))
 
 
 if __name__ == "__main__":

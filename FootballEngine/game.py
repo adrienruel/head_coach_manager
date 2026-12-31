@@ -758,6 +758,8 @@ class Game(gameclock.RealClock):
                        offense_call={"personnel": call.personnel, "play": call.play, "tag": call.tag, "formation": formation},
                        defense_call={"personnel": dcall.personnel, "coverage": dcall.coverage, "blitz": dcall.blitz, "tags": list(dcall.tags), "press": dcall.press,
                                      "front": dcall.front or "base"})
+        if self.engine == "2d" and call.kind == "pass" and off.star:
+            ev.offense_call["star"] = off.star                      # pour remontrer l'action à l'identique (rerun)
         self._show = self._read_show(off_t, def_t, off, dfn, call, dcall)
         if self._show["show"]:
             ev.defense_call["show"] = True

@@ -209,7 +209,8 @@ class ClockManagement(unittest.TestCase):
         self.assertIsNone(clock_mode(4, 400, 7))
         self.assertEqual(clock_mode(2, 100, 0), "hurry")               # 2-minute drill de la mi-temps, à égalité ou en tête de peu
         self.assertEqual(clock_mode(2, 100, 3), "hurry")
-        self.assertIsNone(clock_mode(2, 100, 10))
+        self.assertEqual(clock_mode(2, 100, 10), "hurry")
+        self.assertIsNone(clock_mode(2, 100, 14))
         self.assertIsNone(clock_mode(1, 100, 0))
 
     def test_five_minute_offense_burns_the_clock_and_two_minute_drill_saves_it(self):

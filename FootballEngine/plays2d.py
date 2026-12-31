@@ -97,7 +97,7 @@ class T2:
     TAG_RUN_SCALE, TAG_PASS_SCALE = 0.42, 1.0          # poids des tags défensifs (playbook) sur la course et sur la passe en 2D : la géométrie ajoute déjà un effet sur la course
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    RUN_TACKLE = -0.28                        # course : écart au plaquage moyen
+    RUN_TACKLE = -0.12                        # course : écart au plaquage moyen
     TACKLE_BIAS, TACKLE_SCALE = 2.5, 16.0   # 1,5 puis 1,65 : trop de plaquages cassés (courses et réceptions) quand la ligue connaît son playbook ; 2,0 : 4,8 yards par course
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
@@ -328,7 +328,7 @@ def _unlearned(p, play_id: str) -> Tuple[float, float]:
 
 
 FEATURE_WORTH = 0.05        # part des ballons à gagner pour que l'échange en vaille la peine
-FEATURE, FEATURE_GAP, FEATURE_MAX = 0.50, 0.03, 0.85          # le coordinateur place son meilleur receveur là où va la première lecture (dans le slot s'il le faut) : souvent, et plus encore s'il est nettement au-dessus
+FEATURE, FEATURE_GAP, FEATURE_MAX = 0.65, 0.03, 0.90          # le coordinateur place son meilleur receveur là où va la première lecture (dans le slot s'il le faut) : souvent, et plus encore s'il est nettement au-dessus
 
 
 def feature_star(off, concept: PassConcept, formation: str, oc_quality: float, rng) -> bool:
@@ -340,7 +340,7 @@ def feature_star(off, concept: PassConcept, formation: str, oc_quality: float, r
         return False
     shares = TS.table().get(concept.id) or {}
     best = max(range(len(off.wrs)), key=lambda k: shares.get(f"WR{k}", 0.0))
-    star = max(off.wrs, key=lambda p: R._receiver_skill(p, concept.depth))
+    star = next((p for p in off.wrs if p.id == off.star), off.wrs[0])          # la tête du depth chart : c'est le coach qui dit qui est son premier receveur
     mine = off.wrs.index(star)
     if mine == best or shares.get(f"WR{best}", 0.0) < shares.get(f"WR{mine}", 0.0) + FEATURE_WORTH:
         return False
@@ -367,7 +367,7 @@ def _best_side(w, off, concept: PassConcept, rng):
         near = min((d for d in w.dfn if d.job is None or d.job.kind != "rush"), key=lambda d: d.dist(b), default=None)
         cover = near.p.mix(man_coverage=.4, zone_coverage=.3, speed=.3) if near is not None else 60.0
         room = min(8.0, near.dist(b)) if near is not None else 8.0
-        return R._receiver_skill(p, concept.depth) - 0.7 * cover + 0.8 * room + rng.gauss(0.0, SIDE_NOISE)
+        return R._receiver_skill(p, concept.depth) - 0.7 * cover + 0.8 * room + (STAR_ROLE if p.id == off.star else 0.0) + rng.gauss(0.0, SIDE_NOISE)
     return sorted(R._targets(off, concept), key=lambda p: -edge(p))
 
 
@@ -3660,7 +3660,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         if next_read is not None and t >= next_read and i_read == 0 and not keyed and not screen and not pressured:       # la clé : un défenseur pris entre deux routes
             keyed = True
             pair = PR.key_pair(concept.id, w.off, r)
-            seen = _key_defender(w, qb, pair, vb, concept.id) if pair is not None else None
+            seen = _key_defender(w, qb, pair, vb, concept.id, off.star) if pair is not None else None
             if seen is not None:
                 key, goes = seen                                                # goes : 0 il prend la première route, 1 la seconde
                 pick = pair[1 - goes] if key_ok else pair[goes]
@@ -3690,7 +3690,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if r.p is fav:
                 perceived += R.FAV_READ
             if not screen:                                                      # il fait plus confiance à ses meilleurs receveurs, moins aux autres
-                perceived += R.clip(STAR_TRUST * (R._receiver_skill(r.p, depth) - skill_mean), -STAR_TRUST_MAX, STAR_TRUST_MAX)
+                perceived += R.clip(STAR_TRUST * (R._receiver_skill(r.p, depth) - skill_mean + (STAR_ROLE if r.p.id == off.star else 0.0)), -STAR_TRUST_MAX, STAR_TRUST_MAX)
             if pressured and "checkdown" in q.traits and px - los > T2.DEEP_FROM:
                 perceived -= 3.0
             if sticks is not None and not screen:                               # 3e essai : derrière la ligne du 1er essai d'abord
@@ -3927,7 +3927,7 @@ def _tipped(w: World, qb: Body, tried: set, bx: float, by: float) -> Optional[Bo
     return None
 
 
-def _key_defender(w: World, qb: Body, pair, vb: float, concept_id: str = ""):
+def _key_defender(w: World, qb: Body, pair, vb: float, concept_id: str = "", star=None):
     """(défenseur lu, indice de la route qu'il prend) : le plus proche du milieu des deux routes, et vers laquelle il va ; None s'il n'y a personne à lire."""
     a, b = (_aim(w, qb, x, vb)[:2] for x in pair)
     mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
@@ -3943,7 +3943,8 @@ def _key_defender(w: World, qb: Body, pair, vb: float, concept_id: str = ""):
         return None
     key = min(near, key=lambda d: d.dist_to(mx, my))
     x, y = key.x + 0.4 * key.vx, key.y + 0.4 * key.vy
-    trust = KEY_STAR * (R._receiver_skill(pair[0].p, "short") - R._receiver_skill(pair[1].p, "short"))          # clé indécise : il va vers celui en qui il a confiance
+    role = lambda b: STAR_ROLE if b.p.id == star else 0.0                      # noqa: E731
+    trust = KEY_STAR * (R._receiver_skill(pair[0].p, "short") + role(pair[0]) - R._receiver_skill(pair[1].p, "short") - role(pair[1]))          # clé indécise : il va vers celui en qui il a confiance
     trust = R.clip(trust, -KEY_STAR_MAX, KEY_STAR_MAX)
     lean = (KEY_DEEP if a[0] > b[0] + 2.0 else 0.0) + trust            # entre les deux, il prend la route qui rapporte : on ne lui donne le flat que si le défenseur s'enfonce vraiment
     return key, 0 if math.hypot(x - a[0], y - a[1]) + lean <= math.hypot(x - b[0], y - b[1]) else 1
@@ -3952,7 +3953,8 @@ def _key_defender(w: World, qb: Body, pair, vb: float, concept_id: str = ""):
 KEY_TRUST, KEY_DARE = 4.0, 7.0          # ce que la clé retire à son hésitation, sauf si le receveur est franchement couvert
 KEY_DEEP = 4.0             # yards
 KEY_STAR, KEY_STAR_MAX = 0.20, 3.0          # yards par point d'écart entre les deux receveurs
-STAR_TRUST, STAR_TRUST_MAX = 0.12, 2.0      # fenêtre (yards) que le QB accorde en plus à un receveur au-dessus de ses coéquipiers
+STAR_ROLE = 8.0            # points de plus aux yeux du QB pour le premier receveur du depth chart
+STAR_TRUST, STAR_TRUST_MAX = 0.15, 2.0      # fenêtre (yards) que le QB accorde en plus à un receveur au-dessus de ses coéquipiers
 
 
 HELP_COST = 30.0           # un back ou un TE tient moins bien un rusher qu'un lineman : sa note de blocage de passe décide

@@ -17,6 +17,8 @@ DRAWS = 24                        # appels tirés avant de choisir les plus repr
 def _copy(coach, *key):
     c = copy.copy(coach)
     c.rng = random.Random("|".join(str(k) for k in ("suggest", *key)))
+    if isinstance(getattr(c, "called", None), dict):          # regarder un conseil n'est pas appeler un jeu : son compteur est à part
+        c.called = dict(c.called)
     if getattr(c, "motion_rng", None) is not None:
         c.motion_rng = random.Random(c.rng.random())
     return c

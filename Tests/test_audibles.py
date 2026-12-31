@@ -92,7 +92,7 @@ class SheetAndRecall(unittest.TestCase):
     def test_only_audibles_of_the_sheet_are_called(self):
         n = 0
         for i in range(500):
-            new, info = AU.offense_audible(ocall("pass", "slant"), dcall("cover_1"), self.SHEET, 90, lambda p: 95.0, f"k{i}")
+            new, info = AU.offense_audible(ocall("pass", "curl"), dcall("cover_1"), self.SHEET, 90, lambda p: 95.0, f"k{i}")
             if new is not None:
                 n += 1
                 self.assertIn(new.play, ("mesh", "screen"))
@@ -100,21 +100,21 @@ class SheetAndRecall(unittest.TestCase):
         self.assertGreater(n, 0)
 
     def test_a_qb_who_forgets_keeps_the_called_play(self):
-        outs = [AU.offense_audible(ocall("pass", "slant"), dcall("cover_1"), self.SHEET, 50, lambda p: 5.0, f"k{i}") for i in range(600)]
+        outs = [AU.offense_audible(ocall("pass", "curl"), dcall("cover_1"), self.SHEET, 50, lambda p: 5.0, f"k{i}") for i in range(600)]
         forgot = [o for o in outs if o[1] and o[1]["result"] == "forgot"]
         self.assertTrue(forgot)
         self.assertTrue(all(o[0] is None for o in forgot))
 
     def test_known_play_is_remembered_more_often(self):
         def ok(m):
-            r = [AU.offense_audible(ocall("pass", "slant"), dcall("cover_1"), self.SHEET, 75, lambda p: m, f"k{i}")[1] for i in range(1500)]
+            r = [AU.offense_audible(ocall("pass", "curl"), dcall("cover_1"), self.SHEET, 75, lambda p: m, f"k{i}")[1] for i in range(1500)]
             r = [i for i in r if i]
             return sum(1 for i in r if i["result"] == "ok") / len(r)
         self.assertGreater(ok(95), ok(20) + 0.3)
 
     def test_deterministic_for_a_key(self):
-        a = AU.offense_audible(ocall("pass", "slant"), dcall("cover_1"), self.SHEET, 80, None, "same")
-        b = AU.offense_audible(ocall("pass", "slant"), dcall("cover_1"), self.SHEET, 80, None, "same")
+        a = AU.offense_audible(ocall("pass", "curl"), dcall("cover_1"), self.SHEET, 80, None, "same")
+        b = AU.offense_audible(ocall("pass", "curl"), dcall("cover_1"), self.SHEET, 80, None, "same")
         self.assertEqual(a, b)
 
     def test_defense_keeps_personnel_front_and_blitz(self):

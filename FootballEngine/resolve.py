@@ -247,6 +247,7 @@ class OffUnit:
     wrs: List[Player]
     tes: List[Player]
     ol: List[Player]
+    star: Optional[str] = None       # identifiant du premier receveur (tête du depth chart) : le jeu et le QB vont plus souvent vers lui
     fb: Optional[Player] = None      # le joueur de l'emplacement fullback (dernier de `rbs`) : un FB, ou Ã  dÃ©faut un RB ou un TE, sans pÃ©nalitÃ© de poste
 
     def everyone(self):
@@ -345,7 +346,7 @@ def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str]
     wrs = rotation.select(team, "WR", personnel.wr, used, ("TE", "RB"))
     if not qb:                                                                    # équipe décimée : le meilleur joueur blessé reste en jeu
         qb = [next(iter(team.players.get("QB") or team.players.get("WR") or team.players[next(iter(team.players))]))]
-    return OffUnit(personnel, qb[0], rbs, wrs, tes, ol, fb)
+    return OffUnit(personnel, qb[0], rbs, wrs, tes, ol, star=wrs[0].id if wrs else None, fb=fb)
 
 
 def build_def_unit(team: TeamSheet, personnel: DefPersonnel, p_pass: float = 0.5) -> DefUnit:
@@ -744,6 +745,8 @@ READ_TAKEAWAY, TAKEAWAY_MAX = 0.25, 0.85
 SPREAD_FROM, SPREAD_STEP = 4, 0.20
 
 
+SCREEN_ONE_MORE = 0.14        # écran contre un rusher de plus : yards après la prise en plus (2D)
+STAR_SHARE = 1.5             # le premier receveur du depth chart est visé d'autant plus souvent
 SHARE_FLOOR, SHARE_SKILL = 0.01, 0.05      # part minimale d'un receveur en route, et poids d'un point de plus que ses coéquipiers
 
 
@@ -765,6 +768,7 @@ def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> Lis
         for pos, pool in pools.items():
             for i, p in enumerate(pool):
                 w = (shares.get(f"{pos}{i}", 0.0) + SHARE_FLOOR) * math.exp(SHARE_SKILL * clip(_receiver_skill(p, concept.depth) - mean, -10.0, 10.0))
+                w *= STAR_SHARE if p.id == off.star else 1.0
                 w /= 1.0 + 0.5 * SPREAD_STEP * max(0, (workload or {}).get(p.id, 0) - SPREAD_FROM)
                 keyed.append((rng.random() ** (1.0 / w), p))
         return [p for _, p in sorted(keyed, key=lambda kp: -kp[0])]
@@ -1006,8 +1010,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         yac_mean = (Tuning.YAC[depth] + concept.yac) * fit_yac * (Tuning.MATCH_YAC.get("screen" if short_screen else depth, 1.0) if in_game else 1.0) * clip(1 + 0.025 * (shiftiness - tackle), 0.4, 1.9) * clip(math.exp(Tuning.YAC_OPEN * fit_open * chosen_o), 0.2, Tuning.YAC_OPEN_MAX)
         if chosen.position == "RB":
             yac_mean *= Tuning.RB_YAC
-        if short_screen and blitz.extra_rushers > 1:       # l'écran part derrière les rushers : plus ils sont nombreux, plus il y a d'espace
-            yac_mean *= 1.0 + Tuning.SCREEN_BLITZ_YAC * (blitz.extra_rushers - 1)
+        if short_screen and blitz.extra_rushers > 0:       # l'écran part derrière les rushers : plus ils sont nombreux, plus il y a d'espace
+            yac_mean *= 1.0 + SCREEN_ONE_MORE + Tuning.SCREEN_BLITZ_YAC * (blitz.extra_rushers - 1)
         yac = rng.gammavariate(Tuning.YAC_SHAPE, max(0.1, yac_mean) / Tuning.YAC_SHAPE)       # médiane bien sous la moyenne, longue queue (comme le 2D : médiane 2, p90 12 yards)
         if yac >= 12.0:
             flags.append("explosive")
