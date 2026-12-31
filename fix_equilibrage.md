@@ -264,6 +264,8 @@ Les systèmes ne sont plus en cause. Il reste les joueurs, puis les coachs, puis
 - RB, blocage de passe : 26 % de pressions avec un bon bloqueur, 30,5 % avec un mauvais, contre un blitz à six.
 - Trouvé en route : garder le tight end et le back à la protection rapportait 8,3 yards au lieu de 7,1, même sans blitz. Maintenant 7,3, et 7,7 contre un blitz.
 
+**À revoir en premier (matrice du 31/12) :** le route running des WR ne vaut plus que 0,4 yard par passe (2,1 le 30/12), sans doute depuis que les receveurs ne tournent plus autour de leur cassure. L'awareness de l'OL ne ressort toujours pas (0,0), malgré les blitz qu'il peut rater.
+
 **Encore ouvert :** blocage de passe du TE, blocage de course des WR, awareness et force des DL, CB et S. La matrice a été refaite sur le moteur final (`FootballEngine/attribute_matrix.html`).
 
 **Mesure :** `python -m FootballEngine.attribute_lab` (page `FootballEngine/attribute_matrix.html`), moteur 2D. Tous les joueurs d'un poste à +15 puis -15 sur une seule note, écart en yards par action, **environ 0,3 de marge d'erreur à la passe et 0,15 à la course**. Mesuré le 30/12 vers 19 h, avant les dernières corrections des zones et de la lecture du QB : à refaire sur le moteur final.
