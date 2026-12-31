@@ -259,12 +259,12 @@ Les systèmes ne sont plus en cause. Il reste les joueurs, puis les coachs, puis
 ## 9. Attributs sans effet visible
 
 **Fait le 31/12 :**
-- RB, agilité : le porteur tente un crochet en un contre un avant le contact. Réussi, le défenseur passe dans le vide ; raté, il perd son élan. Effet : 0,4 → 0,5 yard par course.
+- RB, agilité : le porteur tente un crochet en un contre un avant le contact. Réussi, le défenseur passe dans le vide ; raté, il perd son élan. Effet modeste : 0,2 à 0,5 yard par course selon la mesure.
 - OL, awareness : face à un blitz, un lineman peut ne pas voir venir son homme.
 - RB, blocage de passe : 26 % de pressions avec un bon bloqueur, 30,5 % avec un mauvais, contre un blitz à six.
 - Trouvé en route : garder le tight end et le back à la protection rapportait 8,3 yards au lieu de 7,1, même sans blitz. Maintenant 7,3, et 7,7 contre un blitz.
 
-**Encore ouvert :** blocage de passe du TE, blocage de course des WR, awareness et force des DL, CB et S. La matrice est à refaire sur le moteur final.
+**Encore ouvert :** blocage de passe du TE, blocage de course des WR, awareness et force des DL, CB et S. La matrice a été refaite sur le moteur final (`FootballEngine/attribute_matrix.html`).
 
 **Mesure :** `python -m FootballEngine.attribute_lab` (page `FootballEngine/attribute_matrix.html`), moteur 2D. Tous les joueurs d'un poste à +15 puis -15 sur une seule note, écart en yards par action, **environ 0,3 de marge d'erreur à la passe et 0,15 à la course**. Mesuré le 30/12 vers 19 h, avant les dernières corrections des zones et de la lecture du QB : à refaire sur le moteur final.
 
