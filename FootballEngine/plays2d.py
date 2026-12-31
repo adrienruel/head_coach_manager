@@ -137,7 +137,7 @@ class T2:
     SHOW_BAIL = 0.45                         # blitz montré puis abandonné : temps de retard du défenseur qui recule
     HOT_TIME = 1.4                          # attaque ajustée au blitz montré : la route chaude est regardée dès ce moment
     SHOW_LATE = 0.50                         # ... et il reste en retard sur sa zone ou son homme
-    HOT_PICKUP = 8.5                         # protection annoncée à la ligne : chacun sait qui il prend
+    HOT_PICKUP = 8.5                         # protection annoncée à la ligne : chacun sait qui il prend (contre un bluff, elle est annoncée sur des joueurs qui reculent : elle ne sert à rien)
     HOT_THR = 4.5                            # la route chaude part même dans une petite fenêtre : gain court mais sûr contre le blitz, dans les pieds de la défense contre un bluff
     BLITZ_DELAY = 0.8                        # un blitzeur (LB, CB, S) part de plus loin : il déclenche après le snap
     INT_CB, INT_S = 1.0, 0.9                 # répartition des interceptions entre corners et safeties
@@ -3133,7 +3133,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     qb = w.body(qbp)
     w.holder = qb
     common = (cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
-              + FORMATIONS[formation]["pressure"] + (1.5 if def_tags and def_tags[0] == "pass" else 0.0) - (BLITZ_PROTECT_BONUS if protect else 0.0) - (T2.HOT_PICKUP if hot else 0.0))
+              + FORMATIONS[formation]["pressure"] + (1.5 if def_tags and def_tags[0] == "pass" else 0.0) - (BLITZ_PROTECT_BONUS if protect else 0.0) - (T2.HOT_PICKUP if hot and blitz.id != "none" else 0.0))
     ctx = _receiver_ctx(off, dfn, concept, cov, blitz, off_tag, def_tags, oc_quality, dc_quality, plan_off, plan_def, protect, formation)
     if w.motion and w.motion.get("applied"):                          # la motion : points d'attaque selon le timing, lecture de la couverture par le QB
         mp = MOT.points(w.motion["id"], cov.family, "pass", w.motion["late"], True)
@@ -3373,7 +3373,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         tg = [t for t in R._targets(off, concept) if w.body(t) in screen_own]
         screen_b = w.body(tg[0]) if tg else screen_own[0]
         order = [screen_b.p]
-        drop_time = 1.3 if screen_name == "tunnel" else 0.95                  # tunnel : le temps que la ligne sorte devant lui
+        drop_time = 1.3 if screen_name == "tunnel" else 0.6                  # tunnel : le temps que la ligne sorte devant lui
         if screen_b.group == "RB":
             drop_time, set_x = _back_screen(screen_b, screen_name, los, ball_y, set_x, rng)
         for b in w.off:
@@ -3397,7 +3397,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     vb = _ball_speed(q, depth)
     if screen:
         vb *= T2.SCREEN_TOUCH                                   # une balle posée, pas une flèche : le receveur l'attend déjà
-    release_at = T2.SCREEN_RELEASE_BACK if screen and screen_b.group == "RB" else 0.5 if screen_name == "tunnel" else T2.SCREEN_RELEASE
+    release_at = T2.SCREEN_RELEASE_BACK if screen and screen_b.group == "RB" else (0.7 if formation != "under_center" else 0.95) if screen_name == "tunnel" else T2.SCREEN_RELEASE
     acc_mix = R.throw_skill(q, depth)
     pressured = False
     reads: List[Dict] = []
@@ -3563,7 +3563,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             r = w.body(order[i_read])
             win, px, py, T, d_near = _window(w, qb, r, vb, ctx.get(id(order[i_read]), 0.0), seen=True)
             chased = threat is not None and qb.dist(threat) < 3.2
-            if screen and t < T2.SCREEN_WAIT and (px < qb.x + T2.BACKWARD or not chased) and (px < qb.x + T2.SCREEN_AHEAD or r.dist_to(*r.route[-1]) > 3.5):      # l'écran n'est pas encore en place : il recule encore un peu et attend
+            bubble = screen and r.info.get("route") == "bubble" and t >= BUBBLE_AT and px > qb.x + 2.2                    # une bulle part tout de suite : c'est la vitesse du ballon qui bat les défenseurs
+            if screen and not bubble and t < T2.SCREEN_WAIT and (px < qb.x + T2.BACKWARD or not chased) and (px < qb.x + T2.SCREEN_AHEAD or r.dist_to(*r.route[-1]) > 3.5):      # l'écran n'est pas encore en place : il recule encore un peu et attend
                 next_read = t + DT
             elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and (t - looked < T2.WAIT_ROUTE or r.info.get("mesh") is not None) and (not PR.ready(r, t, early) or boot and (py - ball_y) * boot_side < 0.0):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
                 next_read = t + DT
@@ -4622,6 +4623,7 @@ def _jumpers(w: World, order, known: float) -> None:
         w.mark("jump", player=d.p.id, on=r.p.id)
 
 
+BUBBLE_AT = .7             # instant où le QB lance une bulle
 CUT_WAIT, CUT_LEAD, CUT_DRIFT = 2.0, 0.50, 0.20          # il attend juste après la dernière cassure (yards), puis se colle devant le receveur (secondes d'avance)
 
 
