@@ -752,7 +752,7 @@ def ai_camps(save):
         plays = user_base_offense(team, book) if book and team == save.get("team") else ai_base_offense(team)
         base[team] = plays
         if learn:
-            _camp_gain(book, list(g["player_id"]), plays, _teaching(team), team=team)
+            _camp_gain(book, list(g["player_id"]), plays + coach_inventions(team), _teaching(team), team=team)          # les jeux inventés prennent du temps au reste
     base_def = load_base_defense()                                  # défense : base choisie selon le schéma du DC, camp pour toutes les équipes (la vôtre aussi si vous ne l'avez pas fait)
     dst = save.get("defense_camp") or {}
     user_def_done = dst.get("year") == save.get("year") and dst.get("done")
@@ -775,6 +775,13 @@ def ai_camps(save):
 
 
 # ----------------------------------------------------------------------------- semaine et matchs
+def coach_inventions(team):
+    """Clés des jeux inventés par le coordinateur offensif de l'équipe (FootballEngine/coach_lab.py)."""
+    from FootballEngine import coach_book, roster
+    oc = (roster.coach_table().get(team) or {}).get("OC")
+    return [k for _, k in coach_book.own_plays(coach_book.of("off", oc))] if oc else []
+
+
 def user_week_plays(save):
     """Jeux travaillés cette semaine par votre équipe : play calling sheet + focus offensifs du meeting (à défaut : la base offense)."""
     team = save.get("team")
@@ -782,7 +789,7 @@ def user_week_plays(save):
     for f in (save.get("gameplan") or {}).get("offense", []):
         plays += list(FOCUS_PLAYS.get(f, ()))
     plays = [p for p in dict.fromkeys(plays) if p in RUN_PLAYS or p in PASS_CONCEPTS]
-    return (plays or load_base().get(team, [])) + my_concepts(team)          # un concept créé se travaille chaque semaine
+    return (plays or load_base().get(team, [])) + my_concepts(team) + coach_inventions(team)          # un concept créé se travaille chaque semaine
 
 
 def sheet_plays(save):
@@ -1232,7 +1239,7 @@ def _train(save, players, book, base, calls, skip_team=None):
             plays = user_week_plays(save)
         else:
             top = [p for p, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" not in k}).most_common(4)]
-            plays = list(dict.fromkeys(base.get(team, []) + top))
+            plays = list(dict.fromkeys(base.get(team, []) + top + coach_inventions(team)))
         if not plays:
             continue
         coord = _teaching(team)

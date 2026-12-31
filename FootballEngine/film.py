@@ -23,6 +23,13 @@ TOLD, FOOLED = 0.75, 0.35                  # à confiance 1 : jeu reconnu quand 
 _CACHE = {"key": None, "data": {}}
 
 
+def is_pass(key: str) -> bool:
+    if key.startswith("custom:"):
+        from FootballEngine import custom_run
+        return key not in custom_run.DEFINED
+    return key in PASS_CONCEPTS
+
+
 def play_key(play_id: str) -> str:
     return run_family(play_id) if play_id in RUN_PLAYS else play_id
 
@@ -63,6 +70,7 @@ def add_match(events, coaches: dict, data: dict, weight: float = 1.0, counts: bo
             if coach is None or coach.name in ("?", ""):
                 continue
             c = data.setdefault(f"{side}|{coach.name}", {"plays": {}, "sits": {}, "g": 0, "w": 0.0})
+            c["seen"] = c.get("seen", 0) + 1                                  # matchs filmés en tout : date la première apparition d'un jeu
             if counts:
                 c["g"] += 1
                 mine, his = score[team], max(v for t, v in score.items() if t != team)
@@ -71,13 +79,14 @@ def add_match(events, coaches: dict, data: dict, weight: float = 1.0, counts: bo
                 if e["situation"]["offense" if side == "off" else "defense"] != team:
                     continue
                 oc, dc = e.get("offense_call") or {}, e.get("defense_call") or {}
-                keys = [oc.get("play")] if side == "off" else [dc.get("coverage")] + (["blitz"] if dc.get("blitz", "none") != "none" else [])
+                keys = [oc.get("concept") or oc.get("play")] if side == "off" else [dc.get("coverage")] + (["blitz"] if dc.get("blitz", "none") != "none" else [])
                 sit = oc.get("sit")
                 for k in keys:
                     if not k:
                         continue
                     if k != "blitz":
                         n = c["plays"].setdefault(play_key(k), [0, 0])
+                        c.setdefault("first", {}).setdefault(play_key(k), c["seen"])
                         n[0] += weight
                         n[1] += weight * int(e.get("yards") or 0) if e.get("result") != "interception" else 0
                     if sit:
@@ -145,9 +154,15 @@ def new_season(names=None):
         plays = {p: [n * OFFSEASON_KEPT, y * OFFSEASON_KEPT] for p, (n, y) in c["plays"].items() if n * OFFSEASON_KEPT >= 0.5}
         sits = {s: {p: n * OFFSEASON_KEPT for p, n in t.items() if n * OFFSEASON_KEPT >= 0.5} for s, t in c["sits"].items()}
         if plays:
-            out[k] = {"plays": plays, "sits": sits, "g": c["g"] * OFFSEASON_KEPT, "w": c["w"] * OFFSEASON_KEPT}
+            out[k] = {"plays": plays, "sits": sits, "g": c["g"] * OFFSEASON_KEPT, "w": c["w"] * OFFSEASON_KEPT, "seen": c.get("seen", 0), "first": {p: n for p, n in c.get("first", {}).items() if p in plays}}
     if os.path.exists(PATH):
         _write(out)
+
+
+def fresh(c: dict, key: str) -> bool:
+    """Un jeu apparu au film ces trois derniers matchs, chez un coach qu'on suit depuis un moment : il a été joué, donc on l'a vu."""
+    first, seen = c.get("first", {}).get(key), c.get("seen", 0)
+    return first is not None and first > 5 and seen - first < 3
 
 
 def studied(c: dict) -> float:
@@ -165,7 +180,7 @@ def known(c: dict, key: str, quality: float = 90.0) -> float:
     n, y = c.get("plays", {}).get(key, (0, 0))
     if not n:
         return 0.0
-    kind = "pass" if key in PASS_CONCEPTS else "run"
+    kind = "pass" if is_pass(key) else "run"
     works = max(0.7, min(1.5, 1.0 + 0.15 * (y / n - NORMAL[kind]) * n / (n + 10.0)))
     e = n * works * studied(c)
     return FILM_MAX * _reader(quality) * e / (e + (HALF_PASS if kind == "pass" else HALF_RUN))

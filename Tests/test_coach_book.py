@@ -64,6 +64,7 @@ class Book(Files):
         o.hide(0.9)
         self.assertLess(sum(o.call(s, ai.Tendencies(), "X", Coach(), {}).play == "power_right" for _ in range(300)), 60)          # présaison : il cache son habitude
 
+    @mock.patch("FootballEngine.coach_lab.invent", lambda *a, **k: None)
     def test_a_good_coach_renews_worn_plays_faster(self):
         def changed(q):
             c, n = oc("Ada", q), 0
@@ -73,6 +74,30 @@ class Book(Files):
             return n
         self.assertGreater(changed(90), 1.5 * changed(50))
         self.assertIsNone(CB.renew("off", oc("Ada", 90), lambda k: 0.0, lambda s: 0.0, random.Random(1)))
+
+
+class Lab(Files):
+    def test_a_coach_invents_a_legal_play_and_calls_it(self):
+        from FootballEngine import coach_lab as LAB, custom_play as CP
+        c = oc("Ada Love", 80)
+        book = CB.of("off", c)
+        cp = next(x for x in (LAB.draw(random.Random(i), c, book["forms"], book["fav"], book["fav"][:3]) for i in range(20)) if x)
+        self.assertTrue(CP.build(cp).legal)
+        from FootballEngine import custom_concept as CC
+        key = CC.concept_id(cp.concept)
+        CB.write({"off|Ada Love": {**book, "scheme": c.scheme, "habits": [], "own": [{"play": CP.to_dict(cp), "key": key, "yards": 8.0}]}})
+        o, s = ai.OffenseAI(c, Coach(), random.Random(3)), ai.State(2, 6, 45, 2, 600, 0, 50)
+        o.know = lambda k: 80.0
+        calls = [o.call(s, ai.Tendencies(), "X", Coach(), {}) for _ in range(400)]
+        mine = [x for x in calls if x.custom]
+        self.assertTrue(3 <= len(mine) <= 40, len(mine))
+        ai.validate_off_call(mine[0])
+
+    def test_new_on_film_means_already_played(self):
+        c = {"plays": {"slant": [2, 10], "mesh": [30, 180]}, "first": {"slant": 9, "mesh": 1}, "seen": 10}
+        self.assertTrue(F.fresh(c, "slant"))
+        self.assertFalse(F.fresh(c, "mesh"))
+        self.assertFalse(F.fresh(c, "yankee"))                                       # jamais joué : on ne peut pas le savoir
 
 
 class Film(Files):

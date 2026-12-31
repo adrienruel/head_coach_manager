@@ -21,6 +21,7 @@ CHANCE = 0.55                              # par semaine, quand le vestiaire s'y
 LOW, HIGH = 53.0, 66.0                     # moral moyen des titulaires : la spirale, l'euphorie
 BIG = 6.0                                  # écart de points par match entre deux équipes : gros contre petit
 ASLEEP = 6.5                               # moral du prochain match perdu par une équipe qui se croit déjà gagnante ; bien secouée, elle le retrouve
+BELOW = 7.0                                # points de forme sous le niveau attendu d'un titulaire de sa note : en dessous, tout le vestiaire le voit
 HELP = 0.6                                 # part de l'effet quand le staff tranche à votre place
 
 
@@ -54,6 +55,55 @@ def _next(year, week):
     return out
 
 
+def _units(year):
+    """{équipe: (rang à l'attaque, rang en défense)} aux points par match."""
+    path = f"Games/{year}/season_results.csv"
+    if not os.path.exists(path):
+        return {}
+    r = pd.read_csv(path)
+    a = r.rename(columns={"Home": "t", "Home_Score": "f", "Away_Score": "a"})[["t", "f", "a"]]
+    b = r.rename(columns={"Away": "t", "Away_Score": "f", "Home_Score": "a"})[["t", "f", "a"]]
+    m = pd.concat([a, b]).groupby("t").mean()
+    f, d = m["f"].rank(ascending=False, method="min").astype(int), m["a"].rank(method="min").astype(int)
+    return {t: (int(f[t]), int(d[t])) for t in m.index}
+
+
+def _courted(units, team, coaches):
+    """(côté, rang, nom) du coordinateur que les autres équipes veulent : celui d'une des huit meilleures attaques ou défenses, ou None."""
+    rank = units.get(team)
+    if not rank or min(rank) > 8:
+        return None
+    side, role = ("offensive", "OC") if rank[0] <= rank[1] else ("defensive", "DC")
+    coach = (coaches.get(team) or {}).get(role)
+    return (side, min(rank), memories.nice(coach.name)) if coach else None
+
+
+def _lines(year):
+    """Statistiques de la saison par joueur (somme des matchs joués)."""
+    path = f"Games/{year}/player_stats.csv"
+    if not os.path.exists(path):
+        return None
+    df = pd.read_csv(path)
+    df["player_id"] = df["player_id"].astype(str)
+    num = df.select_dtypes("number").columns
+    out = df.groupby("player_id")[list(num)].sum()
+    out["n"], out["position"] = df.groupby("player_id").size(), df.groupby("player_id")["position"].first()
+    return out
+
+
+def _numbers(lines, pid):
+    """Ses vrais chiffres, entre virgules (« , 31 catches for 340 yards in 9 games »), ou rien pour un poste sans chiffre parlant."""
+    if lines is None or pid not in lines.index:
+        return ""
+    r = lines.loc[pid]
+    v = lambda k: int(r.get(k, 0) or 0)      # noqa: E731
+    text = {"QB": f"{v('pass_yds')} yards, {v('pass_td')} touchdowns and {v('int_thrown')} interceptions", "RB": f"{v('rush_yds')} yards on {v('rush_att')} carries",
+            "WR": f"{v('rec')} catches for {v('rec_yds')} yards", "TE": f"{v('rec')} catches for {v('rec_yds')} yards", "OL": f"{v('press_allowed')} pressures and {v('sacks_allowed')} sacks allowed",
+            "DL": f"{v('tackles')} tackles and {v('sacks')} sacks", "LB": f"{v('tackles')} tackles and {v('tfl')} for loss", "CB": f"{v('cov_yds')} yards allowed on {v('cov_targets')} targets",
+            "S": f"{v('tackles')} tackles, {v('cov_yds')} yards allowed"}.get(str(r["position"]))
+    return f" ({text} in {int(r['n'])} games)" if text else ""
+
+
 def _streak(m):
     n = 0
     for d in reversed(m):
@@ -78,7 +128,7 @@ def _scene(t, rng):
             _opt("no", "No meeting. We answer on the field.", 0.8, {"morale": 0.5}, {"morale": -2.0}, "The door stays open. The problem too, but it is Wednesday and there is work.", "They hold it anyway, in a parking lot.", "+Little risk, little to gain")]))
     if low and t["slump"]:
         p, name = t["slump"]
-        pool.append((0.8, "bench", "A starter under fire", f"{name} has been below his level for weeks, and the room knows it. Some are waiting to see whether the rules are the same for everybody.", [
+        pool.append((0.8, "bench", "A starter under fire", f"{name} has been below his level for weeks{t['slump_line']}, and the room knows it. Some are waiting to see whether the rules are the same for everybody.", [
             _opt("sit", "Somebody else takes the first reps this week.", 0.55 + 0.20 * hc + 0.15 * lead, {"morale": 4.0, "players": one(p, -9.0)}, {"morale": -2.5, "players": one(p, -14.0)},
                  "He takes it standing up, and the others work a little faster that day.", "He was their friend before he was a starter.", "-He will not like it"),
             _opt("back", "He is my guy. I say it in front of everybody.", 0.55, {"morale": 1.0, "players": one(p, 12.0)}, {"morale": -3.0, "players": one(p, 6.0)},
@@ -101,16 +151,16 @@ def _scene(t, rng):
             _opt("enjoy", "They earned it. Let them smile.", 0.35, {"morale": 1.5, "match": ASLEEP}, {"match": -ASLEEP}, "They smile, and they know what day it is.", "On Sunday, the first drive looks like a walkthrough.", "-They may not show up on Sunday")]))
     if high and t["star"]:
         p, name = t["star"]
-        pool.append((0.9, "ego", f"{name} wants more", f"{name} waited for the room to empty. The team is winning, his numbers are not what they should be, and his agent can count.", [
+        pool.append((0.9, "ego", f"{name} wants more", f"{name} waited for the room to empty. The team is winning, but his numbers are not what they should be{t['star_line']}, and his agent can count.", [
             _opt("feed", "We will get you the ball. You have my word.", 0.60, {"players": one(p, 8.0), "morale": -1.0}, {"players": one(p, 3.0), "morale": -3.0}, "He leaves with a smile. The others saw the smile.", "By Friday three more players want to see you.", "+He will be happy"),
             _opt("team", "The team wins. That is your number.", 0.45 + 0.25 * hc + 0.20 * lead, {"players": one(p, -3.0), "chem": 2.0}, {"players": one(p, -13.0), "chem": -1.5}, "He takes a second. \"Fair enough, coach.\"", "He says yes, coach. He does not say it to the reporters.", "-He may take it badly"),
             _opt("friend", f"Ask {cap} to have a word with him.", 0.50 + 0.40 * lead, {"chem": 1.0}, {"players": one(p, -7.0), "chem": -1.0}, "They had dinner. Nobody heard about it again.", "Now it is a problem between two players.", "+Works with strong captains")]))
-    if high and t["wins"] >= 6 and t["week"] >= 9:
-        side = "offensive" if t["pick"] < 0.5 else "defensive"
-        pool.append((0.7, "courted", "Everybody wants our coordinator", f"Two teams have asked about your {side} coordinator. He told you before you read it, which is to his credit. He has not slept much either.", [
+    if high and t["wins"] >= 6 and t["week"] >= 9 and t["unit"]:
+        side = t["unit"][0]
+        pool.append((0.7, "courted", "Everybody wants our coordinator", f"Your {side[:-3]}se ranks #{t['unit'][1]} in points {"scored" if side == "offensive" else "allowed"}, and two teams have asked about {t['unit'][2]}, your {side} coordinator. He told you before you read it, which is to his credit. He has not slept much either.", [
             _opt("talk", "Listen to them. You have earned it.", 0.60, {"chem": 2.0}, {"match": -8.0}, "He takes one call, then goes back to his film.", "He is on the phone during the walkthrough.", "-He may have his mind elsewhere this week"),
             _opt("wait", "In January. Until then you are ours.", 0.55 + 0.30 * hc, {"morale": 0.5}, {"chem": -4.0}, "\"January, then.\" He shakes your hand.", "He stays, a little further down the hall.", "-He may resent it")]))
-    if high and t["streak"] >= 4:
+    if high and t["streak"] >= 4 and t["worn"]:
         pool.append((0.8, "tired", "Heavy legs", f"{t['streak']} wins in a row, and everybody wants to beat you now. The physio has a list, and it is longer than last week's.", [
             _opt("rest", "Two days off. Go home, see your kids.", 0.75, {"wear": -5.0, "chem": 1.0}, {"wear": -5.0, "match": -7.0}, "They come back with their legs and their appetite.", "They come back on Wednesday as if it were Monday.", "+Legs recover"),
             _opt("push", "We rest in February.", 0.35 + 0.30 * hc + 0.20 * lead, {"chem": 1.0}, {"morale": -6.0}, "Nobody complains out loud. Winning helps.", "The room is quieter than it should be after a win.", "-The group may pay for it")]))
@@ -150,8 +200,17 @@ def on_week(save, week, players, staff=None, playoffs=False):
     level = {t: float(np.sum(v)) / (len(v) + 3.0) for t, v in margins.items()}
     last = dict(save.get("locker_life") or {})
     mine = save.get("team") if modes.controls_coach(save) and not delegation.is_delegated(save, "locker") and not save.get("unemployed") else None
+    from FootballEngine import roster
+    from Game import player_status as PS
+    coaches, units, lines = roster.coach_table(), _units(save["year"]), _lines(save["year"])
+    played = st["games"].fillna(0).to_dict() if "games" in st.columns else {}
+    wear = st["wear"].fillna(0.0).to_dict() if "wear" in st.columns else {}
     everyone, log = {"players": {}, "chem": {}, "wear": {}}, []
     frame = players.drop_duplicates("player_id").assign(player_id=lambda d: d["player_id"].astype(str))
+    on = frame[frame["starter"].astype(bool)]
+    by = on.groupby("position")["grade"].agg(["mean", "std"]).replace(0, 1).fillna(1)
+    par = {p: 50.0 + PS.PRODUCTION_SKILL_WEIGHT * (float(g) - by["mean"][pos]) / by["std"][pos] for p, g, pos in zip(on["player_id"], on["grade"], on["position"])}
+    wear_mean = float(np.mean([wear.get(p, 0.0) for p in on["player_id"]])) if len(on) else 0.0
     for team, squad in frame.groupby("team_name"):
         if int(week) - last.get(team, -99) < EVERY or not margins.get(team):
             continue
@@ -163,15 +222,19 @@ def on_week(save, week, players, staff=None, playoffs=False):
             continue
         mood = [morale.get(p, 60.0) for p in starters["player_id"]]
         ids, names = squad["player_id"].tolist(), squad.set_index("player_id")["name"].to_dict()
-        worst = min(starters["player_id"], key=lambda p: (form.get(p, 50.0), p))
-        stars = starters[starters["position"].isin(("WR", "RB", "TE", "CB", "DL"))].sort_values("grade", ascending=False)["player_id"].tolist()[:3]
+        under = {p: form.get(p, 50.0) - par.get(p, 50.0) for p in starters["player_id"]}                # forme mesurée sur ses matchs, contre ce que vaut un joueur de son niveau
+        worst = min(starters["player_id"], key=lambda p: (under[p], p))
+        slump = form.get(worst, 50.0) < 43.0 and under[worst] < -BELOW and played.get(worst, 0) >= 4
+        stars = starters[starters["position"].isin(("WR", "RB", "TE"))].sort_values("grade", ascending=False)["player_id"].tolist()[:2]
         lead = float(chem["leaders"].get(team, 65.0)) if chem is not None and team in chem.index else 65.0
         opp = following.get(team)
         caps = _captain(save, team, starters)
         t = {"all": ids, "morale": float(np.mean(mood)), "streak": _streak(margins[team]), "wins": sum(d > 0 for d in margins[team]), "week": int(week), "next": opp, "pick": float(rng.random()),
              "gap": level.get(team, 0.0) - level.get(opp, 0.0), "lead": float(np.clip((lead - 65.0) / 25.0, -1.0, 1.0)), "hc": float(np.clip((staff or {}).get(team, {}).get("chemistry", 0.0) / 1.5, -1.0, 1.0)),
-             "captain": memories.nice(names.get(caps, "The captain")), "slump": (worst, memories.nice(names[worst])) if form.get(worst, 50.0) < 42.0 else None,
-             "star": next(((p, memories.nice(names[p])) for p in stars if morale.get(p, 60.0) < 80.0 and rng.random() < 0.5), None)}
+             "captain": memories.nice(names.get(caps, "The captain")), "slump": (worst, memories.nice(names[worst])) if slump else None, "slump_line": _numbers(lines, worst) if slump else "",
+             "unit": _courted(units, team, coaches), "worn": float(np.mean([wear.get(p, 0.0) for p in starters["player_id"]])) > wear_mean + 1.0,
+             "star": next(((p, memories.nice(names[p])) for p in stars if under[p] < -4.0 and played.get(p, 0) >= 4), None)}
+        t["star_line"] = _numbers(lines, t["star"][0]) if t["star"] else ""
         scene = _scene(t, rng)
         if scene is None:
             continue

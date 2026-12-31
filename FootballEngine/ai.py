@@ -371,6 +371,7 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
 
 
 OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07, "12j": .012, "21j": .008, "22j": .006, "12t": .012, "22t": .006}      # six linemen : rare hors du jeu court
+OWN_SHARE = 0.055            # part des passes que prend un jeu inventé une fois bien su (environ deux par match)
 WORN_AWAY = 1.6              # un coordinateur parfait évite les jeux que l'adversaire connaît par le film
 WEAK_SIDE_SHARE = 0.6        # les jeux se nomment par rapport au côté fort de la formation (strong = « _left », weak = « _right ») : environ 62 % des courses vont du côté fort
 HEAVY_SHORT = {"12j": .06, "21j": .05, "22j": .06, "12t": .07, "22t": .05}                  # à 2 yards ou moins, les équipes qui aiment le jeu physique sortent le sixième lineman
@@ -525,6 +526,19 @@ class OffenseAI:
         """Présaison : il garde une partie de son vrai jeu pour la saison (coach_book.veil)."""
         self.book = CB.veil(self.book, share)
         self.scheme = CB.offense(self.oc, self.book)
+
+    def _own_play(self, s: State):
+        """Un jeu qu'il a inventé (coach_lab), quand ses joueurs commencent à le connaître et que la situation s'y prête."""
+        if not self.book.get("own") or s.mode() or self.nh_package is not None or s.yard_line >= 82 or s.distance > 14:
+            return None
+        r = self.rng.random()
+        for cp, key in CB.own_plays(self.book):
+            ready = clip(self.know(key) / 60.0, 0.1, 1.2) if self.know and self.know(key) is not None else 0.6
+            p = OWN_SHARE * ready * (1.0 - self.book.get("hide", 0.0)) * (math.exp(-WORN_AWAY * CB.quality(self.oc) * self.worn(key)) if self.worn else 1.0)
+            if r < p:
+                return cp
+            r -= p
+        return None
 
     def _own_habit(self, s: State) -> Optional[str]:
         """Le jeu que ce coordinateur sort par habitude à ce moment du match, ou None. Une action trop particulière (fin de match, 4e essai long) casse l'habitude."""
@@ -696,6 +710,9 @@ class OffenseAI:
             play = forced or _weighted(rng, weights)
             form = canonical_formation(self._play_formation(play, personnel, "run", formation), personnel)
             return OffCall(personnel, "run", play, None, form, self._motion("run", personnel, form, s, tend, opp_name, opp_dc))
+        own = None if forced else self._own_play(s)
+        if own is not None:
+            return OffCall(own.personnel, "pass", own.play, None, own.snap, own.motion, custom=own)
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
         deep_bias = (self.oc.pass_depth - 50) / 100
         weights = {"short": PASS_DEPTHS["short"] - DEPTH_TASTE * deep_bias, "intermediate": PASS_DEPTHS["intermediate"], "deep": max(0.02, PASS_DEPTHS["deep"] + DEPTH_TASTE * deep_bias)}

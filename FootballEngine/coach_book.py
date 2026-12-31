@@ -185,6 +185,21 @@ def offense(coach, book=None) -> dict:
     return scheme
 
 
+_BUILT = {}
+
+
+def own_plays(book: dict) -> list:
+    """[(jeu personnalisé, clé de maîtrise)] : les jeux inventés par ce coach (coach_lab)."""
+    from FootballEngine import custom_concept as CC, custom_play as CP
+    out = []
+    for o in book.get("own", ()):
+        if o["key"] not in _BUILT:
+            cp = CP.from_dict(o["play"])
+            _BUILT[o["key"]] = (cp, CC.concept_id(cp.concept))
+        out.append(_BUILT[o["key"]])
+    return out
+
+
 def defense(coach, book=None) -> dict:
     book, scheme = book or of("def", coach), dict(SCH.defense_scheme(coach.scheme))
     boost = lambda b: b * (1.0 - book.get("hide", 0.0)) + 0.8 * book.get("hide", 0.0)      # noqa: E731
@@ -221,6 +236,18 @@ def renew(side: str, coach, known, told, rng, share: float = 1.0) -> dict:
             book["fav"][book["fav"].index(old)] = pick
             new.append(pick)
             changed = True
+    if side == "off":                                                                # au tableau : un jeu à lui, que personne n'a jamais vu
+        from FootballEngine import coach_lab
+        own = [o for o in book.get("own", ()) if known(o["key"]) < 0.25]              # un jeu inventé que tout le monde connaît a fait son temps
+        changed = changed or len(own) < len(book.get("own", ()))
+        if len(own) < coach_lab.MAX_OWN and rng.random() < 0.8 * awake:
+            stale = [k for k in book["fav"] if known(k) > 0.12]
+            made = coach_lab.invent(coach, book, stale, rng, tries=1 + round(2 * q))
+            if made:
+                own.append(made)
+                new.append(made["key"])
+                changed = True
+        book["own"] = own
     if side == "off":
         for i, h in enumerate(list(book["habits"])):                                 # une habitude lue : il en prend une autre au même moment
             if rng.random() < awake * told(h["when"]):

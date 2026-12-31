@@ -479,7 +479,11 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     season_tendencies.update(save["year"], game_ids)                  # scouting de la saison : tendances de chaque équipe
     if int(week) in FILM_REVIEW_WEEKS:                                # les coordinateurs revoient leurs propres habitudes et en changent
         from FootballEngine import film, roster
-        film.renew(roster.coach_table(), f"{save['year']}|{week}", FILM_REVIEW)
+        for team, side, name, new in film.renew(roster.coach_table(), f"{save['year']}|{week}", FILM_REVIEW):
+            if team == save.get("team") and new:
+                from Game import film_view, memories as _m
+                what = ", ".join(film_view.label(k) + (" (his own design)" if k.startswith("custom:") else "") for k in new)
+                save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": f"Film room: opponents were reading {_m.nice(name)}. He is installing {what}. The players have to learn it."})
     touches = None
     if len(week_stats) and {"rush_att", "rec"} <= set(week_stats.columns):
         touches = (week_stats["rush_att"].fillna(0) + week_stats["rec"].fillna(0)).groupby(week_stats["player_id"]).sum().to_dict()      # charge du match

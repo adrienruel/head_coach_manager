@@ -11,7 +11,7 @@ from Game import locker_life as L
 
 
 def state(**k):
-    return {"all": ["1", "2"], "morale": 60.0, "streak": 0, "wins": 5, "week": 8, "next": "Bears", "pick": .3, "gap": 0.0, "lead": 0.0, "hc": 0.0, "captain": "Joe", "slump": ("1", "Al"), "star": ("2", "Bo"), **k}
+    return {"all": ["1", "2"], "morale": 60.0, "streak": 0, "wins": 5, "week": 8, "next": "Bears", "pick": .3, "gap": 0.0, "lead": 0.0, "hc": 0.0, "captain": "Joe", "slump": ("1", "Al"), "star": ("2", "Bo"), "slump_line": "", "star_line": "", "unit": ("offensive", 3, "Al Coach"), "worn": True, **k}
 
 
 def keys(**k):
@@ -45,6 +45,14 @@ class Scenes(unittest.TestCase):
         def odds(lead):
             return L._scene(state(streak=-3, slump=None, next=None, lead=lead), np.random.default_rng(1))["options"][0]["odds"]
         self.assertGreater(odds(1.0), odds(-1.0) + 0.4)
+
+    def test_events_follow_the_facts(self):
+        high = dict(morale=72.0, streak=5, gap=0.0, wins=8, week=10)
+        self.assertNotIn("bench", keys(morale=45.0, slump=None))                    # personne sous son niveau : personne n'est remis en cause
+        self.assertNotIn("courted", keys(**high, unit=None))                         # ni attaque ni défense dans les huit meilleures
+        self.assertNotIn("tired", keys(**high, worn=False))
+        self.assertNotIn("ego", keys(**high, star=None))
+        self.assertIsNone(L._courted({"Bears": (20, 15)}, "Bears", {}))
 
     def test_match_effect_is_given_back(self):
         save, out = {"year": 2026}, {"players": {}, "chem": {}, "wear": {}}

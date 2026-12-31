@@ -289,7 +289,9 @@ function filmSide(title,x,own){
   const tells=x.tells.length?`<ul>${x.tells.map(t=>`<li><b>${esc(t.when)}</b>: ${esc(t.label)} <b>${t.share}%</b> <span class="muted">of ${t.seen} snaps${t.sure?"":", to be confirmed"}</span></li>`).join("")}</ul>`:`<p class="muted">No clear habit spotted yet.</p>`;
   const b=x.book;
   return `<div><h3 class="mb4">${title}: ${esc(x.coach)} <span class="muted fw4">${esc(x.scheme)}</span></h3>${x.text?`<p class="${x.status==="none"?"warn":"muted"}">${esc(x.text)}</p>`:""}
-    ${b?`<p class="fs12"><b>His own playbook</b>: ${b.fav.map(f=>b.new.includes(f)?`${esc(f)} <span class="chip good">new</span>`:esc(f)).join(" · ")||"–"}</p>${b.habits.length?`<p class="fs12"><b>His habits</b>: ${b.habits.map(h=>`${esc(h.when)}: ${esc(h.label)}`).join(" · ")}</p>`:""}`:""}
+    ${b?`<p class="fs12"><b>His own playbook</b>: ${b.fav.map(f=>b.new.includes(f)?`${esc(f)} <span class="chip good" title="Just added to his favorites: his players are learning it, opponents have not seen much of it">just added</span>`:esc(f)).join(" · ")||"–"}</p>${b.habits.length?`<p class="fs12"><b>His habits</b>: ${b.habits.map(h=>`${esc(h.when)}: ${esc(h.label)}`).join(" · ")}</p>`:""}`:""}
+    ${b&&b.own.length?`<p class="fs12"><b>Plays he invented</b>: ${b.own.map(o=>`${esc(o.label)} <span class="muted">(${o.played?`called ${o.played} times`:"not called yet: the players are learning it"})</span>`).join(" · ")}</p>`:""}
+    ${x.fresh&&x.fresh.length?`<p class="fs12"><b>New on film</b> <span class="muted">(first seen in the last 3 games)</span>: ${x.fresh.map(p=>`${esc(p.label)} ${p.seen}×, ${p.yards} yds${p.own?" <span class=\"chip warn\">his own design</span>":""}`).join(" · ")}</p>`:""}
     ${x.status==="none"?"":`<h4 class="mb4">${own?"Habits the league can read":"His habits"}</h4>${tells}${plays?`<h4 class="mb4">${title==="Defense"?"Coverages":"Plays"} on film</h4>${plays}`:""}`}</div>`;
 }
 function filmCard(f,team){
