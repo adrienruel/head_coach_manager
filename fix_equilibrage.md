@@ -338,4 +338,4 @@ Le point 7 tenait en partie à deux limites arbitraires : « pas plus de deux fo
 - La feinte du même concept punit cette défense : `sluggo` après la slant (5,7 → 8,9), `stick_nod` après le stick (8,6 → 11,3). L'IA s'en sert quand la route de base a été assez vue.
 - Un audible répété s'entend : la défense reconnaît le mot. Le staff prépare donc deux réponses par lecture, et le QB passe à l'autre quand la première est usée.
 - Résultat : le jeu le plus appelé d'un système passe sous 28 % des passes (`texas` en West Coast était à 43 % sans les deux derniers ajouts).
-- `double_move` ne profite pas encore de cette règle (5,6 → 5,2) : à revoir.
+- `double_move` : le receveur tournait autour de sa fausse cassure et le QB lançait dessus. Corrigé pour toutes les routes : un receveur emporté par sa vitesse repart d'où il est. La feinte rapporte maintenant 6,9 → 8,6 yards.

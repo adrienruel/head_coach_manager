@@ -3655,7 +3655,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             bubble = screen and r.info.get("route") == "bubble" and t >= BUBBLE_AT and px > qb.x + 2.2                    # une bulle part tout de suite : c'est la vitesse du ballon qui bat les défenseurs
             if screen and not bubble and t < T2.SCREEN_WAIT and (px < qb.x + T2.BACKWARD or not chased) and (px < qb.x + T2.SCREEN_AHEAD or r.dist_to(*r.route[-1]) > 3.5):      # l'écran n'est pas encore en place : il recule encore un peu et attend
                 next_read = t + DT
-            elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and (t - looked < T2.WAIT_ROUTE or r.info.get("mesh") is not None) and (not PR.ready(r, t, early) or r.group == "RB" and px < qb.x + T2.BACKWARD + 0.5 or boot and (py - ball_y) * boot_side < 0.0):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
+            elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and (t - looked < T2.WAIT_ROUTE + (FAKE_WAIT if r.info.get("route") in FAKES else 0.0) or r.info.get("mesh") is not None) and (not PR.ready(r, t, early) or r.group == "RB" and px < qb.x + T2.BACKWARD + 0.5 or boot and (py - ball_y) * boot_side < 0.0):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
                 next_read = t + DT
         if next_read is not None and t >= next_read and i_read == 0 and not keyed and not screen and not pressured:       # la clé : un défenseur pris entre deux routes
             keyed = True
@@ -3681,6 +3681,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 perceived -= LANE_COST * max(0.0, LANE_R - _lane(w, qb, px, py, T, r)) * (1.0 if read_ok else 0.0)
             if boot and (py - ball_y) * boot_side < 0.0:                          # à travers son corps, en courant de l'autre côté : le lancer qu'on n'apprend à personne
                 perceived -= 8.0
+            if r.info.get("route") in FAKES and not PR.ready(r, t, early) and not (r is hot_b):          # il n'a pas fini sa feinte : on ne lance pas sur la fausse cassure
+                perceived -= FAKE_EARLY
             if r.p is held:                                                     # la clé est sur lui : il l'a vu, il ne lance pas là
                 perceived -= KEY_HELD
             if r is sold:                                                       # il a mal lu sa clé : il croit cette route ouverte
@@ -4040,7 +4042,10 @@ def _route_step(b: Body, t: float):
         tx, ty = b.route[b.wp]
         cut = 0.5 + max(0.0, 100.0 - rr) / 90.0
         last = b.wp == len(b.route) - 1
-        if b.dist_to(tx, ty) < (0.35 if last and b.settle else cut):
+        fx, fy = b.route[b.wp - 1] if b.wp else (b.x0, b.y0)
+        ux, uy = _unit(tx - fx, ty - fy)
+        beyond = not last and b.dist_to(tx, ty) < 3.0 and (b.x - tx) * ux + (b.y - ty) * uy > 0.0          # emporté par sa vitesse, il a dépassé la cassure : il repart d'où il est, il ne revient pas la toucher
+        if beyond or b.dist_to(tx, ty) < (0.35 if last and b.settle else cut):
             b.wp += 1
             if b.wp < len(b.route):
                 tx, ty = b.route[b.wp]
@@ -4359,6 +4364,15 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     if bite and t < bite:                                    # mord à la fausse course : avance vers la ligne
         d.steer(los + 1.0, d.y + 0.3 * (w.ball_y - d.y), factor=0.7)
         return
+    fake = d.info.get("fake")
+    if fake is not None:                                         # il a déjà vu la route de base : il saute la première cassure, et le receveur repart derrière lui
+        if fake.state == "route" and fake.wp <= 1 and len(fake.route) > 2:
+            (ax, ay), (bx, by) = fake.route[0], fake.route[1]
+            ux, uy = _unit(bx - ax, by - ay)
+            d.steer(bx + FAKE_STEP * ux, G.clamp(by + FAKE_STEP * uy, 1.0, G.FIELD_W - 1.0), arrive=False, v_end=5.0)
+            return
+        d.info.pop("fake")
+        d.stun = max(d.stun, FAKE_STUN)
     rob = d.info.get("rob")
     if rob is not None and rob.state in ("route", "ball"):       # son receveur est resté bloquer : il vole la passe, entre le QB et le receveur qu'il aide
         ux, uy = _unit(qb.x - rob.x, qb.y - rob.y)
@@ -4725,7 +4739,7 @@ def _recognized(w: World, known: float, baited: float) -> None:
         if d.job is None or d.job.kind == "rush" or w.rng.random() >= R.clip(max(known, baited) * (0.6 + 0.02 * (d.attr("awareness") - 75.0)), 0.0, 0.95):
             continue
         if baited > known:
-            d.info["bite"] = max(d.info.get("bite", 0.0), 0.35 + BAITED)
+            d.info["duped"] = True
             d.info["lag"], d.info["zreact"] = min(0.95, d.info.get("lag", 0.3) + BAITED), d.info.get("zreact", 0.3) + BAITED
             continue
         d.info["knows"] = True
@@ -4737,8 +4751,19 @@ JUMP_AT, JUMP_FAR = 0.9, 11.0           # instant où il part vers la route qu'i
 JUMP_SHORT, JUMP_SIT = 8.0, 0.35        # route courte : il ne recule pas dans sa zone, il l'attend devant (sinon son élan l'emporte derrière elle)
 
 
+FAKES = ("double_move", "slant_go", "stick_go")          # routes qui vendent une première cassure avant de repartir en profondeur
+FAKE_EARLY, FAKE_WAIT = 12.0, 0.5
+FAKE_STEP, FAKE_STUN = 3.0, 0.50           # yards qu'il fait au-delà de la fausse cassure ; le temps de se retourner
+
+
 def _jumpers(w: World, order, known: float) -> None:
     """Parmi ceux qui ont reconnu le concept, le mieux placé (deux si toute la défense le connaît) saute la première lecture du QB, là où la route casse."""
+    for r in [b for b in w.off if b.state == "route" and b.info.get("route") in FAKES]:          # la feinte : celui qui attend l'ancienne route la saute
+        near = [d for d in w.dfn if d.info.get("duped") and "fake" not in d.info and not (d.job.deep and d.group == "S") and d.dist_to(*r.route[0]) < JUMP_FAR]
+        if near:
+            d = min(near, key=lambda d: d.dist_to(*r.route[0]))
+            d.info["fake"] = r
+            w.mark("jump", player=d.p.id, on=r.p.id, fake=True)
     if known <= 0.0 or not order:
         return
     r = w.body(order[0])
