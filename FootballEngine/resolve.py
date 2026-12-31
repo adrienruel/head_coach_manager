@@ -10,6 +10,7 @@ from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import knowledge as KN
 from FootballEngine import rotation
+from FootballEngine import target_share as TS
 from Players import roles
 from FootballEngine.playbook import (FORMATIONS, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
                                      OffPersonnel, PassConcept, RunPlay, BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST,
@@ -738,6 +739,9 @@ READ_TAKEAWAY, TAKEAWAY_MAX = 0.25, 0.85
 SPREAD_FROM, SPREAD_STEP = 4, 0.20
 
 
+SHARE_FLOOR, SHARE_SKILL = 0.01, 0.05      # part minimale d'un receveur en route, et poids d'un point de plus que ses coéquipiers
+
+
 def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> List[Player]:
     pools = {"WR": off.wrs, "TE": off.tes, "RB": off.rbs}
     out: List[Player] = []
@@ -749,6 +753,16 @@ def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> Lis
         for p in pool:
             if p not in out:
                 out.append(p)
+    if rng is not None and concept.id in TS.table() and not concept.read_labels:          # qui reçoit le ballon sur ce jeu, mesuré en 2D (target_share) : tirage pondéré, le meilleur receveur un peu plus souvent
+        shares = TS.table()[concept.id]
+        mean = sum(_receiver_skill(p, concept.depth) for p in out) / len(out)
+        keyed = []
+        for pos, pool in pools.items():
+            for i, p in enumerate(pool):
+                w = (shares.get(f"{pos}{i}", 0.0) + SHARE_FLOOR) * math.exp(SHARE_SKILL * clip(_receiver_skill(p, concept.depth) - mean, -10.0, 10.0))
+                w /= 1.0 + 0.5 * SPREAD_STEP * max(0, (workload or {}).get(p.id, 0) - SPREAD_FROM)
+                keyed.append((rng.random() ** (1.0 / w), p))
+        return [p for _, p in sorted(keyed, key=lambda kp: -kp[0])]
     if rng is not None and len(out) >= 2:
         seen = (workload or {}).get(out[0].id, 0)
         if rng.random() < min(TAKEAWAY_MAX, READ_TAKEAWAY + SPREAD_STEP * max(0, seen - SPREAD_FROM)):

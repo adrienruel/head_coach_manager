@@ -666,7 +666,7 @@ class Game(gameclock.RealClock):
         dfn = R.build_def_unit(def_t, DEF_PERSONNEL[dcall.personnel], dcall.pass_est)
         dfn.front = dcall.front if dcall.front and dcall.front != "base" else None
         dfn.edge = SCH.edge_of(def_t.dc.scheme)                                # ce que font ses ailiers quand le bloqueur devant eux descend
-        SUBS.apply(off_t, off, "offense", call.personnel, formation, call.custom)                    # vos packages de substitution (rien pour une équipe sans réglage)
+        packaged = SUBS.apply(off_t, off, "offense", call.personnel, formation, call.custom)                    # vos packages de substitution (rien pour une équipe sans réglage)
         SUBS.apply(def_t, dfn, "defense", dcall.personnel)
         seen_custom = call.custom                               # l'alignement que la défense a vu, même si un audible change le jeu ensuite
         self.show_choice = None                                 # votre réponse à un blitz montré (True : on s'ajuste) ; None : le QB décide
@@ -674,6 +674,8 @@ class Game(gameclock.RealClock):
             picked = self._strength_for(call, off, dfn)                  # le staff décide du côté fort quand l'appel n'en impose pas : avant de s'aligner, sinon la formation montrée bascule au snap
             if picked:
                 call = dataclasses.replace(call, strength=picked)
+        if self.engine == "2d" and call.kind == "pass" and not call.custom and call.play in PASS_CONCEPTS and not packaged:
+            P2D.feature_star(off, PASS_CONCEPTS[call.play], formation, off_t.oc.gameplanning, self.rng)          # le meilleur receveur va là où le jeu envoie le ballon
         if call.custom and call.motion:                          # un trajet dessiné se retourne avec le jeu
             from FootballEngine import custom_play
             call = dataclasses.replace(call, motion=custom_play.oriented(call.custom, call.strength).motion)
