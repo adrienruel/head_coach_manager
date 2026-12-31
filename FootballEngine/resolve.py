@@ -91,6 +91,8 @@ class Tuning:
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
     MATCH_COMP, MATCH_SACK, MATCH_INT = 0.025, 0.07, 0.88         # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 31 déc.)
     MATCH_YAC = {"short": 1.26, "intermediate": 1.22, "deep": 1.12, "screen": 1.02}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_BLITZ = 6.0           # le blitz coûtait 0,65 yard par passe à la défense en rapide et lui en rapportait 0,3 en 2D : les coachs qui blitzent perdaient toutes leurs saisons (31 déc.)
+    MATCH_COV: Dict[str, float] = {"cover_3": 1.0, "cover_4": 2.5, "cover_6": -2.5, "cover_2": -0.5, "man": -3.0, "two_man": -0.5}      # idem par couverture (points de duel pour la défense), même mesure
     MATCH_RUN_DEF = 0.7         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
@@ -996,6 +998,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              - STAR_ATTENTION * max(0.0, skills.get(id(t), skill_mean) - skill_mean)
              - TARGET_FATIGUE * max(0.0, (workload or {}).get(t.id, 0) - TARGET_COMFORT)
              - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
+             - (Tuning.MATCH_COV.get(cov.id, 0.0) + (Tuning.MATCH_BLITZ if blitz.extra_rushers else 0.0) if in_game else 0.0)
              - Tuning.RZ_MATCH * Tuning.RZ_PASS * squeeze - KNOWN_OPEN * (known - baited)
              + rng.gauss(0, Tuning.OPEN_NOISE))
         perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0) - (FEAR_OPEN * respect(fear, aware) if d is feared else 0.0)
