@@ -817,6 +817,22 @@ def _targets_2d(off: OffUnit, concept: PassConcept, rng) -> List[Player]:
     return out
 
 
+_USUAL = {}
+
+
+def _usual_fit(depth: str):
+    """Réglages d'un jeu créé (joueur ou coach), jamais calé sur le 2D : ceux d'un jeu du livre ordinaire de même profondeur. Au neutre, il rapportait 3 yards de trop."""
+    if _USUAL.get("of") is not Tuning.PASS_FIT:
+        from FootballEngine.playbook import PASS_CONCEPTS
+        from statistics import median
+        _USUAL.clear()
+        _USUAL["of"] = Tuning.PASS_FIT
+        for d in ("short", "intermediate", "deep"):
+            rows = [Tuning.PASS_FIT[c.id] for c in PASS_CONCEPTS.values() if c.depth == d and c.id in Tuning.PASS_FIT]
+            _USUAL[d] = tuple(median(x) for x in zip(*rows)) if rows else (0.0, 1.0, 1.0, 1.0, 1.0)
+    return _USUAL[depth]
+
+
 def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags,
                  oc_quality: float, dc_quality: float, rng, yards_to_goal: int,
                  plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0,
@@ -881,7 +897,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                 common -= BLITZ_PROTECT_BONUS
                 helpers = off.rbs[:1] + off.tes[:1]
             pairs = make_pairs(common, helpers, {star_i: Tuning.STAR_MAX_BONUS if star_plan == "max" else Tuning.STAR_HELP_BONUS})
-    fit_comp, fit_yac, fit_open, fit_int, fit_press = Tuning.PASS_FIT.get(concept.id, (0.0, 1.0, 1.0, 1.0, 1.0))
+    fit_comp, fit_yac, fit_open, fit_int, fit_press = Tuning.PASS_FIT.get(concept.id) or _usual_fit(concept.depth)
     time_factor = Tuning.DEPTH_TIME[depth] * (0.45 if concept.id == "screen" else 1.0) * concept.time_mult * fit_press
     wins = [clip((Tuning.PAIR_BASE + Tuning.PAIR_SLOPE * d) * time_factor, 0.005, 0.5) for _, _, d in pairs]
     p_press = 1.0

@@ -772,7 +772,7 @@ class Game(gameclock.RealClock):
             dcall = ai_mod.DefCall(dcall.personnel, dcall.coverage, dcall.blitz, LK.tags(found), dcall.press, dcall.pass_est, dcall.front, dcall.show)
         played = LK.entry(call.kind, call.play, built.concept if built else None)
         self._look_seen = LK.expected(found, played)                        # le jeu attendu sort : reconnu ; un autre sort : la défense est prise à contre-pied
-        key = built.concept.id if built else call.play
+        key = built.concept.id if built and built.concept else call.play
         hit, miss = FILM.expected(self._tell(off_t.name, "off", self._sit, def_t.dc.gameplanning), key)          # son habitude à ce moment du match, lue ou trahie
         self._look_seen = (max(self._look_seen[0], hit), max(self._look_seen[1], miss) if not hit else 0.0)
         if self._sit:

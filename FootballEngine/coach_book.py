@@ -210,7 +210,7 @@ def defense(coach, book=None) -> dict:
     return scheme
 
 
-def renew(side: str, coach, known, told, rng, share: float = 1.0) -> dict:
+def renew(side: str, coach, known, told, rng, share: float = 1.0, results=None) -> dict:
     """
     Le coach revoit son playbook. `known` (jeu -> 0..1) : à quel point la ligue connaît ce jeu chez lui ; `told` (moment -> 0..1) : à quel point une habitude est lue.
     Il remplace ses favoris usés par des jeux que personne n'attend de lui, de préférence la feinte d'un jeu usé ; les joueurs devront les apprendre. Rend le nouveau
@@ -238,11 +238,12 @@ def renew(side: str, coach, known, told, rng, share: float = 1.0) -> dict:
             changed = True
     if side == "off":                                                                # au tableau : un jeu à lui, que personne n'a jamais vu
         from FootballEngine import coach_lab
-        own = [o for o in book.get("own", ()) if known(o["key"]) < 0.25]              # un jeu inventé que tout le monde connaît a fait son temps
+        own = [o for o in book.get("own", ()) if known(o["key"]) < 0.25              # un jeu inventé que tout le monde connaît a fait son temps
+               and not (results and coach_lab.flopped(*results(o["key"])) and rng.random() < 0.2 + 0.8 * coach_lab.skill(coach.gameplanning))]          # ni un jeu qui ne marche pas, s'il sait lire son film
         changed = changed or len(own) < len(book.get("own", ()))
         if len(own) < coach_lab.MAX_OWN and rng.random() < 0.8 * awake:
             stale = [k for k in book["fav"] if known(k) > 0.12]
-            made = coach_lab.invent(coach, book, stale, rng, tries=1 + round(2 * q))
+            made = coach_lab.invent(coach, book, stale, rng)
             if made:
                 own.append(made)
                 new.append(made["key"])

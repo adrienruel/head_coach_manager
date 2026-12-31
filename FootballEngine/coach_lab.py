@@ -1,6 +1,9 @@
 """
 Le laboratoire d'un coordinateur offensif : les jeux qu'il invente (coach_book, clé « own »). Rien ne sort tout fait du livre : il part de ce qu'il aime, il dessine un nouveau
-tracé, il le répète contre les couvertures de la ligue dans le moteur 2D, et il ne garde que ce qui marche.
+tracé, il le répète contre les couvertures de la ligue dans le moteur 2D, et il ne garde que ce qui lui semble marcher.
+
+Son play calling fait le nombre d'idées essayées et la justesse de ses appels (il sort le jeu contre les couvertures qu'il bat) ; son gameplanning fait la qualité de l'analyse
+(peu de répétitions : il garde de mauvais jeux et en jette de bons).
 
   double     un jeu que tout le monde connaît chez lui, dont la première lecture casse puis repart (la défense qui saute dessus se fait prendre)
   mariage    le côté fort d'un de ses jeux, le côté opposé d'un autre
@@ -14,7 +17,8 @@ from FootballEngine import custom_concept as CC, custom_play as CP, geometry as 
 from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, formation_allowed
 
 MAX_OWN = 3                                # jeux inventés gardés en même temps
-REPS = 14                                  # répétitions contre chaque couverture avant de juger
+REPS_MIN, REPS_MORE = 4, 20                # répétitions contre chaque couverture avant de juger : un coach au gameplanning faible en fait peu et se trompe souvent sur ce que vaut son jeu
+FLOP_AFTER, FLOP = 8, 5.0                  # après tant d'appels en match sous ce rendement, un coordinateur lucide jette le jeu
 COVERS = ("cover_1", "cover_3", "cover_2", "cover_4", "man")
 GOOD = 7.3                                 # yards par action (interception comptée) à partir desquels l'idée vaut le coup, pour une attaque qui a répété (un bon jeu du livre fait 6,5 à 10)
 DOUBLE = {"slant": "slant_go", "stick": "stick_go", "quick_out": "fade_stop", "out": "wheel", "hitch": "stick_go", "curl": "stick_go", "fade": "fade_stop", "flat": "wheel", "drag": "whip", "comeback": "double_move",
@@ -91,23 +95,44 @@ def draw(rng, coach, forms, fav, worn):
     return None
 
 
-def rehearse(cp, seed: int) -> float:
-    """Rendement moyen à l'entraînement, attaque qui connaît le jeu, contre les couvertures les plus courantes."""
+def skill(v: float) -> float:
+    return max(0.0, min(1.0, (v - 40.0) / 50.0))
+
+
+def rehearse(cp, seed: int, reps: int = 14) -> dict:
+    """{couverture: rendement moyen} à l'entraînement, attaque qui connaît le jeu."""
     from FootballEngine import play_lab as L
-    out = []
+    out = {}
     for i, cov in enumerate(COVERS):
-        out += L._short(L.sample(cp.play, (cov, "none"), REPS, seed=seed + 1000 * i, drill=60.0, custom=cp))
-    return sum(out) / len(out)
+        v = L._short(L.sample(cp.play, (cov, "none"), reps, seed=seed + 1000 * i, drill=60.0, custom=cp))
+        out[cov] = round(sum(v) / len(v), 1)
+    return out
 
 
-def invent(coach, book: dict, worn, rng: random.Random, tries: int = 1):
+def invent(coach, book: dict, worn, rng: random.Random):
     """La meilleure de ses idées si elle vaut le coup ({play: jeu, yards}), sinon None."""
-    best = None
-    for _ in range(tries):
+    best, reps = None, round(REPS_MIN + REPS_MORE * skill(coach.gameplanning))
+    for _ in range(1 + round(2 * skill(coach.play_calling))):
         cp = draw(rng, coach, book.get("forms", ()), book.get("fav", ()), worn)
         if cp is None:
             continue
-        y = rehearse(cp, rng.randint(0, 10 ** 6))
+        vs = rehearse(cp, rng.randint(0, 10 ** 6), reps)
+        y = sum(vs.values()) / len(vs)
         if y >= GOOD and (best is None or y > best["yards"]):
-            best = {"play": CP.to_dict(cp), "key": CC.concept_id(cp.concept), "yards": round(y, 1)}
+            best = {"play": CP.to_dict(cp), "key": CC.concept_id(cp.concept), "yards": round(y, 1), "vs": vs}
     return best
+
+
+def fits(own: dict, expected: dict, play_calling: float) -> float:
+    """Envie de sortir ce jeu contre les couvertures attendues : ce qu'il a donné à l'entraînement contre chacune, lu par un bon appeleur de jeux."""
+    vs = own.get("vs") or {}
+    seen = {c: p for c, p in expected.items() if c in vs}
+    total = sum(seen.values())
+    if not vs or total <= 0:
+        return 1.0
+    gain = sum(p * vs[c] for c, p in seen.items()) / total - sum(vs.values()) / len(vs)
+    return max(0.4, min(2.0, 1.0 + 0.35 * skill(play_calling) * gain))
+
+
+def flopped(yards: float, calls: float) -> bool:
+    return calls >= FLOP_AFTER and yards / calls < FLOP

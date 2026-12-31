@@ -527,14 +527,15 @@ class OffenseAI:
         self.book = CB.veil(self.book, share)
         self.scheme = CB.offense(self.oc, self.book)
 
-    def _own_play(self, s: State):
+    def _own_play(self, s: State, expected: dict):
         """Un jeu qu'il a inventé (coach_lab), quand ses joueurs commencent à le connaître et que la situation s'y prête."""
         if not self.book.get("own") or s.mode() or self.nh_package is not None or s.yard_line >= 82 or s.distance > 14:
             return None
         r = self.rng.random()
-        for cp, key in CB.own_plays(self.book):
+        from FootballEngine import coach_lab
+        for (cp, key), own in zip(CB.own_plays(self.book), self.book["own"]):
             ready = clip(self.know(key) / 60.0, 0.1, 1.2) if self.know and self.know(key) is not None else 0.6
-            p = OWN_SHARE * ready * (1.0 - self.book.get("hide", 0.0)) * (math.exp(-WORN_AWAY * CB.quality(self.oc) * self.worn(key)) if self.worn else 1.0)
+            p = OWN_SHARE * ready * coach_lab.fits(own, expected, self.oc.play_calling) * (1.0 - self.book.get("hide", 0.0)) * (math.exp(-WORN_AWAY * CB.quality(self.oc) * self.worn(key)) if self.worn else 1.0)
             if r < p:
                 return cp
             r -= p
@@ -710,7 +711,7 @@ class OffenseAI:
             play = forced or _weighted(rng, weights)
             form = canonical_formation(self._play_formation(play, personnel, "run", formation), personnel)
             return OffCall(personnel, "run", play, None, form, self._motion("run", personnel, form, s, tend, opp_name, opp_dc))
-        own = None if forced else self._own_play(s)
+        own = None if forced else self._own_play(s, expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0)) if self.book.get("own") else {})
         if own is not None:
             return OffCall(own.personnel, "pass", own.play, None, own.snap, own.motion, custom=own)
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag

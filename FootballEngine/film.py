@@ -182,8 +182,10 @@ def known(c: dict, key: str, quality: float = 90.0) -> float:
         return 0.0
     kind = "pass" if is_pass(key) else "run"
     works = max(0.7, min(1.5, 1.0 + 0.15 * (y / n - NORMAL[kind]) * n / (n + 10.0)))
-    e = n * works * studied(c)
-    return FILM_MAX * _reader(quality) * e / (e + (HALF_PASS if kind == "pass" else HALF_RUN))
+    e, half = n * works * studied(c), HALF_PASS if kind == "pass" else HALF_RUN
+    if key.startswith("custom:"):                        # un jeu créé n'est dans aucun livre : un bon analyste le comprend en quelques actions, un mauvais met longtemps
+        half *= 1.9 - 1.4 * max(0.0, min(1.0, (quality - 40.0) / 50.0))
+    return FILM_MAX * _reader(quality) * e / (e + half)
 
 
 def coverage_known(c: dict, cov: str, quality: float = 90.0) -> float:
@@ -253,7 +255,7 @@ def renew(coaches: dict, seed, share: float = 1.0):
                 continue
             seen = (lambda k, c=c: known(c, k)) if side == "off" else (lambda k, c=c: coverage_known(c, k))
             told = lambda s, c=c: (tell(c, s) or {"conf": 0.0})["conf"]      # noqa: E731
-            b = CB.renew(side, coach, seen, told, random.Random(f"{seed}|{side}|{coach.name}"), share)
+            b = CB.renew(side, coach, seen, told, random.Random(f"{seed}|{side}|{coach.name}"), share, lambda k, c=c: tuple(c["plays"].get(k, (0, 0)))[::-1])
             if b:
                 books[f"{side}|{coach.name}"] = b
                 news.append((team, side, coach.name, b["new"]))

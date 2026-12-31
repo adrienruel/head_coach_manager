@@ -93,6 +93,25 @@ class Lab(Files):
         self.assertTrue(3 <= len(mine) <= 40, len(mine))
         ai.validate_off_call(mine[0])
 
+    def test_a_sharp_coach_judges_his_own_play_better(self):
+        from FootballEngine import coach_lab as LAB
+        reps = []
+        with mock.patch.object(LAB, "rehearse", lambda cp, seed, n: reps.append(n) or {"cover_3": 9.0, "cover_1": 5.0, "cover_2": 9.0, "cover_4": 9.0, "man": 6.0}):
+            for q in (45, 90):
+                c = oc("Ada Love", q)
+                book = CB.of("off", c)
+                made = LAB.invent(c, book, [], random.Random(5))
+                self.assertGreater(LAB.fits(made, {"cover_3": 1.0}, q), 1.0)
+                self.assertLess(LAB.fits(made, {"cover_1": 1.0}, q), 1.0)
+        self.assertGreater(reps[-1], 2 * reps[0])                                    # gameplanning : il répète plus avant de juger
+        self.assertGreater(len(reps), 3)                                             # play calling : il essaie plus d'idées
+        self.assertTrue(LAB.flopped(30, 10) and not LAB.flopped(90, 10) and not LAB.flopped(3, 2))
+
+    def test_a_created_play_fools_a_weak_analyst_longer(self):
+        c = {"plays": {"custom:X:1": [6, 40], "slant": [6, 40]}}
+        self.assertGreater(F.known(c, "custom:X:1", 90), F.known(c, "slant", 90))
+        self.assertLess(F.known(c, "custom:X:1", 45), F.known(c, "slant", 45))
+
     def test_new_on_film_means_already_played(self):
         c = {"plays": {"slant": [2, 10], "mesh": [30, 180]}, "first": {"slant": 9, "mesh": 1}, "seen": 10}
         self.assertTrue(F.fresh(c, "slant"))
