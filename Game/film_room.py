@@ -8,7 +8,7 @@ from FootballEngine.events import caught
 from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS, FORMATIONS, PASS_CONCEPTS, RUN_PLAYS
 
 FIELDS = ("side", "week", "opp", "quarter", "clock", "down", "dist", "yard", "diff", "pers", "form", "motion", "kind", "play", "area", "dir", "nohuddle", "dpers", "front", "cov", "blitz", "press",
-          "yards", "result", "who", "after")
+          "yards", "result", "who", "after", "film", "id")
 _CACHE = {"key": None, "rows": None}
 
 
@@ -47,7 +47,7 @@ def _result(e):
     return "Scramble" if e.get("result") == "scramble" else "Run"
 
 
-def snaps(events, team, week, opp) -> list:
+def snaps(events, team, week, opp, tonight=False) -> list:
     """Les actions d'un match, vues du bord du terrain de `team` : son attaque (« offense ») et sa défense (« defense »)."""
     out, last = [], None
     for e in events:
@@ -66,7 +66,7 @@ def snaps(events, team, week, opp) -> list:
                     "Run" if run else "Pass", _play_name(oc), getattr(obj, "gap" if run else "depth", "") or "", ("Strong" if side.endswith("_left") else "Weak" if side.endswith("_right") else "Middle") if run else "",
                     "Yes" if oc.get("no_huddle") else "No", dc.get("personnel") or "?", getattr(DEF_FRONTS.get(dc.get("front")), "name", None) or "?", getattr(COVERAGES.get(dc.get("coverage")), "name", None) or "?",
                     "None" if dc.get("blitz", "none") == "none" else getattr(BLITZES.get(dc.get("blitz")), "name", None) or "Own pressure", "Yes" if dc.get("press") else "No",
-                    int(e.get("yards") or 0), _result(e), " ".join(reversed(str(who.get("name") or "").split("  "))).title() if who else "", after])
+                    int(e.get("yards") or 0), _result(e), " ".join(reversed(str(who.get("name") or "").split("  "))).title() if who else "", after, "Tonight" if tonight else "This season", e.get("play_id") if tonight else None])
         last = e
     return out
 
@@ -94,3 +94,10 @@ def view(save, team=None, year=None) -> dict:
         _CACHE.update(key=key, rows=rows)
     out.update(rows=_CACHE["rows"], games=len({r[1] for r in _CACHE["rows"]}))
     return out
+
+
+def live(save, match) -> dict:
+    """Pendant le match : les actions de ce soir (l'adversaire vu du bord du terrain), à la suite de son film de la saison. Toujours sans conclusion."""
+    opp = match.game.other(match.user)
+    out = view(save, opp, match.year)
+    return {**out, "live": True, "rows": out["rows"] + snaps([e.to_dict() for e in list(match.game.events)], opp, int(match.week or 0), match.user, tonight=True)}

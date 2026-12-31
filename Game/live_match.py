@@ -182,7 +182,8 @@ class LiveController:
     def halftime_plan(self, game, team, report):
         """Ajustements de la mi-temps : nouveaux focus et joueurs à doubler pour la 2e mi-temps (None = le staff s'en charge, {"keep": True} = on ne change rien)."""
         from FootballEngine import gameplan
-        ans = self.live.ask("halftime_plan", {**report, "offense_focus": gameplan.OFFENSE_FOCUS, "defense_focus": gameplan.DEFENSE_FOCUS,
+        shown = {k: v for k, v in report.items() if k not in ("opponent_habits", "suggested")}          # ce que l'adversaire a montré se cherche dans la salle vidéo (Game/film_room.py)
+        ans = self.live.ask("halftime_plan", {**shown, "offense_focus": gameplan.OFFENSE_FOCUS, "defense_focus": gameplan.DEFENSE_FOCUS,
                                               "max_focus": gameplan.MAX_FOCUS, "max_double": gameplan.MAX_DOUBLE})
         return ans
 
@@ -734,22 +735,6 @@ class LiveMatch:
         players = {t: {c: sorted(d.values(), key=lambda r: -r[key[c]]) for c, d in cats.items() if d} for t, cats in rows.items()}
         return {"teams": teams, "players": players}
 
-    def hints(self):
-        """Ce que l'adversaire a montré pendant ce match (tendances en cours) : aide à l'appel."""
-        g, opp = self.game, self.game.other(self.user)
-        tend = g.tend[self.user]
-        cov = tend.cov[opp]
-        total = sum(cov[c] for c in ("man", "zone"))
-        out = {}
-        if total >= 4:
-            out["defense"] = {"man_pct": round(100 * cov["man"] / total), "blitz_pct": round(100 * tend.blitz_rate(opp)[0]),
-                              "coverages": {c: round(100 * cov[c] / max(1, sum(cov[k] for k in COVERAGES))) for c in COVERAGES if cov[c]}}
-        bucket = g.state().bucket()
-        rate, n = tend.pass_rate(opp, bucket)
-        if n >= 3:
-            out["offense"] = {"bucket": bucket, "pass_pct": round(100 * rate), "plays": n}
-        return out
-
     def sheet_now(self, sit):
         """Jeux de la play calling sheet pour la situation en cours (la plus précise qui en contient), ou None."""
         for key in callsheet.situation_key(sit.down, sit.distance, sit.yard_line):
@@ -792,7 +777,7 @@ class LiveMatch:
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
                 "pending": self.pending, "skips": [] if self.finished else self.skips(), "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
-                "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "scoring": boxscore.scoring_summary([e.to_dict() for e in events if e.points], self.game.home.name, self.game.away.name), "final": self.final, "mvp": self.sb_mvp, "neutral": self.game.neutral, "records": self.records_now(events),
+                "box": self.box_score(events), "scoring": boxscore.scoring_summary([e.to_dict() for e in events if e.points], self.game.home.name, self.game.away.name), "final": self.final, "mvp": self.sb_mvp, "neutral": self.game.neutral, "records": self.records_now(events),
                 "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options(self.club)}
 

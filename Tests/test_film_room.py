@@ -31,6 +31,10 @@ class FilmRoom(unittest.TestCase):
             self.assertNotEqual((x["form"], x["cov"], x["play"]), ("?", "?", ""))
             self.assertIn(x["result"], ("Sack", "Touchdown", "Interception", "Fumble lost", "Complete", "Incomplete", "Scramble", "Run"))
         self.assertEqual(rows[0]["diff"], 0)
+        tonight = [dict(zip(F.FIELDS, x)) for x in F.snaps(events, "Bears", 4, "Lions", tonight=True)]
+        self.assertEqual({x["film"] for x in tonight}, {"Tonight"})
+        self.assertEqual([x["id"] for x in tonight], sorted(x["id"] for x in tonight))
+        self.assertEqual({x["id"] for x in rows}, {None})
 
 
 if __name__ == "__main__":
