@@ -435,3 +435,24 @@ Le point 7 tenait en partie à deux limites arbitraires : « pas plus de deux fo
 **Coordinateurs (`coach_hiring.unit_ranks`) :** un coordinateur se fait un nom par les points et les yards de son unité. Premier quart de la ligue : on l'appelle pour un poste de head coach, et les universités le courtisent davantage. Les 8 meilleures attaques gardaient leur coordinateur à 65 %, maintenant 48 %.
 
 **À confirmer :** une seule série de 11 saisons ; d'une série à l'autre, le lien varie d'environ 0,05 à réglage égal.
+
+---
+## Le joueur a-t-il un impact ? Expert coach et expert GM (31/12)
+
+Joueurs scriptés, avec seulement ce que l'interface montre. Mêmes équipes, mêmes staffs, mêmes règles que l'IA.
+
+**Coach** (points par match contre l'IA, mêmes affiches, 500 matchs en 2D, 600 à 800 en rapide) :
+
+| | 2D | Rapide |
+|---|---|---|
+| Expert complet (film, jeux, couvertures, tags, 4e essais, plan) | +4,8 ± 0,9 | +8,7 ± 0,8 |
+| Choix des jeux en attaque | +2,7 ± 0,8 | +4,8 ± 0,7 |
+| Couvertures, tags et appariements en défense | +2,0 ± 0,9 | +4,6 ± 0,8 |
+| 4e essais | +0,5 ± 0,5 | |
+| Plan de match tiré du film | −2,0 ± 0,9 | −0,8 ± 0,5 |
+| Novice (appels au hasard) | −6,0 ± 0,8 | −4,7 ± 0,8 |
+
+**Plan de match, à revoir :** la valeur d'un focus (`gameplan.matchup_fit`) vient des notes des joueurs adverses et du style du coordinateur, pas de ce que l'équipe montre en match. Même en lisant cette adéquation exacte, on ne bat pas nettement le plan du staff (−1,6 ± 0,8 en 2D, +0,7 ± 0,4 en rapide).
+
+**GM** (2 ligues rapides de 6 saisons, 4 équipes expertes et 4 novices par ligue, moyennes 2038-2042) : expert 10,2 victoires et +4,2 points par match (7,2 victoires avant), novice 8,6 (8,2 avant), IA environ 8,2. Le novice perd pourtant 0,5 à 1 point de note chez ses titulaires sans perdre de matchs : mal gérer n'est pas puni.
+
