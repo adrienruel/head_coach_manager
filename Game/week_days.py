@@ -209,6 +209,14 @@ def skip_to_game(save):
 
 
 # ----------------------------------------------------------------------------- play calling sheet
+def _sheet_game(save):
+    """Adversaire pour lequel le coordinateur écrit la feuille. En présaison il y en a un dès le camp, avant le premier match."""
+    if save.get("phase") == "preseason":
+        from Game import preseason
+        return preseason.sheet_game(save)
+    return gameweek.upcoming_game(save)
+
+
 def sheet_view(save):
     """Les deux feuilles (attaque et défense) ; `can` : les côtés que vous dirigez."""
     from Game import live_match
@@ -240,7 +248,7 @@ def auto_sheets(save):
     et à nouveau si le plan de match a changé depuis, tant que vous n'avez pas retouché la feuille.
     """
     wanted = [side for side, on in (save.get("sheet_auto") or {}).items() if on and modes.runs_week(save) and modes.runs_side(save, side)]
-    game = gameweek.upcoming_game(save) if wanted else None
+    game = _sheet_game(save) if wanted else None
     if not game:
         return
     for side in wanted:
@@ -280,7 +288,7 @@ def fill_sheet(save, only=None, side="offense", replace=False):
     Vos jeux ne bougent pas : il ajoute seulement des appels que la case n'a pas encore. `replace` : il réécrit la case, vos jeux compris.
     """
     _may_write(save, side)
-    game = gameweek.upcoming_game(save)
+    game = _sheet_game(save)
     if not game:
         raise ValueError("No game to prepare this week.")
     _keep_edits(save, side)

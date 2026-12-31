@@ -229,12 +229,12 @@ function vPlaybookBody(){
     <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · solid line = pass, dashed green = run, gray line = block. A play = a concept, playable from multiple formations; it beats certain defenses.<span class="mst"> Mastery is the average of your offensive players.</span></p></div>
     ${assignmentsCard(d.assignments,"offense")}${sec}`;
 }
-function showPlay(id){
+function showPlay(id,called){
   const p=(cache.playbook||{plays:[]}).plays.find(x=>x.id===id); if(!p)return;
   const info=Object.entries(p.info||{}).map(([k,v])=>`<tr><td class="muted">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
   const cov=p.covers&&Object.keys(p.covers).length?`<h3 style="margin:12px 0 4px;font-size:13px">Matchup against coverages</h3><div class="row g6">`+Object.entries(p.covers).map(([k,v])=>`<span class="nd ${v>=1?"filled":v<=-1?"heavy":""}" title="Yards per snap above or below what this play usually gains, measured on the field">${esc(k)} <b>${v>0?"+":""}${v}</b></span>`).join("")+`</div>`:"";
   $("#modalBox").innerHTML=`<div class="row jsb"><h2 class="m0 fs16">${esc(p.label)}${p.base?` <span class="chip">base offense</span>`:""}</h2><button class="btn" onclick="closeModal()">Close</button></div>
-    <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(p.diagram,true)}${runLegend(p.diagram)}</div><div style="min-width:180px">
+    <div class="row" style="align-items:flex-start;margin-top:10px;gap:16px;flex-wrap:nowrap"><div>${playSvg(called||p.diagram,true)}${runLegend(called||p.diagram)}</div><div style="min-width:180px">
     <table class="infotab"><tbody><tr><td class="muted">Concept</td><td>${esc(((cache.playbook.concepts||[]).find(c=>c.id===p.concept)||{}).label||"")}</td></tr><tr><td class="muted">Scheme formation</td><td>${esc(p.diagram.personnel)} · ${esc(p.diagram.formation_label)} <span class="muted">(${esc((p.diagram.snap_label||"").toLowerCase())})</span></td></tr><tr><td class="muted">Beats</td><td>${p.beats.length?p.beats.map(k=>esc(((cache.playbook.defenses||[]).find(x=>x.id===k)||{}).label||k)).join(", "):"no particular defense"}</td></tr>${info}${p.assignment?`<tr><td class="muted">Offensive line</td><td>${esc(p.assignment.label)} <span class="muted">· shared with other plays<span class="mst"> · team ${lvT(p.assignment.mastery||0,"know")}</span></span></td></tr>`:""}<tr class="mst"><td class="muted">Mastery</td><td>${lv(p.mastery,"know")}</td></tr></tbody></table>
     ${p.note?`<p style="margin:10px 0 0">${esc(p.note)}</p>`:""}${cov}</div></div>`;
   $("#modal").style.display="flex";

@@ -62,6 +62,18 @@ class Preseason(unittest.TestCase):
         self.assertTrue(m["next_game"]["opponent"])
         self.assertTrue(m["focus"] and m["scouting"])                             # focus de la semaine et préparation du match de pré-saison
 
+    def test_the_call_sheet_has_an_opponent_from_camp_on(self):
+        s = _save()
+        s.update(team="Patriots", mode="coach")
+        self.assertIsNone(P.upcoming_game(s))                       # pas de match à jouer pendant le camp...
+        first = P.sheet_game(s)
+        self.assertEqual(first["preseason"], 1)                     # ...mais la feuille se prépare déjà pour le premier
+        P._state(s)["step"] = 1
+        self.assertEqual(P.sheet_game(s), P.upcoming_game(s))
+        self.assertEqual(P.sheet_game(s), first)
+        P._state(s)["step"] = 4
+        self.assertIsNone(P.sheet_game(s))
+
     def test_the_view_gives_the_camp_calendar(self):
         s = _save()
         P.advance(s)

@@ -3241,10 +3241,11 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         for t in off.wrs + off.tes + off.rbs:
             ctx[id(t)] = ctx.get(id(t), 0.0) - (R.DOUBLE_BRACKET * qd if t.id in set(double_receivers) else -R.DOUBLE_SPILL * qd)
     given = routes is not None
-    routes = routes or G.concept_routes(concept.id, off_slots)
+    called = PRE.called_slots(off_slots, motion, los, ball_y)          # le concept se lit sur l'alignement d'après la motion
+    routes = routes or G.concept_routes(concept.id, called)
     boot_side = boot_side or G.BOOT_SIDE                    # un jeu du joueur retourné (côté fort) sort de l'autre côté
     if boot and not given and spots is None and not concept.rollout:          # jeu du playbook : le QB sort du côté où vont les routes (un jeu du joueur est dessiné pour G.BOOT_SIDE)
-        boot_side, routes = _boot_side(off_slots, routes, ball_y)
+        boot_side, routes = _boot_side(called, routes, ball_y)
     # --- QB : drop, fausse remise, bootleg
     drop_depth, drop_time = G.DROP[depth]
     set_x = los + (drop_depth if formation == "under_center" else min(drop_depth + 0.5, -5.8 - (0.0 if depth == "short" else 1.0)))

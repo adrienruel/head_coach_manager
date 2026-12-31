@@ -20,7 +20,12 @@ const same=(a,b)=>["custom","personnel","kind","play","formation","motion","tag"
 /* une ligne de la feuille */
 function row(o,b,e,x={}){const d=detail(o,e),n=x.called&&e.play&&x.called[e.play];
   return `<div class="csr"><button class="csl${x.on?" on":""}" onclick="${x.click}" title="${esc(nameOf(o,e)+(d?" ("+d+")":""))}"><i class="${kindOf(o,b,e)==="run"?"run":""}">${esc(persOf(b,e))}</i><b>${esc(nameOf(o,e))}</b>${beatTag(o,e)}${d?`<span>${esc(d)}</span>`:""}${tally(n&&n[0])}</button>${x.after||""}</div>`}
-const draw=(b,e)=>{const d=e.custom?mineOf(b,e):b&&b.plays.find(y=>y.id===e.play);return d&&d.diagram?playSvg(d.diagram,false):`<div class="csblank"></div>`};
+/* les schémas tels qu'ils sont appelés (formation, personnel, motion) : demandés au serveur une fois par combinaison */
+const askDiag=e=>api("/api/play_diagrams?formation="+encodeURIComponent(e.formation||"")+"&personnel="+encodeURIComponent(e.personnel||"")+"&motion="+encodeURIComponent(e.motion||""));
+function calledDiag(c,e,base){if(!e.formation&&!e.motion)return base;const k=[e.formation,e.personnel,e.motion].join("|"),fd=(cache.fdiag||{})[k];
+  if(!fd&&!(cache.fdiagLoading||{})[k]){(cache.fdiagLoading=cache.fdiagLoading||{})[k]=true;askDiag(e).then(r=>{(cache.fdiag=cache.fdiag||{})[k]=r;redraw(c)}).catch(()=>{}).finally(()=>{cache.fdiagLoading[k]=false})}
+  return fd&&fd[e.play]||base}
+const draw=(b,e)=>{const d=e.custom?mineOf(b,e):b&&b.plays.find(y=>y.id===e.play);return d&&d.diagram?playSvg(e.custom?d.diagram:calledDiag("m",e,d.diagram),false):`<div class="csblank"></div>`};
 const head=(c,title,sub,extra="")=>{const s=live(c)?LS:wk;return `<div class="cshd"><h2>${title}</h2>${sub?`<span>${sub}</span>`:""}${extra}</div>`};
 const sides=(c,cur)=>`<div class="cssides" role="group" aria-label="Side of the sheet">${[["plan","Game plan"],["all","All plays"]].map(([k,t])=>`<button aria-pressed="${cur===k}" onclick="CS.side('${c}','${k}')">${t}</button>`).join("")}</div>`;
 
@@ -110,11 +115,9 @@ function chosen(c,all,action){
   const fits=forms.filter(f=>!d||(d.formations||[]).includes(f.set)&&((d.formation_snaps||{})[f.set]||[]).includes(f.snap));
   if(s.formation&&!fits.some(f=>f.id===s.formation))s.formation="";
   const mo=(o.motions||[]).filter(m=>m.kinds.includes(x.kind)&&(!m.formations||!s.formation||m.formations.includes(s.formation)));if(s.motion&&!mo.some(m=>m.id===s.motion))s.motion="";
-  let g=d&&d.diagram;
-  if(s.formation){const k=s.formation+"|"+s.personnel,fd=(cache.fdiag||{})[k];g=fd?fd[x.id]||g:g;
-    if(!fd&&!(cache.fdiagLoading||{})[k]){(cache.fdiagLoading=cache.fdiagLoading||{})[k]=true;api("/api/play_diagrams?formation="+encodeURIComponent(s.formation)+"&personnel="+encodeURIComponent(s.personnel)).then(r=>{(cache.fdiag=cache.fdiag||{})[k]=r;redraw(c)}).catch(()=>{}).finally(()=>{cache.fdiagLoading[k]=false})}}
+  const g=d&&d.diagram&&calledDiag(c,{play:x.id,formation:s.formation,personnel:s.personnel,motion:s.motion},d.diagram);
   const sel=(k,t,list,none)=>`<label>${t}<select onchange="CS.set('${c}','${k}',this.value)">${none?`<option value="">${none}</option>`:""}${list.map(y=>`<option value="${esc(y.id)}" ${y.id===s[k]?"selected":""} ${y.text?`title="${esc(y.text)}"`:""}>${esc(y.label)}</option>`).join("")}</select></label>`;
-  return `<h4>${esc(x.label)}</h4>${g?playSvg(g,true):""}<div class="csset">${sel("personnel","Personnel",o.personnel)}${sel("formation","Formation",fits,"Best for the play")}${mo.length?sel("motion","Motion",mo,"None"):""}${sel("strength","Strength",[{id:"left",label:"Strong left"},{id:"right",label:"Strong right"}],"Staff decides")}${x.kind==="pass"?sel("tag","Protection",o.tags,"Normal"):""}</div>${action}${d&&d.note?`<p class="muted">${esc(d.note)}</p>`:""}`}
+  return `<h4>${esc(x.label)}</h4>${g?playSvg(g,true):""}${g&&g.motion_why?`<p class="muted">Motion not drawn from this formation: ${esc(g.motion_why)}.</p>`:""}<div class="csset">${sel("personnel","Personnel",o.personnel)}${sel("formation","Formation",fits,"Best for the play")}${mo.length?sel("motion","Motion",mo,"None"):""}${sel("strength","Strength",[{id:"left",label:"Strong left"},{id:"right",label:"Strong right"}],"Staff decides")}${x.kind==="pass"?sel("tag","Protection",o.tags,"Normal"):""}</div>${action}${d&&d.note?`<p class="muted">${esc(d.note)}</p>`:""}`}
 
 /* ---------- défense (match et lundi) ---------- */
 const PK={"4-3":"4-3","3-4":"3-4",nickel:"Nic",dime:"Dim","3-3-5":"335"},D0={d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",press:false,show:false};
@@ -210,7 +213,7 @@ return{fx:setFx,dbl:setDbl,mu:setMu,took,focused:c=>{const f=fx();if(f.t1)c.tags
     if(!s.play&&!s.custom){toast("Pick a play first",true);return}
     put(s.custom?{custom:s.custom}:{personnel:s.personnel,kind:s.kind,play:s.play,tag:s.kind==="pass"?s.tag:"",formation:s.formation,motion:s.motion,strength:s.strength||""},same)},
   del(k,i){save({...data(),[k]:data()[k].filter((_,j)=>j!==i)})},
-  show(k,i){const e=data()[k][i];if(isD()){wk.d={d_personnel:e.personnel,d_coverage:e.coverage,d_blitz:e.blitz||"none",d_front:e.front||"",d_tag1:(e.tags||[])[0]||"",d_tag2:(e.tags||[])[1]||"",press:e.press,show:e.show};CS.open(k)}else if(!e.custom&&typeof showPlay==="function")showPlay(e.play)},
+  show(k,i){const e=data()[k][i];if(isD()){wk.d={d_personnel:e.personnel,d_coverage:e.coverage,d_blitz:e.blitz||"none",d_front:e.front||"",d_tag1:(e.tags||[])[0]||"",d_tag2:(e.tags||[])[1]||"",press:e.press,show:e.show};CS.open(k)}else if(!e.custom&&typeof showPlay==="function"){if(e.formation||e.motion)askDiag(e).then(r=>showPlay(e.play,r[e.play])).catch(()=>showPlay(e.play));else showPlay(e.play)}},
   async generate(){const side=isD()?"defense":"offense";
     if(Object.values(data()).some(l=>l.length)&&!await uiConfirm(`Write the whole ${side} sheet again? The ${side==="defense"?"call":"play"}s in it are replaced.`))return;
     try{toast("Your coordinator is writing…");sheet=await api("/api/call_sheet_fill",{side,replace:true});week()}catch(e){toast(e.message,true)}},
