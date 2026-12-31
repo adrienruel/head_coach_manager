@@ -921,6 +921,48 @@ def kick_before_fourth(s: State, timeouts: int, fg_probability: float, fg_distan
     return fg_distance <= 66 and fg_probability >= (0.2 if s.clock <= FG_LAST_PLAY else 0.5)
 
 
+FIRST_ODDS = {1: 0.68, 2: 0.55, 3: 0.40, 4: 0.40}          # chance d'obtenir un 1er essai à 10 (essais 1 et 2) ou 7 yards (3 et 4) de distance
+
+
+def field_value(yard: float) -> float:
+    """Ce que vaut, en points, une 1re et 10 à `yard` yards de son en-but (environ −1 sur son 1, 2 au milieu, 5,5 devant l'en-but adverse)."""
+    return -0.9 + 0.055 * yard + (0.02 * (yard - 80.0) if yard > 80.0 else 0.0)
+
+
+SHORT_GAIN = {1: 8.0, 2: 7.0, 3: 6.0}          # yards pris quand le 1er essai ne vient pas
+
+
+def _kick_value(yard: float) -> float:
+    """4e essai : le meilleur du punt et du field goal."""
+    to_goal = 100.0 - yard
+    punt = -0.15 - field_value(clip(to_goal - 40.0, 10.0, 80.0))
+    make = clip(1.25 - 0.0195 * (to_goal + 17.0) + 0.35, 0.0, 0.98)
+    return max(punt, make * (3.0 - field_value(30.0)) - (1.0 - make) * field_value(min(80.0, to_goal + 7.0))) if to_goal <= 42 else punt
+
+
+def down_value(down: int, distance: float, yard: float) -> float:
+    """Valeur en points d'une situation : la chance de garder le ballon, sinon le coup de pied."""
+    if yard >= 100.0:
+        return 6.9
+    if yard <= 0.0:
+        return -2.0 - field_value(35.0)
+    if down > 3:
+        return _kick_value(yard)
+    p = clip(FIRST_ODDS[down] + (0.035 if down < 3 else 0.05) * ((10.0 if down < 3 else 7.0) - distance), 0.12, 0.95)
+    to_goal = 100.0 - yard
+    gain = 6.9 if distance >= to_goal else field_value(min(99.0, yard + max(distance, 6.0)))
+    return p * gain + (1.0 - p) * _kick_value(min(99.0, yard + min(distance - 1.0, SHORT_GAIN[down])))
+
+
+def penalty_worth(situation: dict) -> float:
+    """Valeur pour l'attaque d'une des deux suites d'une faute ({"touchdown"}, {"lost", "yard"} : ballon à l'adversaire, ou {"down", "distance", "yard"})."""
+    if situation.get("touchdown"):
+        return 6.9
+    if situation.get("lost"):
+        return -field_value(100.0 - situation["yard"])
+    return down_value(situation["down"], situation["distance"], situation["yard"])
+
+
 def two_point_choice(diff_after_td: int, quarter: int, clock: int, hc: Coach) -> bool:
     """Tableau simplifié : on tente deux points quand cela change le nombre de possessions nécessaires, tard dans le match."""
     late = quarter == 4 or (quarter == 3 and hc.aggressiveness > 70)

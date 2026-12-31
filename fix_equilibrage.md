@@ -257,6 +257,8 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ## 10. Le double team sur un DL désigné ne se fait qu'une fois sur deux (2D)
 
+✅ **Réglé le 31/12.** La ligne glisse d'un cran : le lineman libre est toujours le voisin du DL désigné. Pris à deux sur 97 % des passes (68 % avant), et ses sacks sont divisés par deux. Les autres rushers, seuls face à leur homme, en prennent un peu plus.
+
 **Symptôme (partie en cours, 31/12) :** un DL à 5 sacks alors qu'il est désigné « double team » depuis son 2e.
 
 **Mesure** (`22f7f73b`, matchs 2D, DL désigné dès le début) : à 4 rushers il reste toujours un lineman libre, mais le DL désigné n'est pris à deux que sur **47 %** des passes (206 sur 438). Tous rushs confondus : 37 à 41 % (6 à 10 % sans désignation). Ses sacks ne baissent pas sur l'échantillon (16 et 16 ; 10 sans, 11 avec pour un autre DL).
@@ -269,12 +271,16 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ## 11. Pénalités : animation de l'arbitre et choix d'accepter ou refuser (ajout, priorité basse)
 
+✅ **Réglé le 31/12.** L'IA compare les deux suites (down, distance, position) et refuse quand l'action l'arrange mieux. Quand le choix se discute, le jeu vous le demande, avec le conseil du staff. Une pénalité refusée est écrite dans le compte rendu. L'arbitre avait déjà ses gestes (`replay3d.js`).
+
 - **Animation :** l'arbitre annonce la faute avec le geste correspondant (le match 3D lance déjà le mouchoir, `replay3d.js`).
 - **Choix :** proposer au coach **accepter ou refuser** la pénalité, avec les deux situations affichées (down, distance, position). Aujourd'hui je n'ai trouvé aucune logique de refus dans le moteur. L'IA doit faire ce choix elle aussi (refuser quand le résultat du jeu est meilleur), dans les deux moteurs.
 
 ---
 
 ## 12. Gestion du temps par l'IA (à revoir)
+
+✅ **Réglé le 31/12.** Votre head coach ne prend un temps mort pour casser une série qu'en 1re mi-temps, après 5 premiers essais et 60 yards (avant : 3 et 40, à tout moment). Menée d'un ou deux points et à portée de field goal, l'IA use bien l'horloge ; l'équipe qui mène se sert désormais de ses temps morts pour garder de quoi répondre. Drill de 2 minutes avant la mi-temps aussi avec 10 points d'avance.
 
 Cas signalés en partie (avant les correctifs d'équilibrage, à revérifier) :
 - temps morts pris beaucoup trop tôt ;
@@ -309,6 +315,8 @@ Ce qui tient sur les 3 saisons : écart entre QB faibles et bons identique dans 
 ---
 
 ## 14. Modifier les audibles pendant le match (ajout, priorité moyenne)
+
+✅ **Réglé le 31/12.** Écran Lineup du match, onglet « Audibles » : ajouter ou retirer à tout moment, en attaque et en défense, pris en compte au snap suivant. L'écran dit aussi quels audibles l'adversaire commence à reconnaître.
 
 **Aujourd'hui :** la feuille d'audibles se règle avant le match (Playbook → Audibles). En match, aucun écran ne permet d'en ajouter ou d'en retirer, et le moteur la construit une fois par match puis la garde (`_audible_sheet`, `game.py`). En pré-snap on peut seulement changer de jeu à la ligne.
 

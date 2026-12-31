@@ -104,6 +104,7 @@ def _by(ev, key) -> str:
     return f" by {n}" if n and n != "?" else ""
 
 
+from FootballEngine.fouls2d import NAMES as FOUL_NAMES
 from FootballEngine.punt_calls import LABELS as PUNT_NAMES  # noqa: E402
 from FootballEngine.kickoff_calls import LABELS as KICK_NAMES  # noqa: E402
 
@@ -139,6 +140,9 @@ UNIT_NOTES = {"unit0": "{} put their starters back in.", "unit1": "{} send in th
 def describe(ev, details: bool = False) -> str:
     """Une phrase décrivant l'action (en anglais, comme l'interface), avec les changements de garde. details : ajoute le détail tactique entre parenthèses."""
     notes = [UNIT_NOTES[f[:5]].format("The " + f[6:]) for f in ev.flags or () if f[:5] in UNIT_NOTES and f[5:6] == "_"]
+    declined = (ev.offense_call or {}).get("declined")
+    if declined:
+        notes.append(f"{FOUL_NAMES[declined]} on the offense, declined.")
     return " ".join([_describe(ev, details)] + notes)
 
 

@@ -24,6 +24,7 @@ GM_BASELINE = 38.0            # un GM n'a pas le métier du terrain : lecture m�
 MARGIN = 2.0                  # gain minimum (points de fit) pour qu'un audible vaille le coup
 DEF_MARGIN = 1.5
 SAMPLE_NOISE = 1.6            # bruit du choix des cibles quand la feuille est écrite par un staff médiocre (points de fit)
+MAX_AUDIBLES = {"offense": 7, "defense": 2}      # taille maximale d'une feuille écrite par le joueur (le staff en écrit autant : deux réponses par lecture, une à la course)
 OPPORTUNITY = 0.55            # part des occasions où le quarterback va vraiment à la ligne regarder la défense
 DEF_OPPORTUNITY = 0.40
 DEF_WEIGHTS = {"short": 0.5, "intermediate": 0.3, "deep": 0.2}

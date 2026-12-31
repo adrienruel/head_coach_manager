@@ -190,6 +190,12 @@ class LiveController:
         ans = self.live.ask("fourth", {**options, "distance": s.distance, "yard_line": s.yard_line, "diff": s.diff})
         return None if ans is None else ans["choice"]
 
+    def penalty(self, info, game):
+        """Faute de l'attaque adverse : vous acceptez la pénalité (l'action est rejouée) ou vous la refusez (l'action compte)."""
+        s = game.state()
+        ans = self.live.ask("penalty", {**info, "offense": game.offense, "down": s.down, "distance": s.distance, "yard_line": s.yard_line})
+        return None if ans is None else ans["choice"]
+
     def punt_call(self, side, advice, game):
         """Punt : votre appel (dégager, ou recevoir). Rien à choisir quand la feuille joue toute seule."""
         if not (self.live.real or self.live.script):
@@ -382,7 +388,7 @@ class LiveMatch:
             if payload.get("action") in ("presnap_on", "presnap_off"):    # mode pré-snap (pris en compte à l'action suivante)
                 self.presnap = payload["action"] == "presnap_on"
                 return self.state()
-            if payload.get("action") in ("lineup", "depth", "package", "st", "unit"):          # composition en plein match : prise en compte au snap suivant
+            if payload.get("action") in ("lineup", "depth", "package", "st", "unit", "audibles"):          # composition en plein match : prise en compte au snap suivant
                 self._lineup(payload)
                 return {**self.state(), "lineup": self.lineup()}
             if payload.get("action") == "auto_rest":                 # le staff IA finit le match
@@ -482,6 +488,25 @@ class LiveMatch:
             from FootballEngine import special_teams
             from Game import views
             out["special"] = views.st_view(team, plan=special_teams.plan(team))
+        if self._open_sides():
+            out["audibles"] = self._audibles()
+        return out
+
+    def _audibles(self):
+        """La feuille d'audibles de ce match, et ce que l'adversaire a déjà entendu ou reconnu."""
+        from FootballEngine import audibles as AU
+        from Game import playbook_learning as PL
+        from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, RUN_PLAYS
+        g, me = self.game, self.game.teams[self.user]
+        them = g.teams[g.other(self.user)]
+        known, heard = g._known_audibles(me, them), g.__dict__.get("_audibles_heard", {}).get(self.user, {})
+        out = {"triggers": {"man": "Defense plays man", "zone": "Defense plays zone", "blitz": "Blitz seen", "run": "Run look", "pass": "Pass look"}, "max": dict(AU.MAX_AUDIBLES)}
+        if "offense" in self._open_sides():
+            out["offense"] = [{**r, "label": PL.play_label(r["play"]), "used": heard.get(r["play"], 0), "known": round(100 * known.get(r["play"], 0.0))} for r in g._audible_sheet(me, "offense")]
+            out["plays"] = [{"id": k, "kind": "pass", "label": PL.play_label(k)} for k in PASS_CONCEPTS] + [{"id": k, "kind": "run", "label": PL.play_label(k)} for k, r in RUN_PLAYS.items() if r.carrier == "RB" and not r.trick]
+        if "defense" in self._open_sides():
+            out["defense"] = [{**r, "label": COVERAGES[r["coverage"]].name} for r in g._audible_sheet(me, "defense")]
+            out["coverages"] = [{"id": k, "label": c.name} for k, c in COVERAGES.items()]
         return out
 
     def _lineup(self, payload):
@@ -513,6 +538,11 @@ class LiveMatch:
                 engine.reset_st_depth(save, payload.get("phase"))
             return
         side = payload.get("side")
+        if kind == "audibles":                                # la feuille d'audibles, pour ce match, à tout moment entre deux actions
+            if side not in self._open_sides():
+                raise ValueError("Your staff writes this audible sheet.")
+            self.game.set_audibles(self.user, side, team_settings.validate({"audible_sheet": {side: payload.get("rows") or []}})["audible_sheet"][side])
+            return
         if kind == "depth":
             pos, order = payload.get("position"), payload.get("order") or []
             side = "offense" if pos in ("QB", "RB", "FB", "WR", "TE", "OL") else "defense" if pos in ("DL", "LB", "CB", "S") else None
@@ -635,7 +665,7 @@ class LiveMatch:
             return {"choice": payload["choice"]}
         if kind == "onside" and payload.get("choice") in kickoff_calls.CALLS:
             return {"choice": False, "kick": payload["choice"]}
-        if kind in ("timeout", "onside"):
+        if kind in ("timeout", "onside", "penalty"):
             return {"choice": bool(payload.get("choice"))}
         raise ValueError("Unknown decision.")
 

@@ -48,6 +48,7 @@ BLOCK_TD, BLOCK_BACK_MEAN = 0.22, 4.0       # punt bloqué ramassé à ses 25 ya
 FG_BLOCK_LOOSE, FG_BLOCK_TD, FG_BLOCK_BACK_MEAN = 0.6, 0.09, 6.0      # field goal bloqué : part ramassée par la défense, part ramenée pour un touchdown, retour moyen sinon
 BLOCK_END_ZONE_TD = 0.55                    # ... bloqué dans l'en-but : part des touchdowns (le reste : safety)
 PENALTY_RATE = 0.0595          # chance de pénalité d'avant-snap par action (faux départ, hors-jeu ; 5 yards)
+CLEAR_PENALTY = 2.0            # points : au-delà, accepter ou refuser une pénalité ne se discute pas, on ne vous le demande pas
 LIVE_FOUL_RATE = 0.0396         # ... et de faute pendant l'action (FootballEngine/fouls2d.py) ; en tout ~6,3 par équipe et par match (NFL 2025 : 12,7 acceptées par match)
 HOME_EDGE = 0.09               # avantage à domicile : points d'attributs gagnés à domicile et perdus à l'extérieur (bruit, repères, voyage)
 CROWD_PENALTY = 0.07           # part de pénalités offensives en plus pour l'attaque qui joue à l'extérieur (faux départs dans le bruit)
@@ -556,8 +557,9 @@ class Game(gameclock.RealClock):
         gain, lost = FOUL.outcome(res)
         moved = gain is not None and not lost and gain > 0
         short = gain is None or gain < self.dist
-        if yards < 0:                                        # faute de l'attaque : la défense refuse quand l'action l'arrange déjà
-            if lost or getattr(res, "kind", "") == "sack" or gain is not None and gain <= -3 or self.down >= 3 and short:
+        if yards < 0:                                        # faute de l'attaque : la défense choisit entre la punition et l'action telle qu'elle s'est finie
+            if not self._takes_penalty(foul, yards, res, kind, gain, lost):
+                ev.offense_call["declined"] = foul
                 return False
         elif moved and not (self.down == 4 and short):       # faute de la défense, l'action compte : les yards s'ajoutent au bout
             if self.yard + gain < 100:
@@ -575,6 +577,34 @@ class Game(gameclock.RealClock):
             self.pre["run"] = gain is not None and not lost
         self._tick(ev.seconds)
         return True
+
+    def _takes_penalty(self, foul: str, yards: int, res, kind: str, gain, lost: bool) -> bool:
+        """
+        Accepter ou refuser une faute de l'attaque : la défense compare les deux suites (down, distance, place du ballon). Votre contrôleur décide si le choix se discute ;
+        quand une des deux est nettement meilleure (interception, touchdown effacé), personne ne vous le demande.
+        """
+        me = self.other(self.offense)
+        back = max(yards, -(self.yard // 2)) if self.yard < 20 else yards
+        accept = {"down": self.down, "distance": self.dist - back, "yard": self.yard + back}
+        spot = self.yard + (gain or 0)
+        if lost:
+            decline = {"lost": True, "yard": spot}
+        elif spot >= 100:
+            decline = {"touchdown": True, "yard": 100}
+        elif gain is not None and gain >= self.dist:
+            decline = {"down": 1, "distance": min(10, 100 - spot), "yard": spot}
+        else:
+            decline = {"down": self.down + 1, "distance": self.dist - (gain or 0), "yard": spot}
+            if decline["down"] > 4:
+                decline = {"lost": True, "yard": spot}
+        worth = ai_mod.penalty_worth(decline) - ai_mod.penalty_worth(accept)          # ce que l'attaque perd si la faute est acceptée
+        advice = worth > 0.0
+        ctrl = self.controllers.get(me)
+        if ctrl is not None and hasattr(ctrl, "penalty") and abs(worth) < CLEAR_PENALTY:
+            ans = ctrl.penalty({"foul": FOUL.NAMES[foul], "yards": abs(back), "play": kind, "result": getattr(res, "kind", "rush"), "gain": int(gain or 0), "accept": accept, "decline": decline, "suggested": advice}, self)
+            if ans is not None:
+                return bool(ans)
+        return advice
 
     def _fouler(self, name, team: str) -> dict:
         p = next((p for lst in self.teams[team].players.values() for p in lst if p.name == name), None) if name else None
@@ -1085,6 +1115,11 @@ class Game(gameclock.RealClock):
             know = self.ai_off[team.name].know if side == "offense" else self.ai_def[team.name].know
             sheets[(team.name, side)] = AU.build_sheet(team, side, know, f"{self._seed}|{team.name}")
         return sheets[(team.name, side)]
+
+    def set_audibles(self, name: str, side: str, rows: list):
+        """La feuille d'audibles change en plein match (un côté) : prise en compte au prochain passage à la ligne."""
+        self._audible_sheet(self.teams[name], side)
+        self._audible_sheets[(name, side)] = list(rows)
 
     def _known_audibles(self, off_t, def_t) -> Dict[str, float]:
         """Ce que la défense reconnaîtrait de chaque jeu si le quarterback le criait maintenant : ce qu'elle a vu, plus les mots qu'elle a déjà entendus."""

@@ -546,7 +546,7 @@ def settings_view(team, book, mine):
                          "offense": [{**r, "label": PL.play_label(r["play"]), "mastery": avg(lambda p: KN.mastery_of(p, r["play"]))} for r in off],
                          "defense": [{**r, "label": COVERAGES[r["coverage"]].name} for r in dfn],
                          "triggers": {"man": "Defense plays man", "zone": "Defense plays zone", "blitz": "Blitz seen", "run": "Run look", "pass": "Pass look"},
-                         "slots": {"offense": AU.slot_count(q, "offense"), "defense": AU.slot_count(q, "defense")}, "max": {"offense": 4, "defense": 2},
+                         "slots": {"offense": AU.slot_count(q, "offense"), "defense": AU.slot_count(q, "defense")}, "max": dict(AU.MAX_AUDIBLES),
                          "qb": {"name": qb[0].name, "awareness": round(float(qb[0].a.get("awareness", 70.0)), 1)} if qb else None,
                          "pass": plays(PASS_CONCEPTS, "pass"), "run": plays([k for k, r in RUN_PLAYS.items() if r.carrier == "RB" and not r.trick], "run"),
                          "coverages": [{"id": k, "label": c.name} for k, c in COVERAGES.items()]},

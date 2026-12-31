@@ -57,8 +57,8 @@ def validate(fields: dict) -> dict:
                     table = PASS_CONCEPTS if r.get("kind") == "pass" else RUN_PLAYS if r.get("kind") == "run" else None
                     if r.get("trigger") not in ("man", "zone", "blitz") or table is None or r.get("play") not in table:
                         raise ValueError(f"Invalid offensive audible: {r}")
-                if len(off) > 4:
-                    raise ValueError("A quarterback cannot remember more than 4 offensive audibles.")
+                if len(off) > AU.MAX_AUDIBLES["offense"]:
+                    raise ValueError(f"A quarterback cannot remember more than {AU.MAX_AUDIBLES['offense']} offensive audibles.")
                 clean["offense"] = [{"trigger": r["trigger"], "kind": r["kind"], "play": r["play"]} for r in off]
             dfn = sheet.get("defense")
             if dfn is not None:
