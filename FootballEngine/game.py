@@ -878,12 +878,21 @@ class Game(gameclock.RealClock):
     TIGHT_PTS = 1.1                                            # points d'attributs qu'un favori mené perd à force de se crisper (à crispation pleine)
     TIGHT_READ, TIGHT_BITE = 0.05, 0.30                        # et ce qu'on en voit : son quarterback force, sa défense saute sur les feintes
 
+    FAME = {"QB": (1, .30), "OL": (5, .15), "WR": (3, .10), "RB": (1, .05), "DL": (4, .12), "LB": (3, .08), "CB": (3, .06), "S": (2, .04)}          # ce que le public regarde
+
     def _favorite(self, name: str) -> float:
-        """De -1 (tout le monde l'attend battue) à +1 (grand favori) : l'écart des effectifs d'avant match, unité par unité."""
+        """De -1 (tout le monde l'attend battue) à +1 (grand favori) : effectifs, coordinateurs et bilan de la saison, comme les verrait un pronostiqueur."""
         if "_fav" not in self.__dict__:
-            z = {n: sum(p.values()) / max(1, len(p)) for n, p in ((n, GP.unit_profile(t)) for n, t in self.teams.items())}
-            home = self.home.name
-            self._fav = max(-1.0, min(1.0, (z[home] - z[self.other(home)]) / 0.9))
+            def level(t):
+                v = 0.0
+                for pos, (n, w) in self.FAME.items():
+                    ps = t.at(pos, n)
+                    v += w * (sum(p.grade for p in ps) / len(ps) if ps else 50.0)
+                v += 0.05 * (t.oc.play_calling + t.dc.gameplanning)
+                record = self.film[t.name]["off"]
+                g = record.get("g", 0)
+                return v + 12.0 * ((record.get("w", 0.0) / g - 0.5) * g / (g + 5.0) if g else 0.0)
+            self._fav = max(-1.0, min(1.0, (level(self.home) - level(self.away)) / 9.0))
         return self._fav if name == self.home.name else -self._fav
 
     def _tight(self, name: str) -> float:

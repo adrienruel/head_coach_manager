@@ -152,6 +152,37 @@ class Chemistry(unittest.TestCase):
         self.assertTrue(all(-1.0 <= m <= 1.0 for m in g.momentum.values()))
 
 
+class Surprise(unittest.TestCase):
+    """L'élan vient de la surprise ; le favori mené se crispe."""
+    def game(self, fav):
+        import pandas as pd_
+        from FootballEngine import game, roster
+        t = pd_.read_csv("Rosters/full_roster.csv", usecols=["Team"])["Team"].unique()
+        g = game.Game(roster.load_team(t[0]), roster.load_team(t[1]), seed=5)
+        g._fav = fav
+        return g, t[0], t[1]
+
+    def push(self, fav):
+        import types
+        g, a, b = self.game(fav)
+        g._update_momentum(types.SimpleNamespace(touchdown=True, turnover=False, flags=[], type="run", yards=3), a, b)
+        return g.momentum[a]
+
+    def test_the_underdog_gets_more_out_of_the_same_touchdown(self):
+        self.assertGreater(self.push(-0.8), 2.0 * self.push(0.8))
+
+    def test_only_a_trailing_favorite_tightens_up(self):
+        g, a, b = self.game(0.8)
+        self.assertEqual(g._tight(a), 0.0)
+        g.score[b] = 10
+        early = g._tight(a)
+        g.quarter = 4
+        self.assertGreater(g._tight(a), early)
+        self.assertEqual(g._tight(b), 0.0)
+        g.score[a] = 17
+        self.assertEqual(g._tight(a), 0.0)
+
+
 class DevFocus(unittest.TestCase):
     def test_auto_is_default_and_modest(self):
         attrs = pd.DataFrame({"Attribute": ["speed", "awareness"], "Category": ["physical", "mental"]})
