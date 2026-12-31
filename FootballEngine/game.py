@@ -873,18 +873,43 @@ class Game(gameclock.RealClock):
 
     MOMENTUM_DECAY, MOMENTUM_TD, MOMENTUM_TURNOVER = 0.88, 0.45, 0.40
 
+    MOMENTUM_STOP, MOMENTUM_BIG, BIG_PLAY = 0.30, 0.15, 25      # 4e essai arrêté, action de 25 yards ou plus
+    SURPRISE = 0.75                                            # l'élan vient de la surprise : une petite équipe gagne jusqu'à tant de plus sur le même coup d'éclat, un favori d'autant moins
+    TIGHT_PTS = 1.1                                            # points d'attributs qu'un favori mené perd à force de se crisper (à crispation pleine)
+    TIGHT_READ, TIGHT_BITE = 0.05, 0.30                        # et ce qu'on en voit : son quarterback force, sa défense saute sur les feintes
+
+    def _favorite(self, name: str) -> float:
+        """De -1 (tout le monde l'attend battue) à +1 (grand favori) : l'écart des effectifs d'avant match, unité par unité."""
+        if "_fav" not in self.__dict__:
+            z = {n: sum(p.values()) / max(1, len(p)) for n, p in ((n, GP.unit_profile(t)) for n, t in self.teams.items())}
+            home = self.home.name
+            self._fav = max(-1.0, min(1.0, (z[home] - z[self.other(home)]) / 0.9))
+        return self._fav if name == self.home.name else -self._fav
+
+    def _tight(self, name: str) -> float:
+        """Le favori qui se retrouve mené se crispe (0 à 1), un peu plus à chaque quart-temps ; un head coach et des capitaines solides le calment."""
+        behind = self.score[self.other(name)] - self.score[name]
+        fav = self._favorite(name)
+        if fav <= 0.0 or behind <= 0:
+            return 0.0
+        team = self.teams[name]
+        calm = 0.35 * max(0.0, min(1.0, (team.lead - 65.0) / 35.0)) + 0.25 * max(0.0, min(1.0, (team.hc.team_chemistry - 55.0) / 40.0))
+        return fav * min(1.0, 0.4 + behind / 14.0) * (0.35 + 0.65 * min(1.0, self.quarter / 4.0)) * (1.0 - calm)
+
     def _update_momentum(self, ev, off: str, dfn: str):
-        """Momentum : un touchdown ou un turnover fait basculer l'élan, qui retombe action après action. Il modifie le moral (attributs) des joueurs
-        selon leur sensibilité ; le leadership des capitaines amortit l'élan adverse."""
+        """Momentum : touchdown, turnover, 4e essai arrêté ou très gros gain fait basculer l'élan, d'autant plus que personne ne l'attendait de cette équipe ; il retombe
+        action après action. Il modifie le moral (attributs) des joueurs selon leur sensibilité ; le leadership des capitaines amortit l'élan adverse."""
         if ev.touchdown and ev.turnover:                            # la défense a marqué : l'élan passe de son côté
             off, dfn = dfn, off
-        delta = self.MOMENTUM_TD if ev.touchdown else (-self.MOMENTUM_TURNOVER if ev.turnover else 0.0)
+        delta = self.MOMENTUM_TD if ev.touchdown else (-self.MOMENTUM_TURNOVER if ev.turnover else -self.MOMENTUM_STOP if "turnover_on_downs" in ev.flags else
+                                                       self.MOMENTUM_BIG if ev.type in ("run", "pass") and (ev.yards or 0) >= self.BIG_PLAY else 0.0)
         for t in self.momentum:
             self.momentum[t] *= self.MOMENTUM_DECAY
         if delta:
+            delta *= 1.0 - self.SURPRISE * self._favorite(off if delta > 0 else dfn)
             self.momentum[off] = max(-1.0, min(1.0, self.momentum[off] + delta))
             self.momentum[dfn] = max(-1.0, min(1.0, self.momentum[dfn] - delta))
-        elif all(abs(m) < 0.02 for m in self.momentum.values()) and not any(self._mom_applied.values()):
+        elif all(abs(m) < 0.02 for m in self.momentum.values()) and not any(self._mom_applied.values()) and not any(self._tight(n) for n in self.teams):
             return
         self._apply_momentum()
 
@@ -893,7 +918,7 @@ class Game(gameclock.RealClock):
             m = self.momentum[name]
             if m < 0:
                 m *= 1.0 - 0.5 * max(0.0, min(1.0, (team.lead - 65.0) / 35.0))           # des capitaines solides encaissent mieux les coups durs
-            pts = m * KN.MOMENTUM_SCALE
+            pts = m * KN.MOMENTUM_SCALE - self.TIGHT_PTS * self._tight(name)
             self._mom_applied[name] = abs(pts) > 0.01
             for lst in team.players.values():
                 for p in lst:
@@ -1499,7 +1524,7 @@ class Game(gameclock.RealClock):
         pp += front_of(dcall.front).rush
         qb_coach = off_t.position_coaches.get("QB")
         read_bonus = 0.025 * (qb_coach.teaching - 70.0) / 10.0 - 0.016 if qb_coach else 0.0          # le coach des QB prépare ses lectures (x2 : le QB dépend plus de son encadrement)
-        read_bonus += self._coverage_read(off_t, def_t, cov)
+        read_bonus += self._coverage_read(off_t, def_t, cov) - self.TIGHT_READ * self._tight(off_t.name)          # le quarterback d'un favori mené force ses passes
         plan_o, plan_d = self.plans.get(off_t.name), self.plans.get(def_t.name)
         doubles = {"double_rushers": plan_o.double_rushers if plan_o else (), "double_receivers": plan_d.double_receivers if plan_d else (),     # joueurs adverses désignés pour le double team
                    "run_threat": self._run_threat(off_t.name, def_t.name)}
@@ -1511,6 +1536,8 @@ class Game(gameclock.RealClock):
         known = FILM.both(known, self._known_by_film(off_t.name, concept.id), R.KNOWN_MAX)
         baited = max((FILM.both(R.familiarity(seen.get(c, 0), def_t.dc.gameplanning), self._known_by_film(off_t.name, c), R.KNOWN_MAX) for c in R.COUNTERS.get(concept.id, ())), default=0.0)
         known, baited = max(known, self._look_seen[0]), max(baited, self._look_seen[1])
+        if concept.play_action or concept.id in R.COUNTERS:                                    # une défense crispée saute sur les feintes
+            baited = max(baited, self.TIGHT_BITE * self._tight(def_t.name))
         doubles.update(known=known, baited=baited if baited > known else 0.0)
         seen[concept.id] = seen.get(concept.id, 0) + 1
         if known or doubles["baited"]:

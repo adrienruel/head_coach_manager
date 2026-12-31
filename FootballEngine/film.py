@@ -12,7 +12,7 @@ from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS, run_family
 
 PATH = "Teams/film.json"
 FILM_MAX = 0.45                            # ce que le film seul apprend, au mieux, à un coordinateur parfait
-HALF_PASS, HALF_RUN = 16.0, 30.0           # snaps vus pour la moitié de ce maximum (un favori sort 2 à 3 fois par match : effets sensibles après 4 à 6 matchs)
+HALF_PASS, HALF_RUN = 24.0, 45.0           # snaps vus pour la moitié de ce maximum (un favori sort 2 à 3 fois par match : effets sensibles après 4 à 6 matchs)
 PRESEASON = 0.5                            # poids d'une action de présaison : les titulaires jouent peu, et chacun cache son jeu (coach_book.hidden)
 VETERAN_AGE = 42                           # nouvelle partie : un coordinateur de cet âge a déjà un passé que la ligue connaît ; un plus jeune est un novice (seule sa philosophie est connue)
 OFFSEASON_KEPT = 0.5                       # part du film qui compte encore la saison suivante

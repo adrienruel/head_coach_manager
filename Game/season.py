@@ -550,6 +550,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     memories.safe(record_watch.on_week, save, week, playoffs)                         # paliers et records tombés, ou manqués de peu
     from Game import moments, owner, pressroom, rituals
     memories.safe(moments.expire, save)                                               # trop tard pour les questions de la semaine passée
+    from Game import locker_life
+    memories.safe(locker_life.on_week, save, week, players, staff, playoffs)          # réunion de crise, suffisance, ego : le vestiaire vit, un ou deux choix par mois
     memories.safe(pressroom.on_week, save, week, rows, game_ids, events, playoffs)    # match marquant, incident : la presse attend dans le couloir
     memories.safe(owner.introduce, save)                                              # partie en cours : le propriétaire se présente
     if not playoffs:

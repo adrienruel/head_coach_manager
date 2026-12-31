@@ -717,7 +717,7 @@ def familiarity(times: int, dc_quality: float) -> float:
 
 
 # Courses : la même course (power, iso, duo..., des deux côtés) revient souvent, la défense met plus longtemps à la connaître ; reconnue, ses linebackers filent au point d'attaque
-RUN_KNOWN_FROM, RUN_KNOWN_STEP, RUN_KNOWN_MAX = 2.0, 0.08, 0.70
+RUN_KNOWN_FROM, RUN_KNOWN_STEP, RUN_KNOWN_MAX = 2.0, 0.08, 0.60
 KNOWN_RUN = 6.5                                             # moteur rapide : points de duel que coûte une course que tout le monde reconnaît
 
 
