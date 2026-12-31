@@ -482,7 +482,7 @@ class World:
 
     def engage(self, b: Body, d: Body, edge: float, kind: str):
         if d.pair is not None:                 # double-team
-            d.pair.edge += (T2.DOUBLE_TEAM * (WIDE_DOUBLE if self.wide_run else 1.0) if kind == "run" else T2.PASS_DOUBLE) / (1 + d.pair.help)
+            d.pair.edge += (T2.DOUBLE_TEAM * (WIDE_DOUBLE if self.wide_run else 1.0) if kind == "run" else T2.PASS_DOUBLE * (1.0 if b.group == "OL" else CHIP)) / (1 + d.pair.help)
             d.pair.help += 1
             b.pair, b.state = d.pair, "help"
             self.helps.append([b, d, self.t, None, d.pair])
@@ -3304,7 +3304,14 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         if abs(o.y - d.y) < 4.5 or d.group == "DL":
             o.info["target"] = d
             taken.add(id(d))
-    extra_ol = [o for o in ol if o.info.get("target") is None]
+    if blitz.extra_rushers and not hot:                     # un linebacker ou un défensive back qui vient : le lineman qui doit le prendre ne le voit pas toujours arriver
+        for o in ol:
+            d = o.info.get("target")
+            if d is not None and d.group != "DL" and rng.random() < R.clip((MISS_SHOWN if show else MISS_BLITZ) - MISS_AWARE * (o.attr("awareness") - OL_AWARE), 0.02, 0.85):
+                o.info["target"] = None
+                o.info["blind"] = True
+                w.mark("missed_blitz", player=o.p.id, on=d.p.id)
+    extra_ol = [o for o in ol if o.info.get("target") is None and not o.info.get("blind")]
     star_ds = [w.body(p) for p in (chosen or ([star_p] if star_plan and star_p is not None else []))]
     star_ds = [d for d in star_ds if d is not None and id(d) in taken]
     star_d = star_ds[0] if star_ds else None
@@ -4048,6 +4055,9 @@ FLAT_IN = 9.0             # yards de la touche où une route flat arrête de s'�
 AIM_IN = 2.0              # le QB vise toujours à l'intérieur du terrain, à cette distance de la touche
 
 
+MISS_BLITZ, MISS_SHOWN, MISS_AWARE = 0.15, 0.60, 0.012          # chance qu'un lineman rate le blitzeur qui vient sur lui : d'ordinaire, quand l'attaque a cru à un bluff, et par point d'awareness
+CHIP = 0.4                 # ce que vaut l'aide d'un back ou d'un tight end dans une prise à deux, à côté de celle d'un lineman
+ROB = 3.5                  # yards : où se place, sous le receveur, le défenseur dont l'homme est resté bloquer
 SURPRISE = 0.7             # blitz montré que l'attaque n'a pas cru : chance que le back parte en route sans le ramasser (awareness 75)
 HELP_AT = 2.0              # distance d'où l'aideur entre dans la prise à deux
 
@@ -4321,14 +4331,17 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     if bite and t < bite:                                    # mord à la fausse course : avance vers la ligne
         d.steer(los + 1.0, d.y + 0.3 * (w.ball_y - d.y), factor=0.7)
         return
+    rob = d.info.get("rob")
+    if rob is not None and rob.state in ("route", "ball"):       # son receveur est resté bloquer : il vole la passe, entre le QB et le receveur qu'il aide
+        ux, uy = _unit(qb.x - rob.x, qb.y - rob.y)
+        d.steer(max(los + 4.0, rob.x + ROB * ux + 0.3 * rob.vx), G.clamp(rob.y + ROB * uy + 0.3 * rob.vy, 1.0, G.FIELD_W - 1.0), arrive=False, v_end=max(rob.speed, 1.0))
+        return
     if job.kind == "man":
         r = w.body(job.target)
         if w.protect and r is not None and r.state != "route" and not d.info.get("matched") and t >= d.info.get("zreact", 0.3):
             help_on = _double_team_target(w, d)                      # son receveur reste bloquer : il vient doubler le receveur le plus dangereux
             if help_on is not None:
-                d.job = G.Job("man", help_on.p)
-                d.info["matched"], d.info["lag"] = True, T2.MAN_LAG
-                return
+                d.info["rob"] = help_on
         if r is not None and d.info.get("matched"):          # zone « match » ou règle : il suit le receveur qu'il a pris
             lag = int(round(d.info.get("lag", 0.3) / DT))
             hx, hy = r.hist[-1 - lag] if len(r.hist) > lag else (r.x, r.y)
@@ -4392,7 +4405,8 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     if threat is None:
         help_on = _double_team_target(w, d, max_dist=radius * 1.8) if w.protect and not job.deep else None     # protection max, personne dans sa zone (hors zones profondes : elles gardent le fond) : il glisse vers le receveur le plus proche
         if help_on is not None:
-            d.steer(lx + 0.6 * (help_on.x - lx), ly + 0.6 * (help_on.y - ly), factor=0.8)
+            ux, uy = _unit(qb.x - help_on.x, qb.y - help_on.y)          # dans la trajectoire, sous le receveur
+            d.steer(max(los + 4.0, lx + 0.75 * (help_on.x + ROB * ux - lx)), ly + 0.75 * (help_on.y + ROB * uy - ly), factor=0.9)
         else:
             near = None if job.deep else min((r for r in w.off if r.state in ("route", "ball") and r.group in ("WR", "TE") and r.x > los + 2.5 and id(r) not in d.info.get("let", ()) and abs(r.y - ly) < SLIDE_SEE), key=lambda r: abs(r.y - ly), default=None)
             if near is not None:                                     # personne chez lui : il ne garde pas de l'herbe, il glisse vers le receveur le plus proche sans quitter sa zone

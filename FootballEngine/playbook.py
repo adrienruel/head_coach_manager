@@ -631,8 +631,8 @@ def front_allowed(front: str, personnel: str) -> bool:
     return f is not None and personnel in f.personnel
 
 
-BLITZ_PROTECT_BONUS, BLITZ_PROTECT_VS_BLITZ = 7.0, 5.0
-BLITZ_PROTECT_OPENNESS_COST = 2.0
+BLITZ_PROTECT_BONUS, BLITZ_PROTECT_VS_BLITZ = 2.0, 5.0
+BLITZ_PROTECT_OPENNESS_COST = 6.5
 
 
 PASS_READ_BOOST = 1.6

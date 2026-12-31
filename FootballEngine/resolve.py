@@ -13,9 +13,12 @@ from FootballEngine import rotation
 from FootballEngine import target_share as TS
 from Players import roles
 from FootballEngine.playbook import (FORMATIONS, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
-                                     OffPersonnel, PassConcept, RunPlay, BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST,
+                                     OffPersonnel, PassConcept, RunPlay,
                                      defense_tag_points, formation_cover_points, run_bonus)
 from FootballEngine.roster import Player, TeamSheet
+
+
+BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST = 9.0, 2.5          # protection maximale : points gagnés à la protection, points d'ouverture perdus (calés sur le 2D : elle vaut le coup contre un blitz, presque rien sinon)
 
 
 class Tuning:
