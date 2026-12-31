@@ -420,5 +420,18 @@ Le point 7 tenait en partie à deux limites arbitraires : « pas plus de deux fo
 **Poids des joueurs (vérifié le 31/12, rien à corriger).** Les titulaires d'un poste montent d'un écart-type d'équipe, mêmes affiches rejouées, points par match (rapide / 2D) : OL 1,0 / 1,0 ; DL 0,5 / 0,5 ; QB 1,2 / 0,7 ; LB 1,4 / 0,4 ; CB 0,6 / −0,1 ; WR 0,3 / 0,0 (erreur ± 0,2 / ± 0,3 à 0,4). En yards par action, bien moins bruité, les deux moteurs sont d'accord à l'erreur près : QB +0,24 / +0,31 à la passe, CB −0,15 / −0,13, LB −0,20 / −0,13 à la passe et −0,12 / −0,18 à la course. En égalisant les joueurs entre équipes, l'écart de force passe de 6,4 à 4,4 : c'est le premier facteur.
 
 **Reste ouvert :**
-- Domination : lien des victoires d'une saison à l'autre 0,50 sur 11 saisons rapides (limite 0,42 ; 0,59 avant).
+- Domination : voir la section suivante (0,43 sur 11 saisons rapides, limite 0,42 ; 0,59 puis 0,50 avant).
 - **Chantier à part : creuser l'écart entre les effectifs.** Les équipes se ressemblent trop (écart-type de la note moyenne des WR entre équipes : 1,3 point ; QB 2,2). Bien recruter se voit donc peu. Ça touche à la progression et à la draft : health check complet, et risque de renforcer la domination.
+
+---
+## Domination : diagnostic et plan de cap (31/12, soir)
+
+**Diagnostic** (6 saisons, 24 000 matchs où chaque morceau d'une équipe est le sien ou celui de la moyenne) : écart entre équipes = joueurs 44 %, maîtrise du playbook 24 %, moral 21 %, coachs 7 %. Ce qui dure l'année d'après : joueurs 50 %, playbook 30 %, moral 18 %. Baisser un de ces poids ne change presque rien au lien d'une année à l'autre (0,03 au mieux). La cause : rien ne redistribue les effectifs, toutes les équipes dépensaient 97 % du plafond, faibles ou fortes.
+
+**Report de plafond (`core.carry_over`) :** 100 % du plafond non utilisé, sans limite, pour tout le monde, comme dans la NFL (il était limité à 10 % pour le joueur, 5 % pour l'IA). Le health check (`headless.py`) ne l'appliquait pas du tout : corrigé.
+
+**Plan de cap (`Game/cap_plan.py`) :** une équipe qui n'a pas de quoi jouer le titre (score sous 0,42) garde 8 à 15 % de son plafond selon que son GM regarde loin, puis dépense son report l'année d'après. Mesuré : −6,7 points par match l'année d'avant, −3,5 l'année d'épargne, −1,1 puis −0,5 ensuite. Limité aux seules équipes « rebuild », le plan touchait 2 ou 3 équipes par an et ne changeait rien à la ligue.
+
+**Coordinateurs (`coach_hiring.unit_ranks`) :** un coordinateur se fait un nom par les points et les yards de son unité. Premier quart de la ligue : on l'appelle pour un poste de head coach, et les universités le courtisent davantage. Les 8 meilleures attaques gardaient leur coordinateur à 65 %, maintenant 48 %.
+
+**À confirmer :** une seule série de 11 saisons ; d'une série à l'autre, le lien varie d'environ 0,05 à réglage égal.

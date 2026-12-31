@@ -288,21 +288,18 @@ def _fmt(df):
     return out
 
 
-MAX_CARRY_RATIO = 0.10            # le report de plafond non utilisé ne dépasse pas 10 % du plafond (votre équipe)
-AI_CARRY_RATIO = 0.05             # ...et 5 % pour les équipes IA (elles dépensent peu : sans cela elles accumuleraient des marges énormes)
 
 
-def carry_over(cap, payroll_by_index, previous_carry_names, names, user_team=None):
+def carry_over(cap, payroll_by_index, previous_carry_names, names):
     """
     Report de fin de saison : le plafond non utilisé (plafond de l'équipe - masse salariale) s'ajoute au plafond de la
-    saison suivante, dans la limite de MAX_CARRY_RATIO. `cap` = plafond de base de la saison qui se termine ;
+    saison suivante, en entier et sans limite, comme dans la NFL (convention collective, article 13, section 6). `cap` = plafond de base de la saison qui se termine ;
     `previous_carry_names` : report déjà détenu cette saison {équipe: $}. Retourne {équipe: $} pour la saison suivante.
     """
     out = {}
     for i, team in enumerate(names):
         unused = cap + float(previous_carry_names.get(team, 0.0)) - float(payroll_by_index.get(i, 0.0))
-        ratio = MAX_CARRY_RATIO if team == user_team else AI_CARRY_RATIO
-        out[team] = float(round(min(max(0.0, unused), ratio * cap), -3))
+        out[team] = float(round(max(0.0, unused), -3))
     return out
 
 

@@ -667,8 +667,8 @@ def _ai_extensions(save, players, status, rng):
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     payroll = ct.groupby("Team")["Offer"].sum().to_dict()
-    caps = team_caps(save)
-    from Game import gm
+    from Game import cap_plan, gm
+    caps = cap_plan.limits(save, team_caps(save))
     neg_factors = gm.negotiation_factors()
     by_id = players.set_index("player_id")
     for pid in chosen:

@@ -575,7 +575,7 @@ def next_year(progress):
     year = save["year"] + 1
     ct_end = pd.read_csv("Rosters/contracts.csv")                    # économies de plafond de la saison : reportées
     save["cap_carry"] = carry_over(save["cap"], ct_end.groupby("Team")["Offer"].sum().to_dict(), save.get("cap_carry") or {},
-                                   teams_info()["Team"].tolist(), save.get("team"))
+                                   teams_info()["Team"].tolist())
     from Game import gm as gm_mod
     gm_mod.progress_user_gm(save)                                    # votre GM prend de l'expérience
     from Game import assistant_gm

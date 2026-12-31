@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
 
-from Game import economy, gm
+from Game import cap_plan, economy, gm
 from Game import player_trading as PT
 from Draft import trading as DT
 from Draft.trading import PICK_HOARD_LIMIT as PT_HOARD_LIMIT, PICK_COUNT_LIMIT as PT_COUNT_LIMIT
@@ -114,7 +114,7 @@ class TradeContext:
             mode = team_mode.classify(score)
             record = wins.get(team, (0.5, ""))[1]
             out[team] = {"mode": mode, "score": round(score, 2), "label": team_mode.LABELS[mode],
-                         "detail": team_mode.describe(mode, record or None, int(strength_rank.get(ti, 0)) or None)}
+                         "detail": " · ".join(x for x in (team_mode.describe(mode, record or None, int(strength_rank.get(ti, 0)) or None), cap_plan.note(self.save, team)) if x)}
         self._modes = out
         return out
 
@@ -588,7 +588,7 @@ def _can_afford(ctx, save, team, incoming_salary, outgoing_salary=0.0):
     if team not in known:
         known[team] = (int((ctx.players["team"] == ctx.teams.index(team)).sum()), ctx.payroll(team))
     size, payroll = known[team]
-    return payroll - outgoing_salary + incoming_salary <= team_cap(save, team) and size < OFFSEASON_ROSTER_LIMIT
+    return payroll - outgoing_salary + incoming_salary <= cap_plan.limit(save, team, team_cap(save, team)) and size < OFFSEASON_ROSTER_LIMIT
 
 
 def offer_for_player(ctx, save, team, player_id):
