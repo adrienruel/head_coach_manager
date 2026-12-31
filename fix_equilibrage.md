@@ -259,3 +259,14 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 - `Game/reports/league_health.txt` et `.csv` : `int_per_team_game`, `completion_pct`, `sacks_per_team_game`, `qb_rating_mean`, `points_per_team` (à partir de la saison 3).
 - Les quatre groupes de précision du point 1, dans les deux moteurs.
+
+## La défense apprend pendant le match (31/12)
+
+Le point 7 tenait en partie à deux limites arbitraires : « pas plus de deux fois le même audible » et l'usure des jeux chez l'IA. La première est supprimée, la seconde allégée. À la place, une règle visible sur le terrain, la même pour l'IA et pour le joueur :
+
+- La première fois, la défense ne sait rien. Ensuite, plus elle a vu un concept dans le match, plus ses joueurs le reconnaissent. Un bon coordinateur défensif et une bonne awareness accélèrent l'apprentissage.
+- En 2D, un défenseur qui reconnaît le jeu quitte sa zone et coupe la route. Effet mesuré après environ 7 répétitions : `out` 7,8 → 5,9 yards, `curl` 6,1 → 5,0, `pa_leak` 9,7 → 8,0, `texas` 7,9 → 7,1.
+- La feinte du même concept punit cette défense : `sluggo` après la slant (5,7 → 8,9), `stick_nod` après le stick (8,6 → 11,3). L'IA s'en sert quand la route de base a été assez vue.
+- Un audible répété s'entend : la défense reconnaît le mot. Le staff prépare donc deux réponses par lecture, et le QB passe à l'autre quand la première est usée.
+- Résultat : le jeu le plus appelé d'un système passe sous 28 % des passes (`texas` en West Coast était à 43 % sans les deux derniers ajouts).
+- `double_move` ne profite pas encore de cette règle (5,6 → 5,2) : à revoir.

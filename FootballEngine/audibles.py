@@ -21,7 +21,6 @@ from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, PASS_MATCHUPS, RUN
 ENABLED = True               # False : aucun audible dans les matchs (tests, comparaisons)
 CALLERS = ("coordinator", "hc", "gm")
 GM_BASELINE = 38.0            # un GM n'a pas le métier du terrain : lecture médiocre sauf s'il a un profil de jeu (attribut play_calling éventuel)
-SEEN = 2                      # un même audible ne sert pas plus de deux fois par match
 MARGIN = 2.0                  # gain minimum (points de fit) pour qu'un audible vaille le coup
 DEF_MARGIN = 1.5
 SAMPLE_NOISE = 1.6            # bruit du choix des cibles quand la feuille est écrite par un staff médiocre (points de fit)
@@ -35,6 +34,9 @@ RUN_EV = 4.4
 YARD_WEIGHT = 3.0             # points de fit par yard d'espérance perdu : la même échelle que les étiquettes (playbook.FIT_PER_YARD)
 STICK_REACH = {"short": 6.0, "intermediate": 11.0, "deep": 17.0}      # où le jeu envoie le ballon : sur 3e et 9, une moyenne de 6 yards ne dit pas si la ligne est atteinte
 SCREEN_REACH = 3.0
+SECOND_ANSWER = 55.0          # niveau du responsable à partir duquel il prépare deux réponses par lecture
+HEARD = 2                     # un audible crié à la ligne s'entend : la fois suivante, la défense reconnaît le mot, comme si elle avait vu le jeu deux fois de plus
+KNOWN_COST = 0.12             # part des yards que perd un concept que toute la défense reconnaît (mesuré sur le terrain, plays2d._recognized)
 STICK_WEIGHT = 1.0            # points par yard manquant pour le premier down (3e et 4e down) en plus
 SHEET_YARD_WEIGHT = 0.4       # la feuille préfère aussi, à fit égal, des jeux qui gagnent des yards
 
@@ -93,6 +95,8 @@ def situation_cost(here, alt, situation: Optional[dict]) -> float:
     room = 100 - float(situation.get("yard_line", 50))
     need = min(float(situation.get("distance", 10)), room)
     ev_here, ev_alt = min(expected_yards(here), room), min(expected_yards(alt), room)
+    known = situation.get("known") or {}                           # ce que la défense reconnaît déjà (resolve.familiarity) : un audible usé rapporte moins, le QB finit par garder le jeu appelé
+    ev_here, ev_alt = (ev * (1.0 - KNOWN_COST * known.get(c.play, 0.0)) if c.kind == "pass" else ev for ev, c in ((ev_here, here), (ev_alt, alt)))
     cost = YARD_WEIGHT * clip(ev_here - ev_alt, -2.0, 8.0)
     if int(situation.get("down", 1)) >= 3:
         cost += STICK_WEIGHT * (max(0.0, need - reach(alt)) - max(0.0, need - reach(here)))
@@ -151,8 +155,10 @@ def build_sheet(team, side: str, know, key: str) -> List[dict]:
                 m = know(c.id) if know else None
                 alt = ai_mod.OffCall("11", kind, c.id, None, None, None)
                 return call_value(alt, cov, blitz) + SHEET_YARD_WEIGHT * (expected_yards(alt) - 6.0) + (0.04 * (m - 66.0) if m is not None else 0.0) + rng.gauss(0, noise)
-            best = max(pool, key=score)
-            sheet.append({"trigger": trig, "kind": kind, "play": best.id})
+            ranked = sorted(((score(c), i, c) for i, c in enumerate(pool)), key=lambda x: (-x[0], x[1]))
+            sheet.append({"trigger": trig, "kind": kind, "play": ranked[0][2].id})
+            if kind == "pass" and q >= SECOND_ANSWER:                    # une deuxième réponse à la même lecture : quand la défense connaît la première, le QB passe à l'autre
+                sheet.append({"trigger": trig, "kind": kind, "play": ranked[1][2].id})
     else:
         for trig, kind in SLOTS_DEF[:slot_count(q, side)]:
             best = max(COVERAGES, key=lambda c: coverage_value(c, kind) + rng.gauss(0, noise))

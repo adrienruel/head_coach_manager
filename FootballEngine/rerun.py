@@ -128,7 +128,7 @@ def _snap(e, off_t, def_t, seed, budget):
         r.script = script
         up, down = help_ * (side > 0), help_ * (side < 0)
         if thrown:
-            return P.pass_2d(off, dfn, PASS_CONCEPTS[play], cov, blitz, call.get("tag"), tags, oc, dc, r, int(100 - los), up, down, down * .3, record=record, down=s["down"], to_go=s["distance"], **common)
+            return P.pass_2d(off, dfn, PASS_CONCEPTS[play], cov, blitz, call.get("tag"), tags, oc, dc, r, int(100 - los), up, down, down * .3, record=record, down=s["down"], to_go=s["distance"], known=call.get("known") or 0.0, baited=call.get("baited") or 0.0, **common)
         return P.run_2d(off, dfn, RUN_PLAYS[play], cov, tags, oc, dc, r, up, down, los=los, blitz=blitz, record=record, **common)
 
     script = None

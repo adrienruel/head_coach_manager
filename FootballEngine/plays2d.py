@@ -3080,7 +3080,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0, workload: Optional[dict] = None,
             motion: Optional[str] = None, motion_key: str = "", spots: Optional[dict] = None, start: Optional[dict] = None, routes: Optional[dict] = None,
             show: bool = False, hot: bool = False, rpo: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None,
-            boot_side: Optional[int] = None) -> R.PassResult:
+            boot_side: Optional[int] = None, known: float = 0.0, baited: float = 0.0) -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
@@ -3323,6 +3323,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             pa_pts = 0.9 + 0.1 * ((carrier.mix(speed=.3, vision=.4, trucking=.3) if carrier else 70.0) - 80.0) + FORMATIONS[formation]["play_action"]
             tag_run = def_tags and def_tags[0] == "run"
             d.info["bite"] = max(0.0, min(BITE_MAX, BITE + 0.05 * pa_pts - 0.012 * (aw - 75.0) + (0.35 if tag_run else 0.0))) * run_threat
+    _recognized(w, known, baited)
     if plan is not None and plan.edge is not None and concept.protection == "naked":     # naked boot : personne ne le bloque, la fausse course le retient
         plan.edge.info["bite"] = max(plan.edge.info.get("bite", 0.0), (T2.PA_DL_BITE + (0.2 if def_tags and def_tags[0] == "run" else 0.0)) * run_threat)
     # --- progression
@@ -3351,6 +3352,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         order.sort(key=lambda t: max([x for x, _ in w.body(t).route] or [0.0]) < los + sticks - 0.5)
     if hot_b is not None and hot_b.state == "route":                  # la route chaude se lit d'abord, puis la progression normale
         order = [hot_b.p] + [t for t in order if t is not hot_b.p]          # elle coûte une lecture
+    _jumpers(w, order, known)
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
     if "happy_feet" in q.traits and len(order) > 1:
         order = order[:-1]
@@ -4220,6 +4222,12 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         edge = abs(d.y0 - G.MID) > 4.5 and d.x > qb.x + 2.5
         d.steer(qb.x, qb.y + (1.6 * side if edge else 0.0), arrive=False)
         return
+    jump = d.info.get("jump")
+    if jump is not None and t > jump[1] and jump[0].state in ("route", "ball"):          # il a reconnu le jeu : il quitte sa place et coupe la route du receveur
+        x, y = _cut_off(d, jump[0], los)
+        cut = jump[0].wp > _last_cut(jump[0])                    # avant la cassure il s'installe et l'attend ; après, il court avec lui
+        d.steer(x, G.clamp(y, 1.0, G.FIELD_W - 1.0), arrive=not cut or jump[0].speed < 2.0, v_end=max(jump[0].speed, 1.0) if cut else None)
+        return
     bite = d.info.get("bite", 0.0)
     if bite and t < bite and t > 0.35 and job.kind != "rush" and any(r.state == "route" and r.group in ("WR", "TE") and r.x > d.x - 1.0 and r.x > los + 1.0 and r.dist(d) < 5.0 for r in w.off):
         bite = d.info["bite"] = t                              # un receveur le dépasse : ce n'est pas une course, il se retourne
@@ -4571,6 +4579,78 @@ def _shadowed(w: World, d: Body) -> Optional[Body]:
         return w.body(d.job.target)
     near = [r for r in w.off if r.group in ("WR", "TE") and r.state == "route" and abs(r.y0 - d.y0) < 6.0]
     return min(near, key=lambda r: abs(r.y0 - d.y0)) if near else None
+
+
+KNOWN_REACT, KNOWN_LAG, BAITED = 0.12, 0.14, 0.35          # un défenseur qui reconnaît le concept : secondes gagnées sur le ballon et sur la route ; celui qui saute la route et tombe sur la feinte : secondes perdues
+
+
+def _recognized(w: World, known: float, baited: float) -> None:
+    """
+    La défense a déjà vu ce concept dans le match (`known`, 0 à 1 : resolve.familiarity) : chaque défenseur en couverture le reconnaît ou non selon son awareness, et part plus
+    tôt sur la route et sur le ballon. C'est aussi sa faiblesse : sur la contre-attaque du même concept (`baited` : double move après l'out, sluggo après la slant), celui qui
+    croit reconnaître saute la route et se fait dépasser.
+    """
+    if known <= 0.0 and baited <= 0.0:
+        return
+    for d in w.dfn:
+        if d.job is None or d.job.kind == "rush" or w.rng.random() >= R.clip(max(known, baited) * (0.6 + 0.02 * (d.attr("awareness") - 75.0)), 0.0, 0.95):
+            continue
+        if baited > known:
+            d.info["bite"] = max(d.info.get("bite", 0.0), 0.35 + BAITED)
+            d.info["lag"], d.info["zreact"] = min(0.95, d.info.get("lag", 0.3) + BAITED), d.info.get("zreact", 0.3) + BAITED
+            continue
+        d.info["knows"] = True
+        d.react = max(0.05, d.react - KNOWN_REACT)
+        d.info["lag"], d.info["zreact"] = max(0.05, d.info.get("lag", 0.3) - KNOWN_LAG), max(0.05, d.info.get("zreact", 0.3) - KNOWN_LAG)
+
+
+JUMP_AT, JUMP_FAR = 0.9, 11.0           # instant où il part vers la route qu'il a reconnue, et distance d'où il peut y aller
+JUMP_SHORT, JUMP_SIT = 8.0, 0.35        # route courte : il ne recule pas dans sa zone, il l'attend devant (sinon son élan l'emporte derrière elle)
+
+
+def _jumpers(w: World, order, known: float) -> None:
+    """Parmi ceux qui ont reconnu le concept, le mieux placé (deux si toute la défense le connaît) saute la première lecture du QB, là où la route casse."""
+    if known <= 0.0 or not order:
+        return
+    r = w.body(order[0])
+    if r is None or not r.route:
+        return
+    x, y = r.route[-1]
+    near = sorted((d for d in w.dfn if d.info.get("knows") and not (d.job.deep and d.group == "S") and min(d.dist_to(*q) for q in r.route) < JUMP_FAR), key=lambda d: min(d.dist_to(*q) for q in r.route))
+    for d in near[:2 if known > 0.6 else 1]:
+        d.info["jump"] = (r, JUMP_AT if x - w.los > JUMP_SHORT else JUMP_SIT)
+        w.mark("jump", player=d.p.id, on=r.p.id)
+
+
+CUT_WAIT, CUT_LEAD, CUT_DRIFT = 2.0, 0.50, 0.20          # il attend juste après la dernière cassure (yards), puis se colle devant le receveur (secondes d'avance)
+
+
+def _last_cut(r: Body) -> int:
+    """Indice du dernier vrai changement de direction de la route (les points de passage d'une même course n'en sont pas) ; -1 = course droite."""
+    pts = [(r.x0, r.y0)] + r.route
+    for k in range(len(pts) - 2, 0, -1):
+        ax, ay = _unit(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])
+        bx, by = _unit(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1])
+        if ax * bx + ay * by < 0.75:
+            return k - 1
+    return -1
+
+
+def _cut_off(d: Body, r: Body, los: float):
+    """Il connaît la route : il se place dans le couloir de la dernière branche avant que le receveur casse, puis il vient à sa rencontre et reste devant lui."""
+    last = _last_cut(r) + 1
+    ex, ey = r.route[min(r.wp, len(r.route) - 1) if r.wp > last else last]
+    if r.wp >= last:
+        x, y = r.x, r.y
+        ux, uy = _unit(ex - x, ey - y)
+        step = min(CUT_LEAD * max(r.speed, 3.0), math.hypot(ex - x, ey - y))
+    else:
+        x, y = r.route[last - 1]
+        ix, iy = _unit(x - r.x, y - r.y)
+        ux, uy = _unit(ex - x, ey - y)
+        x, y = x + CUT_DRIFT * r.speed * ix, y + CUT_DRIFT * r.speed * iy          # lancé, il ne casse pas sur place : il déborde le point de cassure
+        step = CUT_WAIT
+    return max(los + 3.5, x + step * ux), y + step * uy
 
 
 UNSEEN, UNSEEN_FROM, UNSEEN_MAX = 0.014, 86.0, 0.45          # chance par défenseur de zone et par point d'awareness sous UNSEEN_FROM que le QB ne le voie pas
