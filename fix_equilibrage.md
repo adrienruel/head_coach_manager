@@ -284,6 +284,30 @@ Cas signalés en partie (avant les correctifs d'équilibrage, à revérifier) :
 
 ---
 
+## 13. Stats anormales après les correctifs (retest sur `22f7f73b`, priorité haute)
+
+3 saisons de 17 journées par moteur, ligue 2050, sans blessures.
+
+| Stat | Rapide | 2D | NFL |
+|---|---|---|---|
+| Receveurs à 1 000 yards | **42-50** | **10-13** | 25-30 |
+| Record de sacks d'un joueur | 15-19 | **20-27** | 22,5 |
+| Record de plaquages (avec assistés) | 153-168 | **206-227** | ~180 |
+| Record de plaquages pour perte | 20-28 | **38-43** | ~30 |
+| Yards par tentative | 6,7-6,9 | **6,4-6,5** | 7,0 |
+| Complétion, passe courte | 68-69 % | **74 %** | ~70 % |
+| Complétion globale | 61-61,5 % | 63 % | 65 % |
+| Écart de points entre équipes (écart-type de la marge) | 7,7-9,2 | 7,1-8,4 | ~6 |
+
+- **Receveurs :** les deux moteurs sont en désaccord complet. En rapide trop de receveurs à 1 000 yards, en 2D trop peu : comparer la répartition des cibles entre receveurs.
+- **Records défensifs en 2D :** un même défenseur concentre trop de sacks et de plaquages.
+- **Éviter les bons CB (point 5) :** net en rapide (meilleur quart visé 14 à 28 % de moins), faible en 2D (8 à 13 %).
+- **Domination (point 7) :** écart entre équipes encore au-dessus de la NFL ; à confirmer par un health check de 11 saisons.
+
+Ce qui tient sur les 3 saisons : écart entre QB faibles et bons identique dans les deux moteurs, gestion de l'avance, sacks par équipe (2,3 à 2,6), meilleur rating de QB (108-118).
+
+---
+
 ## Vérifier après chaque fix
 
 - `Game/reports/league_health.txt` et `.csv` : `int_per_team_game`, `completion_pct`, `sacks_per_team_game`, `qb_rating_mean`, `points_per_team` (à partir de la saison 3).
