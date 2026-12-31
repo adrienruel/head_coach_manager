@@ -285,7 +285,7 @@ const shareList=l=>l&&l.length?l.map(x=>`${esc(x.name)} <b>${x.share}%</b>`).joi
 function filmSide(title,x,own){
   if(!x)return "";
   const cls=l=>l==="ready for it"?"bad":l==="well known"?"warn":"muted";
-  const plays=x.plays.length?miniTable(["Play","Seen","Yards","How ready defenses are"].filter((_,i)=>i!==2||x.plays[0].yards!=null),x.plays.map(p=>[esc(p.label),p.seen,...(p.yards!=null?[p.yards]:[]),`<span class="${own?cls(p.level):""}">${esc(p.level)} (${p.known}%)</span>`])):"";
+  const plays=x.plays.length?miniTable([title==="Defense"?"Coverage":"Play","Seen","Yards",title==="Defense"?"How ready offenses are":"How ready defenses are"].filter((_,i)=>i!==2||x.plays[0].yards!=null),x.plays.map(p=>[esc(p.label),p.seen,...(p.yards!=null?[p.yards]:[]),`<span class="${own?cls(p.level):""}">${esc(p.level)} (${p.known}%)</span>`])):"";
   const tells=x.tells.length?`<ul>${x.tells.map(t=>`<li><b>${esc(t.when)}</b>: ${esc(t.label)} <b>${t.share}%</b> <span class="muted">of ${t.seen} snaps${t.sure?"":", to be confirmed"}</span></li>`).join("")}</ul>`:`<p class="muted">No clear habit spotted yet.</p>`;
   const b=x.book;
   return `<div><h3 class="mb4">${title}: ${esc(x.coach)} <span class="muted fw4">${esc(x.scheme)}</span></h3>${x.text?`<p class="${x.status==="none"?"warn":"muted"}">${esc(x.text)}</p>`:""}

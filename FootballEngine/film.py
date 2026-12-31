@@ -18,6 +18,7 @@ VETERAN_AGE = 42                           # nouvelle partie : un coordinateur d
 OFFSEASON_KEPT = 0.5                       # part du film qui compte encore la saison suivante
 NORMAL = {"pass": 6.0, "run": 4.3}         # yards d'un jeu ordinaire : au-dessus, on l'étudie davantage
 TELL_MIN, TELL_SHARE = 5, 0.34             # une habitude se lit après tant d'actions dans cette situation, si le même jeu y sort au moins cette part du temps
+TELL_LIFT = 0.12                           # et nettement plus souvent que d'ordinaire
 TOLD, FOOLED = 0.75, 0.35                  # à confiance 1 : jeu reconnu quand l'habitude sort, défense trompée quand autre chose sort
 _CACHE = {"key": None, "data": {}}
 
@@ -185,6 +186,16 @@ def both(a: float, b: float, top: float = 0.85) -> float:
     return min(top, 1.0 - (1.0 - a) * (1.0 - b))
 
 
+def _usual(c: dict, key: str, sit) -> float:
+    """Part de ce jeu (couverture, blitz) dans les autres moments du match."""
+    n = total = 0.0
+    for s, counts in (c.get("sits") or {}).items():
+        if s != sit:
+            total += counts.get("snaps") or sum(v for k, v in counts.items() if k != "snaps")
+            n += sum(v for k, v in counts.items() if k != "snaps" and play_key(k) == key)
+    return n / total if total else 0.0
+
+
 def tell(c: dict, sit, quality: float = 90.0, live=None):
     """Habitude lue pour ce moment : {play, share, n, conf} ou None. `live` : ce que le match en cours a déjà montré ({jeu: n})."""
     counts = dict((c.get("sits") or {}).get(sit) or {}) if sit else {}
@@ -202,7 +213,7 @@ def tell(c: dict, sit, quality: float = 90.0, live=None):
         return None
     top = max(sorted(fams), key=fams.get)
     share = fams[top] / total
-    if share < TELL_SHARE:
+    if share < TELL_SHARE or share - _usual(c, top, sit) < TELL_LIFT:                     # ce qu'il fait tout le temps n'est pas une habitude de ce moment-là
         return None
     return {"play": best[top][1], "key": top, "share": round(share, 2), "n": round(total),
             "conf": max(0.0, min(1.0, (share - 0.2) / 0.5)) * min(1.0, total / 12.0) * _reader(quality)}

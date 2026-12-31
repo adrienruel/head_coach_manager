@@ -74,7 +74,7 @@ RB_OUTLETS = ("checkdown", "flat", "angle")
 class T2:
     """Constantes du moteur 2D (réglées par FootballEngine.compare2d contre le moteur abstrait et les cibles NFL)."""
     # --- course : duels de blocage
-    RUN_SHED, RUN_SCALE = 0.033, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
+    RUN_SHED, RUN_SCALE = 0.040, 9.0          # taux de dégagement par seconde à écart nul ; un écart de RUN_SCALE points le divise par e
     RUN_PUSH = 0.07                          # yd/s de recul (ou de pénétration) par point d'écart
     ST_CONTACT = 1.7                         # retours : distance à laquelle un bloqueur prend son homme en terrain ouvert (1,35 en ligne)
     ST_SHED = 0.15                           # retours de coups de pied : taux de dégagement des blocs en terrain ouvert
@@ -97,7 +97,7 @@ class T2:
     TAG_RUN_SCALE, TAG_PASS_SCALE = 0.42, 1.0          # poids des tags défensifs (playbook) sur la course et sur la passe en 2D : la géométrie ajoute déjà un effet sur la course
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
-    RUN_TACKLE = -0.55                        # course : écart au plaquage moyen
+    RUN_TACKLE = -0.42                        # course : écart au plaquage moyen
     TACKLE_BIAS, TACKLE_SCALE = 2.5, 16.0   # 1,5 puis 1,65 : trop de plaquages cassés (courses et réceptions) quand la ligue connaît son playbook ; 2,0 : 4,8 yards par course
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras

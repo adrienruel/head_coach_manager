@@ -91,7 +91,7 @@ class Tuning:
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
     MATCH_COMP, MATCH_SACK, MATCH_INT = 0.025, 0.07, 0.88         # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 31 déc.)
     MATCH_YAC = {"short": 1.26, "intermediate": 1.22, "deep": 1.12, "screen": 1.02}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
-    MATCH_RUN_DEF = -1.6         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
+    MATCH_RUN_DEF = 0.7         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)

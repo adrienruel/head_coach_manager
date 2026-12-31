@@ -79,8 +79,8 @@ def _scene(t, rng):
     if low and t["slump"]:
         p, name = t["slump"]
         pool.append((0.8, "bench", "A starter under fire", f"{name} has been below his level for weeks, and the room knows it. Some are waiting to see whether the rules are the same for everybody.", [
-            _opt("sit", "He watches the first series from the sideline.", 0.55 + 0.20 * hc + 0.15 * lead, {"morale": 4.0, "players": one(p, -9.0)}, {"morale": -2.5, "players": one(p, -14.0)},
-                 "He takes it standing up. The others work a little faster that day.", "He was their friend before he was a starter.", "-He will not like it"),
+            _opt("sit", "Somebody else takes the first reps this week.", 0.55 + 0.20 * hc + 0.15 * lead, {"morale": 4.0, "players": one(p, -9.0)}, {"morale": -2.5, "players": one(p, -14.0)},
+                 "He takes it standing up, and the others work a little faster that day.", "He was their friend before he was a starter.", "-He will not like it"),
             _opt("back", "He is my guy. I say it in front of everybody.", 0.55, {"morale": 1.0, "players": one(p, 12.0)}, {"morale": -3.0, "players": one(p, 6.0)},
                  "He does not say thank you. He stays an hour after practice.", "The ones who play well for nothing took note.", "+He will remember it"),
             _opt("quiet", "A word in my office, nobody needs to know.", 0.7, {"players": one(p, 5.0)}, {"players": one(p, -3.0)}, "He nods. We will see on Sunday.", "By noon everybody knows.", "+Little risk")]))
