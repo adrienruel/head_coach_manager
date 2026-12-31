@@ -270,7 +270,7 @@ function meetingCard(m,withActions=true,part){
   const head=`<div class="card"><h2>${title} · Coaches meeting</h2>
     <p>Next Game: <b>${g.at_home?"vs":"at"} ${esc(g.opponent)}</b> (${m.playoffs?esc(g.round):"week "+g.week}). Monday: game review, scouting, week focus, and play calling sheet.</p>
     <div class="grid2"><div><h3>Last game review</h3>${review}</div>
-    <div><h3>Scouting: ${esc(g.opponent)}</h3>${keys.length?`<ul>${keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:`<p class="muted">Not enough games analyzed yet: use the staff profile below (scheme and philosophy) to build your game plan.</p>`}
+    <div><h3>Scouting: ${esc(g.opponent)}</h3>${keys.length?`<ul>${keys.map(k=>`<li>${esc(k)} ${keepBtn(k,g.opponent)}</li>`).join("")}</ul>`:`<p class="muted">Not enough games analyzed yet: use the staff profile below (scheme and philosophy) to build your game plan.</p>`}
       ${reads.length?`<h3>Reading their front (run game)</h3><ul>${reads.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>`:""}
       ${sc.special?`<h3>2-minute / 5-minute offense</h3>${specialLines(sc.special.opponent)}<h3>What they know about you</h3>${specialLines(sc.special.you)}`:""}
       <button class="btn" onclick="cache.scoutTeam='${esc(g.opponent)}';go('scouting')">Full report</button></div></div>`;
@@ -283,7 +283,7 @@ function meetingCard(m,withActions=true,part){
       <p>${m.practice.map(p=>`<span class="chip">${esc(p.label)} ${num(p.mastery,0)}</span>`).join(" ")}</p>`:""}
     ${withActions?matchButtons(m):""}</div>`;
   const staffBlock=staffCard(sc.staff,g.opponent)+lastSeasonBlock(sc.last_season,g.opponent);
-  return part==="review"?head+"</div>"+staffBlock:part==="focus"?staffBlock+decisions:head+decisions.replace('<div class="card"><h3 class="mt0">','<h3>')+staffBlock;
+  return part==="review"?head+"</div>"+NB.card(g.opponent)+staffBlock:part==="focus"?staffBlock+decisions:head+decisions.replace('<div class="card"><h3 class="mt0">','<h3>')+NB.card(g.opponent)+staffBlock;
 }
 const matchButtons=m=>`<p class="row">${m.can_coach?`<button class="btn primary" onclick="startLive()">▶ Play live game</button>`:modeOf()==="gm"?`<button class="btn primary" onclick="startLive()">👁 Watch game</button>`:""}
       <button class="btn ${m.can_coach||modeOf()==="gm"?"":"primary"}" onclick="${m.playoffs?"simRound()":"simWeeks(1)"}">⏩ Simulate ${m.playoffs?"Round":"week"}</button></p>`;

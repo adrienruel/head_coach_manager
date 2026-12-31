@@ -196,7 +196,7 @@ function renderLive(){
   const rec=look?(kicked?[...l.recent,{...look,text:lookReading(look)}]:null):l.pending?r2dUnseen(l):null, shown=rec?rec[0]:look||l.replay;
   const field=shown?r2dCard(look&&!rec?"Pre-snap: the defense is set":rec?`Since your last call (${look?rec.length-1:rec.length} plays)${look?", then the defense set":""}`:"Last play on the field",look&&!rec?"":(rec?` <button class="btn" onclick="r2dStep(-1)">◀</button><button class="btn" onclick="r2dStep(1)">▶</button><label><input type="checkbox" id="r2dauto" checked> Chain</label>`:"")+` <button class="btn" onclick="openFullReplay()">Review the entire game</button>`):"";
   const wide=!!(l.pending&&!l.finished&&!l.error&&["offense","defense"].includes(l.pending.kind));       // play calling Madden : panneau pleine largeur
-  $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row">${l.spectate?"":`<button class="btn" onclick="LU.modal()">Lineup and substitutions</button> `}<button class="btn" onclick="liveAutoRest()">${l.spectate?"Skip to the final score":"Let the staff finish the game"}</button></p>`}</div>${log}</div>`;
+  $("#main").innerHTML=board+(wide?panel:"")+`<div class="grid2"><div>${field}${wide?"":panel}${l.finished?"":hints}${l.finished?"":`<p class="row">${l.spectate?"":`<button class="btn" onclick="LU.modal()">Lineup and substitutions</button> <button class="btn" onclick="NB.modal(LIVE.opponent)">My notebook</button> `}<button class="btn" onclick="liveAutoRest()">${l.spectate?"Skip to the final score":"Let the staff finish the game"}</button></p>`}</div>${log}</div>`;
   R2D.flat=true;if(shown){R2D.list=rec?{plays:rec}:null;R2D.kits=l.kits||{};const sid=look?"presnap-"+l.pending.id:rec?"rec-"+l.pending.id:shown.id;if(rec&&R2D.shownId!==sid)R2D.idx=0;
     if(R2D.shownId!==sid){R2D.shownId=sid;r2dShow(shown,l.kits,l.neutral)}else{r2dTools();if(!R2D.raf)R2D.raf=requestAnimationFrame(r2dLoop)}
     const t=document.getElementById("r2dtext");if(t)t.textContent=look&&!rec?lookReading(look):(()=>{const q=rec&&R2D.play?R2D.play:shown;return (q.head?q.head+" — ":"")+q.text})()}
@@ -286,7 +286,7 @@ function filmSide(title,x,own){
   if(!x)return "";
   const cls=l=>l==="ready for it"?"bad":l==="well known"?"warn":"muted";
   const plays=x.plays.length?miniTable([title==="Defense"?"Coverage":"Play","Seen","Yards",title==="Defense"?"How ready offenses are":"How ready defenses are"].filter((_,i)=>i!==2||x.plays[0].yards!=null),x.plays.map(p=>[esc(p.label),p.seen,...(p.yards!=null?[p.yards]:[]),`<span class="${own?cls(p.level):""}">${esc(p.level)} (${p.known}%)</span>`])):"";
-  const tells=x.tells.length?`<ul>${x.tells.map(t=>`<li><b>${esc(t.when)}</b>: ${esc(t.label)} <b>${t.share}%</b> <span class="muted">of ${t.seen} snaps${t.sure?"":", to be confirmed"}</span></li>`).join("")}</ul>`:`<p class="muted">No clear habit spotted yet.</p>`;
+  const tells=x.tells.length?`<ul>${x.tells.map(t=>`<li><b>${esc(t.when)}</b>: ${esc(t.label)} <b>${t.share}%</b> <span class="muted">of ${t.seen} snaps${t.sure?"":", to be confirmed"}</span>${own?"":" "+keepBtn(`${t.when}: ${t.label} (${t.share}%)`,cache.filmTeam,t.moment,title==="Defense"?"offense":"defense")}</li>`).join("")}</ul>`:`<p class="muted">No clear habit spotted yet.</p>`;
   const b=x.book;
   return `<div><h3 class="mb4">${title}: ${esc(x.coach)} <span class="muted fw4">${esc(x.scheme)}</span></h3>${x.text?`<p class="${x.status==="none"?"warn":"muted"}">${esc(x.text)}</p>`:""}
     ${b?`<p class="fs12"><b>His own playbook</b>: ${b.fav.map(f=>b.new.includes(f)?`${esc(f)} <span class="chip good" title="Just added to his favorites: his players are learning it, opponents have not seen much of it">just added</span>`:esc(f)).join(" · ")||"–"}</p>${b.habits.length?`<p class="fs12"><b>His habits</b>: ${b.habits.map(h=>`${esc(h.when)}: ${esc(h.label)}`).join(" · ")}</p>`:""}`:""}
@@ -295,6 +295,7 @@ function filmSide(title,x,own){
     ${x.status==="none"?"":`<h4 class="mb4">${own?"Habits the league can read":"His habits"}</h4>${tells}${plays?`<h4 class="mb4">${title==="Defense"?"Coverages":"Plays"} on film</h4>${plays}`:""}`}</div>`;
 }
 function filmCard(f,team){
+  cache.filmTeam=team;
   if(!f)return "";
   const two=(o,own)=>`<div class="grid2">${filmSide("Offense",o.offense,own)}${filmSide("Defense",o.defense,own)}</div>`;
   return (f.theirs?`<div class="card"><h2 class="mt0">What our staff sees on film: ${esc(team)}</h2>${two(f.theirs,false)}</div>`:"")+
@@ -316,11 +317,12 @@ async function vScouting(){
   const head=`<div class="card"><div class="row"><h2 class="m0">Scouting report</h2>
     <select onchange="cache.scoutTeam=this.value;vScouting()">${d.teams.map(t=>`<option ${t===d.team?"selected":""}>${esc(t)}</option>`).join("")}</select>
     <select title="Season analyzed" onchange="cache.scoutYear=this.options[this.selectedIndex].dataset.cur?null:+this.value;vScouting()">${[d.current_year,...d.years.filter(y=>y!==d.current_year)].map(y=>`<option value="${y}" ${y===d.current_year?"data-cur=1":""} ${y===d.year?"selected":""}>${y}${y===d.current_year?" (current)":""}</option>`).join("")}</select>
+    <button class="btn" onclick="NB.modal('${esc(d.team)}')">✎ My notebook</button>
     ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';cache.scoutYear=null;vScouting()">View</button>`:""}</div>
     <p class="muted">${d.games} Game(s) analyzed · record ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" scored / "+d.record.points_against+" allowed":""}</p>
     ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`W${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
   if(!o){$("#main").innerHTML=head+staffCard(d.staff,d.team)+filmCard(film,d.team)+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
-  const keys=d.keys&&d.keys.length?`<div class="card"><h2>Key points</h2><ul>${d.keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:"";
+  const keys=d.keys&&d.keys.length?`<div class="card"><h2>Key points</h2><ul>${d.keys.map(k=>`<li>${esc(k)} ${keepBtn(k,d.team)}</li>`).join("")}</ul></div>`:"";
   const offense=`<div class="card"><h2>Offense</h2>
     <p>${o.plays} plays (${o.plays_per_game}/game) · <b>${o.pass_pct}% passes</b> / ${o.run_pct}% runs · ${o.yds_per_play} yds/play · ${o.ypc} yds/run · ${o.yds_per_att} yds/pass · completion ${o.comp_pct}% · INT ${o.int_pct}% · sacks ${o.sack_pct}% · pressure taken ${o.pressure_pct}% · ${o.turnovers_per_game} turnover/game</p>
     <div class="grid2"><div><h3>Depending on situation</h3>${miniTable(["Situation","Actions","% passes"],o.by_situation.map(s=>[esc(s.situation),s.plays,s.pass_pct+"%"]))}</div>

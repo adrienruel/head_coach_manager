@@ -709,3 +709,7 @@ body.no-mastery .mst{display:none!important}
 .dsgsteps button span{font-size:12px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsgsteps button.on{border-color:var(--accent2);background:color-mix(in srgb,var(--accent) 22%,transparent)}
 @media(max-width:620px){.dsgsteps{grid-template-columns:1fr 1fr}}
 .row[hidden]{display:none}
+
+/* carnet du coach (notebook.js) */
+.nbnote{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:6px 8px;border-left:3px solid var(--line);margin:4px 0}.nbnote.now{border-left-color:var(--warn);background:rgba(230,184,0,.1)}.nbnote span .btn,.nbkeep{padding:0 7px;font-size:12px;min-height:24px}
+#nbPin{position:fixed;left:14px;bottom:14px;z-index:14;max-width:min(340px,70vw);background:#f3e9c6;color:#2a2410;border-radius:4px;padding:8px 30px 10px 12px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px #0007}#nbPin.up{top:64px;bottom:auto;z-index:60}#nbText{background:var(--chip);color:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}#nbPin b{display:block;font-size:11px;opacity:.65}#nbPin div+div{margin-top:4px;border-top:1px solid #2a241022;padding-top:4px}#nbPin button{position:absolute;top:4px;right:4px;background:none;border:0;color:inherit;cursor:pointer;font-size:14px;padding:4px 6px}

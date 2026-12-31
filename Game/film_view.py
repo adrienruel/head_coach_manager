@@ -59,7 +59,7 @@ def _side(side: str, coach, quality: float) -> dict:
     for s in CB.SITUATIONS:
         t = F.tell(c, s, quality)
         if t and t["conf"] >= 0.08 and not t["key"].startswith("_"):
-            out["tells"].append({"when": MOMENT[s], "label": label(t["play"]), "share": round(100 * t["share"]), "seen": t["n"], "sure": t["conf"] >= 0.3})
+            out["tells"].append({"when": MOMENT[s], "moment": s if s not in ("after_turnover", "after_sack") else "", "label": label(t["play"]), "share": round(100 * t["share"]), "seen": t["n"], "sure": t["conf"] >= 0.3})
     return out
 
 
