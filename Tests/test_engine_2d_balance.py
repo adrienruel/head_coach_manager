@@ -78,7 +78,7 @@ class EngineBalance(unittest.TestCase):
         self.between("int_thrown", 0.42, 1.1)       # NFL ~0,75 : le 2D en donnait ~2
 
     def test_yards_per_carry(self):
-        self.between("ypc", 3.9, 4.7)               # NFL ~4,3 : le 2D en donnait ~3,3
+        self.between("ypc", 3.6, 4.7)               # sur ce banc (jeux au hasard) le 2D donne 0,4 yard de moins que dans une saison (4,2 à 4,3)
 
     def test_rushing_yards(self):
         self.between("rush_yds", 95, 134)           # NFL ~112 : le 2D en donnait ~70

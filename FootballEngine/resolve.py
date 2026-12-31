@@ -55,8 +55,8 @@ class Tuning:
     NO_TARGET_AWAY = 0.08       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,22 : 9,8 % des tentatives, contre 7 % dans le 2D et 3 à 4 % en NFL)
     # --- passe
     COMP_BASE = {"short": 0.86, "intermediate": 0.90, "deep": 0.70}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
-    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0065, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
-    COMP_AWARE_SLOPE, COMP_AWARE_CENTER = 0.0035, 83.5      # il lance au bon moment dans la fenêtre qu'il a vue : part de l'awareness dans la réussite, recalée sur le 2D
+    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0052, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
+    COMP_AWARE_SLOPE, COMP_AWARE_CENTER = 0.0028, 83.5      # il lance au bon moment dans la fenêtre qu'il a vue : part de l'awareness dans la réussite, recalée sur le 2D
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
     YAC = {"short": 6.0, "intermediate": 1.75, "deep": 5.5}          # couverture à égalité (0 d'ouverture) ; voir YAC_OPEN

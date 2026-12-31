@@ -1171,7 +1171,10 @@ class Game(gameclock.RealClock):
 
     def _motion_key(self) -> str:
         """Clé déterministe du jeu en cours (graine du match + numéro du jeu) : tirages de la motion (tromperie du DC, faux départ) sans toucher au hasard du match."""
-        return f"{self._seed}|{len(self.events) + 1}" if self._seed is not None else ""
+        if self._seed is None:                                 # match de ligue : pas de graine, mais chaque match et chaque action ont quand même leur clé
+            salt = self.__dict__.setdefault("_salt", random.SystemRandom().getrandbits(48))
+            return f"noseed{salt}|{len(self.events) + 1}"
+        return f"{self._seed}|{len(self.events) + 1}"
 
     @staticmethod
     def _motion_mastery(m, off):
