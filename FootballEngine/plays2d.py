@@ -129,7 +129,7 @@ class T2:
     DEEP_FROM, THR_DEEP = 20.0, 1.0          # au-delà de DEEP_FROM yards, le QB exige THR_DEEP yards de fenêtre en plus
     # --- correspondance avec le moteur de ligue (mesurée joueur par joueur et équipe par équipe)
     SKILL_CTX = 0.7                          # poids du terme « receveur contre défenseur » du moteur de ligue dans le contexte (l'espace seul pesait trop peu le talent)
-    ERR_ACC, ERR_QB, ERR_BASE = 0.040, 87.0, 0.84          # imprécision du lancer : par point de précision, autour d'un titulaire moyen, et la sienne
+    ERR_ACC, ERR_QB, ERR_BASE = 0.040, 87.0, 0.79          # imprécision du lancer : par point de précision, autour d'un titulaire moyen, et la sienne
     FATIGUE = 2.0                            # receveur déjà très visé dans le match : la défense le surveille (x resolve.TARGET_FATIGUE)
     MAX_AIR, FAR_PENALTY = 28.0, 7.0         # au-delà de MAX_AIR yards en l'air, le QB hésite (FAR_PENALTY yards de fenêtre en moins)
     RUSH_SHUFFLE = 0.0                       # chance que les valeurs de rush soient redistribuées entre les rushers à chaque action : le front garde son niveau, sans que le même joueur fasse tous les sacks
