@@ -89,9 +89,9 @@ class Tuning:
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.12, 0.06, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
-    MATCH_COMP, MATCH_SACK, MATCH_INT = 0.010, 0.08, 0.97         # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 31 déc.)
-    MATCH_YAC = {"short": 1.30, "intermediate": 1.28, "deep": 1.18, "screen": 1.05}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
-    MATCH_RUN_DEF = -1.4         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
+    MATCH_COMP, MATCH_SACK, MATCH_INT = 0.045, 0.08, 0.85         # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 31 déc.)
+    MATCH_YAC = {"short": 1.26, "intermediate": 1.22, "deep": 1.12, "screen": 1.02}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_RUN_DEF = 0.2         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
@@ -99,7 +99,7 @@ class Tuning:
     # --- zone rouge : moins de terrain à défendre, la défense se resserre (points perdus sur la ligne de but, dégressif jusqu'au 20 adverse)
     RZ_START = 20
     RZ_PASS, RZ_RUN = 22.0, 10.0
-    RZ_MATCH = 1.10              # moteur rapide : la défense s'y resserre un peu plus, pour les mêmes touchdowns à la passe qu'en 2D
+    RZ_MATCH = 1.50              # moteur rapide : la défense s'y resserre un peu plus, pour les mêmes touchdowns à la passe qu'en 2D
 
 
 def _load_fit(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "abstract_fit.json")):
