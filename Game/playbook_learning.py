@@ -1231,7 +1231,16 @@ def short_weeks(save, week):
     return {t: max(0.5, min(1.0, d / 7.0)) for t, d in season_calendar.rest_days_for_week(int(save["year"]), int(week) + 1, sched).items() if d < 7}
 
 
+BACK_TO_BASICS, BASICS = -12.0, 5              # une équipe IA qui prend 12 points par match sur trois matchs simplifie : elle ne travaille plus que cinq choses, mieux apprises
+
+
+def struggling(year):
+    """Équipes dépassées sur leurs trois derniers matchs."""
+    return {t for t, v in chemistry._recent_results(year, (), 3).items() if len(v) >= 3 and sum(v) / 3.0 <= BACK_TO_BASICS}
+
+
 def _train(save, players, book, base, calls, skip_team=None):
+    basics = struggling(save.get("year"))
     for team, g in players.groupby("team"):
         if skip_team and team == skip_team:
             continue                                                  # votre équipe : le calendrier jour par jour (apply_day_activities)
@@ -1240,6 +1249,8 @@ def _train(save, players, book, base, calls, skip_team=None):
         else:
             top = [p for p, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" not in k}).most_common(4)]
             plays = list(dict.fromkeys(base.get(team, []) + top + coach_inventions(team)))
+            if team in basics:
+                plays = list(dict.fromkeys(top + base.get(team, [])))[:BASICS]
         if not plays:
             continue
         coord = _teaching(team)
@@ -1256,12 +1267,14 @@ def _train(save, players, book, base, calls, skip_team=None):
 
 def _train_defense(save, dplayers, book, calls, skip_team=None):
     """Semaine : chaque défense travaille sa base (fronts, couvertures, blitzes) et les 4 éléments les plus appelés au dernier match."""
-    base = load_base_defense()
+    base, basics = load_base_defense(), struggling(save.get("year"))
     for team, g in dplayers.groupby("team"):
         if skip_team and team == skip_team:
             continue                                                  # votre équipe : le calendrier jour par jour (séances d'attaque en équipe complète, séances de défense)
         top = [k for k, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" in k}).most_common(4)]
         keys = list(dict.fromkeys(base.get(team, []) + top + (my_fronts(team) + my_pressures(team) + my_coverages(team) + sheet_defense(save) if team == save.get("team") else [])))
+        if team in basics and team != save.get("team"):
+            keys = list(dict.fromkeys(top + base.get(team, [])))[:BASICS]
         if not keys:
             continue
         coord = _teaching_def(team)

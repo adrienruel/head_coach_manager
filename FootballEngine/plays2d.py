@@ -2877,9 +2877,10 @@ def _keys(w: World, d: Body, c: Body, decoy: Optional[Body], t: float, t_hand: f
         d.info["wrong"] = w.rng.choice((-1.0, 1.0)) * MISFIT_BY if wrong else 0.0
     lag = SEE_LAG * max(0.4, min(1.7, 1.0 - 0.025 * (aw - 75.0))) * d.info["beat"]
     if "sure" not in d.info:                                                   # il a déjà vu cette course dans la journée (ou à la vidéo) : aux premiers pas il sait où elle va, à raison, ou à tort si l'attaque lui joue la contre-attaque
-        r = w.rng.random()
+        known, baited = getattr(w, "known", 0.0), getattr(w, "baited", 0.0)
+        r = w.rng.random() if known or baited else 1.0
         sees = 1.0 + 0.02 * (aw - 75.0)
-        d.info["sure"] = -1.0 if r < w.baited else 1.0 if r < w.baited + (1.0 - w.baited) * w.known * sees else 0.0
+        d.info["sure"] = -1.0 if r < baited else 1.0 if r < baited + (1.0 - baited) * known * sees else 0.0
         if d.info["sure"]:
             d.info["wrong"] = 0.0
     if d.info["sure"] and w.aim_y is not None and t < t_hand + SURE_FOR * d.info["beat"] and c.x < los:

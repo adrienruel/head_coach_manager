@@ -29,7 +29,8 @@ class Calls(unittest.TestCase):
 
         def net(punt, ret):
             rows = [RT.punt_return(x, y, y.best("P"), 70.0, 46, random.Random(i), 0.0, False, (punt, ret)) for i in range(600) for x, y in ((a, b), (b, a))]
-            return sum(0 if r.fair_catch else r.yards for r in rows) / len(rows)
+            back = [r.yards for r in rows if not r.fair_catch]                    # yards par retour : l'appel change aussi le nombre d'arrêts de volée
+            return sum(back) / len(back)
         balanced = net("balanced", "balanced")
         self.assertGreater(net("balanced", "max_return"), balanced)
         self.assertLess(net("balanced", "block"), balanced)
