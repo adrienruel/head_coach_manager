@@ -308,6 +308,14 @@ Ce qui tient sur les 3 saisons : écart entre QB faibles et bons identique dans 
 
 ---
 
+## 14. Modifier les audibles pendant le match (ajout, priorité moyenne)
+
+**Aujourd'hui :** la feuille d'audibles se règle avant le match (Playbook → Audibles). En match, aucun écran ne permet d'en ajouter ou d'en retirer, et le moteur la construit une fois par match puis la garde (`_audible_sheet`, `game.py`). En pré-snap on peut seulement changer de jeu à la ligne.
+
+**À faire :** pouvoir ajouter et retirer des audibles en cours de match, au moins à la mi-temps (et idéalement entre deux séries), en attaque et en défense, avec prise en compte immédiate. C'est d'autant plus utile que la défense reconnaît maintenant un audible répété.
+
+---
+
 ## Vérifier après chaque fix
 
 - `Game/reports/league_health.txt` et `.csv` : `int_per_team_game`, `completion_pct`, `sacks_per_team_game`, `qb_rating_mean`, `points_per_team` (à partir de la saison 3).
