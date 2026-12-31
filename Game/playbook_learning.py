@@ -229,7 +229,8 @@ def _skill_mult(team, position, coordinator_teaching):
 def offense_playbook(oc):
     """Jeux du playbook d'un coordinateur offensif (ceux qu'il utilise vraiment : poids du schéma x philosophie >= 0,7)."""
     from FootballEngine import schemes as SCH
-    scheme = SCH.offense_scheme(oc.scheme) if oc else {}
+    from FootballEngine import coach_book
+    scheme = coach_book.offense(oc) if oc else {}                  # avec ses favoris : ce sont eux qu'il installe au camp
     return {p for p in OFF_PLAYS if SCH.play_weight(scheme, "runs" if p in RUN_PLAYS else "concepts", p) * (SCH.philosophy_weight(oc, p) if oc else 1.0) >= 0.7}
 
 
@@ -751,7 +752,7 @@ def ai_camps(save):
         plays = user_base_offense(team, book) if book and team == save.get("team") else ai_base_offense(team)
         base[team] = plays
         if learn:
-            _camp_gain(book, list(g["player_id"]), plays, _teaching(team), team=team)
+            _camp_gain(book, list(g["player_id"]), plays + coach_inventions(team), _teaching(team), team=team)          # les jeux inventés prennent du temps au reste
     base_def = load_base_defense()                                  # défense : base choisie selon le schéma du DC, camp pour toutes les équipes (la vôtre aussi si vous ne l'avez pas fait)
     dst = save.get("defense_camp") or {}
     user_def_done = dst.get("year") == save.get("year") and dst.get("done")
@@ -774,6 +775,13 @@ def ai_camps(save):
 
 
 # ----------------------------------------------------------------------------- semaine et matchs
+def coach_inventions(team):
+    """Clés des jeux inventés par le coordinateur offensif de l'équipe (FootballEngine/coach_lab.py)."""
+    from FootballEngine import coach_book, roster
+    oc = (roster.coach_table().get(team) or {}).get("OC")
+    return [k for _, k in coach_book.own_plays(coach_book.of("off", oc))] if oc else []
+
+
 def user_week_plays(save):
     """Jeux travaillés cette semaine par votre équipe : play calling sheet + focus offensifs du meeting (à défaut : la base offense)."""
     team = save.get("team")
@@ -781,7 +789,7 @@ def user_week_plays(save):
     for f in (save.get("gameplan") or {}).get("offense", []):
         plays += list(FOCUS_PLAYS.get(f, ()))
     plays = [p for p in dict.fromkeys(plays) if p in RUN_PLAYS or p in PASS_CONCEPTS]
-    return (plays or load_base().get(team, [])) + my_concepts(team)          # un concept créé se travaille chaque semaine
+    return (plays or load_base().get(team, [])) + my_concepts(team) + coach_inventions(team)          # un concept créé se travaille chaque semaine
 
 
 def sheet_plays(save):
@@ -1223,7 +1231,16 @@ def short_weeks(save, week):
     return {t: max(0.5, min(1.0, d / 7.0)) for t, d in season_calendar.rest_days_for_week(int(save["year"]), int(week) + 1, sched).items() if d < 7}
 
 
+BACK_TO_BASICS, BASICS = -12.0, 5              # une équipe IA qui prend 12 points par match sur trois matchs simplifie : elle ne travaille plus que cinq choses, mieux apprises
+
+
+def struggling(year):
+    """Équipes dépassées sur leurs trois derniers matchs."""
+    return {t for t, v in chemistry._recent_results(year, (), 3).items() if len(v) >= 3 and sum(v) / 3.0 <= BACK_TO_BASICS}
+
+
 def _train(save, players, book, base, calls, skip_team=None):
+    basics = struggling(save.get("year"))
     for team, g in players.groupby("team"):
         if skip_team and team == skip_team:
             continue                                                  # votre équipe : le calendrier jour par jour (apply_day_activities)
@@ -1231,7 +1248,9 @@ def _train(save, players, book, base, calls, skip_team=None):
             plays = user_week_plays(save)
         else:
             top = [p for p, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" not in k}).most_common(4)]
-            plays = list(dict.fromkeys(base.get(team, []) + top))
+            plays = list(dict.fromkeys(base.get(team, []) + top + coach_inventions(team)))
+            if team in basics:
+                plays = list(dict.fromkeys(top + base.get(team, [])))[:BASICS]
         if not plays:
             continue
         coord = _teaching(team)
@@ -1248,12 +1267,14 @@ def _train(save, players, book, base, calls, skip_team=None):
 
 def _train_defense(save, dplayers, book, calls, skip_team=None):
     """Semaine : chaque défense travaille sa base (fronts, couvertures, blitzes) et les 4 éléments les plus appelés au dernier match."""
-    base = load_base_defense()
+    base, basics = load_base_defense(), struggling(save.get("year"))
     for team, g in dplayers.groupby("team"):
         if skip_team and team == skip_team:
             continue                                                  # votre équipe : le calendrier jour par jour (séances d'attaque en équipe complète, séances de défense)
         top = [k for k, _ in Counter({k: v for k, v in calls.get(team, Counter()).items() if ":" in k}).most_common(4)]
         keys = list(dict.fromkeys(base.get(team, []) + top + (my_fronts(team) + my_pressures(team) + my_coverages(team) + sheet_defense(save) if team == save.get("team") else [])))
+        if team in basics and team != save.get("team"):
+            keys = list(dict.fromkeys(top + base.get(team, [])))[:BASICS]
         if not keys:
             continue
         coord = _teaching_def(team)

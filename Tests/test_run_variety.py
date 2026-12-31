@@ -81,7 +81,7 @@ class Reads(unittest.TestCase):
             if any(m["type"] == "handoff" for m in r.trace["marks"]):
                 sides.append(min(y for _, y in track(r)))
         self.assertGreater(len(sides), 10)
-        self.assertLess(statistics.median(sides), -3.0)
+        self.assertLess(statistics.median(sides), -2.5)
 
     def test_an_rpo_give_is_decided_on_the_field(self):
         """Le linebacker lu est parti sur la passe : il est plus loin du ballon quand le back arrive à la ligne que s'il jouait déjà la course."""

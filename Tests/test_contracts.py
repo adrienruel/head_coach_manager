@@ -98,15 +98,15 @@ class CapCarryOver(unittest.TestCase):
     NAMES = ["A", "B", "C"]
 
     def test_unused_cap_is_carried_but_overspending_is_not(self):
-        out = core.carry_over(100e6, {0: 90e6, 1: 100e6, 2: 120e6}, {}, self.NAMES, user_team="A")
+        out = core.carry_over(100e6, {0: 90e6, 1: 100e6, 2: 120e6}, {}, self.NAMES)
         self.assertEqual(out["A"], 10e6)
         self.assertEqual(out["B"], 0.0)
         self.assertEqual(out["C"], 0.0)
 
-    def test_carry_is_limited_to_a_tenth_of_the_cap_for_you_and_half_that_for_the_ai(self):
-        out = core.carry_over(100e6, {0: 10e6, 1: 10e6}, {}, self.NAMES, user_team="A")
-        self.assertEqual(out["A"], 10e6)
-        self.assertEqual(out["B"], 5e6)
+    def test_all_the_unused_cap_is_carried_for_everyone(self):
+        out = core.carry_over(100e6, {0: 10e6, 1: 10e6}, {}, self.NAMES)
+        self.assertEqual(out["A"], 90e6)
+        self.assertEqual(out["B"], 90e6)
 
     def test_previous_carry_counts_in_the_team_cap_and_team_caps_add_it(self):
         out = core.carry_over(100e6, {0: 105e6}, {"A": 10e6}, self.NAMES)          # 110 M$ de plafond, 105 M$ dépensés

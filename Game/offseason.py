@@ -7,7 +7,7 @@ import zlib
 import numpy as np
 import pandas as pd
 from Players.add_fullbacks import roster_minimum as _roster_minimum      # ce fichier lu avec la ligne FB, même s'il date d'avant le poste
-from Game import economy, team_mode
+from Game import cap_plan, economy, team_mode
 from Game import bidding_war as BW
 from Game import signing as SG
 from Game import free_agency as FA
@@ -198,7 +198,8 @@ def finish_resign(save):
     ct = pd.read_csv("Rosters/contracts.csv")
     ev = pd.read_csv("Teams/team_players_evaluation.csv")
     teams = teams_info()
-    caps = team_caps(save)
+    cap_plan.ensure(save)                              # qui économise cette année, qui dépense son report
+    caps = cap_plan.limits(save, team_caps(save))
     neg_factors = gm.negotiation_factors()
     rookies = rookie_reserve(save)                     # les rookies de la draft arrivent sans condition : on leur garde de la place
     ask = market(save, ratings)
@@ -670,7 +671,7 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
     states = {}
     from Game import conduct
     char = conduct.CharacterView(save["year"], teams)           # un agent libre à problèmes connu est moins demandé, selon le GM de chaque équipe
-    caps = team_caps(save)
+    caps = cap_plan.limits(save, team_caps(save))               # une équipe qui économise s'arrête avant son plafond
     neg_factors = gm.negotiation_factors()
     gms = gm.by_team()
     rookies = rookie_reserve(save)
@@ -701,7 +702,8 @@ def _fa_team_states(save, ratings, rt, ct, ev, fa_ids):
                         "thresholds": thresholds, "minimum": {**least, "FB": fb_min},
                         "starters": {**rated, "FB": fb_start}, "skip": {"FB"} if counts.get("FB", 0) >= fb_max else set(),
                         "reserve": max(0, ROSTER_LIMIT - size) * FA.MIN_SALARY + rookies.get(team, 0.0), "neg_factor": neg_factors.get(team, 1.0), "gm": gms.get(team),
-                        "spend": team_mode.spend_pressure(wealth.get(team, 1.0), (caps[team] - float(payroll.get(ti, 0.0))) / max(1.0, caps[team])),
+                        "spend": 0.0 if (cap_plan.of(save, team) or {}).get("phase") == "saving" else
+                        max(cap_plan.push(save, team), team_mode.spend_pressure(wealth.get(team, 1.0), (caps[team] - float(payroll.get(ti, 0.0))) / max(1.0, caps[team]))),
                         "grades": {pid: float(known[pid]) - bad for pid, bad in penalty.items()},
                         "behavior": {pid: SG.behavior_risk(bad) for pid, bad in penalty.items()}}
     return states

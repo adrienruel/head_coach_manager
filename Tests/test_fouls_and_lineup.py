@@ -153,6 +153,18 @@ class LiveLineup(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.m.decide({"action": "depth", "position": "WR", "order": ids[:3]})
 
+    def test_audibles_change_in_the_middle_of_a_game(self):
+        a = self.m.decide({"action": "lineup"})["lineup"]["audibles"]
+        rows = [{"trigger": "blitz", "kind": "pass", "play": "slant"}]
+        out = self.m.decide({"action": "audibles", "side": "offense", "rows": rows})["lineup"]["audibles"]
+        self.assertEqual([(r["trigger"], r["play"]) for r in out["offense"]], [("blitz", "slant")])
+        self.assertEqual(out["defense"], a["defense"])                      # l'autre côté ne bouge pas
+        self.assertEqual(self.m.game._audible_sheet(self.m.game.teams["Bears"], "offense"), rows)
+        with self.assertRaises(ValueError):
+            self.m.decide({"action": "audibles", "side": "offense", "rows": rows * 8})
+        with self.assertRaises(ValueError):
+            self.m.decide({"action": "audibles", "side": "defense", "rows": [{"trigger": "run", "coverage": "nope"}]})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -18,6 +18,9 @@ from Game import roster_flags
 from Game.core import purge_orphan_contracts, team_cap, team_caps, POSITIONS, load_flags, load_save, release_contract, ROSTER_LIMIT, _eval_for_team, _fmt, load_status, market, teams_info, write_flags, write_save, write_status
 
 
+FILM_REVIEW_WEEKS, FILM_REVIEW = (5, 9, 13), 0.5          # autocritique des coordinateurs en cours de saison (film.renew), à moitié de ce qu'ils font l'été
+
+
 def roster_issues(save):
     """Problèmes bloquants pour jouer la saison : taille de l'effectif et minimum par poste."""
     ti = save["team_index"]
@@ -139,6 +142,8 @@ def _prepare_season(save, progress):
     """Effectifs IA complétés/réduits, calendrier généré, fichier de résultats vide."""
     import Games.generate_schedule as generate_schedule
     import Rosters.rosters_functions as rf
+    from FootballEngine import film
+    film.ensure_past()                                         # nouvelle partie : les coordinateurs d'expérience ont déjà un passé
     year = save["year"]
     from Game import udfa
     if udfa.is_open(save):                                     # vous n'avez pas fini les non-draftés : les équipes IA jouent les rondes qui restent
@@ -472,6 +477,13 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     from FootballEngine import season_tendencies
     match_injuries = _match_injuries(save["year"], game_ids)         # blessures survenues pendant les matchs (nouveau moteur) ou None
     season_tendencies.update(save["year"], game_ids)                  # scouting de la saison : tendances de chaque équipe
+    if int(week) in FILM_REVIEW_WEEKS:                                # les coordinateurs revoient leurs propres habitudes et en changent
+        from FootballEngine import film, roster
+        for team, side, name, new in film.renew(roster.coach_table(), f"{save['year']}|{week}", FILM_REVIEW):
+            if team == save.get("team") and new:
+                from Game import film_view, memories as _m
+                what = ", ".join(film_view.label(k) + (" (his own design)" if k.startswith("custom:") else "") for k in new)
+                save.setdefault("notices", []).append({"year": save["year"], "week": int(week), "text": f"Film room: opponents were reading {_m.nice(name)}. He is installing {what}. The players have to learn it."})
     touches = None
     if len(week_stats) and {"rush_att", "rec"} <= set(week_stats.columns):
         touches = (week_stats["rush_att"].fillna(0) + week_stats["rec"].fillna(0)).groupby(week_stats["player_id"]).sum().to_dict()      # charge du match
@@ -542,6 +554,8 @@ def _after_week(save, week, rows, game_ids=(), rested=(), playoffs=False):
     memories.safe(record_watch.on_week, save, week, playoffs)                         # paliers et records tombés, ou manqués de peu
     from Game import moments, owner, pressroom, rituals
     memories.safe(moments.expire, save)                                               # trop tard pour les questions de la semaine passée
+    from Game import locker_life
+    memories.safe(locker_life.on_week, save, week, players, staff, playoffs)          # réunion de crise, suffisance, ego : le vestiaire vit, un ou deux choix par mois
     memories.safe(pressroom.on_week, save, week, rows, game_ids, events, playoffs)    # match marquant, incident : la presse attend dans le couloir
     memories.safe(owner.introduce, save)                                              # partie en cours : le propriétaire se présente
     if not playoffs:
@@ -653,8 +667,8 @@ def _ai_extensions(save, players, status, rng):
     rt = pd.read_csv("Rosters/roster_table.csv")
     ct = pd.read_csv("Rosters/contracts.csv")
     payroll = ct.groupby("Team")["Offer"].sum().to_dict()
-    caps = team_caps(save)
-    from Game import gm
+    from Game import cap_plan, gm
+    caps = cap_plan.limits(save, team_caps(save))
     neg_factors = gm.negotiation_factors()
     by_id = players.set_index("player_id")
     for pid in chosen:

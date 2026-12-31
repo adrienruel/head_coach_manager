@@ -76,6 +76,18 @@ def load(year):
                 for entry, n in plays.items():
                     if n // 2:
                         seen[entry] = seen.get(entry, 0) + n // 2
+    return _with_film(data)
+
+
+def _with_film(data):
+    """Ajoute à chaque équipe le film de ses deux coordinateurs (FootballEngine/film.py)."""
+    from FootballEngine import film, roster
+    cards = film.load()
+    if cards:
+        for team, table in roster.coach_table().items():
+            mine = {side: film.card(side, table.get(role), cards) for side, role in (("off", "OC"), ("def", "DC"))}
+            if any(mine.values()):
+                data.setdefault(team, {"off": {}, "cov": {}, "blitz": {}})["film"] = mine
     return data
 
 
@@ -90,7 +102,7 @@ def _read(year):
 def update(year, game_ids):
     """Ajoute les matchs `game_ids` (leurs fichiers d'événements) aux tendances de la saison. Retourne le nombre de matchs lus."""
     from FootballEngine import gamelog
-    data = _read(year)
+    data, films = _read(year), []
     n = 0
     for gid in game_ids:
         p = f"Games/{year}/GameLogs/{gid}_events.json"
@@ -98,8 +110,11 @@ def update(year, game_ids):
         if events is None:
             continue
         from_events(events, data)
+        films.append(events)
         n += 1
     if n:
+        from FootballEngine import film, roster
+        film.update(films, roster.coach_table())
         os.makedirs(os.path.dirname(path(year)), exist_ok=True)
         tmp = path(year) + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:

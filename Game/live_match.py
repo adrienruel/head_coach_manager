@@ -182,12 +182,19 @@ class LiveController:
     def halftime_plan(self, game, team, report):
         """Ajustements de la mi-temps : nouveaux focus et joueurs à doubler pour la 2e mi-temps (None = le staff s'en charge, {"keep": True} = on ne change rien)."""
         from FootballEngine import gameplan
-        ans = self.live.ask("halftime_plan", {**report, "offense_focus": gameplan.OFFENSE_FOCUS, "defense_focus": gameplan.DEFENSE_FOCUS,
+        shown = {k: v for k, v in report.items() if k not in ("opponent_habits", "suggested")}          # ce que l'adversaire a montré se cherche dans la salle vidéo (Game/film_room.py)
+        ans = self.live.ask("halftime_plan", {**shown, "offense_focus": gameplan.OFFENSE_FOCUS, "defense_focus": gameplan.DEFENSE_FOCUS,
                                               "max_focus": gameplan.MAX_FOCUS, "max_double": gameplan.MAX_DOUBLE})
         return ans
 
     def fourth_down(self, s, options, game):
         ans = self.live.ask("fourth", {**options, "distance": s.distance, "yard_line": s.yard_line, "diff": s.diff})
+        return None if ans is None else ans["choice"]
+
+    def penalty(self, info, game):
+        """Faute de l'attaque adverse : vous acceptez la pénalité (l'action est rejouée) ou vous la refusez (l'action compte)."""
+        s = game.state()
+        ans = self.live.ask("penalty", {**info, "offense": game.offense, "down": s.down, "distance": s.distance, "yard_line": s.yard_line})
         return None if ans is None else ans["choice"]
 
     def punt_call(self, side, advice, game):
@@ -382,7 +389,7 @@ class LiveMatch:
             if payload.get("action") in ("presnap_on", "presnap_off"):    # mode pré-snap (pris en compte à l'action suivante)
                 self.presnap = payload["action"] == "presnap_on"
                 return self.state()
-            if payload.get("action") in ("lineup", "depth", "package", "st", "unit"):          # composition en plein match : prise en compte au snap suivant
+            if payload.get("action") in ("lineup", "depth", "package", "st", "unit", "audibles"):          # composition en plein match : prise en compte au snap suivant
                 self._lineup(payload)
                 return {**self.state(), "lineup": self.lineup()}
             if payload.get("action") == "auto_rest":                 # le staff IA finit le match
@@ -482,6 +489,25 @@ class LiveMatch:
             from FootballEngine import special_teams
             from Game import views
             out["special"] = views.st_view(team, plan=special_teams.plan(team))
+        if self._open_sides():
+            out["audibles"] = self._audibles()
+        return out
+
+    def _audibles(self):
+        """La feuille d'audibles de ce match, et ce que l'adversaire a déjà entendu ou reconnu."""
+        from FootballEngine import audibles as AU
+        from Game import playbook_learning as PL
+        from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, RUN_PLAYS
+        g, me = self.game, self.game.teams[self.user]
+        them = g.teams[g.other(self.user)]
+        known, heard = g._known_audibles(me, them), g.__dict__.get("_audibles_heard", {}).get(self.user, {})
+        out = {"triggers": {"man": "Defense plays man", "zone": "Defense plays zone", "blitz": "Blitz seen", "run": "Run look", "pass": "Pass look"}, "max": dict(AU.MAX_AUDIBLES)}
+        if "offense" in self._open_sides():
+            out["offense"] = [{**r, "label": PL.play_label(r["play"]), "used": heard.get(r["play"], 0), "known": round(100 * known.get(r["play"], 0.0))} for r in g._audible_sheet(me, "offense")]
+            out["plays"] = [{"id": k, "kind": "pass", "label": PL.play_label(k)} for k in PASS_CONCEPTS] + [{"id": k, "kind": "run", "label": PL.play_label(k)} for k, r in RUN_PLAYS.items() if r.carrier == "RB" and not r.trick]
+        if "defense" in self._open_sides():
+            out["defense"] = [{**r, "label": COVERAGES[r["coverage"]].name} for r in g._audible_sheet(me, "defense")]
+            out["coverages"] = [{"id": k, "label": c.name} for k, c in COVERAGES.items()]
         return out
 
     def _lineup(self, payload):
@@ -513,6 +539,11 @@ class LiveMatch:
                 engine.reset_st_depth(save, payload.get("phase"))
             return
         side = payload.get("side")
+        if kind == "audibles":                                # la feuille d'audibles, pour ce match, à tout moment entre deux actions
+            if side not in self._open_sides():
+                raise ValueError("Your staff writes this audible sheet.")
+            self.game.set_audibles(self.user, side, team_settings.validate({"audible_sheet": {side: payload.get("rows") or []}})["audible_sheet"][side])
+            return
         if kind == "depth":
             pos, order = payload.get("position"), payload.get("order") or []
             side = "offense" if pos in ("QB", "RB", "FB", "WR", "TE", "OL") else "defense" if pos in ("DL", "LB", "CB", "S") else None
@@ -635,7 +666,7 @@ class LiveMatch:
             return {"choice": payload["choice"]}
         if kind == "onside" and payload.get("choice") in kickoff_calls.CALLS:
             return {"choice": False, "kick": payload["choice"]}
-        if kind in ("timeout", "onside"):
+        if kind in ("timeout", "onside", "penalty"):
             return {"choice": bool(payload.get("choice"))}
         raise ValueError("Unknown decision.")
 
@@ -704,22 +735,6 @@ class LiveMatch:
         players = {t: {c: sorted(d.values(), key=lambda r: -r[key[c]]) for c, d in cats.items() if d} for t, cats in rows.items()}
         return {"teams": teams, "players": players}
 
-    def hints(self):
-        """Ce que l'adversaire a montré pendant ce match (tendances en cours) : aide à l'appel."""
-        g, opp = self.game, self.game.other(self.user)
-        tend = g.tend[self.user]
-        cov = tend.cov[opp]
-        total = sum(cov[c] for c in ("man", "zone"))
-        out = {}
-        if total >= 4:
-            out["defense"] = {"man_pct": round(100 * cov["man"] / total), "blitz_pct": round(100 * tend.blitz_rate(opp)[0]),
-                              "coverages": {c: round(100 * cov[c] / max(1, sum(cov[k] for k in COVERAGES))) for c in COVERAGES if cov[c]}}
-        bucket = g.state().bucket()
-        rate, n = tend.pass_rate(opp, bucket)
-        if n >= 3:
-            out["offense"] = {"bucket": bucket, "pass_pct": round(100 * rate), "plays": n}
-        return out
-
     def sheet_now(self, sit):
         """Jeux de la play calling sheet pour la situation en cours (la plus précise qui en contient), ou None."""
         for key in callsheet.situation_key(sit.down, sit.distance, sit.yard_line):
@@ -762,7 +777,7 @@ class LiveMatch:
                 "down": sit.down, "distance": sit.distance, "yard_line": sit.yard_line, "offense": sit.offense, "timeouts": dict(g.timeouts), "momentum": {k: round(v, 2) for k, v in g.momentum.items()}, "speeches": dict(g.speeches),
                 "pending": self.pending, "skips": [] if self.finished else self.skips(), "events": [self._event_view(e) for e in events[-60:]][::-1],
                 "last_play": ({"reads": mine_last.reads, "flags": mine_last.flags, "matchups": mine_last.matchups} if mine_last else None),
-                "hints": self.hints() if not self.finished else {}, "box": self.box_score(events), "scoring": boxscore.scoring_summary([e.to_dict() for e in events if e.points], self.game.home.name, self.game.away.name), "final": self.final, "mvp": self.sb_mvp, "neutral": self.game.neutral, "records": self.records_now(events),
+                "box": self.box_score(events), "scoring": boxscore.scoring_summary([e.to_dict() for e in events if e.points], self.game.home.name, self.game.away.name), "final": self.final, "mvp": self.sb_mvp, "neutral": self.game.neutral, "records": self.records_now(events),
                 "engine": self.engine, "real": self.real, "units": self.units, "kits": self.kits, "replay": self.last_replay(events), "recent": self.recent_plays(events),
                 "options": options(self.club)}
 

@@ -152,7 +152,11 @@ def base_play(d: dict) -> str:
     return f"{family}_left"
 
 
+DEFINED = set()                            # clés des courses créées déjà montées (film.is_pass)
+
+
 def register(key: str, d: dict):
+    DEFINED.add(key)
     AS.register_concept(key, ["go"] if any(r["job"] == "runoff" for r in d["roles"]) else [], False,
                         run="option_read" if d.get("read") or d.get("opt") else d["scheme"], qb="option" if d.get("read") or d.get("opt") or d.get("rpo") else "keep" if d["carrier"] == "qb" else "handoff")
 

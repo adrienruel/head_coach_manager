@@ -172,7 +172,18 @@ def line_gap(starters, ratings_path="Players/all_players_ratings.csv"):
     return None if pd.isna(rush) or pd.isna(block) else float(rush - block)
 
 
-def season_metrics(year, standings, champion, roster, contracts, capital, cap, points_per_team=None, top_qb_yards=None, player_stats=None):
+def cap_carry():
+    """{index d'équipe: report de plafond de la saison} (Game/core.py) : une équipe qui dépense ses économies n'est pas au-dessus de son plafond."""
+    from Game import core
+    try:
+        with core.use_save_path("Game/headless_save.json"):
+            carry = core.load_save().get("cap_carry") or {}
+    except (OSError, ValueError):
+        return {}
+    return {i: float(carry.get(t, 0.0)) for i, t in enumerate(core.teams_info()["Team"])}
+
+
+def season_metrics(year, standings, champion, roster, contracts, capital, cap, points_per_team=None, top_qb_yards=None, player_stats=None, carry=None):
     """
     Mesures d'une saison terminée.
     standings : Team, Wins ; roster : player_id, team (index), position, grade, age ; contracts : Team (index), Offer ;
@@ -193,7 +204,7 @@ def season_metrics(year, standings, champion, roster, contracts, capital, cap, p
         rested_share = 0.0 if os.path.exists(f"Games/{year}/season_results.csv") else None      # saison simulée sans aucun repos, ou pas de données
     return {
         "year": year, "rested_share": rested_share, "wins_std": float(wins.std(ddof=0)), "best_wins": int(wins.max()), "champion": champion,
-        "payroll_ratio": float(payroll.mean() / cap), "teams_over_cap": int((payroll > cap * 1.0).sum()),
+        "payroll_ratio": float(payroll.mean() / cap), "teams_over_cap": int((payroll > cap + payroll.index.map(lambda i: float((carry or {}).get(i, 0.0)))).sum()),
         "starter_age": float(starters["age"].mean()),
         "age_rb_starters": float(starters.loc[starters["position"] == "RB", "age"].mean()), "age_qb_starters": float(starters.loc[starters["position"] == "QB", "age"].mean()), "share_33_plus": float((roster["age"] >= 33).mean()),
         "ol_dl_gap": line_gap(starters), "grade_ol_starters": float(starters.loc[starters["position"] == "OL", "grade"].mean()), "grade_dl_starters": float(starters.loc[starters["position"] == "DL", "grade"].mean()), "starter_grade": float(starters["grade"].mean()), "grade_p95": float(roster["grade"].quantile(0.95)),
@@ -795,7 +806,7 @@ def collect(year):
     if os.path.exists(stats_path):
         per_game = pd.read_csv(stats_path)
         qb_yards = float(per_game.groupby("player_id")["pass_yds"].sum().max())
-    metrics = season_metrics(year, standings, champion, rt, contracts, capital, economy.salary_cap(year), points, qb_yards, per_game)
+    metrics = season_metrics(year, standings, champion, rt, contracts, capital, economy.salary_cap(year), points, qb_yards, per_game, cap_carry())
     if per_game is not None and "sacks" in per_game.columns and len(results):
         metrics["sacks_per_team_game"] = float(per_game["sacks"].sum() / (2 * len(results)))
     metrics["rested_win_pct"] = rested_win_pct(year, results)

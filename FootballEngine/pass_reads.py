@@ -68,6 +68,8 @@ def ready(b, t: float, early: float) -> bool:
         return False
     if b.info.get("route") in VERTICAL and b.info.get("quick"):                # pop pass : le ballon part dès que le linebacker est dépassé
         return b.x - b.x0 >= 4.5
+    if b.info.get("route") in ("double_move", "slant_go", "stick_go") and b.wp <= 1:          # la première cassure est une feinte : il attend qu'il soit reparti
+        return False
     if b.info.get("route") in VERTICAL:
         return b.x - b.x0 >= (SEAM_AT if b.info.get("route") == "seam" else VERTICAL_AT) - early
     if b.info.get("mesh") is not None:                       # mesh : il se lance une fois les deux croiseurs passés l'un derrière l'autre

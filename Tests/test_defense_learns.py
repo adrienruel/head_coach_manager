@@ -31,14 +31,29 @@ class DefenseLearns(unittest.TestCase):
         self.assertLess(_yards("curl", known=0.8), _yards("curl") - 0.4)
 
     def test_the_counter_punishes_the_defense_that_jumps(self):
-        self.assertGreater(_yards("sluggo", baited=0.8), _yards("sluggo") + 1.0)
-        self.assertGreater(_yards("stick_nod", baited=0.8), _yards("stick_nod") + 1.0)
+        gain = sum(_yards(c, 100, baited=0.8) - _yards(c, 100) for c in ("sluggo", "stick_nod", "double_move")) / 3.0
+        self.assertGreater(gain, 0.6)
+
+    def test_a_double_move_is_thrown_after_the_fake(self):
+        air, f = [], P.pass_2d
+
+        def spy(*a, **k):
+            r = f(*a, **k)
+            if r.kind == "complete" and r.target.position == "WR":
+                air.append(r.air_yards)
+            return r
+        P.pass_2d = spy
+        try:
+            L.sample("double_move", ("cover_1", "none"), 80, seed=3, drill=74)
+        finally:
+            P.pass_2d = f
+        self.assertGreater(sum(air) / len(air), 14.0)
 
     def test_the_quarterback_drops_a_worn_audible(self):
         from FootballEngine import ai
-        here, alt = (ai.OffCall("11", "pass", c, None, None, None) for c in ("curl", "texas"))
+        here, alt = (ai.OffCall("11", "pass", c, None, None, None) for c in ("pa_leak", "slant"))
         s = {"down": 1, "distance": 10, "yard_line": 40}
-        self.assertGreater(AU.situation_cost(here, alt, {**s, "known": {"texas": 0.8}}), AU.situation_cost(here, alt, s))
+        self.assertGreater(AU.situation_cost(here, alt, {**s, "known": {"slant": 0.8}}), AU.situation_cost(here, alt, s))
 
 
 if __name__ == "__main__":

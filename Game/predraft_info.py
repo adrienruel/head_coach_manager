@@ -21,8 +21,16 @@ TECH = {"QB": ["accuracy", "arm_talent", "awareness", "vision"], "RB": ["carryin
 STRENGTH_COLS = ["strength", "run_block_strength", "pass_block_strenght", "pass_rush_strength", "trucking"]
 READ_SD = {"bowl": 7.0, "pro_day": 6.0, "workout": 3.5, "interview": 8.0, "medical": 9.0}
 GRADES = [(85, "Elite"), (75, "Very good"), (65, "Good"), (55, "Medium"), (0, "Limited")]
-BUCKETS = [(76, "High"), (58, "Correct"), (0, "Weak")]
-CLUTCH_BUCKETS = [(60, "High"), (42, "Correct"), (0, "Weak")]
+
+
+def _scale(top, mid, low):
+    """L'échelle à sept mots (Game/levels.py) en paliers [(seuil, mot)], du plus haut au plus bas."""
+    from Game import levels
+    return list(zip((*reversed(levels.edges(top, mid, low)), 0), reversed(levels.NAMES)))
+
+
+BUCKETS = _scale(84, 67, 50)
+CLUTCH_BUCKETS = _scale(68, 52, 36)
 WEIGHT = {"QB": 220, "RB": 215, "WR": 200, "TE": 250, "OL": 315, "DL": 285, "LB": 240, "CB": 192, "S": 205, "K": 195, "P": 200}
 
 

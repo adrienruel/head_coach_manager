@@ -10,7 +10,7 @@ async function goalsCard(){
   let d;try{d=await api("/api/goals")}catch(e){return""}
   if(!d.owner&&!d.coach)return"";
   return `<div class="card"><h2>🎯 Season Goals</h2><div class="grid2">${d.coach?goalBlock("Head coach",d.coach,`Meet ${d.coach.needed} of 3 and reach the required reputation to be promoted at the end of the season.`):""}
-    ${d.owner?goalBlock("Owner",d.owner,`Confidence: ${d.owner.patience}/100. These goals move it at the end of the season.`):""}</div>
+    ${d.owner?goalBlock("Owner",d.owner,`Confidence: ${lvT(d.owner.patience)}. These goals move it at the end of the season.`):""}</div>
     <p class="muted fs12 mb0">Goals follow the strength of your roster at kickoff. Each one you meet earns progress points, on top of your salary.</p></div>`;
 }
 const GM_LONG={negotiation:"Negotiation: lower salaries when you sign players",trading:"Trading: other teams ask for less"};

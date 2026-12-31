@@ -21,9 +21,14 @@
 | 4 | Gérer l'avance en 2e mi-temps | ✅ réglé le 30/12 : +14 points, 48 % de passes au Q3, 38 % au début du Q4, 22 % à la fin (serré : 59 %) ; dosé par le head coach et le coordinateur | faite |
 | 5 | Éviter les bons défenseurs (Revis) | ✅ réglé le 30/12 : le meilleur quart des CB est visé 2,4 fois par match en 2D et 2,6 en rapide, contre 3,2 et 4,2 pour les autres | faite |
 | 6 | Plaquages assistés | ✅ réglé le 30/12 : colonne `assist_tackles`, `tackles` = total comme en NFL (63 à 68 par équipe), un sack compte un plaquage et un tfl ; meilleur total encore haut en 2D (environ 200) | faite |
-| 7 | Les mêmes équipes dominent | 🟡 cause trouvée et corrigée le 30/12, à confirmer sur 11 saisons | haute |
-| 8 | Petits points | ❌ | basse |
-| 9 | Attributs sans effet visible (vision du RB d'abord) | ❌ | moyenne |
+| 7 | Les mêmes équipes dominent | 🟡 pas réglé sur 11 saisons (persistance 0,59 pour 0,42 au plus) : causes mesurées le 31/12, un choix à faire | haute |
+| 8 | Petits points | 🟡 voir la section | basse |
+| 9 | Attributs sans effet visible | 🟡 vision et agilité du RB, blocage de passe du RB, awareness de l'OL faits ; le reste ouvert | moyenne |
+| 10 | Double team sur un DL désigné | ✅ réglé le 31/12 | faite |
+| 11 | Accepter ou refuser une pénalité | ✅ réglé le 31/12 | faite |
+| 12 | Gestion du temps par l'IA | ✅ réglé le 31/12 | faite |
+| 13 | Stats anormales au retest | ✅ réglé le 31/12, tableau dans la section | haute |
+| 14 | Audibles modifiables pendant le match | ✅ réglé le 31/12 | faite |
 
 ## Vue d'ensemble
 
@@ -217,6 +222,20 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ## 7. Les mêmes équipes dominent (à diagnostiquer)
 
+**31/12, mesuré en fin de 11e saison** (moteur rapide, chaque équipe rejouée 24 fois, écart de force réelle en points par match ; NFL environ 6) :
+
+| Ce qu'on égalise entre les 32 équipes | Écart de force |
+|---|---|
+| Rien | 9,0 |
+| Les joueurs (mêmes notes par poste) | 6,6 |
+| Les notes des coachs | 7,7 |
+| La cohésion et le moral | 8,1 |
+| Les systèmes de jeu | 9,6 (plus en cause) |
+| La maîtrise du playbook | 9,0 (pas en cause) |
+| Joueurs, coachs et systèmes | 4,6 |
+
+Les systèmes ne sont plus en cause. Il reste les joueurs, puis les coachs, puis la cohésion (gagner la fait monter, ce qui fait gagner). Baisser le poids des coachs de 30 % et celui de la cohésion et du moral de 40 % ramène l'écart de 8,5 à 7,6. **Pas appliqué : c'est un choix de jeu**, ça rend ces leviers moins utiles au joueur.
+
 11 saisons sur `e661ab09` : persistance des victoires **0,59** (limite 0,42), écart de force réelle entre équipes 0,18 (limite 0,16, NFL ~0,145), 1,3 équipe à 15 victoires et plus par saison. **Cause trouvée (30/12)** : le **système de jeu**, pas les joueurs. Sur 5 saisons, la note du QB n'a aucun lien avec les victoires (corrélation autour de 0), le staff 0,1, les autres titulaires 0,35. Chaque équipe vivait sur un seul concept : `texas` 49 % des passes en West Coast, `rub_pick` 28 % en Erhardt-Perkins, `pa_leak` 25 % en Wide Zone, `swing` 17 % (3,7 yards) en Option. Un système dont le jeu favori rapporte beaucoup gagnait 8,1 yards par passe, un autre 5,5, et le système reste avec le coach. La maîtrise du playbook pèse aussi (0,6 avec les yards), surtout parce qu'elle suit ces jeux.
 
 **Corrigé :** un concept déjà appelé dans le match s'use, le goût du système pèse moins, un même audible ne sert que deux fois par match. Écart de points entre équipes : 7,6 → 5,8 (NFL environ 6). Reste à faire : `swing`, `bubble_screen` et les RPO rapportent encore trop peu, `verticals` et `pa_leak` beaucoup. Ancienne piste : mesurer effectifs, coachs, maîtrise du playbook, argent. L'écart entre QB (point 1) en est peut-être une partie, non vérifié.
@@ -224,6 +243,11 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 ---
 
 ## 8. Petits points
+
+**Au 31/12 :**
+- Fullbacks : leur note globale ne bouge pas (70,7 → 70,5 en 8 saisons). Ce sont une trentaine de joueurs, et les générés ont un profil différent de ceux du départ. Je n'ai pas touché à la progression pour ça.
+- Coordinateurs : 2 saisons en moyenne, dans les limites du health check. Rien à corriger à mon avis.
+- Audible oublié : voir le tableau du point 13.
 
 - Interceptions par poste (rapide / 2D) : CB 43 / 32 %, LB 32 / 22 %, S 25 / 46 % (en 2D les safeties en font trop, les CB trop peu).
 - Audible oublié : 3,4 yards d'écart avec l'audible appelé (limite 2,5).
@@ -233,6 +257,16 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 ---
 
 ## 9. Attributs sans effet visible
+
+**Fait le 31/12 :**
+- RB, agilité : le porteur tente un crochet en un contre un avant le contact. Réussi, le défenseur passe dans le vide ; raté, il perd son élan. Effet modeste : 0,2 à 0,5 yard par course selon la mesure.
+- OL, awareness : face à un blitz, un lineman peut ne pas voir venir son homme.
+- RB, blocage de passe : 26 % de pressions avec un bon bloqueur, 30,5 % avec un mauvais, contre un blitz à six.
+- Trouvé en route : garder le tight end et le back à la protection rapportait 8,3 yards au lieu de 7,1, même sans blitz. Maintenant 7,3, et 7,7 contre un blitz.
+
+**À revoir en premier (matrice du 31/12) :** le route running des WR ne vaut plus que 0,4 yard par passe (2,1 le 30/12), sans doute depuis que les receveurs ne tournent plus autour de leur cassure. L'awareness de l'OL ne ressort toujours pas (0,0), malgré les blitz qu'il peut rater.
+
+**Encore ouvert :** blocage de passe du TE, blocage de course des WR, awareness et force des DL, CB et S. La matrice a été refaite sur le moteur final (`FootballEngine/attribute_matrix.html`).
 
 **Mesure :** `python -m FootballEngine.attribute_lab` (page `FootballEngine/attribute_matrix.html`), moteur 2D. Tous les joueurs d'un poste à +15 puis -15 sur une seule note, écart en yards par action, **environ 0,3 de marge d'erreur à la passe et 0,15 à la course**. Mesuré le 30/12 vers 19 h, avant les dernières corrections des zones et de la lecture du QB : à refaire sur le moteur final.
 
@@ -257,6 +291,8 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ## 10. Le double team sur un DL désigné ne se fait qu'une fois sur deux (2D)
 
+✅ **Réglé le 31/12.** La ligne glisse d'un cran : le lineman libre est toujours le voisin du DL désigné. Pris à deux sur 97 % des passes (68 % avant), et ses sacks sont divisés par deux. Les autres rushers, seuls face à leur homme, en prennent un peu plus.
+
 **Symptôme (partie en cours, 31/12) :** un DL à 5 sacks alors qu'il est désigné « double team » depuis son 2e.
 
 **Mesure** (`22f7f73b`, matchs 2D, DL désigné dès le début) : à 4 rushers il reste toujours un lineman libre, mais le DL désigné n'est pris à deux que sur **47 %** des passes (206 sur 438). Tous rushs confondus : 37 à 41 % (6 à 10 % sans désignation). Ses sacks ne baissent pas sur l'échantillon (16 et 16 ; 10 sans, 11 avec pour un autre DL).
@@ -269,12 +305,16 @@ Les meilleurs CB défendent mieux, mais sont autant visés que les autres (surto
 
 ## 11. Pénalités : animation de l'arbitre et choix d'accepter ou refuser (ajout, priorité basse)
 
+✅ **Réglé le 31/12.** L'IA compare les deux suites (down, distance, position) et refuse quand l'action l'arrange mieux. Quand le choix se discute, le jeu vous le demande, avec le conseil du staff. Une pénalité refusée est écrite dans le compte rendu. L'arbitre avait déjà ses gestes (`replay3d.js`).
+
 - **Animation :** l'arbitre annonce la faute avec le geste correspondant (le match 3D lance déjà le mouchoir, `replay3d.js`).
 - **Choix :** proposer au coach **accepter ou refuser** la pénalité, avec les deux situations affichées (down, distance, position). Aujourd'hui je n'ai trouvé aucune logique de refus dans le moteur. L'IA doit faire ce choix elle aussi (refuser quand le résultat du jeu est meilleur), dans les deux moteurs.
 
 ---
 
 ## 12. Gestion du temps par l'IA (à revoir)
+
+✅ **Réglé le 31/12.** Votre head coach ne prend un temps mort pour casser une série qu'en 1re mi-temps, après 5 premiers essais et 60 yards (avant : 3 et 40, à tout moment). Menée d'un ou deux points et à portée de field goal, l'IA use bien l'horloge ; l'équipe qui mène se sert désormais de ses temps morts pour garder de quoi répondre. Drill de 2 minutes avant la mi-temps aussi avec 10 points d'avance.
 
 Cas signalés en partie (avant les correctifs d'équilibrage, à revérifier) :
 - temps morts pris beaucoup trop tôt ;
@@ -285,6 +325,28 @@ Cas signalés en partie (avant les correctifs d'équilibrage, à revérifier) :
 ---
 
 ## 13. Stats anormales après les correctifs (retest sur `22f7f73b`, priorité haute)
+
+✅ **Après la nuit du 31/12**, saisons complètes depuis le preset (3 en 2D, 11 en rapide) :
+
+| Stat | Rapide | 2D | NFL |
+|---|---|---|---|
+| Points par équipe | 24-27 | 23-24 | 22-23 |
+| Complétion | 64-65 % | 64-65 % | 65 % |
+| Interceptions par match | 0,73-0,92 | 0,72-0,79 | 0,75-0,8 |
+| Sacks par match | 2,4-2,9 | 2,3-2,6 | 2,4 |
+| Yards par course | 4,2-4,65 | 4,1-4,4 | 4,2-4,4 |
+| Receveurs à 1 000 yards | 17-43 | 18-23 | 25-30 |
+| Record de sacks d'un joueur | 14-20 | 19-24 | 22,5 |
+| Record de plaquages | 166-179 | 186-210 | ~180 |
+| Rating moyen des titulaires (écart-type) | 91-99 (11-22) | 92 (11,5-13,8) | 92 (10-11) |
+
+Ce qui était faux :
+- **Cibles** : sur beaucoup de jeux, le QB visait presque toujours le même joueur (`mesh` 98 % au tight end, `swing` jamais au back). Il choisit maintenant son côté avant le snap, le coordinateur place son premier receveur (tête du depth chart) là où va le ballon, et le moteur rapide tire ses cibles dans les parts mesurées en 2D (`target_share.json`, à refaire quand le 2D change).
+- **Plaquages** : dans les matchs de ligue (sans graine), le plaquage assisté allait toujours au même coéquipier. Un corner finissait à 241 plaquages.
+- **Routes** : un receveur qui dépassait sa cassure tournait autour au lieu de repartir.
+- **Écrans** : le tunnel sous center finissait en sack une fois sur deux, la bulle partait trop tard.
+
+Encore haut : le meilleur QB dépasse souvent 5 500 yards, et le moteur rapide gagne environ 2 points par match en 10 saisons.
 
 3 saisons de 17 journées par moteur, ligue 2050, sans blessures.
 
@@ -310,6 +372,8 @@ Ce qui tient sur les 3 saisons : écart entre QB faibles et bons identique dans 
 
 ## 14. Modifier les audibles pendant le match (ajout, priorité moyenne)
 
+✅ **Réglé le 31/12.** Écran Lineup du match, onglet « Audibles » : ajouter ou retirer à tout moment, en attaque et en défense, pris en compte au snap suivant. L'écran dit aussi quels audibles l'adversaire commence à reconnaître.
+
 **Aujourd'hui :** la feuille d'audibles se règle avant le match (Playbook → Audibles). En match, aucun écran ne permet d'en ajouter ou d'en retirer, et le moteur la construit une fois par match puis la garde (`_audible_sheet`, `game.py`). En pré-snap on peut seulement changer de jeu à la ligne.
 
 **À faire :** pouvoir ajouter et retirer des audibles en cours de match, au moins à la mi-temps (et idéalement entre deux séries), en attaque et en défense, avec prise en compte immédiate. C'est d'autant plus utile que la défense reconnaît maintenant un audible répété.
@@ -330,4 +394,44 @@ Le point 7 tenait en partie à deux limites arbitraires : « pas plus de deux fo
 - La feinte du même concept punit cette défense : `sluggo` après la slant (5,7 → 8,9), `stick_nod` après le stick (8,6 → 11,3). L'IA s'en sert quand la route de base a été assez vue.
 - Un audible répété s'entend : la défense reconnaît le mot. Le staff prépare donc deux réponses par lecture, et le QB passe à l'autre quand la première est usée.
 - Résultat : le jeu le plus appelé d'un système passe sous 28 % des passes (`texas` en West Coast était à 43 % sans les deux derniers ajouts).
-- `double_move` ne profite pas encore de cette règle (5,6 → 5,2) : à revoir.
+- `double_move` : le receveur tournait autour de sa fausse cassure et le QB lançait dessus. Corrigé pour toutes les routes : un receveur emporté par sa vitesse repart d'où il est. La feinte rapporte maintenant 6,9 → 8,6 yards.
+
+## Domination, bonus cachés, renouvellement des coachs (31/12)
+
+**Bonus cachés retirés.** Jeu signature (+1,2), adéquation au système (jusqu'à ±2), ajustement de mi-temps (+1,5 à 2), points de procédure lue (jusqu'à 12), points du counter (jusqu'à 8). En 2D aussi : points de front, de formation et de couverture par jeu. À la place, ce que la défense a vu se joue sur le terrain : le linebacker qui reconnaît la course file au trou (jusqu'à −0,9 yard), trompé il part de l'autre côté (+1 yard). À la mi-temps, ce que le staff a revu compte comme vu 4 fois de plus.
+
+**Encore en place, à savoir :** qualité des coachs (`COACH_POINTS`), focus du plan de match, préparation aux situations, mentalité de 3e essai, moral et cohésion. Le moteur rapide garde ses points par jeu (`play.fit`, `play.bonus`) : il n'a pas de terrain, ils servent à le caler sur le 2D.
+
+**Playbook personnel (`coach_book.py`) :** 8 à 12 favoris, 2 formations, 2 ou 3 habitudes par coordinateur offensif ; 2 couvertures, une pression, 1 ou 2 habitudes en défense.
+
+**Film (`film.py`, `Teams/film.json`) :** une fiche par coach, qui le suit d'équipe en équipe. Un favori se lit après 4 à 6 matchs, davantage s'il marche et si le coach gagne. La moitié s'oublie à l'intersaison. Un novice n'a aucun film : seule sa philosophie est connue, puis la présaison donne une idée (elle compte à moitié et chacun cache son jeu).
+
+**Renouvellement :** semaines 5, 9, 13 et intersaison. Le coach remplace ses jeux usés et ses habitudes lues, et invente des passes (`coach_lab.py`) répétées en 2D avant d'être gardées. Play calling : nombre d'idées et choix du moment. Gameplanning : qualité de l'analyse, pour ses jeux comme pour ceux des autres.
+
+**Vestiaire (`locker_life.py`) :** réunion, titulaire sous son niveau, match piège, suffisance, ego, coordinateur courtisé, fatigue. Chaque événement part d'un fait mesuré. Deux semaines au moins entre deux événements.
+
+**Élan :** il vient de la surprise, et un favori mené se crispe.
+
+**Trouvé en route :**
+- En rapide, blitzer coûtait 0,65 yard par passe à la défense, alors qu'en 2D ça lui en rapporte 0,3. Les coachs qui blitzent perdaient toutes leurs saisons. Corrigé.
+- En rapide, un jeu créé (coach ou joueur) rapportait 3 yards de trop : aucun calage. Corrigé.
+- Une équipe qui changeait ses deux coordinateurs et s'effondrait pouvait finir à −34 points par match. Elle revient maintenant aux bases et son moral remonte plus vite.
+
+**Poids des joueurs (vérifié le 31/12, rien à corriger).** Les titulaires d'un poste montent d'un écart-type d'équipe, mêmes affiches rejouées, points par match (rapide / 2D) : OL 1,0 / 1,0 ; DL 0,5 / 0,5 ; QB 1,2 / 0,7 ; LB 1,4 / 0,4 ; CB 0,6 / −0,1 ; WR 0,3 / 0,0 (erreur ± 0,2 / ± 0,3 à 0,4). En yards par action, bien moins bruité, les deux moteurs sont d'accord à l'erreur près : QB +0,24 / +0,31 à la passe, CB −0,15 / −0,13, LB −0,20 / −0,13 à la passe et −0,12 / −0,18 à la course. En égalisant les joueurs entre équipes, l'écart de force passe de 6,4 à 4,4 : c'est le premier facteur.
+
+**Reste ouvert :**
+- Domination : voir la section suivante (0,43 sur 11 saisons rapides, limite 0,42 ; 0,59 puis 0,50 avant).
+- **Chantier à part : creuser l'écart entre les effectifs.** Les équipes se ressemblent trop (écart-type de la note moyenne des WR entre équipes : 1,3 point ; QB 2,2). Bien recruter se voit donc peu. Ça touche à la progression et à la draft : health check complet, et risque de renforcer la domination.
+
+---
+## Domination : diagnostic et plan de cap (31/12, soir)
+
+**Diagnostic** (6 saisons, 24 000 matchs où chaque morceau d'une équipe est le sien ou celui de la moyenne) : écart entre équipes = joueurs 44 %, maîtrise du playbook 24 %, moral 21 %, coachs 7 %. Ce qui dure l'année d'après : joueurs 50 %, playbook 30 %, moral 18 %. Baisser un de ces poids ne change presque rien au lien d'une année à l'autre (0,03 au mieux). La cause : rien ne redistribue les effectifs, toutes les équipes dépensaient 97 % du plafond, faibles ou fortes.
+
+**Report de plafond (`core.carry_over`) :** 100 % du plafond non utilisé, sans limite, pour tout le monde, comme dans la NFL (il était limité à 10 % pour le joueur, 5 % pour l'IA). Le health check (`headless.py`) ne l'appliquait pas du tout : corrigé.
+
+**Plan de cap (`Game/cap_plan.py`) :** une équipe qui n'a pas de quoi jouer le titre (score sous 0,42) garde 8 à 15 % de son plafond selon que son GM regarde loin, puis dépense son report l'année d'après. Mesuré : −6,7 points par match l'année d'avant, −3,5 l'année d'épargne, −1,1 puis −0,5 ensuite. Limité aux seules équipes « rebuild », le plan touchait 2 ou 3 équipes par an et ne changeait rien à la ligue.
+
+**Coordinateurs (`coach_hiring.unit_ranks`) :** un coordinateur se fait un nom par les points et les yards de son unité. Premier quart de la ligue : on l'appelle pour un poste de head coach, et les universités le courtisent davantage. Les 8 meilleures attaques gardaient leur coordinateur à 65 %, maintenant 48 %.
+
+**À confirmer :** une seule série de 11 saisons ; d'une série à l'autre, le lien varie d'environ 0,05 à réglage égal.

@@ -8,7 +8,7 @@ import os
 from typing import Dict, List, Optional
 
 PATH = "Teams/team_settings.json"
-FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_procedures", "custom_concepts", "custom_fronts", "custom_pressures", "custom_coverages", "packages")
+FIELDS = ("audible_by", "audible_sheet", "nh_package", "custom_plays", "custom_formations", "custom_procedures", "custom_concepts", "custom_fronts", "custom_pressures", "custom_coverages", "packages", "preseason_show")
 _cache = {"mtime": None, "data": {}}
 MAX_CUSTOM = 30                    # formations, procédures
 MAX_PLAYS = 60                     # un vrai playbook reprend ses jeux avec plusieurs motions et shifts
@@ -57,8 +57,8 @@ def validate(fields: dict) -> dict:
                     table = PASS_CONCEPTS if r.get("kind") == "pass" else RUN_PLAYS if r.get("kind") == "run" else None
                     if r.get("trigger") not in ("man", "zone", "blitz") or table is None or r.get("play") not in table:
                         raise ValueError(f"Invalid offensive audible: {r}")
-                if len(off) > 4:
-                    raise ValueError("A quarterback cannot remember more than 4 offensive audibles.")
+                if len(off) > AU.MAX_AUDIBLES["offense"]:
+                    raise ValueError(f"A quarterback cannot remember more than {AU.MAX_AUDIBLES['offense']} offensive audibles.")
                 clean["offense"] = [{"trigger": r["trigger"], "kind": r["kind"], "play": r["play"]} for r in off]
             dfn = sheet.get("defense")
             if dfn is not None:
@@ -80,6 +80,11 @@ def validate(fields: dict) -> dict:
                 raise ValueError(f"The no-huddle package holds at most {NH.MAX_SIZE} plays.")
             pk = list(dict.fromkeys(pk))
         out["nh_package"] = pk
+    if "preseason_show" in fields:                               # présaison : cacher son jeu ou le roder (coach_book.HIDE)
+        from FootballEngine import coach_book
+        if fields["preseason_show"] is not None and fields["preseason_show"] not in coach_book.HIDE:
+            raise ValueError("Unknown preseason choice.")
+        out["preseason_show"] = fields["preseason_show"]
     if "packages" in fields:                                     # substitutions par formation ou par personnel
         from FootballEngine import substitutions as SUB
         out["packages"] = SUB.clean(fields["packages"])

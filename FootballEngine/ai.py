@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 from FootballEngine import gameplan as GP
+from FootballEngine import coach_book as CB
 from FootballEngine import schemes as SCH
 from FootballEngine import show_blitz as SHOW
 from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEPTHS, DEF_PERSONNEL, FORMATIONS, HEAVY_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
@@ -332,7 +333,7 @@ def clock_mode(quarter: int, clock: int, diff: int, aggressiveness: float = 50.0
     « milk » = 5-minute offense (course, rester dans le terrain, écouler chaque seconde de l'horloge de jeu), None = jeu normal."""
     if chew_clock(quarter, clock, diff, yard_line):                                          # un field goal suffit : pas la peine de se presser
         return "milk"
-    if quarter == 2 and clock <= HURRY_Q2 and diff <= 3:
+    if quarter == 2 and clock <= HURRY_Q2 and diff <= 10:
         return "hurry"
     if quarter == 4 and diff < 0 and clock <= hurry_window(-diff, aggressiveness):          # 2-minute offense : une appellation, pas l'horloge ; menée de 10 points elle démarre à 5:00
         return "hurry"
@@ -370,6 +371,8 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
 
 
 OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07, "12j": .012, "21j": .008, "22j": .006, "12t": .012, "22t": .006}      # six linemen : rare hors du jeu court
+OWN_SHARE = 0.055            # part des passes que prend un jeu inventé une fois bien su (environ deux par match)
+WORN_AWAY = 1.6              # un coordinateur parfait évite les jeux que l'adversaire connaît par le film
 WEAK_SIDE_SHARE = 0.6        # les jeux se nomment par rapport au côté fort de la formation (strong = « _left », weak = « _right ») : environ 62 % des courses vont du côté fort
 HEAVY_SHORT = {"12j": .06, "21j": .05, "22j": .06, "12t": .07, "22t": .05}                  # à 2 yards ou moins, les équipes qui aiment le jeu physique sortent le sixième lineman
 OFF_PERSONNEL_PASS = {"11": .58, "10": .17, "12": .12, "20": .03, "21": .06, "22": .01, "13": .01}
@@ -493,7 +496,10 @@ class OffenseAI:
     def __init__(self, oc: Coach, hc: Coach, rng):
         self.oc, self.hc, self.rng = oc, hc, rng
         self.know = None                       # play_id -> maîtrise moyenne des titulaires de l'attaque (posé par le match) ; None = ignorée
-        self.scheme = SCH.offense_scheme(oc.scheme)
+        self.book = CB.of("off", oc)                     # ses favoris, ses formations, ses habitudes (coach_book)
+        self.scheme = CB.offense(oc, self.book)
+        self.sit = None                                  # moment du match (coach_book.situation), posé par le jeu avant l'appel
+        self.worn = None                                 # jeu -> 0..1 : à quel point l'adversaire connaît ce jeu par le film ; un bon coordinateur s'en méfie
         self.plan = None                       # gameplan.Plan de la semaine : le coordinateur y oriente ses appels (selon l'adaptabilité de son schéma)
         self.called = {}                       # concept de passe -> nombre d'appels dans ce match : la défense l'a sur son film, il perd de l'intérêt
         self.nh_package = None                 # jeux du paquet no huddle quand le prochain snap se joue sans huddle (posé par le match) ; None = huddle
@@ -516,12 +522,47 @@ class OffenseAI:
             kept = self._kept[name] = (depends, {})
         return kept[1]
 
+    def hide(self, share: float):
+        """Présaison : il garde une partie de son vrai jeu pour la saison (coach_book.veil)."""
+        self.book = CB.veil(self.book, share)
+        self.scheme = CB.offense(self.oc, self.book)
+
+    def _own_play(self, s: State, expected: dict):
+        """Un jeu qu'il a inventé (coach_lab), quand ses joueurs commencent à le connaître et que la situation s'y prête."""
+        if not self.book.get("own") or s.mode() or self.nh_package is not None or s.yard_line >= 82 or s.distance > 14:
+            return None
+        r = self.rng.random()
+        from FootballEngine import coach_lab
+        for (cp, key), own in zip(CB.own_plays(self.book), self.book["own"]):
+            ready = clip(self.know(key) / 60.0, 0.1, 1.2) if self.know and self.know(key) is not None else 0.6
+            p = OWN_SHARE * ready * coach_lab.fits(own, expected, self.oc.play_calling) * (1.0 - self.book.get("hide", 0.0)) * (math.exp(-WORN_AWAY * CB.quality(self.oc) * self.worn(key)) if self.worn else 1.0)
+            if r < p:
+                return cp
+            r -= p
+        return None
+
+    def _own_habit(self, s: State) -> Optional[str]:
+        """Le jeu que ce coordinateur sort par habitude à ce moment du match, ou None. Une action trop particulière (fin de match, 4e essai long) casse l'habitude."""
+        h = next((h for h in self.book.get("habits", ()) if h["when"] == self.sit), None)
+        if h is None or s.mode() or s.down == 4 or self.nh_package is not None:
+            return None
+        play = h["play"]
+        if play in PASS_CONCEPTS:
+            if PASS_CONCEPTS[play].depth == "deep" and s.yard_line >= 85:
+                return None
+        elif play not in RUN_PLAYS or RUN_PLAYS[play].min_rb > 1 or RUN_PLAYS[play].rpo:
+            return None
+        return play if self.rng.random() < h["p"] * (1.0 - 0.6 * CB.quality(self.oc) * (self.worn(play) if self.worn else 0.0)) else None
+
     def _taste(self, table: str, play_id: str) -> float:
         """Place du jeu dans le playbook du schéma x goût du coordinateur."""
         memo = self._memo("taste", self.oc, self.scheme)
         v = memo.get((table, play_id))
         if v is None:
-            v = memo[(table, play_id)] = SCH.play_weight(self.scheme, table, play_id) * self._style(play_id)
+            v = SCH.play_weight(self.scheme, table, play_id) * self._style(play_id)
+            if self.worn is not None:
+                v *= math.exp(-WORN_AWAY * CB.quality(self.oc) * self.worn(play_id))
+            memo[(table, play_id)] = v
         return v
 
     def _nh_mult(self, play_id: str) -> float:
@@ -609,6 +650,9 @@ class OffenseAI:
         taste_of = lambda table, pid: taste[(table, pid)] if (table, pid) in taste else self._taste(table, pid)      # noqa: E731
         p_pass = situation_pass_prob(s, self.oc.run_pass) - getattr(self, "weather_passing", 0.0)
         kind = "pass" if rng.random() < p_pass else "run"
+        forced = self._own_habit(s)
+        if forced:
+            kind = "run" if forced in RUN_PLAYS else "pass"
         table = dict(OFF_PERSONNEL_PASS if kind == "pass" else OFF_PERSONNEL_RUN)
         if kind == "run" and s.distance <= 2:
             table.update({"22": .22, "13": .10, "21": .26, "12": .26, "11": .12, "10": 0.0, "20": 0.02, **HEAVY_SHORT})
@@ -664,9 +708,12 @@ class OffenseAI:
                     weights[pid] *= WEAK_SIDE_SHARE
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
-            play = _weighted(rng, weights)
+            play = forced or _weighted(rng, weights)
             form = canonical_formation(self._play_formation(play, personnel, "run", formation), personnel)
             return OffCall(personnel, "run", play, None, form, self._motion("run", personnel, form, s, tend, opp_name, opp_dc))
+        own = None if forced else self._own_play(s, expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0)) if self.book.get("own") else {})
+        if own is not None:
+            return OffCall(own.personnel, "pass", own.play, None, own.snap, own.motion, custom=own)
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
         deep_bias = (self.oc.pass_depth - 50) / 100
         weights = {"short": PASS_DEPTHS["short"] - DEPTH_TASTE * deep_bias, "intermediate": PASS_DEPTHS["intermediate"], "deep": max(0.02, PASS_DEPTHS["deep"] + DEPTH_TASTE * deep_bias)}
@@ -713,6 +760,8 @@ class OffenseAI:
             cw = [taste_of("concepts", c.id) * (0.35 if c.play_action else 1.0) * (SCREEN_TASTE.get(c.id, 1.0))
                   * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id) / (1.0 + 0.6 * self.called.get(c.id, 0)) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
+        if forced:
+            concept, depth = PASS_CONCEPTS[forced], PASS_CONCEPTS[forced].depth
         self.called[concept.id] = self.called.get(concept.id, 0) + 1
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
@@ -731,7 +780,14 @@ class OffenseAI:
 class DefenseAI:
     def __init__(self, dc: Coach, hc: Coach, rng):
         self.dc, self.hc, self.rng = dc, hc, rng
+        self.book = CB.of("def", dc)
+        self.scheme = CB.defense(dc, self.book)
+        self.sit = None
         self.know = None                       # clé de maîtrise (« front:... », « cov:... », « blitz:... ») -> maîtrise moyenne des défenseurs concernés
+
+    def hide(self, share: float):
+        self.book = CB.veil(self.book, share)
+        self.scheme = CB.defense(self.dc, self.book)
 
     def _known(self, key: str) -> float:
         return mastery_mult(self.dc.play_calling, self.know(key), MASTERY_NEUTRAL_DEF) if self.know else 1.0
@@ -753,8 +809,8 @@ class DefenseAI:
         return clip(p + self.rng.gauss(0, sd), 0.03, 0.97)
 
     def call(self, s: State, off_personnel: str, tend: Tendencies, opp_name: str, opp_oc: Coach) -> DefCall:
-        rng = self.rng
-        scheme = SCH.defense_scheme(self.dc.scheme)
+        rng, scheme = self.rng, self.scheme
+        habit_call = next((h["play"] for h in self.book.get("habits", ()) if h["when"] == self.sit and rng.random() < h["p"]), None)
         p_pass = self.estimate_pass(s, off_personnel, tend, opp_name, opp_oc)
         third = s.down >= 3 and s.distance >= THIRD_FOCUS_FROM          # 3e / 4e essai à jouer : la défense se prépare d'abord à la passe
         if third:
@@ -799,6 +855,8 @@ class DefenseAI:
             conf = n_seen / (n_seen + 12.0) * (0.4 + 0.6 * clip((self.dc.gameplanning - 40.0) / 60.0, 0.0, 1.0))
             for cid in table:
                 table[cid] *= math.exp(DEPTH_ADAPT * conf * depth_fit(COVERAGES[cid], depth_shares))
+        if habit_call in table:                                      # son habitude à ce moment du match
+            table[habit_call] *= 12.0
         cov = _weighted(rng, table)
         press = COVERAGES[cov].family == "man" and rng.random() < clip(0.12 + 0.35 * self.dc.man_zone / 100 + scheme.get("press", 0.0) * 0.6, 0.0, 0.9)
         # blitz
@@ -806,7 +864,7 @@ class DefenseAI:
                         + 0.30 * max(0.0, p_pass - 0.65) / 0.32)             # une passe quasi certaine (attaque qui ne court plus) : on envoie la pression
                        * scheme.get("blitz", 1.0), 0.02, 0.7)
         blitz = "none"
-        if rng.random() < p_blitz:
+        if habit_call == "blitz" or rng.random() < p_blitz:
             blitz = self._choose_blitz(front, cov, scheme)
         # tags : plus un coordinateur est fort, plus il ose parier
         tags: Tuple[Optional[str], Optional[str]] = (None, None)
@@ -921,6 +979,48 @@ def kick_before_fourth(s: State, timeouts: int, fg_probability: float, fg_distan
     return fg_distance <= 66 and fg_probability >= (0.2 if s.clock <= FG_LAST_PLAY else 0.5)
 
 
+FIRST_ODDS = {1: 0.68, 2: 0.55, 3: 0.40, 4: 0.40}          # chance d'obtenir un 1er essai à 10 (essais 1 et 2) ou 7 yards (3 et 4) de distance
+
+
+def field_value(yard: float) -> float:
+    """Ce que vaut, en points, une 1re et 10 à `yard` yards de son en-but (environ −1 sur son 1, 2 au milieu, 5,5 devant l'en-but adverse)."""
+    return -0.9 + 0.055 * yard + (0.02 * (yard - 80.0) if yard > 80.0 else 0.0)
+
+
+SHORT_GAIN = {1: 8.0, 2: 7.0, 3: 6.0}          # yards pris quand le 1er essai ne vient pas
+
+
+def _kick_value(yard: float) -> float:
+    """4e essai : le meilleur du punt et du field goal."""
+    to_goal = 100.0 - yard
+    punt = -0.15 - field_value(clip(to_goal - 40.0, 10.0, 80.0))
+    make = clip(1.25 - 0.0195 * (to_goal + 17.0) + 0.35, 0.0, 0.98)
+    return max(punt, make * (3.0 - field_value(30.0)) - (1.0 - make) * field_value(min(80.0, to_goal + 7.0))) if to_goal <= 42 else punt
+
+
+def down_value(down: int, distance: float, yard: float) -> float:
+    """Valeur en points d'une situation : la chance de garder le ballon, sinon le coup de pied."""
+    if yard >= 100.0:
+        return 6.9
+    if yard <= 0.0:
+        return -2.0 - field_value(35.0)
+    if down > 3:
+        return _kick_value(yard)
+    p = clip(FIRST_ODDS[down] + (0.035 if down < 3 else 0.05) * ((10.0 if down < 3 else 7.0) - distance), 0.12, 0.95)
+    to_goal = 100.0 - yard
+    gain = 6.9 if distance >= to_goal else field_value(min(99.0, yard + max(distance, 6.0)))
+    return p * gain + (1.0 - p) * _kick_value(min(99.0, yard + min(distance - 1.0, SHORT_GAIN[down])))
+
+
+def penalty_worth(situation: dict) -> float:
+    """Valeur pour l'attaque d'une des deux suites d'une faute ({"touchdown"}, {"lost", "yard"} : ballon à l'adversaire, ou {"down", "distance", "yard"})."""
+    if situation.get("touchdown"):
+        return 6.9
+    if situation.get("lost"):
+        return -field_value(100.0 - situation["yard"])
+    return down_value(situation["down"], situation["distance"], situation["yard"])
+
+
 def two_point_choice(diff_after_td: int, quarter: int, clock: int, hc: Coach) -> bool:
     """Tableau simplifié : on tente deux points quand cela change le nombre de possessions nécessaires, tard dans le match."""
     late = quarter == 4 or (quarter == 3 and hc.aggressiveness > 70)
@@ -929,15 +1029,15 @@ def two_point_choice(diff_after_td: int, quarter: int, clock: int, hc: Coach) ->
     return diff_after_td in (-2, -5, -10, 5) or (diff_after_td == -1 and hc.aggressiveness > 60) or (diff_after_td == 1 and quarter == 4 and clock < 360)
 
 
-RUNAWAY_YARDS, RUNAWAY_FIRSTS = 40, 3
+RUNAWAY_YARDS, RUNAWAY_FIRSTS, RUNAWAY_AT = 60, 5, 75          # une série vraiment subie : cinq premiers essais, et l'adversaire à 25 yards de votre en-but
 
 
 def staff_timeout(game, team: str) -> bool:
     """
-    Head coach de l'équipe du joueur (coordinateur, délégation) : un temps mort pour casser une série adverse qui s'emballe. Une fois par mi-temps, avec trois temps morts
-    en main, quand l'adversaire vient d'enchaîner au moins RUNAWAY_FIRSTS premiers essais et RUNAWAY_YARDS yards et entre dans votre moitié de terrain.
+    Head coach de l'équipe du joueur (coordinateur, délégation) : un temps mort pour casser une série adverse qui s'emballe. Seulement en 1re mi-temps (en 2e, les trois
+    servent à la fin du match), avec trois temps morts en main, quand l'adversaire vient d'enchaîner RUNAWAY_FIRSTS premiers essais et RUNAWAY_YARDS yards et approche de votre en-but.
     """
-    if game.offense == team or game.timeouts.get(team, 0) < 3 or game.quarter > 4 or game.yard < 50:
+    if game.offense == team or game.timeouts.get(team, 0) < 3 or game.quarter > 2 or game.yard < RUNAWAY_AT:
         return False
     yards = firsts = 0
     for e in reversed(game.events):
@@ -946,7 +1046,7 @@ def staff_timeout(game, team: str) -> bool:
         if e.type not in ("run", "pass", "sack") or e.situation.offense == team or e.turnover:
             break
         yards, firsts = yards + (e.yards or 0), firsts + bool(e.first_down)
-    return yards >= RUNAWAY_YARDS and firsts >= RUNAWAY_FIRSTS and game.rng.random() < 0.4
+    return yards >= RUNAWAY_YARDS and firsts >= RUNAWAY_FIRSTS and game.rng.random() < 0.3
 
 
 def garbage_tier(quarter: int, clock: int, diff: int, now: int = 0) -> int:
@@ -980,7 +1080,9 @@ def timeout_choice(quarter: int, clock: int, diff: int, on_offense: bool, yard_l
         return False
     if quarter == 4:
         if diff < 0:                                        # menée : la défense arrête l'horloge dans les 3 dernières minutes (4 s'il faut deux possessions),
-            window = 120 if on_offense else 180 if diff >= -8 else 240     # l'attaque garde les siens pour la toute fin
+            window = 120 if on_offense else 165 if diff >= -8 else 220     # l'attaque garde les siens pour la toute fin
+        elif not on_offense and chew_clock(4, clock, -diff, 100 - yard_line):          # devant d'un ou deux points (ou à égalité), l'adversaire fait couler l'horloge à portée de field goal : garder du temps pour répondre
+            window = 150
         else:
             window = 100 if diff == 0 else 0                # à égalité en fin de match : on préserve le dernier tir
     elif quarter == 2:

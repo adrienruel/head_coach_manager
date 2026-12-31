@@ -9,16 +9,15 @@ import zlib
 import numpy as np
 
 from FootballEngine import knowledge as KN
+from Game import levels
 from Teams.scouting import MENTAL_MIN_FACTOR, scout_scale
 
 SD = {"consistency": 12.0, "clutch": 13.0, "leadership": 14.0, "sensitivity": 16.0}        # erreur type avec un scout de niveau 5 sur un joueur extérieur
 CUTS = {"consistency": (76, 58, 40), "clutch": (68, 52, 36), "leadership": (90, 74, 54), "sensitivity": (80, 62, 42)}
-LABELS = ("Exceptional", "High", "Medium", "Weak")
 
 
 def _label(trait, value):
-    cuts = CUTS[trait]
-    return LABELS[0] if value >= cuts[0] else LABELS[1] if value >= cuts[1] else LABELS[2] if value >= cuts[2] else LABELS[3]
+    return levels.label(value, levels.edges(*CUTS[trait]))
 
 
 def _z(team, player_id, trait):

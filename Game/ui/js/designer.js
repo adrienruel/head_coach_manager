@@ -390,7 +390,7 @@ function dsgDraw(){
   const conceptBlock=tool==="concept"?`<h3 style="font-size:13px">My concepts</h3>
         <div class="row mb8"><button class="btn primary" onclick="dsgNewConcept()">New pass concept</button> <button class="btn primary" onclick="dsgNewRunConcept()">New run concept</button></div>
         <div class="row mb8"><label class="muted">Start from a book run <select onchange="dsgBookRun(this.value)"><option value="">Pick a run…</option>${m.run_options.book.map(b=>`<option value="${esc(b.id)}">${esc(b.label)}</option>`).join("")}</select></label></div>
-        ${mine.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">known ${x.mastery==null?"?":Math.round(x.mastery)} / 100</span><span class="ml-auto"><button class="btn" onclick="dsgOpenConcept(${i})">Open</button> <button class="btn" onclick="dsgDeleteConcept(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No concept of your own yet.</p>`}`:"";
+        ${mine.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">mastery: ${lvT(x.mastery,"know")}</span><span class="ml-auto"><button class="btn" onclick="dsgOpenConcept(${i})">Open</button> <button class="btn" onclick="dsgDeleteConcept(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No concept of your own yet.</p>`}`:"";
   const formationBlock=tool==="formation"?`<h3 style="font-size:13px">My formations</h3>
         <div class="row mb8"><input placeholder="Name your formation" maxlength="40" value="${esc(DSG.fname)}" oninput="DSG.fname=this.value" style="width:170px">
           <button class="btn primary" onclick="dsgSaveFormation()" ${p.concepts.length?"":"disabled"}>Save formation</button></div>

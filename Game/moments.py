@@ -41,6 +41,9 @@ def expire(save, everything=False):
     for m in gone:
         if m["kind"] == "press":
             memories.safe(pressroom.skipped, save, m)
+        elif m.get("topic") == "locker" and not everything:
+            from Game import locker_life
+            memories.safe(locker_life.skipped, save, m)
     return gone
 
 
@@ -86,6 +89,9 @@ def apply(save, fx, scale=1.0):
             d.loc[hit, "chemistry"] = (d.loc[hit, "chemistry"] + fx["chem"] * scale).clip(15.0, 95.0).round(1)
             d.to_csv(chemistry.CHEMISTRY_PATH, index=False)
             out.append(("The group is closer" if fx["chem"] > 0 else "The group is a little colder", fx["chem"] > 0))
+    if fx.get("match") or fx.get("wear"):                                         # prochain match seulement, usure (Game/locker_life.py)
+        from Game import locker_life
+        out += locker_life.feel(save, fx, scale)
     if fx.get("rival"):
         from Game import rivalries
         r = fx["rival"]

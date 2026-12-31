@@ -90,7 +90,7 @@ def seed(year, coaches, tc, rng):
         pd.DataFrame(columns=COLUMNS).to_csv(PATH, index=False)
 
 
-def offseason(year, coaches, tc, user_team=None, rng=None):
+def offseason(year, coaches, tc, user_team=None, rng=None, units=None):
     """
     Avant le marché : certains coachs reviennent du monde universitaire, puis des universités débauchent des coachs de la ligue.
     `coaches` / `tc` : coachs et staffs (Game.coach_hiring.load_all) ; `tc` n'est pas modifié ici. Retourne (offres pour votre staff, départs entre équipes IA, coachs retirés de tc).
@@ -110,7 +110,8 @@ def offseason(year, coaches, tc, user_team=None, rng=None):
         if cid not in records or cid == "COACH-USER":
             continue
         rating = _rating(records[cid], r["Position"])
-        if rng.random() >= min(LEAVE_MAX, LEAVE_BASE + LEAVE_SLOPE * max(0.0, rating - 60.0)):
+        heat = (units or {}).get((r["Team"], r["Position"]), (0.5, None))[0]                              # une grande attaque ou une grande défense fait la réputation de son coordinateur
+        if rng.random() >= min(LEAVE_MAX, LEAVE_BASE + LEAVE_SLOPE * max(0.0, rating - 60.0)) * 2.0 * heat:
             continue
         university = _pick_university(rng)
         if r["Team"] == user_team:

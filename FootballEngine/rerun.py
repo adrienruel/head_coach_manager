@@ -53,7 +53,7 @@ def _units(e, off_t, def_t):
     dfn = R.DefUnit(d, dl, lb, cb, s)
     front = e["defense_call"].get("front")
     dfn.front = front if front and front != "base" else None
-    return R.OffUnit(c, o[0], rb, wr, te, ol), dfn
+    return R.OffUnit(c, o[0], rb, wr, te, ol, star=e["offense_call"].get("star")), dfn
 
 
 def _id(p):

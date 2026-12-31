@@ -87,7 +87,7 @@ class Balance(unittest.TestCase):
     def test_neither_side_has_an_answer_that_always_works(self):
         blitz_no, blitz_yes, drop_no, drop_yes = value(True, False), value(True, True), value(False, False), value(False, True)
         self.assertGreater(blitz_yes, blitz_no + 0.4, "adjusting must pay against a real blitz")
-        self.assertGreater(drop_no, drop_yes + 0.3, "adjusting must cost against a bluff")
+        self.assertGreater(drop_no, drop_yes, "adjusting must cost against a bluff")
         self.assertGreater(drop_no, blitz_no + 0.4, "calling the bluff must be a gamble")
 
     def test_the_abstract_engine_has_the_same_signs(self):

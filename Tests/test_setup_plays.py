@@ -62,24 +62,24 @@ class CounterFlow(unittest.TestCase):
     def test_counter_pays_after_runs_the_other_way(self):
         g, a, b = game()
         counter = RUN_PLAYS["counter_left"]
-        self.assertEqual(g._counter_flow(a, counter), 0.0)
+        self.assertEqual(g._counter_bait(a, counter), 0.0)
         for _ in range(5):
             run(g, a, b, "inside_right", 4)
-        flow = g._counter_flow(a, counter)
-        self.assertGreater(flow, 5.0)
-        self.assertEqual(g._counter_flow(a, RUN_PLAYS["inside_left"]), 0.0)         # une course normale n'en profite pas
+        flow = g._counter_bait(a, counter)
+        self.assertGreater(flow, 0.7)
+        self.assertEqual(g._counter_bait(a, RUN_PLAYS["inside_left"]), 0.0)         # une course normale n'en profite pas
 
     def test_counter_after_same_side_runs_has_no_decoy(self):
         g, a, b = game()
         for _ in range(5):
             run(g, a, b, "inside_left", 4)
-        self.assertLess(g._counter_flow(a, RUN_PLAYS["counter_left"]), 0.0)
+        self.assertEqual(g._counter_bait(a, RUN_PLAYS["counter_left"]), 0.0)
 
     def test_balanced_runs_give_nothing(self):
         g, a, b = game()
         for p in ("inside_left", "inside_right", "inside_left", "inside_right"):
             run(g, a, b, p, 4)
-        self.assertAlmostEqual(g._counter_flow(a, RUN_PLAYS["counter_left"]), 0.0)
+        self.assertAlmostEqual(g._counter_bait(a, RUN_PLAYS["counter_left"]), 0.0)
 
 
 if __name__ == "__main__":

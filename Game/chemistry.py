@@ -28,6 +28,7 @@ from Game.core import load_status, write_save, write_status
 CHEMISTRY_PATH = KN.CHEMISTRY_PATH
 MAX_CAPTAINS = 3
 MORALE_START = KN.MORALE_NEUTRAL
+PRIDE, PRIDE_BELOW = 0.10, 35.0          # au fond du trou, la fierté du métier retient les joueurs : le moral remonte plus vite sous ce niveau (sans quoi une équipe pouvait finir à -34 points par match)
 REVERT = 0.12                      # part de l'écart au moral neutre résorbée chaque semaine
 TROUBLE_WEIGHT = {1: 0.15, 2: 0.45, 3: 1.0}
 LEAD_NEUTRAL = 65.0                # leadership d'équipe « moyen » de la ligue (capitaines + titulaires)
@@ -44,8 +45,9 @@ AI_BUILDING_TEACH_COST = 0.75                                         # la sessi
 COLUMNS = ["Team", "chemistry", "lead", "results", "morale", "coaches", "leaders", "trouble", "injury_pen", "building"]
 
 
-def label(value, cuts=(80, 62, 42)):
-    return "Exceptional" if value >= cuts[0] else "High" if value >= cuts[1] else "Medium" if value >= cuts[2] else "Weak"
+def label(value, cuts=None):
+    from Game import levels
+    return levels.label(value, levels.edges(*cuts) if cuts else levels.DEFAULT)
 
 
 LEAD_CUTS = (90, 74, 54)           # le leadership monte avec l'expérience : seuils plus hauts
@@ -303,7 +305,7 @@ def week_update(save, week, players, rows, injuries, staff=None, building=False,
     if diva:
         delta = delta + pd.Series(diva).reindex(delta.index).fillna(0.0)
     delta = delta * sens                                                                  # sensibilité du joueur
-    morale = (morale + delta + REVERT * (MORALE_START - morale)).clip(5.0, 98.0)
+    morale = (morale + delta + (REVERT + PRIDE * np.clip((PRIDE_BELOW - morale) / 25.0, 0.0, 1.0)) * (MORALE_START - morale)).clip(5.0, 98.0)
     morale, locker_news = _locker_events(save, week, frame, morale, lead, trouble_rel, sens, snaps, rested)
     news.extend(locker_news)
     status.loc[morale.index, "morale"] = morale.round(1)

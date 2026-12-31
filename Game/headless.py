@@ -45,6 +45,9 @@ def play_offseason(year, progress=print):
         previous = core.load_save()
         save = {"phase": "setup", "team": None, "team_index": -1, "year": year, "cap": core.salary_cap(year),
                 "economy": previous.get("economy"), "draft": None, "log": []}
+        if previous.get("cap"):                              # économies de plafond de la saison : reportées, comme dans une vraie partie (lifecycle.next_year)
+            ct = core.pd.read_csv("Rosters/contracts.csv")
+            save["cap_carry"] = core.carry_over(previous["cap"], ct.groupby("Team")["Offer"].sum().to_dict(), previous.get("cap_carry") or {}, core.teams_info()["Team"].tolist())
         core.write_save(save)
         lifecycle._offseason_prelude(year, progress)
         save["market_ref"] = core.pd.read_csv("Rosters/roster_table.csv")["player"].tolist()

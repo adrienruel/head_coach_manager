@@ -232,13 +232,43 @@ PROMOTION_MIN_RATING = 70.0          # note minimale au nouveau poste pour être
 PROMOTION_MARGIN = 2.0               # et au moins 2 points de mieux que dans son poste actuel
 PROMOTION_CHANCE = 0.55              # chance qu'une équipe avec un poste vacant tente de débaucher
 PROMOTION_YEARS = 3
+# Un coordinateur se fait un nom par ce que son unité a montré la saison passée (points et yards, à moitié chacun), pas par le bilan de l'équipe.
+HOT_UNIT = 0.75                      # à partir du premier quart de la ligue, on l'appelle pour devenir head coach même s'il n'est pas le mieux noté...
+HOT_MIN_RATING = 60.0                # ... s'il a au moins cette note au poste de head coach
+HOT_POINTS = 24.0                    # poids de l'unité dans le choix : la meilleure attaque vaut 24 points de note de plus que la pire
+HOT_CHANCE = 0.85                    # chance qu'une équipe sans head coach aille chercher un de ces coordinateurs
+
+
+def unit_ranks(year):
+    """{(équipe, "OC" | "DC"): (part 0 à 1, rang)} : attaque et défense de la saison `year`, moyenne des classements aux points et aux yards ; {} sans données."""
+    try:
+        res = pd.read_csv(f"Games/{year}/season_results.csv")
+        st = pd.read_csv(f"Games/{year}/player_stats.csv", usecols=["game_id", "team", "pass_yds", "rush_yds"])
+    except (OSError, ValueError):
+        return {}
+    pts = pd.concat([pd.DataFrame({"team": res["Home"], "f": res["Home_Score"], "a": res["Away_Score"]}), pd.DataFrame({"team": res["Away"], "f": res["Away_Score"], "a": res["Home_Score"]})]).groupby("team").mean()
+    g = st.groupby(["game_id", "team"])[["pass_yds", "rush_yds"]].sum().sum(axis=1).rename("yf").reset_index()
+    g["ya"] = g.groupby("game_id")["yf"].transform("sum") - g["yf"]
+    yds = g.groupby("team")[["yf", "ya"]].mean().reindex(pts.index).fillna(0.0)
+    out = {}
+    for role, score in (("OC", pts["f"].rank(pct=True) + yds["yf"].rank(pct=True)), ("DC", (-pts["a"]).rank(pct=True) + (-yds["ya"]).rank(pct=True))):
+        order = score.rank(ascending=False, method="first")
+        n = max(1, len(order) - 1)
+        out.update({(t, role): (float(1.0 - (order[t] - 1) / n), int(order[t])) for t in order.index})
+    return out
+
+
+def _unit_text(role, rank):
+    return f"#{rank} {'offense' if role == 'OC' else 'defense'} last season (points and yards)"
+
+
 RETAIN_RAISE = 1.25                  # pour le retenir, vous augmentez son salaire de 25 % (et prolongez d'au moins 2 ans)
 
 
 def poaching(year, user_team=None, rng=None):
     """
     Débauchages avant le marché : pour chaque poste vacant de HC / OC / DC d'une équipe IA, le meilleur coach éligible du rang inférieur d'une autre équipe
-    peut recevoir une offre. Si son équipe est une équipe IA, il part tout de suite (son poste devient vacant) ; si c'est la vôtre (`user_team`), l'offre
+    peut recevoir une offre ; pour un poste de head coach, on regarde d'abord les coordinateurs des meilleures unités de la saison passée (unit_ranks). Si son équipe est une équipe IA, il part tout de suite (son poste devient vacant) ; si c'est la vôtre (`user_team`), l'offre
     vous est renvoyée et vous décidez (le retenir coûte une augmentation, sinon il part). Retourne (offres pour votre staff, départs conclus entre équipes IA).
     """
     rng = rng or np.random.default_rng()
@@ -251,8 +281,10 @@ def poaching(year, user_team=None, rng=None):
     vacant.sort(key=lambda tr: ("HC", "OC", "DC").index(tr[1]))                # on pourvoit d'abord les postes les plus hauts
     used, offers, moves = set(tc.loc[tc["Position"] == "HC", "Coach"]), [], []      # un head coach qui cumule n'est pas débauché par son second poste
     tc = tc.copy()
+    units = unit_ranks(int(year) - 1)
     for team, role in vacant:
-        if rng.random() >= PROMOTION_CHANCE:
+        roll = rng.random()
+        if roll >= (max(HOT_CHANCE, PROMOTION_CHANCE) if role == "HC" and units else PROMOTION_CHANCE):
             continue
         best = None
         for i, r in tc[tc["Position"].isin(PROMOTION_FEED[role]) & (tc["Team"] != team)].iterrows():
@@ -263,20 +295,25 @@ def poaching(year, user_team=None, rng=None):
             sec = c["secondary position"] if isinstance(c["secondary position"], str) else ""
             new = M.fit_rating(c, role, c["position"], sec)
             old = M.fit_rating(c, r["Position"], c["position"], sec)
-            if new >= PROMOTION_MIN_RATING and new >= old + PROMOTION_MARGIN and (best is None or new > best[0]):
-                best = (new, i, r, c)
+            heat, rank = units.get((r["Team"], r["Position"]), (0.5, None)) if role == "HC" else (0.5, None)
+            hot = heat >= HOT_UNIT and new >= HOT_MIN_RATING
+            if not hot and (roll >= PROMOTION_CHANCE or new < PROMOTION_MIN_RATING or new < old + PROMOTION_MARGIN):
+                continue
+            appeal = new + HOT_POINTS * (heat - 0.5)
+            if best is None or appeal > best[0]:
+                best = (appeal, i, r, c, new, _unit_text(r["Position"], rank) if hot else "")
         if best is None:
             continue
-        new, i, r, c = best
+        _, i, r, c, new, why = best
         used.add(r["Coach"])
         price = float(M.ask_salary(new, role, year))
         if r["Team"] == user_team:
             offers.append({"coach_id": r["Coach"], "name": c["name"], "from_role": r["Position"], "to_role": role, "team": team, "rating": round(float(new), 1),
                            "old_rating": round(float(M.fit_rating(c, r["Position"], c["position"], c["secondary position"] if isinstance(c["secondary position"], str) else "")), 1),
-                           "salary": price, "years": PROMOTION_YEARS, "current_salary": float(r["salary"]), "answer": None})
+                           "salary": price, "years": PROMOTION_YEARS, "current_salary": float(r["salary"]), "answer": None, "why": why})
         else:
             tc.loc[i, ["Team", "Position", "contract", "salary"]] = [team, role, PROMOTION_YEARS, price]
-            moves.append({"coach_id": r["Coach"], "from_team": r["Team"], "from_role": r["Position"], "to_team": team, "to_role": role})
+            moves.append({"coach_id": r["Coach"], "from_team": r["Team"], "from_role": r["Position"], "to_team": team, "to_role": role, "why": why})
     if moves:
         tc.to_csv(TEAM_COACHES, index=False)
     return offers, moves
@@ -285,7 +322,7 @@ def poaching(year, user_team=None, rng=None):
 def university_poaching(year, user_team=None, rng=None):
     """Débauchages des universités (voir Game/college_staff.py) : les coachs des équipes IA partent tout de suite (postes vacants), votre staff reçoit des offres à traiter."""
     coaches, tc = load_all(year)
-    offers, left, removed = college_staff.offseason(year, coaches, tc, user_team, rng)
+    offers, left, removed = college_staff.offseason(year, coaches, tc, user_team, rng, unit_ranks(int(year) - 1))
     if removed:
         tc.drop(index=removed).to_csv(TEAM_COACHES, index=False)
     return offers

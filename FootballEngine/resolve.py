@@ -10,11 +10,15 @@ from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import knowledge as KN
 from FootballEngine import rotation
+from FootballEngine import target_share as TS
 from Players import roles
 from FootballEngine.playbook import (FORMATIONS, PRESS_DEPTH, Blitz, Coverage, DefPersonnel,
-                                     OffPersonnel, PassConcept, RunPlay, BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST,
+                                     OffPersonnel, PassConcept, RunPlay,
                                      defense_tag_points, formation_cover_points, run_bonus)
 from FootballEngine.roster import Player, TeamSheet
+
+
+BLITZ_PROTECT_BONUS, BLITZ_PROTECT_OPENNESS_COST = 9.0, 2.5          # protection maximale : points gagnés à la protection, points d'ouverture perdus (calés sur le 2D : elle vaut le coup contre un blitz, presque rien sinon)
 
 
 class Tuning:
@@ -51,8 +55,8 @@ class Tuning:
     NO_TARGET_AWAY = 0.08       # sous pression et personne d'ouvert : part des passes jetées dans le vide (0,22 : 9,8 % des tentatives, contre 7 % dans le 2D et 3 à 4 % en NFL)
     # --- passe
     COMP_BASE = {"short": 0.86, "intermediate": 0.90, "deep": 0.70}      # alignés sur le 2D (étape 2 de todo_3D.md : 2D = référence ; complétion par profondeur du 2D : 79 / 67 / 46 %)      # recalé : ~66 % de passes complétées (NFL ~65 %)
-    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0065, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
-    COMP_AWARE_SLOPE, COMP_AWARE_CENTER = 0.0035, 83.5      # il lance au bon moment dans la fenêtre qu'il a vue : part de l'awareness dans la réussite, recalée sur le 2D
+    COMP_OPEN_SLOPE, COMP_ACC_SLOPE, COMP_PRESSURE = 0.0061, 0.0052, 0.10       # précision du QB : 0,009 donnait 80 % et plus aux meilleurs
+    COMP_AWARE_SLOPE, COMP_AWARE_CENTER = 0.0028, 83.5      # il lance au bon moment dans la fenêtre qu'il a vue : part de l'awareness dans la réussite, recalée sur le 2D
     COMP_ACC_CENTER = 86.9          # précision moyenne de référence : recentrée quand la pente a monté (0,006 -> 0,009, le QB pèse ~2,5), pour que la complétion moyenne de la ligue ne bouge pas
     AIR = {"short": (3.6, 2.4, -2, 11), "intermediate": (10.8, 3.2, 5, 20), "deep": (18.5, 6.0, 10, 45)}
     YAC = {"short": 6.0, "intermediate": 1.75, "deep": 5.5}          # couverture à égalité (0 d'ouverture) ; voir YAC_OPEN
@@ -79,15 +83,17 @@ class Tuning:
     OPTION_RIGHT, OPTION_WRONG = 8.0, -14.0
     # --- accord avec le moteur 2D (référence) quand les effectifs s'écartent de la moyenne : réglés par FootballEngine/fit_abstract.py, moteur abstrait seulement
     RUSH_SCALE, BLOCK_SCALE, BLOCK_REF = 0.83, 1.41, 85.0      # poids du rusher et du bloqueur dans leur duel
-    REC_SCALE, COV_SCALE = 0.92, 1.12           # poids du receveur et du défenseur sur l'ouverture
+    REC_SCALE, COV_SCALE = 0.95, 1.17           # poids du receveur et du défenseur sur l'ouverture
     COMP_OPEN_HIGH = 0.37                      # au-dessus de 0 d'ouverture, chaque point compte moins pour la complétion (le ballon est déjà attrapé)...
     YAC_OPEN, YAC_OPEN_MAX = 0.0765, 12.0        # ... mais de plus en plus pour les yards après réception : une couverture battue, c'est un long gain
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.12, 0.06, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
-    MATCH_COMP, MATCH_SACK, MATCH_INT = 0.060, 0.11, 1.7          # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 30 déc.)
-    MATCH_YAC = {"short": 1.36, "intermediate": 1.36, "deep": 1.3, "screen": 1.1}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
-    MATCH_RUN_DEF = -3.0         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
+    MATCH_COMP, MATCH_SACK, MATCH_INT = 0.025, 0.07, 0.88         # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 31 déc.)
+    MATCH_YAC = {"short": 1.26, "intermediate": 1.22, "deep": 1.12, "screen": 1.02}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_BLITZ = 6.0           # le blitz coûtait 0,65 yard par passe à la défense en rapide et lui en rapportait 0,3 en 2D : les coachs qui blitzent perdaient toutes leurs saisons (31 déc.)
+    MATCH_COV: Dict[str, float] = {"cover_3": 1.0, "cover_4": 2.5, "cover_6": -2.5, "cover_2": -0.5, "man": -3.0, "two_man": -0.5}      # idem par couverture (points de duel pour la défense), même mesure
+    MATCH_RUN_DEF = 0.7         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
@@ -95,6 +101,7 @@ class Tuning:
     # --- zone rouge : moins de terrain à défendre, la défense se resserre (points perdus sur la ligne de but, dégressif jusqu'au 20 adverse)
     RZ_START = 20
     RZ_PASS, RZ_RUN = 22.0, 10.0
+    RZ_MATCH = 1.50              # moteur rapide : la défense s'y resserre un peu plus, pour les mêmes touchdowns à la passe qu'en 2D
 
 
 def _load_fit(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "abstract_fit.json")):
@@ -242,6 +249,7 @@ class OffUnit:
     wrs: List[Player]
     tes: List[Player]
     ol: List[Player]
+    star: Optional[str] = None       # identifiant du premier receveur (tête du depth chart) : le jeu et le QB vont plus souvent vers lui
     fb: Optional[Player] = None      # le joueur de l'emplacement fullback (dernier de `rbs`) : un FB, ou Ã  dÃ©faut un RB ou un TE, sans pÃ©nalitÃ© de poste
 
     def everyone(self):
@@ -340,7 +348,7 @@ def build_off_unit(team: TeamSheet, personnel: OffPersonnel, kind: Optional[str]
     wrs = rotation.select(team, "WR", personnel.wr, used, ("TE", "RB"))
     if not qb:                                                                    # équipe décimée : le meilleur joueur blessé reste en jeu
         qb = [next(iter(team.players.get("QB") or team.players.get("WR") or team.players[next(iter(team.players))]))]
-    return OffUnit(personnel, qb[0], rbs, wrs, tes, ol, fb)
+    return OffUnit(personnel, qb[0], rbs, wrs, tes, ol, star=wrs[0].id if wrs else None, fb=fb)
 
 
 def build_def_unit(team: TeamSheet, personnel: DefPersonnel, p_pass: float = 0.5) -> DefUnit:
@@ -525,7 +533,7 @@ def _run_groups(off: OffUnit, dfn: DefUnit, side: str) -> Tuple[List[Player], Li
 
 def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, dc_quality: float, rng,
                 plan_off: float = 0.0, plan_def: float = 0.0, formation: Optional[str] = None, blitz: bool = False,
-                yards_to_goal: Optional[int] = None) -> RunResult:
+                yards_to_goal: Optional[int] = None, known: float = 0.0, baited: float = 0.0) -> RunResult:
     inside = play.gap == "inside"
     blockers, front = _run_groups(off, dfn, play.side)
     block_of = (lambda p: p.mix(run_block_strength=.55, run_block_footwork=.45)) if inside else (lambda p: p.mix(run_block_footwork=.6, run_block_strength=.4))
@@ -561,7 +569,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     edge = (0.6 * (0.6 * front_edge + 0.4 * (block - lb)) + Tuning.RUNNER_WEIGHT * (runner - tackling) + 1.8 * (8.0 - box) + personnel_bonus
             + coach_points(oc_quality) - dc_points(dc_quality)
             - defense_tag_points(def_tags, "run", play.gap) - Tuning.RUN_CENTER + plan_off - plan_def + fit
-            - Tuning.RZ_RUN * red_zone_squeeze(yards_to_goal))
+            - Tuning.RZ_RUN * red_zone_squeeze(yards_to_goal) - KNOWN_RUN * (known - baited))
     worst = min(pair_edges)
     fit_mean, fit_big = Tuning.RUN_FIT.get(play.id, (0.0, 1.0))
     p_stuff = clip(Tuning.STUFF_BASE + Tuning.STUFF_SLOPE * edge + 0.004 * max(0.0, -worst - 8.0), 0.03, 0.4)     # un bloqueur battu : perte probable
@@ -580,8 +588,9 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     if play.max_yards:
         yards = min(yards, play.max_yards)
     yards = int(round(yards))
-    tackler_pool = dfn.lb + dfn.s + dfn.dl
-    weights = [max(1.0, p["tackle"]) ** 2 * (1.6 if p in front else 1.0) for p in tackler_pool]        # le défenseur du côté du jeu plaque plus souvent
+    tackler_pool = dfn.lb + dfn.s + dfn.dl + dfn.cb
+    spot = {id(p): w for pool, w in ((dfn.lb, 1.0), (dfn.s, 0.75), (dfn.dl, 0.45), (dfn.cb, 0.30)) for p in pool}          # qui plaque sur une course, comme en 2D : les linebackers d'abord, la ligne un quart du temps
+    weights = [max(1.0, p["tackle"]) ** 2 * spot[id(p)] * (1.6 if p in front else 1.0) for p in tackler_pool]        # le défenseur du côté du jeu plaque plus souvent
     tackler = rng.choices(tackler_pool, weights)[0] if tackler_pool else None
     if carrier.traits or (tackler is not None and tackler.traits):
         if "extra_yard" in carrier.traits and yards > 0 and rng.random() < 0.3:
@@ -709,6 +718,24 @@ def familiarity(times: int, dc_quality: float) -> float:
     return clip(KNOWN_STEP * (times - KNOWN_FROM) * (0.7 + 0.6 * clip((dc_quality - 40.0) / 50.0, 0.0, 1.0)), 0.0, KNOWN_MAX)
 
 
+# Courses : la même course (power, iso, duo..., des deux côtés) revient souvent, la défense met plus longtemps à la connaître ; reconnue, ses linebackers filent au point d'attaque
+RUN_KNOWN_FROM, RUN_KNOWN_STEP, RUN_KNOWN_MAX = 2.0, 0.08, 0.60
+KNOWN_RUN = 6.5                                             # moteur rapide : points de duel que coûte une course que tout le monde reconnaît
+
+
+def run_familiarity(times: float, dc_quality: float) -> float:
+    """À quel point la défense reconnaît une course vue `times` fois."""
+    return clip(RUN_KNOWN_STEP * (times - RUN_KNOWN_FROM) * (0.7 + 0.6 * clip((dc_quality - 40.0) / 50.0, 0.0, 1.0)), 0.0, RUN_KNOWN_MAX)
+
+
+def coverage_familiarity(times: float, oc_quality: float) -> float:
+    """À quel point l'attaque reconnaît une couverture vue `times` fois : le quarterback la lit mieux."""
+    return clip(0.07 * (times - 3.0) * (0.7 + 0.6 * clip((oc_quality - 40.0) / 50.0, 0.0, 1.0)), 0.0, 0.80)
+
+
+COVERAGE_READ = 0.08                                        # bonne lecture en plus face à une couverture que l'attaque connaît par cœur
+
+
 def shutdown_corner(dfn: DefUnit) -> Tuple[Optional[Player], float]:
     """(le meilleur corner sur le terrain, à quel point on l'évite : 0 à 1)."""
     best, value = None, 0.0
@@ -738,6 +765,11 @@ READ_TAKEAWAY, TAKEAWAY_MAX = 0.25, 0.85
 SPREAD_FROM, SPREAD_STEP = 4, 0.20
 
 
+SCREEN_ONE_MORE = 0.14        # écran contre un rusher de plus : yards après la prise en plus (2D)
+STAR_SHARE = 1.5             # le premier receveur du depth chart est visé d'autant plus souvent
+SHARE_FLOOR, SHARE_SKILL = 0.01, 0.05      # part minimale d'un receveur en route, et poids d'un point de plus que ses coéquipiers
+
+
 def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> List[Player]:
     pools = {"WR": off.wrs, "TE": off.tes, "RB": off.rbs}
     out: List[Player] = []
@@ -749,6 +781,17 @@ def _targets(off: OffUnit, concept: PassConcept, rng=None, workload=None) -> Lis
         for p in pool:
             if p not in out:
                 out.append(p)
+    if rng is not None and concept.id in TS.table() and not concept.read_labels:          # qui reçoit le ballon sur ce jeu, mesuré en 2D (target_share) : tirage pondéré, le meilleur receveur un peu plus souvent
+        shares = TS.table()[concept.id]
+        mean = sum(_receiver_skill(p, concept.depth) for p in out) / len(out)
+        keyed = []
+        for pos, pool in pools.items():
+            for i, p in enumerate(pool):
+                w = (shares.get(f"{pos}{i}", 0.0) + SHARE_FLOOR) * math.exp(SHARE_SKILL * clip(_receiver_skill(p, concept.depth) - mean, -10.0, 10.0))
+                w *= STAR_SHARE if p.id == off.star else 1.0
+                w /= 1.0 + 0.5 * SPREAD_STEP * max(0, (workload or {}).get(p.id, 0) - SPREAD_FROM)
+                keyed.append((rng.random() ** (1.0 / w), p))
+        return [p for _, p in sorted(keyed, key=lambda kp: -kp[0])]
     if rng is not None and len(out) >= 2:
         seen = (workload or {}).get(out[0].id, 0)
         if rng.random() < min(TAKEAWAY_MAX, READ_TAKEAWAY + SPREAD_STEP * max(0, seen - SPREAD_FROM)):
@@ -774,6 +817,22 @@ def _targets_2d(off: OffUnit, concept: PassConcept, rng) -> List[Player]:
             keyed.append((rng.random() ** (1.0 / w), p))
         out = [p for _, p in sorted(keyed, key=lambda kp: -kp[0])]
     return out
+
+
+_USUAL = {}
+
+
+def _usual_fit(depth: str):
+    """Réglages d'un jeu créé (joueur ou coach), jamais calé sur le 2D : ceux d'un jeu du livre ordinaire de même profondeur. Au neutre, il rapportait 3 yards de trop."""
+    if _USUAL.get("of") is not Tuning.PASS_FIT:
+        from FootballEngine.playbook import PASS_CONCEPTS
+        from statistics import median
+        _USUAL.clear()
+        _USUAL["of"] = Tuning.PASS_FIT
+        for d in ("short", "intermediate", "deep"):
+            rows = [Tuning.PASS_FIT[c.id] for c in PASS_CONCEPTS.values() if c.depth == d and c.id in Tuning.PASS_FIT]
+            _USUAL[d] = tuple(median(x) for x in zip(*rows)) if rows else (0.0, 1.0, 1.0, 1.0, 1.0)
+    return _USUAL[depth]
 
 
 def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags,
@@ -840,7 +899,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                 common -= BLITZ_PROTECT_BONUS
                 helpers = off.rbs[:1] + off.tes[:1]
             pairs = make_pairs(common, helpers, {star_i: Tuning.STAR_MAX_BONUS if star_plan == "max" else Tuning.STAR_HELP_BONUS})
-    fit_comp, fit_yac, fit_open, fit_int, fit_press = Tuning.PASS_FIT.get(concept.id, (0.0, 1.0, 1.0, 1.0, 1.0))
+    fit_comp, fit_yac, fit_open, fit_int, fit_press = Tuning.PASS_FIT.get(concept.id) or _usual_fit(concept.depth)
     time_factor = Tuning.DEPTH_TIME[depth] * (0.45 if concept.id == "screen" else 1.0) * concept.time_mult * fit_press
     wins = [clip((Tuning.PAIR_BASE + Tuning.PAIR_SLOPE * d) * time_factor, 0.005, 0.5) for _, _, d in pairs]
     p_press = 1.0
@@ -939,7 +998,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              - STAR_ATTENTION * max(0.0, skills.get(id(t), skill_mean) - skill_mean)
              - TARGET_FATIGUE * max(0.0, (workload or {}).get(t.id, 0) - TARGET_COMFORT)
              - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
-             - Tuning.RZ_PASS * squeeze - KNOWN_OPEN * (known - baited)
+             - (Tuning.MATCH_COV.get(cov.id, 0.0) + (Tuning.MATCH_BLITZ if blitz.extra_rushers else 0.0) if in_game else 0.0)
+             - Tuning.RZ_MATCH * Tuning.RZ_PASS * squeeze - KNOWN_OPEN * (known - baited)
              + rng.gauss(0, Tuning.OPEN_NOISE))
         perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0) - (FEAR_OPEN * respect(fear, aware) if d is feared else 0.0)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})
@@ -959,7 +1019,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     # 4. lancer
     pressure_penalty = Tuning.COMP_PRESSURE * (0.3 if concept.id == "screen" else 1.0)
     # le contexte (plan de jeu, préparation, tags, zone rouge) ferme les fenêtres, mais moins qu'un corner supérieur : ni les ballons manqués ni les interceptions n'en dépendent autant
-    context = plan_off - plan_def - defense_tag_points(def_tags, "pass", depth, None) - Tuning.RZ_PASS * squeeze
+    context = plan_off - plan_def - defense_tag_points(def_tags, "pass", depth, None) - Tuning.RZ_MATCH * Tuning.RZ_PASS * squeeze
     seen = chosen_o - (1.0 - Tuning.COMP_CONTEXT) * context
     open_c = seen if seen < 0 else Tuning.COMP_OPEN_HIGH * seen
     p_comp = clip(Tuning.COMP_BASE[depth] + fit_comp + Tuning.COMP_OPEN_SLOPE * open_c + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER) + Tuning.COMP_AWARE_SLOPE * (aware - Tuning.COMP_AWARE_CENTER)
@@ -987,8 +1047,8 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         yac_mean = (Tuning.YAC[depth] + concept.yac) * fit_yac * (Tuning.MATCH_YAC.get("screen" if short_screen else depth, 1.0) if in_game else 1.0) * clip(1 + 0.025 * (shiftiness - tackle), 0.4, 1.9) * clip(math.exp(Tuning.YAC_OPEN * fit_open * chosen_o), 0.2, Tuning.YAC_OPEN_MAX)
         if chosen.position == "RB":
             yac_mean *= Tuning.RB_YAC
-        if short_screen and blitz.extra_rushers > 1:       # l'écran part derrière les rushers : plus ils sont nombreux, plus il y a d'espace
-            yac_mean *= 1.0 + Tuning.SCREEN_BLITZ_YAC * (blitz.extra_rushers - 1)
+        if short_screen and blitz.extra_rushers > 0:       # l'écran part derrière les rushers : plus ils sont nombreux, plus il y a d'espace
+            yac_mean *= 1.0 + SCREEN_ONE_MORE + Tuning.SCREEN_BLITZ_YAC * (blitz.extra_rushers - 1)
         yac = rng.gammavariate(Tuning.YAC_SHAPE, max(0.1, yac_mean) / Tuning.YAC_SHAPE)       # médiane bien sous la moyenne, longue queue (comme le 2D : médiane 2, p90 12 yards)
         if yac >= 12.0:
             flags.append("explosive")

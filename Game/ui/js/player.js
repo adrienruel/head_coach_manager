@@ -96,8 +96,8 @@ function lockerBlock(d){
 }
 function bodyBlock(d){
   if(!d.body)return "";
-  return `<div class="card my10"><b>Body health</b> <span class="muted fs12">grade by area: it drops after every injury (sometimes heavily in case of complications) and makes the area more fragile${d.wear!=null?` · season wear ${d.wear}`:""}</span>
-    ${d.body.map(z=>`<div class="bar"><span class="l">${esc(z.label)}</span><div class="t"><i class="cur" style="width:${z.rating}%;background:${gradeColor(z.rating+(z.rating<70?0:0))}"></i></div><b style="width:28px;text-align:right">${z.rating}</b><span class="muted" style="width:60px;font-size:11px">${z.damage>0?"−"+z.damage:""}</span></div>`).join("")}</div>`;
+  return `<div class="card my10"><b>Body health</b> <span class="muted fs12">state by area: it drops after every injury (sometimes heavily in case of complications) and makes the area more fragile${d.wear!=null?` · season wear: ${lvT(d.wear,"wear")}`:""}</span>
+    ${d.body.map(z=>`<div class="bar"><span class="l">${esc(z.label)}</span>${lvBar(z.rating,"body")}<span class="muted" style="width:60px;font-size:11px">${z.damage>0?"damaged":""}</span></div>`).join("")}</div>`;
 }
 function focusBlock(d,id){
   const f=d.dev_focus; if(!f||modeOf()==="gm")return "";            // mode GM : le coach IA règle l'entraînement
@@ -163,9 +163,9 @@ async function vStats(){
 
 
 /* informations débloquées par le calendrier pré-draft (Game/predraft_info.py) */
-const driveLbl=v=>v>=88?"Exceptional":v>=76?"High":v>=58?"Medium":"Weak";          /* estimation du drive en mots, comme les autres traits cachés */
+const driveLbl=v=>LEVELS[[42,58,67,80,88,95].filter(e=>v>=e).length];          /* estimation du drive en mots, comme les autres traits cachés */
 const ATT_LBL={drive:"Drive",learning:"Learning",consistency:"Consistency",clutch:"Composure"};
-const LVL_COL=v=>({"High":"good","Elite":"good","Very good":"good","Good":"","Correct":"","Medium":"","Weak":"bad","Limited":"bad","RAS":"good","Red flag":"bad"}[v]||"");
+const LVL_COL=v=>({"Exceptional":"good","Very high":"good","Mid":"","Low":"warn","Very low":"bad","Problematic":"bad","High":"good","Elite":"good","Very good":"good","Good":"","Correct":"","Medium":"","Weak":"bad","Limited":"bad","RAS":"good","Red flag":"bad"}[v]||"");
 function predraftBlock(d){
   const p=d.predraft;if(!p)return"";
   const chips=(arr)=>arr.map(a=>`<span class="chip ${LVL_COL(a.label)}" title="Reads the play, might be one level off">${esc(a.attribute.replaceAll("_"," "))}: ${esc(a.label)}</span>`).join(" ");
@@ -185,7 +185,7 @@ function scoutingBlock(d){
 }
 function hiddenEstBlock(d){                        /* traits cachés lus par vos scouts : la marge dépend de leur note mentale */
   const h=d.hidden_est; if(!h)return "";
-  const col={Exceptional:"good",High:"good",Medium:"",Weak:"bad"};
+  const col={Exceptional:"good","Very high":"good",High:"good",Low:"warn","Very low":"bad",Problematic:"bad"};
   const chip=l=>`<span class="chip ${col[l]||""}">${esc(l)}</span>`;
   const row=(k,n,tip)=>`<span title="${esc(tip)}">${n} ${chip(h[k].label)}</span>`;
   const drive=d.info.drive_estimate;

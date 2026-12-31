@@ -232,6 +232,22 @@ class Poaching(FullMarket):
         for m in moves:
             self.assertIn(m["from_role"], coach_hiring.PROMOTION_FEED[m["to_role"]])
 
+    def test_the_coordinator_of_a_great_unit_gets_the_head_coach_job(self):
+        self.build_staffs()
+        tc = pd.read_csv("Coaches/team_coaches.csv")
+        tc = tc[~((tc.Team == "B") & (tc.Position == "HC"))]
+        tc.to_csv("Coaches/team_coaches.csv", index=False)
+        from unittest import mock
+        for star in [t for t in tc.Team.unique() if t not in ("A", "B")][:2]:                 # le même poste vacant, seule l'unité en vue change
+            tc.to_csv("Coaches/team_coaches.csv", index=False)
+            if not ((tc.Team == star) & (tc.Position == "OC")).any():
+                continue
+            with mock.patch.object(coach_hiring, "unit_ranks", return_value={(star, "OC"): (1.0, 1)}), mock.patch.object(coach_hiring, "HOT_MIN_RATING", 0.0),                     mock.patch.object(coach_hiring, "HOT_CHANCE", 1.1), mock.patch.object(coach_hiring, "HOT_POINTS", 300.0):
+                _, moves = coach_hiring.poaching(YEAR, user_team="A", rng=np.random.default_rng(3))
+            move = next(m for m in moves if m["to_role"] == "HC" and m["to_team"] == "B")
+            self.assertEqual((move["from_team"], move["from_role"]), (star, "OC"))
+            self.assertIn("#1 offense", move["why"])
+
     def test_user_answers_an_offer(self):
         self.build_staffs()
         tc = pd.read_csv("Coaches/team_coaches.csv")

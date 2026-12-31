@@ -61,7 +61,7 @@ const TOURS={
     {find:()=>tutH("Game version"),title:"Game version",text:"Hardcore leaves everything to you. Light plays a week in one click. Custom lets you choose, task by task, what your staff does for you. Change it whenever you like."}]},
   scouting:{tab:"scouting",name:"Opponent report",steps:[
     {find:()=>tutH("Scouting report"),title:"Opponent report",text:"Pick any team and season. The Next opponent button jumps to your next game. The report is built from games already played, so it fills up as the season goes."},
-    {find:()=>tutH("Key points"),title:"Key points",text:"A short summary of the tendencies worth exploiting."},
+    {find:()=>tutH("Film room"),title:"Film room",text:"Every snap they played. Filter by situation, formation or personnel, group the snaps the way you like, and find what they give away. Write it in your notebook: it comes back during the game."},
     {find:()=>tutH("Offense"),title:"Their offense",text:"Pass or run share, calls by situation, personnel groups and favourite plays. Use it to predict what they will call, and to see which blockers lose their matchups under pressure."},
     {find:()=>tutH("Defense"),title:"Their defense",text:"Man versus zone, how often they blitz, their coverages and the weak links in coverage. Build your game plan around the players they cannot cover."}]},
   prospects:{tab:"prospects",name:"Draft scouting",steps:[
@@ -99,8 +99,8 @@ const TOURS={
   week:{tab:"season",name:"The game week",when:()=>!!tutH("Coaches meeting"),steps:[
     {find:()=>tutH("Coaches meeting"),title:"Monday: coaches meeting",text:"Your week starts here: a review of the last game, scouting of your next opponent, the focus of the week and your play calling sheet. The next days are practice, then the game."},
     {find:()=>tutP("Last game review"),title:"Last game review",text:"The result, with a box score, a 2D replay or highlights, a comparison of the two teams and the key plays."},
-    {find:()=>tutP("Scouting:"),title:"Scouting the opponent",text:"Key points about the team you face. The Full report button opens the complete opponent report with their tendencies."},
-    {find:()=>tutP("Decisions: focus of the week")||tutH("Decisions"),title:"Focus of the week",text:"Pick a few focuses on offense and defense. Each gives execution points to the plays and positions concerned, multiplied by the efficiency of your coordinators. The scouting advice below suggests focuses you can apply in one click."},
+    {find:()=>tutP("Scouting:"),title:"Scouting the opponent",text:"The film room holds every snap of the team you face. Your staff will not tell you what it means: that is your job."},
+    {find:()=>tutP("Decisions: focus of the week")||tutH("Decisions"),title:"Focus of the week",text:"Pick a few focuses on offense and defense. Each gives execution points to the plays and positions concerned, multiplied by the efficiency of your coordinators."},
     {find:()=>tutP("Plays worked this week"),title:"Plays worked this week",text:"The plays your team rehearses this week, with their average mastery. The higher it is when you call them on Sunday, the better they work."},
     {find:()=>tutB("startLive"),title:"Play it or simulate it",text:"Play live game puts you in charge of the calls. Simulate week lets your staff play it for you. You can leave parts of the game to your staff in My Profile, under Game version."}]},
   live:{tab:"season",name:"Live game",manual:true,steps:[
