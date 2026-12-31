@@ -531,7 +531,7 @@ def _run_groups(off: OffUnit, dfn: DefUnit, side: str) -> Tuple[List[Player], Li
 
 def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, dc_quality: float, rng,
                 plan_off: float = 0.0, plan_def: float = 0.0, formation: Optional[str] = None, blitz: bool = False,
-                yards_to_goal: Optional[int] = None) -> RunResult:
+                yards_to_goal: Optional[int] = None, known: float = 0.0, baited: float = 0.0) -> RunResult:
     inside = play.gap == "inside"
     blockers, front = _run_groups(off, dfn, play.side)
     block_of = (lambda p: p.mix(run_block_strength=.55, run_block_footwork=.45)) if inside else (lambda p: p.mix(run_block_footwork=.6, run_block_strength=.4))
@@ -567,7 +567,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     edge = (0.6 * (0.6 * front_edge + 0.4 * (block - lb)) + Tuning.RUNNER_WEIGHT * (runner - tackling) + 1.8 * (8.0 - box) + personnel_bonus
             + coach_points(oc_quality) - dc_points(dc_quality)
             - defense_tag_points(def_tags, "run", play.gap) - Tuning.RUN_CENTER + plan_off - plan_def + fit
-            - Tuning.RZ_RUN * red_zone_squeeze(yards_to_goal))
+            - Tuning.RZ_RUN * red_zone_squeeze(yards_to_goal) - KNOWN_RUN * (known - baited))
     worst = min(pair_edges)
     fit_mean, fit_big = Tuning.RUN_FIT.get(play.id, (0.0, 1.0))
     p_stuff = clip(Tuning.STUFF_BASE + Tuning.STUFF_SLOPE * edge + 0.004 * max(0.0, -worst - 8.0), 0.03, 0.4)     # un bloqueur battu : perte probable
@@ -714,6 +714,24 @@ COUNTERS = {"double_move": ("out", "curl", "hitch", "comeback", "short"), "slugg
 def familiarity(times: int, dc_quality: float) -> float:
     """À quel point la défense reconnaît un concept vu `times` fois dans le match : un bon coordinateur défensif le montre plus vite à ses joueurs sur le banc."""
     return clip(KNOWN_STEP * (times - KNOWN_FROM) * (0.7 + 0.6 * clip((dc_quality - 40.0) / 50.0, 0.0, 1.0)), 0.0, KNOWN_MAX)
+
+
+# Courses : la même course (power, iso, duo..., des deux côtés) revient souvent, la défense met plus longtemps à la connaître ; reconnue, ses linebackers filent au point d'attaque
+RUN_KNOWN_FROM, RUN_KNOWN_STEP, RUN_KNOWN_MAX = 2.0, 0.08, 0.70
+KNOWN_RUN = 6.5                                             # moteur rapide : points de duel que coûte une course que tout le monde reconnaît
+
+
+def run_familiarity(times: float, dc_quality: float) -> float:
+    """À quel point la défense reconnaît une course vue `times` fois."""
+    return clip(RUN_KNOWN_STEP * (times - RUN_KNOWN_FROM) * (0.7 + 0.6 * clip((dc_quality - 40.0) / 50.0, 0.0, 1.0)), 0.0, RUN_KNOWN_MAX)
+
+
+def coverage_familiarity(times: float, oc_quality: float) -> float:
+    """À quel point l'attaque reconnaît une couverture vue `times` fois : le quarterback la lit mieux."""
+    return clip(0.07 * (times - 3.0) * (0.7 + 0.6 * clip((oc_quality - 40.0) / 50.0, 0.0, 1.0)), 0.0, 0.80)
+
+
+COVERAGE_READ = 0.08                                        # bonne lecture en plus face à une couverture que l'attaque connaît par cœur
 
 
 def shutdown_corner(dfn: DefUnit) -> Tuple[Optional[Player], float]:

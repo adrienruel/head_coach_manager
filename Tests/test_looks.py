@@ -26,8 +26,8 @@ class Read(unittest.TestCase):
 
     def test_hit_and_bait(self):
         found = LK.read({"pass|short|smash": 4}, 90)
-        self.assertGreater(LK.points(found, "pass|short|smash"), 0)
-        self.assertLess(LK.points(found, "run|inside|dive"), 0)
+        self.assertGreater(LK.expected(found, "pass|short|smash")[0], 0.5)          # il sort : reconnu
+        self.assertGreater(LK.expected(found, "run|inside|dive")[1], 0.3)          # un autre sort : la défense est trompée
         self.assertEqual(LK.tags(found), ("pass", "short"))
 
     def test_look_is_formation_plus_motion(self):

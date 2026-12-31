@@ -229,7 +229,8 @@ def _skill_mult(team, position, coordinator_teaching):
 def offense_playbook(oc):
     """Jeux du playbook d'un coordinateur offensif (ceux qu'il utilise vraiment : poids du schéma x philosophie >= 0,7)."""
     from FootballEngine import schemes as SCH
-    scheme = SCH.offense_scheme(oc.scheme) if oc else {}
+    from FootballEngine import coach_book
+    scheme = coach_book.offense(oc) if oc else {}                  # avec ses favoris : ce sont eux qu'il installe au camp
     return {p for p in OFF_PLAYS if SCH.play_weight(scheme, "runs" if p in RUN_PLAYS else "concepts", p) * (SCH.philosophy_weight(oc, p) if oc else 1.0) >= 0.7}
 
 

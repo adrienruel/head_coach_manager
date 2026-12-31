@@ -470,6 +470,8 @@ class World:
         self.flags_screen = False
         self.cov_id = ""
         self.threat = None                     # le rusher arrivé sur le QB (FootballEngine/credit.py)
+        self.known = self.baited = 0.0          # la défense reconnaît la course, ou s'attend à une autre (resolve.run_familiarity)
+        self.aim_y, self.toward = None, 1.0
         self.run_play = False                  # course (et non passe) : yards après contact (T2.RUN_DRIVE)
         self.contact = None                    # plaquage réussi : (x du porteur au contact, plaqueur) ; les yards poussés ensuite sont montrés par _show_fall
         self.aim = None                        # course : hauteur du trou visé (levier des blocs)
@@ -1390,18 +1392,17 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
            plan_def: float = 0.0, formation: Optional[str] = None, blitz: Optional[Blitz] = None, los: float = 25.0,
            ball_y: float = G.MID, record: bool = True, press: bool = False, motion: Optional[str] = None, motion_key: str = "",
            spots: Optional[dict] = None, start: Optional[dict] = None, show: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None,
-           plan_only: bool = False, rpo: Optional[dict] = None) -> R.RunResult:
+           plan_only: bool = False, rpo: Optional[dict] = None, known: float = 0.0, baited: float = 0.0) -> R.RunResult:
     formation = formation or "under_center"
     inside = play.gap == "inside"
     snap_key = "" if plan_only else motion_key or f"{rng.random()}"          # l'alignement réel de la défense sur ce snap (geometry.stance) ; l'aperçu montre le front tel qu'il est dessiné
-    ctx = (play.fit.get(dfn.personnel.fit_as or dfn.personnel.id, 0.0) + (play.fit.get("blitz", 0.0) if blitz is not None and blitz.extra_rushers else 0.0) + run_bonus(play, len(off.rbs))
-           + FORMATIONS[formation]["run"].get(play.gap, 0.0) + _ctx_coach(oc_quality, dc_quality)
+    # Ni le jeu, ni le front adverse, ni la formation ne donnent de points ici : c'est le terrain qui dit ce qu'ils valent (les points de play.fit et play.bonus ne servent qu'au moteur rapide)
+    ctx = (_ctx_coach(oc_quality, dc_quality)
            - T2.TAG_RUN_SCALE * defense_tag_points(def_tags, "run", play.gap) + plan_off - plan_def)
     ctx += T2.RUN_ADJ.get(play.id, play.ctx_adj)
     ctx -= R.Tuning.RZ_RUN * R.red_zone_squeeze(100.0 - los)              # zone rouge : la défense se resserre (comme le moteur de ligue)
     option = None
     if play.option:                                          # le QB lit l'ailier : il garde (style « sneak » : le QB porte) ou il donne (le back porte) ; rien n'est ajouté aux blocs, la bonne lecture paie sur le terrain
-        ctx -= play.bonus                                    # points du moteur abstrait : ici le défenseur lu, laissé libre, est vraiment en moins à bloquer
         lined = G.offense_alignment(off, formation, los, ball_y, spots, flip=G.formation_flip(los, ball_y), strength=strength)
         front, _ = G.defense_alignment(dfn, cov.id, _rushers(dfn, blitz), lined, los, ball_y, press, matchups)
         if snap_key:
@@ -1424,7 +1425,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     shown = _show(dfn, rushers, def_slots, los, ball_y) if show else []
     w = World(rng, los, ball_y, off_slots, def_slots, jobs, record)
     _mark_show(w, shown)
-    w.run_play = True
+    w.run_play, w.known, w.baited = True, known, baited
     w.edge = getattr(dfn, "edge", None) or "squeeze"
     _send(w, dfn, blitz)
     _shift(w, dfn, cov.id, rushers, off_slots, press, matchups, start, bool(motion))
@@ -1438,6 +1439,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if custom and play.opt:
         sch = RSC.optioned(sch, play)
     toward = 1.0 if aim_y >= ball_y else -1.0                       # côté du jeu
+    w.aim_y, w.toward = aim_y, toward
     keep_y = give_y = aim_y
     if sch is not None and option is not None and sch.keep_aim is not None:      # option : le QB et le back n'attaquent pas le même endroit
         keep_y, give_y = ball_y + toward * sch.keep_aim, ball_y + toward * sch.give_aim
@@ -2808,6 +2810,7 @@ class Seen:
         self.x, self.y, self.vx, self.vy = x, y, vx, vy
 
 
+SURE_FOR, SURE_SIDE = 0.45, 1.5          # course reconnue : le linebacker file au point d'attaque sans attendre de lire (jusqu'à tant de secondes après la remise) ; trompé, il file de l'autre côté
 SEE_LAG = 0.40            # retard (s) d'un linebacker moyen sur ce que fait le back
 RPO_DROP, RPO_COMMIT = 0.45, 0.2          # RPO : temps que perd le défenseur lu parti sur la passe, et ce que gagne celui qui a déjà choisi la course
 LEAD_SHED = 6.0           # bloc d'un back sur un linebacker : il s'en défait tant de fois plus vite que d'un lineman
@@ -2873,6 +2876,15 @@ def _keys(w: World, d: Body, c: Body, decoy: Optional[Body], t: float, t_hand: f
         wrong = w.rng.random() < max(0.05, min(0.5, MISFIT - 0.008 * (aw - 75.0)))      # il se trompe de trou : il part d'un côté, puis doit revenir
         d.info["wrong"] = w.rng.choice((-1.0, 1.0)) * MISFIT_BY if wrong else 0.0
     lag = SEE_LAG * max(0.4, min(1.7, 1.0 - 0.025 * (aw - 75.0))) * d.info["beat"]
+    if "sure" not in d.info:                                                   # il a déjà vu cette course dans la journée (ou à la vidéo) : aux premiers pas il sait où elle va, à raison, ou à tort si l'attaque lui joue la contre-attaque
+        r = w.rng.random()
+        sees = 1.0 + 0.02 * (aw - 75.0)
+        d.info["sure"] = -1.0 if r < w.baited else 1.0 if r < w.baited + (1.0 - w.baited) * w.known * sees else 0.0
+        if d.info["sure"]:
+            d.info["wrong"] = 0.0
+    if d.info["sure"] and w.aim_y is not None and t < t_hand + SURE_FOR * d.info["beat"] and c.x < los:
+        spot = w.aim_y if d.info["sure"] > 0.0 else 2.0 * w.ball_y - w.aim_y - SURE_SIDE * w.toward
+        return Seen(los - 0.5, spot, 0.0, 0.0)
     x, y, vx, vy = past[max(0, len(past) - 1 - int(round(lag / DT)))]
     pull = next((b for b in w.off if b.group == "OL" and (b.info.get("pull_to") is not None or b.info.get("kick")) and abs(b.y - b.y0) > 0.8), None)
     if pull is not None and t < t_hand + 0.4 and x < los - 1.0:
@@ -3003,7 +3015,7 @@ def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, o
     trick = "play_action" if concept.play_action else "screen" if concept.id == "screen" else None      # comme resolve_pass : deviner « passe » face à l'écran, c'est tomber dans le piège
     common = (-T2.TAG_PASS_SCALE * defense_tag_points(def_tags, "pass", depth, trick)
               - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0) + plan_off - plan_def + _ctx_coach(oc_q, dc_q)
-              + (concept.fit_blitz if blitz.extra_rushers else 0.0) - 0.5 * cov.depth_strength[depth] + formation_cover_points(formation, cov))
+              )
     skills = {id(t): R._receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
     mean = sum(skills.values()) / max(1, len(skills))
     out = {}

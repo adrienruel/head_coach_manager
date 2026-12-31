@@ -13,8 +13,7 @@ from FootballEngine.playbook import OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS
 
 SEEN_MIN = 2                    # vu 2 fois : elle commence à miser à la 3e
 SHARE_MIN = 0.6                 # part du jeu le plus vu en dessous de laquelle la procédure ne dit rien
-LOOK_POINTS = 12.0              # points pour la défense quand le jeu attendu sort (à confiance 1)
-BAIT_SHARE = 0.5                # part de ces points rendue à l'attaque quand elle sort autre chose
+LOOK_KNOWN, LOOK_BAITED = 0.80, 0.55      # à confiance 1 : à quel point la défense reconnaît le jeu attendu quand il sort, et se trompe quand un autre sort
 CAP = 12                        # poids maximal d'une procédure venue du film
 
 
@@ -124,9 +123,9 @@ def bets(found: dict, snap_key: str) -> bool:
     return zlib.crc32(f"{snap_key}|look".encode()) / 2 ** 32 < found["conf"]
 
 
-def points(found: Optional[dict], played: str) -> float:
-    """Points de la défense selon que le jeu attendu sort ou non."""
+def expected(found: Optional[dict], played: str) -> tuple:
+    """(reconnu, trompé) : la défense avait-elle vu venir ce jeu, ou l'a-t-elle pris pour celui que la procédure annonce d'habitude ?"""
     if not found:
-        return 0.0
+        return 0.0, 0.0
     hit = played.split("|", 2)[2] == found["play"]
-    return LOOK_POINTS * found["conf"] * (1.0 if hit else -BAIT_SHARE)
+    return (LOOK_KNOWN * found["conf"], 0.0) if hit else (0.0, LOOK_BAITED * found["conf"])

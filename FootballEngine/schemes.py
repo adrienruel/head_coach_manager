@@ -1,10 +1,9 @@
 """
 Schémas des coordinateurs : ce que leur playbook favorise (concepts, formations, personnels, couvertures) et leurs jeux « signature »
-(travaillés toute la semaine : petit bonus d'exécution). Les noms sont ceux de Coaches/coach_model.py.
+(les plus appelés et les mieux maîtrisés ; ils ne rapportent aucun point en eux-mêmes). Les noms sont ceux de Coaches/coach_model.py.
 """
 import math
 
-SIGNATURE_POINTS = 1.2
 
 OFFENSE_SCHEMES = {
     "West Coast": {"concepts": {"slant": 2.2, "hitch": 2.0, "mesh": 1.8, "screen": 1.8, "out": 1.4, "deep": 0.6, "verticals": 0.5,
@@ -603,18 +602,10 @@ def edge_of(name: str) -> str:
     return "spill" if name in SPILL_SCHEMES else "squeeze"
 
 
-def off_signature(coach, play_id) -> float:
-    return SIGNATURE_POINTS if play_id in offense_scheme(coach.scheme).get("signature", ()) else 0.0
-
-
-def def_signature(coach, coverage_id) -> float:
-    return SIGNATURE_POINTS if coverage_id in defense_scheme(coach.scheme).get("signature", ()) else 0.0
-
-
 # ----------------------------------------------------------------------------- adéquation du schéma à l'effectif
 # Un schéma n'est pas bon dans l'absolu : il l'est pour l'effectif qui peut le jouer. Chaque schéma réclame certaines unités (mêmes unités et mêmes écarts à
-# la ligue que le staff IA : gameplan.unit_profile) ; la moyenne pondérée des écarts donne des points d'exécution sur CHAQUE jeu de l'équipe. Les poids de
-# chaque schéma somment à 1 ; `scale` < 1 pour un schéma passe-partout (il réclame peu, il rapporte peu).
+# la ligue que le staff IA : gameplan.unit_profile). C'est un indicateur pour le staff (demandes du head coach) : il ne donne AUCUN point en match, les joueurs font la
+# différence sur le terrain dans les jeux que le schéma appelle. Les poids de chaque schéma somment à 1 ; `scale` < 1 pour un schéma passe-partout (il réclame peu, il rapporte peu).
 SCHEME_FIT_POINTS = 1.5
 SCHEME_FIT_CAP = 1.3
 # écart moyen de chaque unité à la table gameplan.UNIT_LEAGUE dans la ligue actuelle : on le retire pour que l'adéquation moyenne de la ligue soit nulle
@@ -642,7 +633,7 @@ SCHEME_NEEDS = {
 
 
 def scheme_fit(scheme_name, profile) -> float:
-    """Points d'exécution par jeu (négatifs si l'effectif ne peut pas jouer le schéma) : `profile` = gameplan.unit_profile(équipe). 0 sans schéma connu."""
+    """Note d'adéquation (négative si l'effectif ne peut pas jouer le schéma ; indicateur seulement) : `profile` = gameplan.unit_profile(équipe). 0 sans schéma connu."""
     spec = SCHEME_NEEDS.get(scheme_name or "")
     if not spec or not profile:
         return 0.0

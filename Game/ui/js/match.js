@@ -281,19 +281,43 @@ function decisionPanel(l){
 /* ---------- Scouting report ---------- */
 const miniTable=(head,rows)=>`<table class="scores"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td ${i?'class="num"':""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const shareList=l=>l&&l.length?l.map(x=>`${esc(x.name)} <b>${x.share}%</b>`).join(" · "):"–";
+/* ---------- Le film : ce qu'on a repéré chez un adversaire, ce que la ligue a repéré chez nous (Game/film_view.py) ---------- */
+function filmSide(title,x,own){
+  if(!x)return "";
+  const cls=l=>l==="ready for it"?"bad":l==="well known"?"warn":"muted";
+  const plays=x.plays.length?miniTable(["Play","Seen","Yards","How ready defenses are"].filter((_,i)=>i!==2||x.plays[0].yards!=null),x.plays.map(p=>[esc(p.label),p.seen,...(p.yards!=null?[p.yards]:[]),`<span class="${own?cls(p.level):""}">${esc(p.level)} (${p.known}%)</span>`])):"";
+  const tells=x.tells.length?`<ul>${x.tells.map(t=>`<li><b>${esc(t.when)}</b>: ${esc(t.label)} <b>${t.share}%</b> <span class="muted">of ${t.seen} snaps${t.sure?"":", to be confirmed"}</span></li>`).join("")}</ul>`:`<p class="muted">No clear habit spotted yet.</p>`;
+  const b=x.book;
+  return `<div><h3 class="mb4">${title}: ${esc(x.coach)} <span class="muted fw4">${esc(x.scheme)}</span></h3>${x.text?`<p class="${x.status==="none"?"warn":"muted"}">${esc(x.text)}</p>`:""}
+    ${b?`<p class="fs12"><b>His own playbook</b>: ${b.fav.map(f=>b.new.includes(f)?`${esc(f)} <span class="chip good">new</span>`:esc(f)).join(" · ")||"–"}</p>${b.habits.length?`<p class="fs12"><b>His habits</b>: ${b.habits.map(h=>`${esc(h.when)}: ${esc(h.label)}`).join(" · ")}</p>`:""}`:""}
+    ${x.status==="none"?"":`<h4 class="mb4">${own?"Habits the league can read":"His habits"}</h4>${tells}${plays?`<h4 class="mb4">${title==="Defense"?"Coverages":"Plays"} on film</h4>${plays}`:""}`}</div>`;
+}
+function filmCard(f,team){
+  if(!f)return "";
+  const two=(o,own)=>`<div class="grid2">${filmSide("Offense",o.offense,own)}${filmSide("Defense",o.defense,own)}</div>`;
+  return (f.theirs?`<div class="card"><h2 class="mt0">What our staff sees on film: ${esc(team)}</h2>${two(f.theirs,false)}</div>`:"")+
+    (f.ours?`<div class="card"><h2 class="mt0">What opponents have on us</h2><p class="muted">A play that works and comes back often is studied: linebackers go straight to the hole, cornerbacks jump the route. Change your habits, call the counter, or install a new play. Half of it is forgotten every offseason.</p>${two(f.ours,true)}</div>`:"");
+}
+function preseasonShowCard(p){
+  if(!p||!p.can)return "";
+  return `<div class="card"><h2 class="mt0">What do we show in preseason?</h2><div class="row g6">${p.options.map(o=>`<button class="btn ${o.id===p.choice?"primary":""}" title="${esc(o.detail)}" onclick="setPreseasonShow('${o.id}')">${esc(o.label)}</button>`).join("")}</div>
+    <p class="muted fs12">${esc((p.options.find(o=>o.id===p.choice)||{}).detail||"")} Everybody watches preseason film, but everybody hides something too.</p></div>`;
+}
+async function setPreseasonShow(choice){try{await api("/api/preseason_show",{choice});vPreseason()}catch(e){toast(e.message,true)}}
 async function vScouting(){
   const sel=cache.scoutTeam||"";
   const F=cache.scoutFilter||(cache.scoutFilter={down:"",distance:"",personnel:""});
   const qs=[["team",sel],["year",cache.scoutYear],["down",F.down],["distance",F.distance],["personnel",F.personnel]].filter(x=>x[1]).map(x=>x[0]+"="+encodeURIComponent(x[1])).join("&");
   const d=await api("/api/scouting"+(qs?"?"+qs:""));
   const o=d.offense,f=d.defense,opp=d.next_opponent;
+  let film=null;try{film=await api("/api/film?team="+encodeURIComponent(d.team))}catch(e){}
   const head=`<div class="card"><div class="row"><h2 class="m0">Scouting report</h2>
     <select onchange="cache.scoutTeam=this.value;vScouting()">${d.teams.map(t=>`<option ${t===d.team?"selected":""}>${esc(t)}</option>`).join("")}</select>
     <select title="Season analyzed" onchange="cache.scoutYear=this.options[this.selectedIndex].dataset.cur?null:+this.value;vScouting()">${[d.current_year,...d.years.filter(y=>y!==d.current_year)].map(y=>`<option value="${y}" ${y===d.current_year?"data-cur=1":""} ${y===d.year?"selected":""}>${y}${y===d.current_year?" (current)":""}</option>`).join("")}</select>
     ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';cache.scoutYear=null;vScouting()">View</button>`:""}</div>
     <p class="muted">${d.games} Game(s) analyzed · record ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" scored / "+d.record.points_against+" allowed":""}</p>
     ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`W${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
-  if(!o){$("#main").innerHTML=head+staffCard(d.staff,d.team)+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
+  if(!o){$("#main").innerHTML=head+staffCard(d.staff,d.team)+filmCard(film,d.team)+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
   const keys=d.keys&&d.keys.length?`<div class="card"><h2>Key points</h2><ul>${d.keys.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:"";
   const offense=`<div class="card"><h2>Offense</h2>
     <p>${o.plays} plays (${o.plays_per_game}/game) · <b>${o.pass_pct}% passes</b> / ${o.run_pct}% runs · ${o.yds_per_play} yds/play · ${o.ypc} yds/run · ${o.yds_per_att} yds/pass · completion ${o.comp_pct}% · INT ${o.int_pct}% · sacks ${o.sack_pct}% · pressure taken ${o.pressure_pct}% · ${o.turnovers_per_game} turnover/game</p>
@@ -315,8 +339,8 @@ async function vScouting(){
     ${f.sack_leaders&&f.sack_leaders.length?`<p><b>Sacks</b> : ${f.sack_leaders.map(w=>esc(w.name)+" "+w.sacks).join(", ")}</p>`:""}
     <p><b>Tags</b> : 1st ${shareList(f.tags.first)} · 2nd ${shareList(f.tags.second)}</p></div>`
     :`<div class="card muted">Defensive detail unavailable: games were played with the old engine (activate the new engine in the Season tab).</div>`;
-  $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Summary"],["sit","🎯 Situations"],["off","🏈 Offense"],["def","🛡️ Defense"]])+
-    `<div class="sub" data-sub="sum">${keys}${staffCard(d.staff,d.team)}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="sit"><div class="card"><h2>2-minute / 5-minute offense</h2>${specialLines(d.special)||'<p class="muted">Not enough games yet.</p>'}<p class="muted fs12">Opposing defenses scout these snaps: a team that keeps calling the same plays gets read. Select your own team to see what the league knows about you.</p></div>${scoutSituational(d.situational,F)}</div>`+
+  $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Summary"],["film","🎞️ Film"],["sit","🎯 Situations"],["off","🏈 Offense"],["def","🛡️ Defense"]])+
+    `<div class="sub" data-sub="sum">${keys}${staffCard(d.staff,d.team)}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="film">${filmCard(film,d.team)}</div><div class="sub" data-sub="sit"><div class="card"><h2>2-minute / 5-minute offense</h2>${specialLines(d.special)||'<p class="muted">Not enough games yet.</p>'}<p class="muted fs12">Opposing defenses scout these snaps: a team that keeps calling the same plays gets read. Select your own team to see what the league knows about you.</p></div>${scoutSituational(d.situational,F)}</div>`+
     `<div class="sub" data-sub="off">${offense}</div><div class="sub" data-sub="def">${defense}</div>`;
   setSub("scout",SUBS.scout||"sum");
 }

@@ -286,6 +286,14 @@ def _legal(formation: str, personnel: str) -> bool:
     return _LEGAL[key]
 
 
+def run_family(play_id: str) -> str:
+    """La course sans son côté : power_left et power_right sont le même jeu pour la défense qui l'étudie."""
+    for side in ("_left", "_right", "_center"):
+        if play_id.endswith(side):
+            return play_id[:-len(side)]
+    return play_id
+
+
 def run_bonus(play: "RunPlay", n_rb: int) -> float:
     """Points d'exécution propres au jeu ; un jeu qui demande un fullback (iso) est mal exécuté sans lui."""
     return play.bonus if n_rb >= play.min_rb else play.bonus - 1.5

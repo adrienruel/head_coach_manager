@@ -268,6 +268,8 @@ def play_round(save, n, progress=None):
     year = save["year"]
     st = _state(save)
     os.makedirs(f"Games/{year}/GameLogs", exist_ok=True)
+    from FootballEngine import film
+    film.ensure_past()                                          # nouvelle partie : les coordinateurs d'expérience ont déjà un passé
     pairs = _pairings(save, n)
     S._write_game_roster()                                      # les blessés ne jouent pas
     if not modes.sets_lineup(save):
@@ -324,6 +326,8 @@ def _after_games(save, n, rows, game_ids):
     for m in mine:
         save.setdefault("notices", []).append({"year": year, "week": 0, "text": f"Preseason game {n}: {m['name']} ({m['position']}) is injured for {m['weeks']} week(s)."})
     playbook_learning.snap_update(save, game_ids)            # les joueurs apprennent le playbook en jouant
+    from FootballEngine import film
+    film.update_preseason(year, game_ids)                    # premier film sur les novices ; les autres cachent leurs nouveautés
     shares = chemistry.snap_shares(year, game_ids)
     played = st.setdefault("played", {})
     entries = (save.get("rookie_reveal") or {}).get("players") or {}

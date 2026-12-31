@@ -79,6 +79,9 @@ def _offseason_prelude(year, progress, user_team=None, defer_hiring=False):
         dev_focus.clear(saved)
     from Game import playbook_learning
     playbook_learning.offseason_decay()                 # le playbook non entretenu s'oublie un peu
+    from FootballEngine import film, roster
+    film.renew(roster.coach_table(), f"{year}|offseason")          # chaque coordinateur change ce que la ligue connaît trop bien de lui...
+    film.new_season()                                             # ... et la moitié du film s'oublie
     from Game import training
     training.st_offseason()                             # préparation des équipes spéciales : retour vers la valeur de départ
     training.sit_offseason()                            # préparation au football de situation : idem

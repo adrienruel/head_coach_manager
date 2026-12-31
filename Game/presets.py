@@ -26,7 +26,7 @@ DATA_FOLDERS = ["Players", "Rosters", "Teams", "Coaches", "Draft"]
 BASE, READY, AUTOSAVE = "base", "ready", "autosave"
 # fichiers d'état d'une partie : s'ils sont absents du preset (créé avant leur existence), ils doivent disparaître à la restauration
 STATE_FILES = ["Rosters/roster_flags.csv", "Rosters/depth_chart.csv", "Rosters/st_depth.csv", "Players/player_status.csv", "Players/appearance.csv", "Players/retired_players.csv",
-               "Players/career_stats.csv", "Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv", "Teams/st_readiness.csv", "Teams/situational_readiness.csv", "Teams/situational_focus.csv",
+               "Players/career_stats.csv", "Players/playbook_mastery.csv", "Teams/base_offense.csv", "Teams/base_defense.csv", "Teams/playbook_staff.csv", "Teams/film.json", "Teams/coach_books.json", "Teams/st_readiness.csv", "Teams/situational_readiness.csv", "Teams/situational_focus.csv",
                "Players/suspensions.csv", "Players/conduct_log.csv", "Players/character_known.csv", "Teams/team_chemistry.csv",
                "Players/hall_of_fame.csv", "Players/hof_ballot.csv", "Players/season_honors.csv", "Players/champions.csv", "Players/champion_rosters.csv", "Players/grade_history.csv",
                "Players/memories.csv", "Players/memory_watch.csv", "Players/hidden_traits.csv", "Draft/legends_seen.csv", "Players/personas.csv",

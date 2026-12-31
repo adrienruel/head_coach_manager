@@ -184,11 +184,10 @@ class Schemes(unittest.TestCase):
         self.assertGreater(share("Fangio (Cover 6)", "cover_6"), share("Press Man", "cover_6") + 0.2)
         self.assertGreater(share("Press Man", "cover_1"), share("Tampa 2", "cover_1") + 0.2)
 
-    def test_signature_plays_get_a_bonus(self):
-        self.assertGreater(schemes.off_signature(roster.Coach(scheme="Air Coryell"), "post"), 0)
-        self.assertEqual(schemes.off_signature(roster.Coach(scheme="Air Coryell"), "screen"), 0)
-        self.assertGreater(schemes.def_signature(roster.Coach(scheme="Tampa 2"), "cover_2"), 0)
-        self.assertEqual(schemes.off_signature(roster.Coach(scheme=""), "post"), 0)
+    def test_no_hidden_points_for_signature_plays_or_scheme_fit(self):
+        for gone in ("SIGNATURE_POINTS", "off_signature", "def_signature"):
+            self.assertFalse(hasattr(schemes, gone), gone)
+        self.assertFalse(hasattr(Game(team("Patriots"), team("Chiefs"), seed=2), "scheme_pts"))
 
     def test_press_is_favoured_by_press_man_defenses(self):
         s = ai.State(1, 10, 40, 2, 600, 0)
@@ -234,7 +233,7 @@ class CoachInfluence(unittest.TestCase):
         g.play()
         self.assertIn("def", g.adjust["Patriots"])
         self.assertGreater(g.adjust["Patriots"]["def"][1], 1.0)
-        self.assertEqual(g.adjust["Patriots"]["def"][0] in ("inside", "outside", "short", "intermediate", "deep"), True)
+        self.assertGreater(g._reviewed("Patriots", "def", g.adjust["Patriots"]["def"][0]), 1.0)          # le jeu le plus vu : reconnu plus vite ensuite
 
     def test_weak_coordinators_adjust_little(self):
         t = copy.copy(team("Patriots"))

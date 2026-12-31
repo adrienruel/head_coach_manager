@@ -13,6 +13,8 @@ from FootballEngine import ai as ai_mod
 from FootballEngine import audibles as AU
 from FootballEngine import credit as CREDIT
 from FootballEngine import team_settings as TSET
+from FootballEngine import film as FILM
+from FootballEngine import coach_book as CB
 from FootballEngine import fouls2d as FOUL
 from FootballEngine import substitutions as SUBS
 from FootballEngine import gameplan as GP
@@ -35,7 +37,7 @@ from FootballEngine import schemes as SCH
 from FootballEngine import show_blitz as SHOW
 from FootballEngine import situations as SIT
 from FootballEngine.events import PlayEvent, Situation, caught
-from FootballEngine.playbook import BLITZES, COVERAGES, CUSTOM_COVERAGE_DEFS, CUSTOM_PRESSURES, DEF_PERSONNEL, OFF_PERSONNEL, blitz_of, PASS_CONCEPTS, RUN_PLAYS, front_of, canonical_formation, front_allowed
+from FootballEngine.playbook import BLITZES, COVERAGES, CUSTOM_COVERAGE_DEFS, CUSTOM_PRESSURES, DEF_PERSONNEL, OFF_PERSONNEL, blitz_of, PASS_CONCEPTS, RUN_PLAYS, run_family, front_of, canonical_formation, front_allowed
 from FootballEngine.roster import Player, TeamSheet
 from FootballEngine import special_teams as ST_
 
@@ -76,7 +78,8 @@ class GameResult:
 ENGINES = ("abstract", "2d")
 RUN_PRIOR = 0.42                     # part de courses d'une attaque normale (la défense y croit tant qu'elle n'a rien vu d'autre)
 RUN_YPC_PRIOR, RUN_YPC_K, RUN_HIST_CAP, RUN_SUCCESS_POW = 4.4, 12.0, 60.0, 1.5      # menace de la course : yards par course de la ligue, poids de ce prior (en courses), plafond du film de la saison, pente
-COUNTER_FLOW_POINTS, COUNTER_WINDOW = 8.0, 6      # counter : points d'attaque quand les dernières courses sont toutes parties de l'autre côté (~2 yards), nombre de courses regardées
+COUNTER_BAIT, COUNTER_WINDOW = 0.8, 6      # counter : à quel point la défense se trompe quand les dernières courses sont toutes parties de l'autre côté, nombre de courses regardées
+HALFTIME_REVIEW = 4.0                      # un staff parfait : ce qu'il revoit au vestiaire compte comme vu 4 fois de plus
 PRESEASON_STARTER_QUARTERS = {1: 1, 2: 2, 3: 1}      # quarts joués par les titulaires aux matchs de présaison 1, 2 et 3 (le reste : seconde puis troisième garde)
 PRESEASON_STARTERS = {"QB": 1, "RB": 2, "FB": 1, "WR": 3, "TE": 2, "OL": 5, "DL": 4, "LB": 3, "CB": 3, "S": 2, "K": 1, "P": 1, "LS": 1}
 
@@ -160,8 +163,6 @@ class Game(gameclock.RealClock):
         self.speeches: Dict[str, str] = {}
         self.momentum = {home.name: 0.0, away.name: 0.0}            # élan de chaque équipe (-1 à 1) : touchdowns, turnovers ; joue sur le moral des joueurs
         self.fit = {n: GP.matchup_fit(t, self.teams[self.other(n)]) for n, t in self.teams.items()}     # ce que vaut chaque focus face à cet adversaire
-        _prof = {n: GP.unit_profile(t) for n, t in self.teams.items()}
-        self.scheme_pts = {n: {"off": SCH.scheme_fit(t.oc.scheme, _prof[n]), "def": SCH.scheme_fit(t.dc.scheme, _prof[n])} for n, t in self.teams.items()}     # le schéma ne vaut que par l'effectif qui le joue
         self.ai_off = {t.name: ai_mod.OffenseAI(t.oc, t.hc, self.rng) for t in self.teams.values()}
         for caller in self.ai_off.values():
             caller.weather_passing = self._wx["passing"]
@@ -173,6 +174,12 @@ class Game(gameclock.RealClock):
         for _name, _t in self.teams.items():                          # le coordinateur appelle d'après ce que ses joueurs savent jouer
             self.ai_off[_name].know = self._knowledge(_t, "offense")
             self.ai_def[_name].know = self._knowledge(_t, "defense")
+        if self.preseason:                                            # présaison : chacun cache une partie de son jeu (coach_book.hidden)
+            for _name, _t in self.teams.items():
+                _choice = TSET.get(_name).get("preseason_show")
+                self.ai_off[_name].hide(CB.hidden(_t.oc, _choice))
+                self.ai_def[_name].hide(CB.hidden(_t.dc, _choice))
+        self._load_film(history or {})
         self.overtime = False
         self._kickoff_pending = True
         self._units: Dict = {}
@@ -198,6 +205,30 @@ class Game(gameclock.RealClock):
     def state(self) -> ai_mod.State:
         return ai_mod.State(self.down, self.dist, self.yard, self.quarter, self.clock, self.score[self.offense] - self.score[self.other(self.offense)],
                             self.teams[self.offense].hc.aggressiveness)
+
+    def _load_film(self, history):
+        """Le film de chaque coordinateur (FootballEngine/film.py) : ce que l'adversaire connaît de lui avant le coup d'envoi."""
+        self.film = {n: (history.get(n) or {}).get("film") or {"off": {}, "def": {}} for n in self.teams}
+        self._sits_seen = {n: {"off": {}, "def": {}} for n in self.teams}          # ce que le match en cours montre de ses habitudes
+        self._film_known: Dict = {}
+        for n in self.teams:
+            if self.film[n]["off"]:
+                self.ai_off[n].worn = lambda pid, n=n: self._known_by_film(n, FILM.play_key(pid))
+
+    def _known_by_film(self, off_name: str, key: str) -> float:
+        k = (off_name, key)
+        if k not in self._film_known:
+            self._film_known[k] = FILM.known(self.film[off_name]["off"], key, self.teams[self.other(off_name)].dc.gameplanning)
+        return self._film_known[k]
+
+    def _moment(self):
+        """Moment du match au sens des habitudes (coach_book.situation)."""
+        last = next((e for e in reversed(self.events) if e.type in ("run", "pass", "sack")), None)
+        return CB.situation(self.down, self.dist, self.yard, bool(last and last.turnover and last.situation.offense != self.offense),
+                            bool(last and last.type == "sack" and last.situation.offense == self.offense and self.down > 1))
+
+    def _tell(self, team: str, side: str, sit, quality: float):
+        return FILM.tell(self.film[team][side], sit, quality, self._sits_seen[team][side].get(sit)) if sit else None
 
     def _seed_scouting(self, history):
         """Chaque équipe démarre avec ce que la saison lui a appris de l'adversaire ; un bon coordinateur s'en sert davantage."""
@@ -669,6 +700,7 @@ class Game(gameclock.RealClock):
             return self._emit(pen, pen.situation)
         side_strength = self._side_strength(off_t)
         mode = self._clock_mode()
+        self._sit = self.ai_off[off_t.name].sit = self.ai_def[def_t.name].sit = self._moment()
         self._nh = NH.wants(self._motion_key() or f"noseed|{len(self.events) + 1}", off_t.oc.tempo, off_t.oc.scheme, mode, self.quarter)
         self.ai_off[off_t.name].nh_package = set(self._nh_package(off_t)) if self._nh else None
         call = self._custom(off_t.name, "offense_call", s, validate=ai_mod.validate_off_call) or \
@@ -739,7 +771,15 @@ class Game(gameclock.RealClock):
         if found and not own_defense and LK.bets(found, self._motion_key() or f"noseed|{len(self.events) + 1}"):
             dcall = ai_mod.DefCall(dcall.personnel, dcall.coverage, dcall.blitz, LK.tags(found), dcall.press, dcall.pass_est, dcall.front, dcall.show)
         played = LK.entry(call.kind, call.play, built.concept if built else None)
-        self._look_points = LK.points(found, played)
+        self._look_seen = LK.expected(found, played)                        # le jeu attendu sort : reconnu ; un autre sort : la défense est prise à contre-pied
+        key = built.concept.id if built else call.play
+        hit, miss = FILM.expected(self._tell(off_t.name, "off", self._sit, def_t.dc.gameplanning), key)          # son habitude à ce moment du match, lue ou trahie
+        self._look_seen = (max(self._look_seen[0], hit), max(self._look_seen[1], miss) if not hit else 0.0)
+        if self._sit:
+            for team, side, keys in ((off_t.name, "off", (key,)), (def_t.name, "def", (dcall.coverage,) + (("blitz",) if dcall.blitz != "none" else ()) + ("snaps",))):
+                seen_sit = self._sits_seen[team][side].setdefault(self._sit, {})
+                for k in keys:
+                    seen_sit[k] = seen_sit.get(k, 0) + 1
         for viewer in self.tend.values():
             viewer.record_look(off_t.name, look, played)
         self._last_snap = (off_t.name, call.personnel, dcall.personnel, len(self.events) + 1)
@@ -755,7 +795,7 @@ class Game(gameclock.RealClock):
         cov, blitz = COVERAGES[dcall.coverage], blitz_of(dcall.blitz)
         before = self.situation()
         ev = PlayEvent(len(self.events) + 1, call.kind, before,
-                       offense_call={"personnel": call.personnel, "play": call.play, "tag": call.tag, "formation": formation},
+                       offense_call={"personnel": call.personnel, "play": call.play, "tag": call.tag, "formation": formation, **({"sit": self._sit} if self._sit else {})},
                        defense_call={"personnel": dcall.personnel, "coverage": dcall.coverage, "blitz": dcall.blitz, "tags": list(dcall.tags), "press": dcall.press,
                                      "front": dcall.front or "base"})
         if self.engine == "2d" and call.kind == "pass" and off.star:
@@ -1225,8 +1265,8 @@ class Game(gameclock.RealClock):
             validate(call)
         return call
 
-    def _adjustment(self, team: str, side: str, key: str) -> float:
-        """Ajustement de mi-temps : bonus quand le jeu / la couverture correspond à ce que le staff a repéré en première mi-temps."""
+    def _reviewed(self, team: str, side: str, key: str) -> float:
+        """Mi-temps : ce que le staff a revu au vestiaire compte comme vu quelques fois de plus."""
         found = self.adjust.get(team, {}).get(side)
         return found[1] if found and found[0] == key else 0.0
 
@@ -1351,7 +1391,7 @@ class Game(gameclock.RealClock):
                 "receivers": [{"id": p.id, "name": p.name, "position": p.position, "rating": rating(p, ("route running", "catching", "speed"))} for p in receivers]}
 
     def _halftime_adjustments(self):
-        """Chaque staff regarde la 1re mi-temps : la défense cible ce que l'attaque adverse a le plus fait, l'attaque cible la couverture la plus vue."""
+        """Au vestiaire, chaque staff revoit ce que l'adversaire a le plus montré (jeu, couverture) : ses joueurs le reconnaissent plus vite ensuite. Aucun point de duel."""
         from collections import Counter
         for name, sheet in self.teams.items():
             opp = self.other(name)
@@ -1361,14 +1401,14 @@ class Game(gameclock.RealClock):
                     continue
                 play = e.offense_call.get("play")
                 if e.situation.offense == opp:
-                    cats[RUN_PLAYS[play].gap if play in RUN_PLAYS else PASS_CONCEPTS[play].depth] += 1
+                    cats[run_family(play) if play in RUN_PLAYS else play] += 1
                 elif e.situation.defense == opp:
-                    fams[COVERAGES[e.defense_call["coverage"]].family] += 1
+                    fams[e.defense_call["coverage"]] += 1
             self.adjust[name] = {}
             if cats:
-                self.adjust[name]["def"] = (cats.most_common(1)[0][0], 2.0 * R.clip((sheet.dc.gameplanning - 55.0) / 45.0, 0.0, 1.0))
+                self.adjust[name]["def"] = (cats.most_common(1)[0][0], HALFTIME_REVIEW * R.clip((sheet.dc.gameplanning - 55.0) / 45.0, 0.0, 1.0))
             if fams:
-                self.adjust[name]["off"] = (fams.most_common(1)[0][0], 1.5 * R.clip((sheet.oc.play_calling - 55.0) / 45.0, 0.0, 1.0))
+                self.adjust[name]["off"] = (fams.most_common(1)[0][0], HALFTIME_REVIEW * R.clip((sheet.oc.play_calling - 55.0) / 45.0, 0.0, 1.0))
 
     def _side_strength(self, team: TeamSheet) -> Dict[str, float]:
         ol = team.at("OL", 5)
@@ -1387,10 +1427,10 @@ class Game(gameclock.RealClock):
     def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t, rpo: Optional[dict] = None):
         pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap, self.fit.get(off_t.name), self.fit.get(def_t.name))
         pa, pd_ = pa * self._film(off), pd_ * self._film(dfn)
-        pa += self.scheme_pts[off_t.name]["off"] + self._counter_flow(off_t.name, play)
-        pa += SCH.off_signature(off_t.oc, play.id) + self._adjustment(off_t.name, "off", cov.family)
-        pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", play.gap) + front_of(dcall.front).run
-        pd_ += self._look_points
+        pd_ += front_of(dcall.front).run
+        known, baited = self._run_seen(off_t, def_t, play)
+        if known or baited:
+            ev.offense_call["known"], ev.offense_call["baited"] = round(known, 2), round(baited, 2)
         pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "run")
         sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
         pa += sit_o
@@ -1399,7 +1439,7 @@ class Game(gameclock.RealClock):
             res = P2D.run_2d(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                              ev.offense_call.get("formation"), blitz_of(dcall.blitz), los=self.yard, ball_y=self.ball_y,
                              record=self.keep_traces, press=dcall.press, motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"],
-                             spots=self._layout.get("spots"), start=self._layout.get("start"), strength=ev.offense_call.get("strength"), matchups=self._matchups_of(def_t.name), rpo=rpo)          # la lecture de la RPO se joue sur le terrain : aucun point caché
+                             spots=self._layout.get("spots"), start=self._layout.get("start"), strength=ev.offense_call.get("strength"), matchups=self._matchups_of(def_t.name), rpo=rpo, known=known, baited=baited)          # la lecture de la RPO se joue sur le terrain : aucun point caché
         else:
             if rpo:
                 pa += R.Tuning.OPTION_RIGHT if rpo["correct"] else R.Tuning.OPTION_WRONG
@@ -1407,7 +1447,7 @@ class Game(gameclock.RealClock):
                 pa += self._motion_abstract(ev, off, def_t, cov, "run")[0]
             pd_ += R.Tuning.MATCH_RUN_DEF
             res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
-                                ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard)
+                                ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard, known=known, baited=baited)
         ball_y = self.ball_y
         self._spatial(ev, res)
         if self._live_foul(ev, res, "run", ball_y):
@@ -1451,10 +1491,7 @@ class Game(gameclock.RealClock):
         pa, pd_, pp = GP.pass_points(self.plans.get(off_t.name), self.plans.get(def_t.name), concept.depth, cov.family, self.fit.get(off_t.name), self.fit.get(def_t.name))
         fo, fd = self._film(off), self._film(dfn)
         pa, pd_ = pa * fo, pd_ * fd
-        pa += bonus + self.scheme_pts[off_t.name]["off"]
-        pa += SCH.off_signature(off_t.oc, concept.id) + self._adjustment(off_t.name, "off", cov.family)
-        pd_ += self.scheme_pts[def_t.name]["def"] + SCH.def_signature(def_t.dc, dcall.coverage) + self._adjustment(def_t.name, "def", concept.depth)
-        pd_ += self._look_points
+        pa += bonus
         pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "pass", concept.depth)
         sit_o, sit_d = self._situation_points(off_t, def_t, off, dfn)
         pa += sit_o
@@ -1462,15 +1499,18 @@ class Game(gameclock.RealClock):
         pp += front_of(dcall.front).rush
         qb_coach = off_t.position_coaches.get("QB")
         read_bonus = 0.025 * (qb_coach.teaching - 70.0) / 10.0 - 0.016 if qb_coach else 0.0          # le coach des QB prépare ses lectures (x2 : le QB dépend plus de son encadrement)
+        read_bonus += self._coverage_read(off_t, def_t, cov)
         plan_o, plan_d = self.plans.get(off_t.name), self.plans.get(def_t.name)
         doubles = {"double_rushers": plan_o.double_rushers if plan_o else (), "double_receivers": plan_d.double_receivers if plan_d else (),     # joueurs adverses désignés pour le double team
                    "run_threat": self._run_threat(off_t.name, def_t.name)}
         seen = self.__dict__.setdefault("_concepts_seen", {}).setdefault(off_t.name, {})                  # ce que la défense a vu de cette attaque dans le match
         heard = self.__dict__.setdefault("_audibles_heard", {}).setdefault(off_t.name, {})
-        known = R.familiarity(seen.get(concept.id, 0) + (AU.HEARD * heard.get(concept.id, 0) if (ev.offense_call or {}).get("audible") else 0), def_t.dc.gameplanning)
+        known = R.familiarity(seen.get(concept.id, 0) + self._reviewed(def_t.name, "def", concept.id) + (AU.HEARD * heard.get(concept.id, 0) if (ev.offense_call or {}).get("audible") else 0), def_t.dc.gameplanning)
         if (ev.offense_call or {}).get("audible"):
             heard[concept.id] = heard.get(concept.id, 0) + 1
-        baited = max((R.familiarity(seen.get(c, 0), def_t.dc.gameplanning) for c in R.COUNTERS.get(concept.id, ())), default=0.0)
+        known = FILM.both(known, self._known_by_film(off_t.name, concept.id), R.KNOWN_MAX)
+        baited = max((FILM.both(R.familiarity(seen.get(c, 0), def_t.dc.gameplanning), self._known_by_film(off_t.name, c), R.KNOWN_MAX) for c in R.COUNTERS.get(concept.id, ())), default=0.0)
+        known, baited = max(known, self._look_seen[0]), max(baited, self._look_seen[1])
         doubles.update(known=known, baited=baited if baited > known else 0.0)
         seen[concept.id] = seen.get(concept.id, 0) + 1
         if known or doubles["baited"]:
@@ -1656,10 +1696,10 @@ class Game(gameclock.RealClock):
         success = R.clip((max(ypc, 0.1) / RUN_YPC_PRIOR) ** RUN_SUCCESS_POW, 0.7, 1.3)
         return max(0.1, min(1.35, share / RUN_PRIOR * success))
 
-    def _counter_flow(self, off_name, play):
+    def _counter_bait(self, off_name, play) -> float:
         """
-        Points d'attaque d'un counter : il faut que la défense ait coulé d'un côté. Plus les dernières courses de l'attaque sont parties du côté opposé au counter (le leurre),
-        plus il passe ; après une série de courses du même côté que le counter, il n'y a plus de leurre. Rien tant qu'on n'a pas vu de courses.
+        Un counter ne vaut que si la défense a coulé d'un côté : plus les dernières courses sont parties du côté opposé (le leurre), plus les linebackers se trompent
+        (0 à COUNTER_BAIT). Après une série de courses du même côté que le counter, il n'y a plus de leurre ; rien tant qu'on n'a pas vu de courses.
         """
         if play.style != "counter" and "counter" not in play.id:
             return 0.0
@@ -1667,8 +1707,25 @@ class Game(gameclock.RealClock):
         if not recent:
             return 0.0
         opposite = sum(RUN_PLAYS[e.offense_call["play"]].side != play.side for e in recent)
-        flow = (2.0 * opposite - len(recent)) / len(recent)                 # -1 : toutes du même côté, +1 : toutes de l'autre
-        return COUNTER_FLOW_POINTS * flow * min(1.0, len(recent) / 4.0) * (1.0 if flow > 0 else 0.5)
+        return COUNTER_BAIT * max(0.0, (2.0 * opposite - len(recent)) / len(recent)) * min(1.0, len(recent) / 4.0)
+
+    def _run_seen(self, off_t, def_t, play):
+        """(reconnue, trompée) : ce que la défense sait de cette course, puis ce que la procédure et le leurre lui ont fait croire."""
+        fam = run_family(play.id)
+        seen = self.__dict__.setdefault("_runs_seen", {}).setdefault(off_t.name, {})
+        known = FILM.both(R.run_familiarity(seen.get(fam, 0) + self._reviewed(def_t.name, "def", fam), def_t.dc.gameplanning), self._known_by_film(off_t.name, fam), R.RUN_KNOWN_MAX)
+        seen[fam] = seen.get(fam, 0) + 1
+        return max(known, self._look_seen[0]), max(self._look_seen[1], self._counter_bait(off_t.name, play))
+
+    def _coverage_read(self, off_t, def_t, cov) -> float:
+        """Lecture gagnée par le quarterback sur une couverture qu'il a déjà vue plusieurs fois."""
+        seen = self.__dict__.setdefault("_covers_seen", {}).setdefault(def_t.name, {})
+        q = off_t.oc.play_calling
+        live = R.coverage_familiarity(seen.get(cov.id, 0) + self._reviewed(off_t.name, "off", cov.id), q)
+        hit, miss = FILM.expected(self._tell(def_t.name, "def", self._sit, q), cov.id)
+        gain = R.COVERAGE_READ * (max(FILM.both(live, FILM.coverage_known(self.film[def_t.name]["def"], cov.id, q)), hit) - miss)
+        seen[cov.id] = seen.get(cov.id, 0) + 1
+        return gain
 
     def _spatial(self, ev, res):
         """Moteur 2D : trace de l'action et position du ballon en largeur pour l'action suivante."""

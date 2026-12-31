@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 from FootballEngine import gameplan as GP
+from FootballEngine import coach_book as CB
 from FootballEngine import schemes as SCH
 from FootballEngine import show_blitz as SHOW
 from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEPTHS, DEF_PERSONNEL, FORMATIONS, HEAVY_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
@@ -370,6 +371,7 @@ def situation_pass_prob(s: State, run_pass: float = 50.0) -> float:
 
 
 OFF_PERSONNEL_RUN = {"11": .36, "12": .22, "21": .20, "22": .08, "13": .04, "10": .03, "20": .07, "12j": .012, "21j": .008, "22j": .006, "12t": .012, "22t": .006}      # six linemen : rare hors du jeu court
+WORN_AWAY = 1.6              # un coordinateur parfait évite les jeux que l'adversaire connaît par le film
 WEAK_SIDE_SHARE = 0.6        # les jeux se nomment par rapport au côté fort de la formation (strong = « _left », weak = « _right ») : environ 62 % des courses vont du côté fort
 HEAVY_SHORT = {"12j": .06, "21j": .05, "22j": .06, "12t": .07, "22t": .05}                  # à 2 yards ou moins, les équipes qui aiment le jeu physique sortent le sixième lineman
 OFF_PERSONNEL_PASS = {"11": .58, "10": .17, "12": .12, "20": .03, "21": .06, "22": .01, "13": .01}
@@ -493,7 +495,10 @@ class OffenseAI:
     def __init__(self, oc: Coach, hc: Coach, rng):
         self.oc, self.hc, self.rng = oc, hc, rng
         self.know = None                       # play_id -> maîtrise moyenne des titulaires de l'attaque (posé par le match) ; None = ignorée
-        self.scheme = SCH.offense_scheme(oc.scheme)
+        self.book = CB.of("off", oc)                     # ses favoris, ses formations, ses habitudes (coach_book)
+        self.scheme = CB.offense(oc, self.book)
+        self.sit = None                                  # moment du match (coach_book.situation), posé par le jeu avant l'appel
+        self.worn = None                                 # jeu -> 0..1 : à quel point l'adversaire connaît ce jeu par le film ; un bon coordinateur s'en méfie
         self.plan = None                       # gameplan.Plan de la semaine : le coordinateur y oriente ses appels (selon l'adaptabilité de son schéma)
         self.called = {}                       # concept de passe -> nombre d'appels dans ce match : la défense l'a sur son film, il perd de l'intérêt
         self.nh_package = None                 # jeux du paquet no huddle quand le prochain snap se joue sans huddle (posé par le match) ; None = huddle
@@ -516,12 +521,33 @@ class OffenseAI:
             kept = self._kept[name] = (depends, {})
         return kept[1]
 
+    def hide(self, share: float):
+        """Présaison : il garde une partie de son vrai jeu pour la saison (coach_book.veil)."""
+        self.book = CB.veil(self.book, share)
+        self.scheme = CB.offense(self.oc, self.book)
+
+    def _own_habit(self, s: State) -> Optional[str]:
+        """Le jeu que ce coordinateur sort par habitude à ce moment du match, ou None. Une action trop particulière (fin de match, 4e essai long) casse l'habitude."""
+        h = next((h for h in self.book.get("habits", ()) if h["when"] == self.sit), None)
+        if h is None or s.mode() or s.down == 4 or self.nh_package is not None:
+            return None
+        play = h["play"]
+        if play in PASS_CONCEPTS:
+            if PASS_CONCEPTS[play].depth == "deep" and s.yard_line >= 85:
+                return None
+        elif play not in RUN_PLAYS or RUN_PLAYS[play].min_rb > 1 or RUN_PLAYS[play].rpo:
+            return None
+        return play if self.rng.random() < h["p"] * (1.0 - 0.6 * CB.quality(self.oc) * (self.worn(play) if self.worn else 0.0)) else None
+
     def _taste(self, table: str, play_id: str) -> float:
         """Place du jeu dans le playbook du schéma x goût du coordinateur."""
         memo = self._memo("taste", self.oc, self.scheme)
         v = memo.get((table, play_id))
         if v is None:
-            v = memo[(table, play_id)] = SCH.play_weight(self.scheme, table, play_id) * self._style(play_id)
+            v = SCH.play_weight(self.scheme, table, play_id) * self._style(play_id)
+            if self.worn is not None:
+                v *= math.exp(-WORN_AWAY * CB.quality(self.oc) * self.worn(play_id))
+            memo[(table, play_id)] = v
         return v
 
     def _nh_mult(self, play_id: str) -> float:
@@ -609,6 +635,9 @@ class OffenseAI:
         taste_of = lambda table, pid: taste[(table, pid)] if (table, pid) in taste else self._taste(table, pid)      # noqa: E731
         p_pass = situation_pass_prob(s, self.oc.run_pass) - getattr(self, "weather_passing", 0.0)
         kind = "pass" if rng.random() < p_pass else "run"
+        forced = self._own_habit(s)
+        if forced:
+            kind = "run" if forced in RUN_PLAYS else "pass"
         table = dict(OFF_PERSONNEL_PASS if kind == "pass" else OFF_PERSONNEL_RUN)
         if kind == "run" and s.distance <= 2:
             table.update({"22": .22, "13": .10, "21": .26, "12": .26, "11": .12, "10": 0.0, "20": 0.02, **HEAVY_SHORT})
@@ -664,7 +693,7 @@ class OffenseAI:
                     weights[pid] *= WEAK_SIDE_SHARE
                 if pid != "qb_sneak":                                       # un bon coordinateur cible le côté fort de sa ligne
                     weights[pid] *= math.exp(0.05 * (pc - 50) / 50 * side_strength.get(RUN_PLAYS[pid].side, 0.0))
-            play = _weighted(rng, weights)
+            play = forced or _weighted(rng, weights)
             form = canonical_formation(self._play_formation(play, personnel, "run", formation), personnel)
             return OffCall(personnel, "run", play, None, form, self._motion("run", personnel, form, s, tend, opp_name, opp_dc))
         # passe : profondeur selon la distance et la philosophie, puis concept, puis tag
@@ -713,6 +742,8 @@ class OffenseAI:
             cw = [taste_of("concepts", c.id) * (0.35 if c.play_action else 1.0) * (SCREEN_TASTE.get(c.id, 1.0))
                   * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id) / (1.0 + 0.6 * self.called.get(c.id, 0)) for c in concepts]
             concept = rng.choices(concepts, cw)[0]
+        if forced:
+            concept, depth = PASS_CONCEPTS[forced], PASS_CONCEPTS[forced].depth
         self.called[concept.id] = self.called.get(concept.id, 0) + 1
         if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
@@ -731,7 +762,14 @@ class OffenseAI:
 class DefenseAI:
     def __init__(self, dc: Coach, hc: Coach, rng):
         self.dc, self.hc, self.rng = dc, hc, rng
+        self.book = CB.of("def", dc)
+        self.scheme = CB.defense(dc, self.book)
+        self.sit = None
         self.know = None                       # clé de maîtrise (« front:... », « cov:... », « blitz:... ») -> maîtrise moyenne des défenseurs concernés
+
+    def hide(self, share: float):
+        self.book = CB.veil(self.book, share)
+        self.scheme = CB.defense(self.dc, self.book)
 
     def _known(self, key: str) -> float:
         return mastery_mult(self.dc.play_calling, self.know(key), MASTERY_NEUTRAL_DEF) if self.know else 1.0
@@ -753,8 +791,8 @@ class DefenseAI:
         return clip(p + self.rng.gauss(0, sd), 0.03, 0.97)
 
     def call(self, s: State, off_personnel: str, tend: Tendencies, opp_name: str, opp_oc: Coach) -> DefCall:
-        rng = self.rng
-        scheme = SCH.defense_scheme(self.dc.scheme)
+        rng, scheme = self.rng, self.scheme
+        habit_call = next((h["play"] for h in self.book.get("habits", ()) if h["when"] == self.sit and rng.random() < h["p"]), None)
         p_pass = self.estimate_pass(s, off_personnel, tend, opp_name, opp_oc)
         third = s.down >= 3 and s.distance >= THIRD_FOCUS_FROM          # 3e / 4e essai à jouer : la défense se prépare d'abord à la passe
         if third:
@@ -799,6 +837,8 @@ class DefenseAI:
             conf = n_seen / (n_seen + 12.0) * (0.4 + 0.6 * clip((self.dc.gameplanning - 40.0) / 60.0, 0.0, 1.0))
             for cid in table:
                 table[cid] *= math.exp(DEPTH_ADAPT * conf * depth_fit(COVERAGES[cid], depth_shares))
+        if habit_call in table:                                      # son habitude à ce moment du match
+            table[habit_call] *= 12.0
         cov = _weighted(rng, table)
         press = COVERAGES[cov].family == "man" and rng.random() < clip(0.12 + 0.35 * self.dc.man_zone / 100 + scheme.get("press", 0.0) * 0.6, 0.0, 0.9)
         # blitz
@@ -806,7 +846,7 @@ class DefenseAI:
                         + 0.30 * max(0.0, p_pass - 0.65) / 0.32)             # une passe quasi certaine (attaque qui ne court plus) : on envoie la pression
                        * scheme.get("blitz", 1.0), 0.02, 0.7)
         blitz = "none"
-        if rng.random() < p_blitz:
+        if habit_call == "blitz" or rng.random() < p_blitz:
             blitz = self._choose_blitz(front, cov, scheme)
         # tags : plus un coordinateur est fort, plus il ose parier
         tags: Tuple[Optional[str], Optional[str]] = (None, None)
