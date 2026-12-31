@@ -417,4 +417,8 @@ Le point 7 tenait en partie à deux limites arbitraires : « pas plus de deux fo
 - En rapide, un jeu créé (coach ou joueur) rapportait 3 yards de trop : aucun calage. Corrigé.
 - Une équipe qui changeait ses deux coordinateurs et s'effondrait pouvait finir à −34 points par match. Elle revient maintenant aux bases et son moral remonte plus vite.
 
-**À revoir :** en rapide, les notes des titulaires expliquent peu les victoires (QB environ 0,25, les autres postes autour de 0). Les unités pèsent pourtant dans leur secteur (QB et yards à la passe 0,6 ; block shedding des DL et course encaissée 0,65). C'est le prochain point.
+**Poids des joueurs (vérifié le 31/12, rien à corriger).** Les titulaires d'un poste montent d'un écart-type d'équipe, mêmes affiches rejouées, points par match (rapide / 2D) : OL 1,0 / 1,0 ; DL 0,5 / 0,5 ; QB 1,2 / 0,7 ; LB 1,4 / 0,4 ; CB 0,6 / −0,1 ; WR 0,3 / 0,0 (erreur ± 0,2 / ± 0,3 à 0,4). En yards par action, bien moins bruité, les deux moteurs sont d'accord à l'erreur près : QB +0,24 / +0,31 à la passe, CB −0,15 / −0,13, LB −0,20 / −0,13 à la passe et −0,12 / −0,18 à la course. En égalisant les joueurs entre équipes, l'écart de force passe de 6,4 à 4,4 : c'est le premier facteur.
+
+**Reste ouvert :**
+- Domination : lien des victoires d'une saison à l'autre 0,50 sur 11 saisons rapides (limite 0,42 ; 0,59 avant).
+- **Chantier à part : creuser l'écart entre les effectifs.** Les équipes se ressemblent trop (écart-type de la note moyenne des WR entre équipes : 1,3 point ; QB 2,2). Bien recruter se voit donc peu. Ça touche à la progression et à la draft : health check complet, et risque de renforcer la domination.

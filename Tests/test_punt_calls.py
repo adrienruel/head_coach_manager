@@ -25,7 +25,11 @@ class Calls(unittest.TestCase):
         self.assertLess(PC.block_chance("balanced", "max_return"), base)
 
     def test_return_yards_follow_both_calls(self):
-        a, b = roster.load_team(A), roster.load_team(B)
+        a, b = roster.load_team(A).fresh(), roster.load_team(B).fresh()
+        for t in (a, b):                                                          # les équipes telles que dans les effectifs : rien de ce qu'une partie en cours leur a appris
+            t.st_ready, t.chem_pts = 75.0, 0.0
+            for p in {id(p): p for group in t.players.values() for p in group}.values():
+                p.mastery, p.morale_pts, p.boost = {}, 0.0, 0.0
 
         def net(punt, ret):
             rows = [RT.punt_return(x, y, y.best("P"), 70.0, 46, random.Random(i), 0.0, False, (punt, ret)) for i in range(600) for x, y in ((a, b), (b, a))]
