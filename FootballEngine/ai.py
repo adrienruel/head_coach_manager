@@ -12,7 +12,7 @@ from FootballEngine import gameplan as GP
 from FootballEngine import schemes as SCH
 from FootballEngine import show_blitz as SHOW
 from FootballEngine.playbook import COVERAGES, DEF_FRONTS, DEPTHS, DEF_PERSONNEL, FORMATIONS, HEAVY_PERSONNEL, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, canonical_formation, formation_allowed, front_allowed
-from FootballEngine.resolve import clip
+from FootballEngine.resolve import COUNTERS, clip
 from FootballEngine.roster import Coach
 
 
@@ -406,7 +406,8 @@ TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "come
 SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
 FIT_WEIGHT = 0.4              # poids, dans le choix de l'IA, de ce que le jeu bat (points mesurés, 3 par yard) contre les couvertures attendues
-TASTE_PULL, CALL_NOISE, STALE = 1.0, 1.2, 1.7          # ce que pèse le goût du système, le hasard du choix, et l'usure d'un concept déjà appelé : une équipe a des jeux préférés, pas un jeu unique
+COUNTER = 0.5          # le coordinateur sort la feinte (double move après l'out, sluggo après la slant) quand la défense a assez vu la route de base pour la sauter
+TASTE_PULL, CALL_NOISE, STALE = 1.0, 1.2, 1.3          # ce que pèse le goût du système, le hasard du choix, et l'usure d'un concept déjà appelé : une équipe a des jeux préférés, pas un jeu unique
 FIT_CAP = 3.0                 # ... et ce qu'une seule couverture peut compter, en points : un jeu qui punit la cover 3 reste un jeu parmi d'autres, pas un appel sur cinq
 SCREEN_TASTE = {"screen": 0.3, "tunnel_screen": 0.6, "slip_screen": 0.6, "middle_screen": 0.55, "bubble_screen": 0.6}          # part des écrans : 11 % des passes en NFL, 17,5 % mesurés avant
 
@@ -526,6 +527,10 @@ class OffenseAI:
     def _nh_mult(self, play_id: str) -> float:
         """En no huddle, l'OC reste dans le paquet qu'il a travaillé : un jeu hors paquet est rarement appelé."""
         return 1.0 if self.nh_package is None or play_id in self.nh_package else NH_OUT
+
+    def _set_up(self, concept_id: str) -> float:
+        """Combien de fois (au-delà de la première) la défense a vu les routes dont ce concept est la feinte."""
+        return min(4.0, max([self.called.get(c, 0) - 1 for c in COUNTERS.get(concept_id, ())] + [0]))
 
     def _plan_mult(self, play_id: str) -> float:
         """Poids supplémentaire d'un jeu qui relève d'un focus du plan de match. L'adaptabilité vient du schéma (« plan_adapt » : l'Erhardt-Perkins
@@ -703,7 +708,7 @@ class OffenseAI:
                 fit = sum(clip(c.fit.get(cid, 0.0), -FIT_CAP, FIT_CAP) * exp_cov.get(cid, 0.0) for cid in COVERAGES) * FIT_WEIGHT
                 return fit + FIT_WEIGHT * clip(c.fit_blitz, -FIT_CAP, FIT_CAP) * blitz_exp + TASTE_PULL * math.log(taste_of("concepts", c.id) * SCREEN_TASTE.get(c.id, 1.0) * (0.2 if c.trick else 1.0)
                                                                     * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id))
-            concept = max(concepts, key=lambda c: expected_fit(c) - STALE * math.log(1.0 + self.called.get(c.id, 0)) + rng.gauss(0, CALL_NOISE))
+            concept = max(concepts, key=lambda c: expected_fit(c) - STALE * math.log(1.0 + self.called.get(c.id, 0)) + COUNTER * self._set_up(c.id) + rng.gauss(0, CALL_NOISE))
         else:
             cw = [taste_of("concepts", c.id) * (0.35 if c.play_action else 1.0) * (SCREEN_TASTE.get(c.id, 1.0))
                   * (0.2 if c.trick else 1.0) * situation_mult("pass", c.id, s) * self._plan_mult(c.id) * know_of(c.id) * self._nh_mult(c.id) / (1.0 + 0.6 * self.called.get(c.id, 0)) for c in concepts]

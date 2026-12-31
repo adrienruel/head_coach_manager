@@ -1084,6 +1084,11 @@ class Game(gameclock.RealClock):
             sheets[(team.name, side)] = AU.build_sheet(team, side, know, f"{self._seed}|{team.name}")
         return sheets[(team.name, side)]
 
+    def _known_audibles(self, off_t, def_t) -> Dict[str, float]:
+        """Ce que la défense reconnaîtrait de chaque jeu si le quarterback le criait maintenant : ce qu'elle a vu, plus les mots qu'elle a déjà entendus."""
+        seen, heard = (self.__dict__.get(k, {}).get(off_t.name, {}) for k in ("_concepts_seen", "_audibles_heard"))
+        return {c: R.familiarity(n + AU.HEARD * heard.get(c, 0), def_t.dc.gameplanning) for c, n in seen.items()}
+
     def _auto_audibles(self, off_t, def_t, off, call, dcall, audible, human: bool):
         """
         Audibles de la feuille du staff : le quarterback lit la défense (et doit s'en souvenir), puis la défense lit l'attaque (formation, motion).
@@ -1094,9 +1099,8 @@ class Game(gameclock.RealClock):
         if not human and call.kind in ("run", "pass") and not audible:
             by = AU.caller_of(off_t, "offense")[0]
             new, info = AU.offense_audible(call, dcall, self._audible_sheet(off_t, "offense"), off.qb["awareness"], lambda pl: KN.mastery_of(off.qb, pl), key,
-                                         {"down": self.down, "distance": self.dist, "yard_line": self.yard})
-            if info and sum(1 for e in self.events if e.situation.offense == off_t.name and e.offense_call and e.offense_call.get("audible") and e.offense_call.get("play") == info["to"]) >= AU.SEEN:
-                new, info = None, None                                          # la défense a déjà vu cette réponse plusieurs fois : on garde le jeu appelé
+                                         {"down": self.down, "distance": self.dist, "yard_line": self.yard,
+                                          "known": self._known_audibles(off_t, def_t)})
             if info:
                 info["by"] = by
                 ev_info["offense"] = info
@@ -1419,6 +1423,17 @@ class Game(gameclock.RealClock):
         plan_o, plan_d = self.plans.get(off_t.name), self.plans.get(def_t.name)
         doubles = {"double_rushers": plan_o.double_rushers if plan_o else (), "double_receivers": plan_d.double_receivers if plan_d else (),     # joueurs adverses désignés pour le double team
                    "run_threat": self._run_threat(off_t.name, def_t.name)}
+        seen = self.__dict__.setdefault("_concepts_seen", {}).setdefault(off_t.name, {})                  # ce que la défense a vu de cette attaque dans le match
+        heard = self.__dict__.setdefault("_audibles_heard", {}).setdefault(off_t.name, {})
+        known = R.familiarity(seen.get(concept.id, 0) + (AU.HEARD * heard.get(concept.id, 0) if (ev.offense_call or {}).get("audible") else 0), def_t.dc.gameplanning)
+        if (ev.offense_call or {}).get("audible"):
+            heard[concept.id] = heard.get(concept.id, 0) + 1
+        baited = max((R.familiarity(seen.get(c, 0), def_t.dc.gameplanning) for c in R.COUNTERS.get(concept.id, ())), default=0.0)
+        doubles.update(known=known, baited=baited if baited > known else 0.0)
+        seen[concept.id] = seen.get(concept.id, 0) + 1
+        if known or doubles["baited"]:
+            ev.offense_call["known"] = round(known, 2)
+            ev.offense_call["baited"] = round(doubles["baited"], 2)
         if self.engine == "2d" and (concept.read_labels or P2D.supports("pass", concept.id)):
             res = P2D.pass_2d(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,

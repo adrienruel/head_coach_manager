@@ -698,6 +698,17 @@ FEAR_COACH = (0.20, 0.018, 0.10, 0.92)     # part des actions où le coordinateu
 FEAR_OPEN = 1.0                            # points d'ouverture qu'un QB lucide exige en plus face à lui (moteur rapide)
 
 
+# Reconnaître un concept déjà vu dans le match (les deux moteurs ; en 2D ce sont les défenseurs qui partent plus tôt, plays2d._recognized)
+KNOWN_FROM, KNOWN_STEP, KNOWN_MAX = 1, 0.16, 0.85          # vu une fois, on ne sait rien ; chaque fois de plus, part des défenseurs qui le reconnaissent
+KNOWN_OPEN = 6.5                                            # moteur rapide : points d'ouverture que coûte un concept que tout le monde reconnaît
+COUNTERS = {"double_move": ("out", "curl", "hitch", "comeback", "short"), "sluggo": ("slant", "glance"), "stick_nod": ("stick",), "fade_stop": ("fade", "verticals"), "double_smash": ("smash",)}
+
+
+def familiarity(times: int, dc_quality: float) -> float:
+    """À quel point la défense reconnaît un concept vu `times` fois dans le match : un bon coordinateur défensif le montre plus vite à ses joueurs sur le banc."""
+    return clip(KNOWN_STEP * (times - KNOWN_FROM) * (0.7 + 0.6 * clip((dc_quality - 40.0) / 50.0, 0.0, 1.0)), 0.0, KNOWN_MAX)
+
+
 def shutdown_corner(dfn: DefUnit) -> Tuple[Optional[Player], float]:
     """(le meilleur corner sur le terrain, à quel point on l'évite : 0 à 1)."""
     best, value = None, 0.0
@@ -769,7 +780,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
                  oc_quality: float, dc_quality: float, rng, yards_to_goal: int,
                  plan_off: float = 0.0, plan_def: float = 0.0, plan_pressure: float = 0.0,
                  formation: Optional[str] = None, press: bool = False, read_bonus: float = 0.0, workload: Optional[dict] = None,
-                 double_rushers=(), double_receivers=(), run_threat: float = 1.0, in_game: bool = False) -> PassResult:
+                 double_rushers=(), double_receivers=(), run_threat: float = 1.0, in_game: bool = False, known: float = 0.0, baited: float = 0.0) -> PassResult:
     qb = off.qb
     q = QBView(qb)            # le QB tel qu'il pèse sur la passe (stats et résultat : le joueur lui-même)
     depth = concept.depth
@@ -928,7 +939,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              - STAR_ATTENTION * max(0.0, skills.get(id(t), skill_mean) - skill_mean)
              - TARGET_FATIGUE * max(0.0, (workload or {}).get(t.id, 0) - TARGET_COMFORT)
              - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
-             - Tuning.RZ_PASS * squeeze
+             - Tuning.RZ_PASS * squeeze - KNOWN_OPEN * (known - baited)
              + rng.gauss(0, Tuning.OPEN_NOISE))
         perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0) - (FEAR_OPEN * respect(fear, aware) if d is feared else 0.0)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})
