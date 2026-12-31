@@ -98,7 +98,7 @@ class T2:
     LB_REACT, DB_REACT = 0.42, 0.40          # secondes avant de lire la course (moins avec de l'awareness / le bon tag)
     # --- plaquage
     RUN_TACKLE = -0.60                        # course : écart au plaquage moyen
-    TACKLE_BIAS, TACKLE_SCALE = 2.3, 16.0   # 1,5 puis 1,65 : trop de plaquages cassés (courses et réceptions) quand la ligue connaît son playbook ; 2,0 : 4,8 yards par course
+    TACKLE_BIAS, TACKLE_SCALE = 2.5, 16.0   # 1,5 puis 1,65 : trop de plaquages cassés (courses et réceptions) quand la ligue connaît son playbook ; 2,0 : 4,8 yards par course
     TACKLE_BEHIND = -0.7                     # plaquage par derrière
     TACKLE_ARM = -1.7                        # défenseur encore bloqué qui tend le bras
     TACKLE_CTX = 14.0                        # points de contexte pour 1 point de logit
@@ -111,7 +111,7 @@ class T2:
     RUN_DRIVE = 2.9                         # course : yards de plus en poussant sur le plaqueur avant de tomber
     DRIVE_TRUCK = 0.035                      # ... selon trucking contre tackle
     # --- protection
-    RUSH_RATE, RUSH_SCALE = 0.20, 11.0        # taux de victoire d'un rusher par seconde à écart nul
+    RUSH_RATE, RUSH_SCALE = 0.187, 11.0        # taux de victoire d'un rusher par seconde à écart nul
     POCKET_PUSH = 0.05                       # recul de la poche par point d'écart en faveur du rusher
     PASS_DOUBLE = 12.0                       # un rusher pris à deux dès le départ gagne deux fois moins souvent
     PRESS_R = 2.7                            # un rusher libre à moins de 2,7 yards : le QB est sous pression
@@ -148,7 +148,7 @@ class T2:
     WINDUP = 0.2                             # secondes entre la décision et le ballon qui part
     WAIT_ROUTE, WAIT_MAX = 1.3, 3.0          # le QB attend la cassure d'une route au plus ce temps, et jamais au-delà de WAIT_MAX secondes après le snap
     EARLY, EARLY_AWARE = 1.4, 0.04           # yards avant la cassure où il sait déjà lancer (plus avec de l'awareness)
-    THR_BASE, THR_ACC, THR_STEP = -3.0, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
+    THR_BASE, THR_ACC, THR_STEP = -2.0, 0.04, 0.55   # séparation (yards) que le QB exige, selon sa précision et le rang de la lecture
     OPEN_NOISE, MISREAD_NOISE = 0.8, 6.0
     CTX_WIN = 0.12                           # yards de fenêtre par point de contexte (concept contre couverture, tags, plans)
     CTX_LAG = 0.022                          # secondes de retard du défenseur par point de contexte
@@ -184,8 +184,8 @@ class T2:
     # shallow et pop_pass gardent une partie de leur gain : le ramener entièrement doublait presque les pertes de balle
     CONCEPT_ADJ: Dict[str, float] = {}        # vide : un concept vaut ce que valent ses routes et ses lectures (décembre 2026), comme les courses ; un jeu du joueur est jugé pareil
     RUN_ADJ: Dict[str, float] = {}            # recalage par jeu : vide depuis que les blocs, les lectures et les feintes sont joués sur le terrain (décembre 2026) ; un jeu trop fort ou trop faible se corrige dans son schéma, pas ici
-    SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.8, 0.65, 0.54        # vitesse gardée à la réception
-    YAC_CTX = -10.0                          # points de contexte du receveur après la réception (négatif : pris de face, plaquages plus sûrs) ; à 0, 3 % des passes faisaient 40 yards et plus
+    SLOW_SHORT, SLOW_MID, SLOW_DEEP = 0.80, 0.59, 0.49        # vitesse gardée à la réception
+    YAC_CTX = -13.0                          # points de contexte du receveur après la réception (négatif : pris de face, plaquages plus sûrs) ; à 0, 3 % des passes faisaient 40 yards et plus
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
     PA_EXTRA = 0.05
     BACKWARD, BACKWARD_PENALTY = 0.8, 200.0  # un receveur à moins de 0,8 yard devant le QB n'est pas une cible : il attend qu'il avance, ou lit le suivant
@@ -867,11 +867,39 @@ def _collision(c: Body, d: Body, ux: float, uy: float) -> float:
     return max(HIT_MIN, min(HIT_MAX, 1.0 + HIT * (mine - his - HIT_EVEN)))
 
 
+JUKE_FROM, JUKE_TO, JUKE_ALONE = 1.5, 2.6, 3.5          # le crochet se tente à cette distance (yards) d'un défenseur qui arrive de face, seul
+JUKE, JUKE_SLOPE = 0.24, 0.018      # chance qu'il passe, et ce que change un point d'agilité du porteur contre les appuis du défenseur
+JUKE_STUN, JUKE_COST = 0.45, 0.80          # le défenseur battu met ce temps à revenir ; un crochet raté casse l'élan du porteur
+
+
+def _juke(w: World, c: Body) -> None:
+    """Un contre un en espace : le porteur change d'appuis juste avant le contact. Vif, il laisse le défenseur derrière lui ; lent, il perd son élan et se fait plaquer sur place."""
+    if c.x < w.los + 0.5 or c.speed < 3.0:
+        return
+    hx, hy = c.vx / c.speed, c.vy / c.speed
+    for d in w.dfn:
+        gap = d.dist(c)
+        if not JUKE_FROM < gap < JUKE_TO or d.pair is not None or d.stun > 0 or d.state == "down" or id(d) in c.info.setdefault("juked", set()):
+            continue
+        if ((d.x - c.x) * hx + (d.y - c.y) * hy) / gap < 0.6 or any(b is not d and b.state != "down" and b.pair is None and b.dist(c) < JUKE_ALONE for b in w.dfn):
+            continue
+        c.info["juked"].add(id(d))
+        if w.rng.random() < R.clip(JUKE + JUKE_SLOPE * (c.attr("agility") - d.p.mix(agility=.4, awareness=.3, speed=.3)), 0.05, 0.75):
+            d.stun = max(d.stun, JUKE_STUN)
+            side = -1.0 if hx * (d.y - c.y) - hy * (d.x - c.x) > 0.0 else 1.0
+            c.vx, c.vy = c.vx - 0.35 * c.speed * hy * side, c.vy + 0.35 * c.speed * hx * side
+            w.mark("juke", player=c.p.id, on=d.p.id)
+        else:
+            c.vx, c.vy = c.vx * JUKE_COST, c.vy * JUKE_COST
+        return
+
+
 def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
     """Plaquages tentés par les défenseurs au contact du porteur ; retourne le plaqueur (None si le porteur reste debout)."""
     rng = w.rng
     if c.drag > 0.0 and c.info.get("arm") is not None and c.info["arm"].dist(c) > ARM_R:          # sorti de ses bras : plus rien ne le retient, il repart de la vitesse qu'il lui reste
         c.drag = 0.0
+    _juke(w, c)
     contacts = []
     for d in w.dfn:
         if d.stun > 0 or d.state == "down" or d.info.get("fooled", 0.0) > w.t:          # parti sur le mauvais joueur : il ne voit pas passer le porteur
@@ -4055,7 +4083,7 @@ FLAT_IN = 9.0             # yards de la touche où une route flat arrête de s'�
 AIM_IN = 2.0              # le QB vise toujours à l'intérieur du terrain, à cette distance de la touche
 
 
-MISS_BLITZ, MISS_SHOWN, MISS_AWARE = 0.15, 0.60, 0.012          # chance qu'un lineman rate le blitzeur qui vient sur lui : d'ordinaire, quand l'attaque a cru à un bluff, et par point d'awareness
+MISS_BLITZ, MISS_SHOWN, MISS_AWARE = 0.15, 0.60, 0.020          # chance qu'un lineman rate le blitzeur qui vient sur lui : d'ordinaire, quand l'attaque a cru à un bluff, et par point d'awareness
 CHIP = 0.4                 # ce que vaut l'aide d'un back ou d'un tight end dans une prise à deux, à côté de celle d'un lineman
 ROB = 3.5                  # yards : où se place, sous le receveur, le défenseur dont l'homme est resté bloquer
 SURPRISE = 0.7             # blitz montré que l'attaque n'a pas cru : chance que le back parte en route sans le ramasser (awareness 75)

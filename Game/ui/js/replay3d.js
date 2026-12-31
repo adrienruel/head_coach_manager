@@ -82,7 +82,7 @@ function prep(p){
   q.final=q.how==="tackled"||q.how==="slide"?(q.last>=0?q.last:q.sk?q.qb:-1):-1;
   q.tk=q.how==="tackled"?(F0?F0.tk:q.sk?who(q.sk):p.tk?tr.players.findIndex(x=>x.i===p.tk):-1):-1;
   if(q.final>=0&&q.how==="tackled"&&q.tk<0){let d=3.2;for(let i=0;i<N;i++)if(q.pl[i].t!==q.pl[q.final].t){const a=q.pos[i][n-1],b=q.pos[q.final][n-1],x=Math.hypot(a[0]-b[0],a[1]-b[1]);if(x<d){d=x;q.tk=i}}}
-  q.miss=(tr.marks||[]).filter(m=>m.type==="missed_tackle").map(m=>({t:m.t,p:who(m)}));
+  q.miss=(tr.marks||[]).filter(m=>m.type==="missed_tackle").map(m=>({t:m.t,p:who(m)}));q.jukes=(tr.marks||[]).filter(m=>m.type==="juke").map(m=>({t:m.t,p:who(m)}));
   /* le contact : comment il est pris (hit, wrap, side, legs, back), les yards qu'il gagne avec quelqu'un sur le dos, et ceux qui viennent finir */
   {const m=q.contact,ix=v=>tr.players.findIndex(x=>x.i===v);q.ct=m&&m.how&&!q.sk&&!F0&&q.final>=0&&q.tk>=0&&who(m)===q.tk?{t:m.t,how:m.how,push:m.push||0,help:(m.help||[]).map(ix).filter(i=>i>=0),by:m.pusher==null?-1:ix(m.pusher)}:null;
     if(q.ct)q.ct.back=q.ct.how==="hit"||q.ct.how==="wrap"&&q.ct.push<.4}
@@ -166,6 +166,8 @@ function acting(q,tr,who,mk,land){
     const u=q.dead&&q.dead.type==="breakup"?who(q.dead):-1;if(u>=0){q.swat=u;q.swatA=clamp(z*1.05+.35,1.2,2.75);q.reach=q.reach.filter(i=>i!==u)}
     q.reachA=clamp(.95+z*.72,2.0,2.7);                                                        // les mains montent à la hauteur du ballon
     loose(q,k,z,who)}
+  /* crochet en un contre un (moteur) : il change d'appuis, le défenseur passe dans le vide */
+  q.jukes.forEach(m=>{if(m.p<0)return;const k=clamp(Math.round(m.t/dt),1,n-2),P=q.pos[m.p],a=[P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]],e=Math.min(n-1,k+3),b=[P[e][0]-P[k][0],P[e][1]-P[k][1]];q.moves.push({t:m.t,p:m.p,how:"juke",spin:false,side:a[1]*b[0]-a[0]*b[1]>0?-1:1,cut:1,big:1})});
   /* plaquage manqué : le porteur le repousse de la main, ou fait un tour sur lui-même */
   q.miss.forEach((m,j)=>{const k=clamp(Math.round(m.t/dt),0,n-1),c=q.h[k];if(c<0||c===m.p||m.p<0)return;const dx=q.pos[m.p][k][0]-q.pos[c][k][0],dz=q.pos[m.p][k][1]-q.pos[c][k][1],v=[q.pos[c][Math.min(n-1,k+2)][0]-q.pos[c][Math.max(0,k-2)][0],q.pos[c][Math.min(n-1,k+2)][1]-q.pos[c][Math.max(0,k-2)][1]];
     const h=hash(m.p+"|"+p.id)+j,vl=Math.hypot(v[0],v[1])||1,fr=(v[0]*dx+v[1]*dz)/vl/(Math.hypot(dx,dz)||1),fast=vl/(4*dt)>5.5;
