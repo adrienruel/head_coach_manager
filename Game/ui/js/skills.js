@@ -45,7 +45,7 @@ async function buySkill(id,name,cost,role){
 /* vestiaire au plus bas : le discours du meneur d'hommes */
 async function speechCard(){
   const d=await api("/api/skills"),s=d.on&&d.speech;if(!s)return"";
-  return `<div class="card scene"><b>🔥 Leader of Men</b> ${s.ready?`<span>Your starters are at <b>${s.morale}</b>. This is the moment. Do not waste it.</span><div class="opts">${s.options.map(o=>sceneBtn("leader",null,o)).join("")}</div>`:`<span class="muted">Your starters are at ${s.morale}. Keep it for the day they drop under ${s.below}.</span>`}</div>`}
+  return `<div class="card scene"><b>🔥 Leader of Men</b> ${s.ready?`<span>Your starters are at <b>${lvT(s.morale)}</b> morale. This is the moment. Do not waste it.</span><div class="opts">${s.options.map(o=>sceneBtn("leader",null,o)).join("")}</div>`:`<span class="muted">Your starters are at ${lvT(s.morale)} morale. Keep it for the day they drop to ${lvT(s.below-1)}.</span>`}</div>`}
 const CHANCE={Good:"good",Uncertain:"warn",Slim:"bad"};
 const sceneBtn=(skill,id,o)=>`<button class="btn" onclick="playScene('${skill}',${id?`'${id}'`:"null"},'${o.id}')"><b>${esc(o.label)}</b><span class="muted fs12">${esc(o.text)}</span>${o.chance?`<span class="chip ${CHANCE[o.chance]}" title="Your read of him. You can be wrong.">Chances: ${o.chance.toLowerCase()}</span>`:""}</button>`;
 function scenesBlock(d,id){const l=d.scenes;if(!l||!l.length)return"";

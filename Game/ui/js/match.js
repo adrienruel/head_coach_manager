@@ -285,8 +285,8 @@ const shareList=l=>l&&l.length?l.map(x=>`${esc(x.name)} <b>${x.share}%</b>`).joi
 function filmSide(title,x,own){
   if(!x)return "";
   const cls=l=>l==="ready for it"?"bad":l==="well known"?"warn":"muted";
-  const plays=x.plays.length?miniTable([title==="Defense"?"Coverage":"Play","Seen","Yards",title==="Defense"?"How ready offenses are":"How ready defenses are"].filter((_,i)=>i!==2||x.plays[0].yards!=null),x.plays.map(p=>[esc(p.label),p.seen,...(p.yards!=null?[p.yards]:[]),`<span class="${own?cls(p.level):""}">${esc(p.level)} (${p.known}%)</span>`])):"";
-  const tells=x.tells.length?`<ul>${x.tells.map(t=>`<li><b>${esc(t.when)}</b>: ${esc(t.label)} <b>${t.share}%</b> <span class="muted">of ${t.seen} snaps${t.sure?"":", to be confirmed"}</span>${own?"":" "+keepBtn(`${t.when}: ${t.label} (${t.share}%)`,cache.filmTeam,t.moment,title==="Defense"?"offense":"defense")}</li>`).join("")}</ul>`:`<p class="muted">No clear habit spotted yet.</p>`;
+  const plays=x.plays.length?miniTable([title==="Defense"?"Coverage":"Play","Seen","Yards",title==="Defense"?"How ready offenses are":"How ready defenses are"].filter((_,i)=>i!==2||x.plays[0].yards!=null),x.plays.map(p=>[esc(p.label),p.seen,...(p.yards!=null?[p.yards]:[]),`<span class="${cls(p.level)}">${esc(p.level)}</span>`])):"";
+  const tells=x.tells.length?`<ul>${x.tells.map(t=>`<li><b>${esc(t.when)}</b>: ${esc(t.label)} <b>${t.share}%</b> <span class="muted">of ${t.seen} snaps${t.sure?"":", to be confirmed"}</span></li>`).join("")}</ul>`:`<p class="muted">No clear habit spotted yet.</p>`;
   const b=x.book;
   return `<div><h3 class="mb4">${title}: ${esc(x.coach)} <span class="muted fw4">${esc(x.scheme)}</span></h3>${x.text?`<p class="${x.status==="none"?"warn":"muted"}">${esc(x.text)}</p>`:""}
     ${b?`<p class="fs12"><b>His own playbook</b>: ${b.fav.map(f=>b.new.includes(f)?`${esc(f)} <span class="chip good" title="Just added to his favorites: his players are learning it, opponents have not seen much of it">just added</span>`:esc(f)).join(" · ")||"–"}</p>${b.habits.length?`<p class="fs12"><b>His habits</b>: ${b.habits.map(h=>`${esc(h.when)}: ${esc(h.label)}`).join(" · ")}</p>`:""}`:""}
@@ -294,12 +294,14 @@ function filmSide(title,x,own){
     ${x.fresh&&x.fresh.length?`<p class="fs12"><b>New on film</b> <span class="muted">(first seen in the last 3 games)</span>: ${x.fresh.map(p=>`${esc(p.label)} ${p.seen}×, ${p.yards} yds${p.own?" <span class=\"chip warn\">his own design</span>":""}`).join(" · ")}</p>`:""}
     ${x.status==="none"?"":`<h4 class="mb4">${own?"Habits the league can read":"His habits"}</h4>${tells}${plays?`<h4 class="mb4">${title==="Defense"?"Coverages":"Plays"} on film</h4>${plays}`:""}`}</div>`;
 }
-function filmCard(f,team){
-  cache.filmTeam=team;
-  if(!f)return "";
-  const two=(o,own)=>`<div class="grid2">${filmSide("Offense",o.offense,own)}${filmSide("Defense",o.defense,own)}</div>`;
-  return (f.theirs?`<div class="card"><h2 class="mt0">What our staff sees on film: ${esc(team)}</h2>${two(f.theirs,false)}</div>`:"")+
-    (f.ours?`<div class="card"><h2 class="mt0">What opponents have on us</h2><p class="muted">A play that works and comes back often is studied: linebackers go straight to the hole, cornerbacks jump the route. Change your habits, call the counter, or install a new play. Half of it is forgotten every offseason.</p>${two(f.ours,true)}</div>`:"");
+/* l'adversaire : on dit seulement quelle vidéo existe ; ce qu'elle montre, c'est au joueur de le trouver (salle vidéo) */
+function filmStatus(f,team){
+  if(!f||!f.theirs)return "";
+  const one=(t,x)=>!x||!x.text?"":`<li><b>${t}, ${esc(x.coach)}</b>: ${esc(x.text)}</li>`,l=one("Offense",f.theirs.offense)+one("Defense",f.theirs.defense);
+  return l?`<div class="card"><h2 class="mt0">Film on the ${esc(team)}</h2><ul>${l}</ul></div>`:"";
+}
+function filmOurs(f){
+  return f&&f.ours?`<div class="card"><h2 class="mt0">What opponents have on us</h2><p class="muted">A play that works and comes back often is studied: linebackers go straight to the hole, cornerbacks jump the route. Change your habits, call the counter, or install a new play. Half of it is forgotten every offseason.</p><div class="grid2">${filmSide("Offense",f.ours.offense,true)}${filmSide("Defense",f.ours.defense,true)}</div></div>`:"";
 }
 function preseasonShowCard(p){
   if(!p||!p.can)return "";
@@ -321,8 +323,7 @@ async function vScouting(){
     ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';cache.scoutYear=null;vScouting()">View</button>`:""}</div>
     <p class="muted">${d.games} Game(s) analyzed · record ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" scored / "+d.record.points_against+" allowed":""}</p>
     ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`W${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
-  if(!o){$("#main").innerHTML=head+staffCard(d.staff,d.team)+filmCard(film,d.team)+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
-  const keys=d.keys&&d.keys.length?`<div class="card"><h2>Key points</h2><ul>${d.keys.map(k=>`<li>${esc(k)} ${keepBtn(k,d.team)}</li>`).join("")}</ul></div>`:"";
+  if(!o){$("#main").innerHTML=head+filmStatus(film,d.team)+staffCard(d.staff,d.team)+filmOurs(film)+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
   const offense=`<div class="card"><h2>Offense</h2>
     <p>${o.plays} plays (${o.plays_per_game}/game) · <b>${o.pass_pct}% passes</b> / ${o.run_pct}% runs · ${o.yds_per_play} yds/play · ${o.ypc} yds/run · ${o.yds_per_att} yds/pass · completion ${o.comp_pct}% · INT ${o.int_pct}% · sacks ${o.sack_pct}% · pressure taken ${o.pressure_pct}% · ${o.turnovers_per_game} turnover/game</p>
     <div class="grid2"><div><h3>Depending on situation</h3>${miniTable(["Situation","Actions","% passes"],o.by_situation.map(s=>[esc(s.situation),s.plays,s.pass_pct+"%"]))}</div>
@@ -343,17 +344,10 @@ async function vScouting(){
     ${f.sack_leaders&&f.sack_leaders.length?`<p><b>Sacks</b> : ${f.sack_leaders.map(w=>esc(w.name)+" "+w.sacks).join(", ")}</p>`:""}
     <p><b>Tags</b> : 1st ${shareList(f.tags.first)} · 2nd ${shareList(f.tags.second)}</p></div>`
     :`<div class="card muted">Defensive detail unavailable: games were played with the old engine (activate the new engine in the Season tab).</div>`;
-  $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Summary"],["film","🎞️ Film"],["sit","🎯 Situations"],["off","🏈 Offense"],["def","🛡️ Defense"]])+
-    `<div class="sub" data-sub="sum">${keys}${staffCard(d.staff,d.team)}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="film">${filmCard(film,d.team)}</div><div class="sub" data-sub="sit"><div class="card"><h2>2-minute / 5-minute offense</h2>${specialLines(d.special)||'<p class="muted">Not enough games yet.</p>'}<p class="muted fs12">Opposing defenses scout these snaps: a team that keeps calling the same plays gets read. Select your own team to see what the league knows about you.</p></div>${scoutSituational(d.situational,F)}</div>`+
-    `<div class="sub" data-sub="off">${offense}</div><div class="sub" data-sub="def">${defense}</div>`;
-  setSub("scout",SUBS.scout||"sum");
-}
-function specialLines(sp){
-  // 2-minute / 5-minute offense (names, not clock: a team trailing by 10 starts its 2-minute offense at 5:00; 5-minute offense = the team that leads)
-  if(!sp)return "";
-  const one=s=>!s||!s.plays?`<li><b>${esc(s?s.label:"")}</b>: <span class="muted">not seen yet</span></li>`:
-    `<li><b>${esc(s.label)}</b> (${s.plays} snaps): <b>${s.pass_pct}% passes</b> / ${s.run_pct}% runs · ${s.yds_per_play} yds/play${s.no_huddle_pct?` · no huddle ${s.no_huddle_pct}%`:""}${s.top_plays.length?` · most called: ${s.top_plays.slice(0,3).map(x=>`${esc(x.name)} ${x.share}%`).join(", ")}`:""}${s.predictable?` · <b style="color:var(--bad,#c0392b)">predictable</b>`:""}</li>`;
-  return `<ul>${one(sp.two_minute)}${one(sp.five_minute)}</ul>`;
+  $("#main").innerHTML=head+subNav("scout",[["sum","🔎 Staff and players"],["film","🎞️ Film room"],["off","🏈 Offense stats"],["def","🛡️ Defense stats"],["us","👀 What they have on us"]])+
+    `<div class="sub" data-sub="sum">${filmStatus(film,d.team)}${staffCard(d.staff,d.team)}${scoutPlayers(d.key_players)}</div><div class="sub" data-sub="film"><div id="frBox"></div></div>`+
+    `<div class="sub" data-sub="off">${offense}</div><div class="sub" data-sub="def">${defense}</div><div class="sub" data-sub="us">${filmOurs(film)}</div>`;
+  setSub("scout",["sum","film","off","def","us"].includes(SUBS.scout)?SUBS.scout:"sum");FR.load(d.team,d.year,"frBox");
 }
 function scoutPlayers(k){
   if(!k)return "";
@@ -361,20 +355,7 @@ function scoutPlayers(k){
   return `<div class="card"><h2>Key players</h2><div class="grid2"><div><h3>The best</h3><ul>${k.best.map(row).join("")}</ul></div>
     <div><h3>Weakest starters</h3><ul>${k.weakest.map(row).join("")}</ul></div></div></div>`;
 }
-function scoutSituational(s,F){
-  if(!s)return "";
-  const sel=(key,opts)=>`<select onchange="cache.scoutFilter.${key}=this.value;vScouting()">${opts.map(([v,l])=>`<option value="${v}" ${String(F[key])===String(v)?"selected":""}>${l}</option>`).join("")}</select>`;
-  const dir={left:"gauche",middle:"milieu",right:"droite"};
-  return `<div class="card"><h2>Trends by Situation</h2>
-    <div class="row">${sel("down",[["","All downs"],["1","1st down"],["2","2nd down"],["3","3rd down"],["4","4th down"]])}
-    ${sel("distance",[["","All distances"],["short","Short (1-3)"],["medium","Medium (4-7)"],["long","Long (8+)"]])}
-    ${sel("personnel",[["","All staff"],...s.personnel_options.map(p=>[p,"Personnel "+p])])}</div>
-    ${s.plays?`<p><b>${s.plays} actions</b> · <b>${s.pass_pct}% passes</b> / ${s.run_pct}% runs · ${s.yds_per_play} yds/action</p>
-    <p><b>Run</b> : ${shareList(s.run_gaps)} · direction ${s.run_direction.map(x=>`${dir[x.name]||x.name} <b>${x.share}%</b>`).join(" · ")||"–"} — ${shareList(s.run_plays)}</p>
-    <p><b>Pass</b> (depth): ${shareList(s.pass_depth)} — concepts: ${shareList(s.pass_concepts)}</p>`:`<p class="muted">No action in this situation.</p>`}
-    <p class="muted"><b>Defense</b> (${s.defense.plays} actions): coverages ${shareList(s.defense.coverages)} · blitz ${s.defense.blitz_pct}%</p></div>`;
-}
 function closeModal(){$("#modal").style.display="none"}
 
 
-const momTag=m=>{m=m||0;const c=m>0.15?"var(--good)":m<-0.15?"var(--bad)":"var(--muted)";return `<b style="color:${c}">${m>0.15?"▲":m<-0.15?"▼":"●"} ${m>0?"+":""}${m.toFixed(1)}</b>`};
+const momTag=m=>{m=m||0;const c=m>0.15?"var(--good)":m<-0.15?"var(--bad)":"var(--muted)";return `<b style="color:${c}">${m>0.15?"▲":m<-0.15?"▼":"●"} ${lvT(50+50*m)}</b>`};

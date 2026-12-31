@@ -64,13 +64,14 @@ def _side(side: str, coach, quality: float) -> dict:
 
 
 def view(save, team=None) -> dict:
-    """`theirs` : le film de l'adversaire lu par votre staff ; `ours` : celui que les autres ont sur vous (lu par un bon staff)."""
+    """`theirs` : quelle vidéo existe sur l'adversaire (pas ce qu'elle montre) ; `ours` : celui que les autres ont sur vous (lu par un bon staff)."""
     F.ensure_past()
     table, mine = roster.coach_table(), save.get("team")
     me, out = table.get(mine) or {}, {"team": team, "mine": mine}
     if team and team != mine and table.get(team):
         t = table[team]
-        out["theirs"] = {k: _side(s, t[r], getattr(me.get(o), a, 65.0)) for k, s, r, o, a in (("offense", "off", "OC", "DC", "gameplanning"), ("defense", "def", "DC", "OC", "play_calling")) if t.get(r)}
+        out["theirs"] = {k: {f: v for f, v in _side(s, t[r], getattr(me.get(o), a, 65.0)).items() if f in ("coach", "scheme", "games", "status", "text")}          # jamais ses habitudes : au joueur de les trouver (film_room)
+                         for k, s, r, o, a in (("offense", "off", "OC", "DC", "gameplanning"), ("defense", "def", "DC", "OC", "play_calling")) if t.get(r)}
     if me:
         out["ours"] = {k: _side(s, me[r], 80.0) for k, s, r in (("offense", "off", "OC"), ("defense", "def", "DC")) if me.get(r)}
         for k, s, r in (("offense", "off", "OC"), ("defense", "def", "DC")):

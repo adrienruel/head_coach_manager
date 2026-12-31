@@ -42,7 +42,8 @@ class NegativeNoise(unittest.TestCase):
     def test_label_never_raises_below_the_lowest_threshold(self):
         # un attribut très bas + un bruit négatif donne une valeur < 0 : le palier le plus bas, pas une StopIteration
         self.assertEqual(info._label(-12.0, info.GRADES), "Limited")
-        self.assertEqual(info._label(-3.0, info.BUCKETS), "Weak")
+        self.assertEqual(info._label(-3.0, info.BUCKETS), "Problematic")
+        self.assertEqual(info._label(99.0, info.BUCKETS), "Exceptional")
 
 
 if __name__ == "__main__":

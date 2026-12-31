@@ -135,42 +135,6 @@ def _st_suggestions(save):
         return None
 
 
-def _discipline(opponent):
-    """Points clés sur les lectures de la défense adverse (contain, feintes, traps)."""
-    try:
-        from FootballEngine import scouting
-        return scouting.discipline_keys(roster.load_team(opponent))
-    except Exception:  # noqa: BLE001 - un conseil ne doit jamais bloquer la page
-        return []
-
-
-def _suggestions(report):
-    """Focus conseillés d'après le scouting de l'adversaire : [{focus, side, reason}]."""
-    out = []
-    if not report or not report.get("offense"):
-        return out
-    d, o = report.get("defense"), report["offense"]
-    if d:
-        if d["man_pct"] >= 45:
-            out.append({"focus": "beat_man", "side": "offense", "reason": f"They play {d['man_pct']:.0f} % of man."})
-        elif d["zone_pct"] >= 62:
-            out.append({"focus": "beat_zone", "side": "offense", "reason": f"They play {d['zone_pct']:.0f} % of zone."})
-        if d["blitz_pct"] >= 33:
-            out.append({"focus": "protection", "side": "offense", "reason": f"Blitz {d['blitz_pct']:.0f} % of time."})
-        if d["ypc_allowed"] >= 4.6:
-            out.append({"focus": "run_inside", "side": "offense", "reason": f"They give up {d['ypc_allowed']:.1f} Yards per rush."})
-    if o["pass_pct"] >= 62:
-        out.append({"focus": "cover_short", "side": "defense", "reason": f"They pass {o['pass_pct']:.0f} % of time."})
-    elif o["run_pct"] >= 47:
-        out.append({"focus": "stop_inside", "side": "defense", "reason": f"They run {o['run_pct']:.0f} % of time."})
-    if o["sack_pct"] >= 8:
-        out.append({"focus": "pass_rush", "side": "defense", "reason": f"Their protection gives up {o['sack_pct']:.1f} % of sacks."})
-    deep = next((x for x in o["pass_depth"] if x["name"] == "deep"), None)
-    if deep and deep["share"] >= 20:
-        out.append({"focus": "cover_deep", "side": "defense", "reason": f"{deep['share']:.0f} % of their passes are long."})
-    return out
-
-
 def selected_focus(save, game):
     plans = adapter.load_user_plans(save["year"], game["game_id"]) if game else {}
     mine = plans.get(save["team"])
@@ -240,15 +204,13 @@ def meeting(save):
             dfn = list(auto.defense)
     staff = scouting_api.staff_profile(game["opponent"])
     own = scouting_api.scouting_report(save, save["team"])
-    out["scouting"] = {"report": {k: report.get(k) for k in ("team", "games", "record", "keys", "results", "detail")}, "staff": staff,
+    out["scouting"] = {"report": {k: report.get(k) for k in ("team", "games", "record", "results", "detail")}, "staff": staff,
                        "special": {"opponent": report.get("special"), "you": own.get("special")},     # 2-minute / 5-minute offense : ce qu'ils ont montré, et ce que les autres savent de vous
                        "last_season": scouting_api.last_season(save, game["opponent"]) if int(report.get("games") or 0) < 4 else None,
                        "offense": _compact(report.get("offense")), "defense": _compact(report.get("defense"))}
-    out["scouting"]["report"]["reads"] = _discipline(game["opponent"])          # à part : le bureau n'affiche que les 5 premiers points clés
     out["focus"] = {"max": gameplan.MAX_FOCUS, "offense_options": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
                     "defense_options": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()],
                     "offense": off, "defense": dfn,
-                    "suggestions": _suggestions(report) or [{**x, "prior": True} for x in staff["prior"]],        # no game analyzed yet: the staff's reputation guides the plan
                     "quality_offense": round(gameplan.quality(team.oc.play_calling), 2), "quality_defense": round(gameplan.quality(team.dc.gameplanning), 2),
                     "points": gameplan.FOCUS_POINTS}
     sel_r, sel_v = selected_double(save, game)

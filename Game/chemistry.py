@@ -45,8 +45,9 @@ AI_BUILDING_TEACH_COST = 0.75                                         # la sessi
 COLUMNS = ["Team", "chemistry", "lead", "results", "morale", "coaches", "leaders", "trouble", "injury_pen", "building"]
 
 
-def label(value, cuts=(80, 62, 42)):
-    return "Exceptional" if value >= cuts[0] else "High" if value >= cuts[1] else "Medium" if value >= cuts[2] else "Weak"
+def label(value, cuts=None):
+    from Game import levels
+    return levels.label(value, levels.edges(*cuts) if cuts else levels.DEFAULT)
 
 
 LEAD_CUTS = (90, 74, 54)           # le leadership monte avec l'expérience : seuils plus hauts

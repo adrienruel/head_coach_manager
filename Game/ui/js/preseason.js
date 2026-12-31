@@ -50,6 +50,6 @@ function shiftCtl(p){
   const opts=[];for(let k=-c.max_shift;k<=c.max_shift;k++)opts.push(`<option value="${k}" ${k===c.shift?"selected":""}>${k===0?"NFL date":k<0?`${-k} week(s) earlier`:`${k} week(s) later`}</option>`);
   const eff=c.wear_effect;
   return `<div class="card"><div class="row" style="gap:8px"><b>Week 1 date</b> <select onchange="setSeasonShift(this.value)" ${c.can_change?"":"disabled"}>${opts}</select><span class="muted">${esc(c.week1)} · ${c.weeks} camp week(s)</span></div>
-    <p class="muted fs12" style="margin:4px 0 0">An earlier start shortens the camp and the rest: ${eff>0?`players begin the season more worn (about +${eff} wear for a player who ended at 40)`:eff<0?`players begin the season fresher (about ${eff} wear)`:"no change"}. It applies to the whole season and can be changed only before the first week of camp.</p></div>`;
+    <p class="muted fs12" style="margin:4px 0 0">An earlier start shortens the camp and the rest: ${eff>0?`players begin the season more worn`:eff<0?`players begin the season fresher`:"no change"}. It applies to the whole season and can be changed only before the first week of camp.</p></div>`;
 }
 async function setSeasonShift(v){try{await api("/api/season_start_shift",{shift:+v});toast("Season start updated");vPreseason()}catch(e){toast(e.message,true)}}

@@ -307,4 +307,14 @@ function hideOfferAlert(){const b=document.getElementById("offerAlert");if(b)b.s
 function markOffersSeen(){offersSeenKey=offersWindowKey();NAV_BADGE.trade=0;hideOfferAlert();if(S&&S.phase!=="setup")renderNav()}
 function openOffers(){SUBS.trade="offers";markOffersSeen();go("trade")}
 
-const moraleTag=m=>m==null?"":`<span title="Morale ${m}" style="color:${m>=65?"var(--good)":m>=45?"var(--warn)":"var(--bad)"}">${m>=65?"😀":m>=45?"😐":"😟"} ${m}</span>`;
+/* une seule échelle de mots pour tout ce qui n'est pas un attribut visible (la même que Game/levels.py) : le joueur lit un niveau, jamais le chiffre */
+const LEVELS=["Problematic","Very low","Low","Mid","High","Very high","Exceptional"];
+const LV_EDGES={std:[20,35,50,65,80,92],know:[15,30,45,62,78,90],wear:[10,22,35,50,65,82],body:[35,50,62,74,85,95]};
+const lvI=(v,k)=>(LV_EDGES[k||"std"]||LV_EDGES.std).filter(e=>v>=e).length;
+const lvT=(v,k)=>v==null||v===""?"?":LEVELS[lvI(+v,k)];
+/* couleur : haut = bien, sauf pour l'usure et l'irritation */
+const lvC=(v,k)=>{const i=lvI(+v,k),j=k==="wear"?6-i:i;return j>=4?"good":j===3?"":j===2?"warn":"bad"};
+const lv=(v,k,tip)=>v==null?"–":`<span class="lv ${lvC(v,k)}"${tip?` title="${esc(tip)}"`:""}>${lvT(v,k)}</span>`;
+/* barre à sept crans : elle ne dit rien de plus que le mot */
+const lvBar=(v,k)=>`<div class="t"><i class="cur" style="width:${Math.round((lvI(+v||0,k)+1)/7*100)}%"></i></div><b class="lvw ${lvC(+v||0,k)}">${lvT(v,k)}</b>`;
+const moraleTag=m=>m==null?"":`<span class="${lvC(m)}">${m>=65?"😀":m>=45?"😐":"😟"} ${lvT(m)}</span>`;

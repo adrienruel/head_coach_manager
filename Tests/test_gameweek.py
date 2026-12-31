@@ -61,15 +61,6 @@ class FocusPoints(unittest.TestCase):
             gameplan.unit_profile = old
 
 
-class Suggestions(unittest.TestCase):
-    def test_scouting_report_drives_the_advice(self):
-        report = {"offense": {"pass_pct": 70, "run_pct": 30, "sack_pct": 9, "pass_depth": [{"name": "deep", "share": 25}]},
-                  "defense": {"man_pct": 55, "zone_pct": 45, "blitz_pct": 40, "ypc_allowed": 4.0}}
-        focus = {s["focus"] for s in gameweek._suggestions(report)}
-        self.assertTrue({"beat_man", "protection", "cover_short", "pass_rush", "cover_deep"} <= focus)
-        self.assertEqual(gameweek._suggestions(None), [])
-
-
 class LiveMatchFlow(unittest.TestCase):
     YEAR = 2099
 

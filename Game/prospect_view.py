@@ -226,10 +226,10 @@ def mask_detail(save, player_id, detail, durability=None, prospect_row=None):
         cons, clutch = knowledge.hidden_traits(player_id)
         team = save["team"]
         read = lambda v, label, sd: v + _z(team, year, player_id, label) * sd  # noqa: E731
-        bucket = lambda v, lo, hi: "High" if v >= hi else ("Weak" if v < lo else "Average")  # noqa: E731
+        from Game import predraft_info as PI
         lvl = conduct.read_level(player_id, team, year)
         drive = detail["info"].get("drive_estimate")
-        detail["hidden"] = {"drive": bucket(float(drive), 58, 76).replace("High", "High").replace("Average", "Correct") if drive is not None else None, "consistency": bucket(read(cons, "cons", 7), 58, 76), "clutch": bucket(read(clutch, "clutch", 8), 42, 60),
+        detail["hidden"] = {"drive": PI._label(float(drive), PI.BUCKETS) if drive is not None else None, "consistency": PI._label(read(cons, "cons", 7), PI.BUCKETS), "clutch": PI._label(read(clutch, "clutch", 8), PI.CLUTCH_BUCKETS),
                             "character": conduct.level_info(lvl), "reliability": "Reading the reliable character in about 8 out of 10 cases."}
         if conduct.known_character(player_id) is None:
             conduct.reveal(player_id, lvl, "scouting", year)     # vous le savez désormais (lecture conservée après la draft)

@@ -130,6 +130,6 @@ function prsDraw(){
     <div class="row" style="margin-top:10px"><button class="btn" onclick="prsTest()">Test this pressure</button>
       <input placeholder="Name your pressure" maxlength="30" value="${esc(PRS.name)}" oninput="PRS.name=this.value" style="width:170px">
       <button class="btn primary" onclick="prsSave()">Save</button></div>
-    <h3 style="font-size:13px">My pressures</h3>${m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · ${x.rushers.length} rushers · known ${x.mastery==null?"?":Math.round(x.mastery)} / 100</span><span class="ml-auto"><button class="btn" onclick="prsOpen(${i})">Open</button> <button class="btn" onclick="prsDelete(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No pressure of your own yet.</p>`}
+    <h3 style="font-size:13px">My pressures</h3>${m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · ${x.rushers.length} rushers · mastery: ${lvT(x.mastery,"know")}</span><span class="ml-auto"><button class="btn" onclick="prsOpen(${i})">Open</button> <button class="btn" onclick="prsDelete(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No pressure of your own yet.</p>`}
   </div>${prsResult()}`;
 }

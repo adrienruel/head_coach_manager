@@ -96,7 +96,7 @@ function frtDraw(){
     <div class="row" style="margin-top:10px"><button class="btn" onclick="frtTest()" ${p.error?"disabled":""}>Test this front</button>
       <input placeholder="Name your front" maxlength="30" value="${esc(FRT.name)}" oninput="FRT.name=this.value" style="width:170px">
       <button class="btn primary" onclick="frtSave()" ${p.error?"disabled":""}>Save</button></div>
-    <h3 style="font-size:13px">My fronts</h3>${m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · known ${x.mastery==null?"?":Math.round(x.mastery)} / 100</span><span class="ml-auto"><button class="btn" onclick="frtOpen(${i})">Open</button> <button class="btn" onclick="frtDelete(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No front of your own yet.</p>`}
+    <h3 style="font-size:13px">My fronts</h3>${m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · mastery: ${lvT(x.mastery,"know")}</span><span class="ml-auto"><button class="btn" onclick="frtOpen(${i})">Open</button> <button class="btn" onclick="frtDelete(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No front of your own yet.</p>`}
   </div>${frtResult()}`;
   frtDrag();
 }

@@ -113,6 +113,7 @@ GET = {
     "/api/boxscore": lambda s, q: __import__("Game.boxscore", fromlist=["build"]).build((q.get("year") or [s["year"]])[0], (q.get("game_id") or [None])[0]) or {"error": "No box score for this game (played before this feature, or the files were removed)."},
     "/api/scoreboard": lambda s, q: __import__("Game.boxscore", fromlist=["scoreboard"]).scoreboard(s, (q.get("week") or [None])[0]),
     "/api/notebook": lambda s, q: __import__("Game.notebook", fromlist=["view"]).view(s, (q.get("team") or [None])[0]),
+    "/api/film_room": lambda s, q: __import__("Game.film_room", fromlist=["view"]).view(s, (q.get("team") or [None])[0], (q.get("year") or [None])[0]),
     "/api/film": lambda s, q: __import__("Game.film_view", fromlist=["view"]).view(s, (q.get("team") or [None])[0]),
     "/api/scouting": lambda s, q: engine.scouting_report(s, (q.get("team") or [None])[0] or None, (q.get("down") or [None])[0] or None,
                                                    (q.get("distance") or [None])[0] or None, (q.get("personnel") or [None])[0] or None, (q.get("year") or [None])[0] or None),

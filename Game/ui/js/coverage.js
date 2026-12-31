@@ -129,6 +129,6 @@ function cvgDraw(){
     <div class="row" style="margin-top:10px"><button class="btn" onclick="cvgTest()">Test this coverage</button>
       <input placeholder="Name your coverage" maxlength="30" value="${esc(CVG.name)}" oninput="CVG.name=this.value" style="width:170px">
       <button class="btn primary" onclick="cvgSave()">Save</button></div>
-    <h3 style="font-size:13px">My coverages</h3>${m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · ${x.players.length} in coverage · known ${x.mastery==null?"?":Math.round(x.mastery)} / 100</span><span class="ml-auto"><button class="btn" onclick="cvgOpen(${i})">Open</button> <button class="btn" onclick="cvgDelete(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No coverage of your own yet.</p>`}
+    <h3 style="font-size:13px">My coverages</h3>${m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · ${x.players.length} in coverage · mastery: ${lvT(x.mastery,"know")}</span><span class="ml-auto"><button class="btn" onclick="cvgOpen(${i})">Open</button> <button class="btn" onclick="cvgDelete(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No coverage of your own yet.</p>`}
   </div>${cvgResult()}`;
 }
