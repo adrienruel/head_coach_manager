@@ -89,9 +89,9 @@ class Tuning:
     RUN_DB, RUN_BIG_EDGE, RUN_BIG_MEAN = 0.12, 0.06, 4.2      # longues courses (longueur moyenne au-delà de 6 yards : 5,4 donnait trop de courses de 20+ face au 2D) : la dernière ligne (CB, S) les arrête, un front dominé les ouvre
     PASS_FIT: Dict[str, Tuple[float, ...]] = {}               # rempli par abstract_fit.json ; concept -> (complétion en plus, multiplicateur des yards après réception, sensibilité de ces yards à la couverture battue, multiplicateurs des interceptions et de la pression)
     # en match (tags, motions, formations, situation), le 2D gagne plus sur les passes courtes et moins sur les écrans qu'au banc d'essai qui sert au calage : yards après réception
-    MATCH_COMP, MATCH_SACK, MATCH_INT = 0.060, 0.11, 1.7          # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 30 déc.)
-    MATCH_YAC = {"short": 1.36, "intermediate": 1.36, "deep": 1.3, "screen": 1.1}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
-    MATCH_RUN_DEF = -3.0         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
+    MATCH_COMP, MATCH_SACK, MATCH_INT = 0.010, 0.08, 0.97         # écart entre le banc de calage et un vrai match : passes complétées, sacks sous pression, interceptions (réglés sur le 2D, 144 matchs du preset, 31 déc.)
+    MATCH_YAC = {"short": 1.30, "intermediate": 1.28, "deep": 1.18, "screen": 1.05}          # yards après la prise en match, par profondeur : 2D = référence (mesuré sur 250 matchs, yards par passe complétée)
+    MATCH_RUN_DEF = -1.4         # écart entre le banc de calage et un vrai match, en points de défense pour l'abstrait : réglé pour qu'il donne les yards par course du 2D en match (4,4 ; 29 déc.)
     SCREEN_BLITZ_YAC = 0.30          # écran contre un gros blitz : yards après la prise en plus, par rusher au-delà du premier (2D = référence : +2,2 yards contre « Everyone »)
     RUN_FIT: Dict[str, Tuple[float, float]] = {}              # course -> (yards en plus quand elle passe la ligne, multiplicateur des longues courses)
     # --- coachs : points par écart de 10 pts de qualité (par rapport à 70)
@@ -99,6 +99,7 @@ class Tuning:
     # --- zone rouge : moins de terrain à défendre, la défense se resserre (points perdus sur la ligne de but, dégressif jusqu'au 20 adverse)
     RZ_START = 20
     RZ_PASS, RZ_RUN = 22.0, 10.0
+    RZ_MATCH = 1.10              # moteur rapide : la défense s'y resserre un peu plus, pour les mêmes touchdowns à la passe qu'en 2D
 
 
 def _load_fit(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "abstract_fit.json")):
@@ -957,7 +958,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              - STAR_ATTENTION * max(0.0, skills.get(id(t), skill_mean) - skill_mean)
              - TARGET_FATIGUE * max(0.0, (workload or {}).get(t.id, 0) - TARGET_COMFORT)
              - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
-             - Tuning.RZ_PASS * squeeze - KNOWN_OPEN * (known - baited)
+             - Tuning.RZ_MATCH * Tuning.RZ_PASS * squeeze - KNOWN_OPEN * (known - baited)
              + rng.gauss(0, Tuning.OPEN_NOISE))
         perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0) - (FEAR_OPEN * respect(fear, aware) if d is feared else 0.0)
         reads.append({"read": i + 1, "target": t.id, "name": t.name, "position": t.position, "open": round(perceived, 1)})
@@ -977,7 +978,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     # 4. lancer
     pressure_penalty = Tuning.COMP_PRESSURE * (0.3 if concept.id == "screen" else 1.0)
     # le contexte (plan de jeu, préparation, tags, zone rouge) ferme les fenêtres, mais moins qu'un corner supérieur : ni les ballons manqués ni les interceptions n'en dépendent autant
-    context = plan_off - plan_def - defense_tag_points(def_tags, "pass", depth, None) - Tuning.RZ_PASS * squeeze
+    context = plan_off - plan_def - defense_tag_points(def_tags, "pass", depth, None) - Tuning.RZ_MATCH * Tuning.RZ_PASS * squeeze
     seen = chosen_o - (1.0 - Tuning.COMP_CONTEXT) * context
     open_c = seen if seen < 0 else Tuning.COMP_OPEN_HIGH * seen
     p_comp = clip(Tuning.COMP_BASE[depth] + fit_comp + Tuning.COMP_OPEN_SLOPE * open_c + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER) + Tuning.COMP_AWARE_SLOPE * (aware - Tuning.COMP_AWARE_CENTER)
