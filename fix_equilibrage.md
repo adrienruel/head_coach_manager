@@ -466,3 +466,5 @@ Une équipe tenue par l'expert (GM et coach, ses matchs en 2D), 31 équipes IA. 
 **Pas réglé :** les équipes IA en Option / RPO restent dernières (−3,0 points par match avant, −4,4 ± 0,7 après ; 5,9 victoires). Leurs joueurs et leurs coachs sont dans la moyenne, et à maîtrise égale le système vaut les autres en 2D. La maîtrise du QB à la course reste à 60 contre 75 à 92 ailleurs.
 
 **À surveiller :** Falcons avant correction et Bears après, l'expert gagne 11 titres en 20 saisons : un très bon joueur domine beaucoup.
+
+**Coach seul (01/01), GM IA, 10 saisons chacun, camp corrigé :** Bears 3 Super Bowls, 10,4 victoires ; Falcons 4 Super Bowls, 12,0 victoires (dont 3 avec un head coach noté 53 en play calling et 46 en gameplanning). En GM + coach : 6 et 5 (Falcons mesurés avant la correction du camp). Ces Falcons ont une attaque dans les 9 premières chaque année avec un QB classé 21e à 32e ; chez les Bears, l'attaque tombe de 1re à 21e quand le QB passe de 1er à 32e. Poids du QB à vérifier.
