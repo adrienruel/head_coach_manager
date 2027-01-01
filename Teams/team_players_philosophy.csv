@@ -1,5 +1,5 @@
 ,Team,Off_philo,Def_philo,QB,RB,WR,TE,OL,DL,LB,CB,S,K,P
-0,Patriots,Air Coryell,Cover 3 (Seattle),Strong Arm,Receiving,Speedster,Playmaker,Pass Pro,Run Stopper,Run Stopper,Balanced,Balanced,Kick Accuracy,Balanced
+0,Patriots,Run n Shoot,Cover 3 (Seattle),Pocket,Receiving,Route Running,Playmaker,Pass Pro,Run Stopper,Run Stopper,Balanced,Balanced,Kick Accuracy,Balanced
 1,Dolphins,Wide Zone (Shanahan),3-4 Base,Balanced,Elusive,Balanced,Balanced,Run Block,Balanced,Buck,Zone,Centerfield,Kick Accuracy,Placement Punter
 2,Bills,Wide Zone (Shanahan),Cover 3 (Seattle),Balanced,Elusive,Balanced,Balanced,Balanced,Run Stopper,Zone,Balanced,Balanced,Balanced,Balanced
 3,Jets,Wide Zone (Shanahan),3-4 Base,Balanced,Elusive,Tall/Speed,Balanced,Balanced,Pass Rusher,Pass Rusher,Balanced,Balanced,Balanced,Big Foot Punter
@@ -27,7 +27,7 @@
 25,Saints,Erhardt-Perkins,3-4 Base,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Buck,Balanced,Balanced,Kick Accuracy,Placement Punter
 26,Buccaneers,Air Coryell,4-3 Under,Pocket,Receiving,Tall/Speed,Playmaker,Pass Pro,Balanced,Zone,Balanced,Balanced,Kick Power,Placement Punter
 27,Panthers,Air Coryell,Multiple (Hybrid),Strong Arm,Receiving,Speedster,Playmaker,Pass Pro,Balanced,Balanced,Balanced,Balanced,Kick Accuracy,Placement Punter
-28,49ers,West Coast,Tampa 2,Balanced,Receiving,Route Running,Playmaker,Pass Pro,Balanced,Zone,Zone,Centerfield,Balanced,Balanced
+28,49ers,Run n Shoot,Tampa 2,Balanced,Receiving,Route Running,Playmaker,Pass Pro,Balanced,Zone,Zone,Centerfield,Balanced,Balanced
 29,Seahawks,West Coast,3-4 Base,Game Manager,Three Down Back,Route Running,Balanced,Balanced,Pass Rusher,Pass Rusher,Balanced,Balanced,Kick Power,Big Foot Punter
 30,Rams,Option / RPO,Cover 3 (Seattle),Scrambler,Balanced,Balanced,Balanced,Run Block,Run Stopper,Zone,Zone,Centerfield,Kick Accuracy,Placement Punter
 31,Cardinals,Erhardt-Perkins,Fangio (Cover 6),Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced,Balanced
