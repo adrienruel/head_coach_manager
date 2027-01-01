@@ -227,7 +227,7 @@ function vPlaybookBody(){
   const tabs=PB_VIEWS.map(([k,n])=>`<button class="btn ${view===k?"primary":""}" onclick="cache.pbView='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
   const sec=pbSections(d,view,p=>f==="all"||p.base);
   $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} plays · ${d.formations.length} formations · ${d.concepts.length} concepts · click a play for details</span><span class="ml-auto">${sideBtns} ${chips}</span></div>
-    <div class="row" style="margin-top:8px;gap:6px">${tabs}</div>
+    <div class="row" style="margin-top:8px;gap:6px">${tabs}<span class="ml-auto"><button class="btn" onclick="routeGlossary()">Route glossary</button></span></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · solid line = pass, dashed green = run, gray line = block. A play = a concept, playable from multiple formations; it beats certain defenses.<span class="mst"> Mastery is the average of your offensive players.</span></p></div>
     ${assignmentsCard(d.assignments,"offense")}${sec}`;
 }
