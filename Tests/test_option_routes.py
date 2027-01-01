@@ -85,6 +85,32 @@ class Read(unittest.TestCase):
         self.assertTrue(covered.settle)
         self.assertLess(covered.route[-1][0], 75.0)
 
+    def test_the_quarterback_sees_the_defender_he_reads_from_the_pistol(self):
+        """Le back part derrière lui : le QB s'écarte et le laisse passer entre eux, il ne tourne pas le dos au défenseur lu."""
+        import math
+        import random
+        from FootballEngine import playbook as PB, resolve as R, roster
+        a, b = roster.load_team("Bears").fresh(), roster.load_team("Chiefs").fresh()
+        seen, mark = [], P2.World.mark
+
+        def spy(w, kind, **kw):
+            if kind == "read":
+                w.read_man = next(x for x in w.dfn if x.p.id == kw["player"])
+            if kind in ("handoff", "fake") and not hasattr(w, "angle"):
+                qb, back = next(x for x in w.off if x.group == "QB"), next(x for x in w.off if x.p.id == kw["player"])
+                u, v = (math.atan2(q.y - qb.y, q.x - qb.x) for q in (back, w.read_man))
+                w.angle = abs(math.degrees((u - v + math.pi) % (2 * math.pi) - math.pi))
+                seen.append(w.angle)
+            return mark(w, kind, **kw)
+        P2.World.mark = spy
+        try:
+            for s in range(10):
+                P2.run_2d(R.build_off_unit(a, PB.OFF_PERSONNEL["11"], "run"), R.build_def_unit(b, PB.DEF_PERSONNEL["nickel"]), PB.RUN_PLAYS["read_option_left"], PB.COVERAGES["cover_3"],
+                          (None, None), 70, 70, random.Random(s), formation="pistol", record=False)
+        finally:
+            P2.World.mark = mark
+        self.assertLess(mean(seen), 115.0)                                          # 141 degrés avant : dans son dos
+
     def test_a_custom_concept_with_option_routes_plays(self):
         def play(routes):
             c = CC.clean({"name": "Reads", "roles": [{"who": "n1", "route": routes[0]}, {"who": "n2", "route": routes[1]}, {"who": "back", "route": "flat"}]})

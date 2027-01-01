@@ -23,7 +23,7 @@ def offense_profile(coach):
           else "Pocket" if rp >= 75 else "Balanced")
     rb = ("Elusive" if scheme == "Wide Zone (Shanahan)" else "Power" if scheme == "Power Run" else "Workhorse" if rp <= 28
           else "Receiving" if rp >= 68 else "Three Down Back" if scheme == "West Coast" else "Balanced")
-    wr = "Speedster" if depth >= 75 else "Tall/Speed" if depth >= 62 else "Route Running" if depth <= 40 else "Balanced"
+    wr = "Route Running" if scheme == "Run n Shoot" else "Speedster" if depth >= 75 else "Tall/Speed" if depth >= 62 else "Route Running" if depth <= 40 else "Balanced"
     te = "Blocking" if rp <= 30 else "Playmaker" if rp >= 70 else "Balanced"
     ol = "Pass Pro" if rp >= 68 else "Run Block" if rp <= 42 else "Balanced"
     return {"QB": qb, "RB": rb, "WR": wr, "TE": te, "OL": ol}

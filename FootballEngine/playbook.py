@@ -492,6 +492,12 @@ PASS_CONCEPTS: Dict[str, PassConcept] = {c.id: c for c in (
                 {"cover_1": 2, "man": 1, "cover_2": 3, "cover_3": 4, "cover_4": 0}),
     PassConcept("sluggo", "Sluggo (slant and go)", "deep", _R(("WR", 1), ("WR", 0), ("TE", 0), ("RB", 0)),
                 {"cover_1": 3, "man": 4, "cover_2": -1, "cover_3": 1, "cover_4": 0}, fit_blitz=-1.0),
+    # Run n Shoot (janvier 2027) : peu de concepts, tous les receveurs lisent la couverture pendant la route (Ellison, Davis, June Jones)
+    PassConcept("rns_go", "Go (Run n Shoot)", "intermediate", _R(("WR", 2), ("WR", 1), ("WR", 0), ("WR", 3), ("RB", 0)), {}),
+    PassConcept("rns_streak", "Streak (four reads)", "deep", _R(("WR", 2), ("WR", 3), ("WR", 0), ("WR", 1), ("RB", 0)), {}),
+    PassConcept("rns_switch", "Switch read", "deep", _R(("WR", 0), ("WR", 2), ("WR", 3), ("WR", 1), ("RB", 0)), {}),
+    PassConcept("rns_choice", "Choice (isolated receiver)", "intermediate", _R(("WR", 0), ("WR", 2), ("WR", 3), ("WR", 1), ("RB", 0)), {}),
+    PassConcept("rns_slide", "Slide", "short", _R(("WR", 2), ("WR", 3), ("RB", 0), ("WR", 1), ("WR", 0)), {}),
 )}
 
 

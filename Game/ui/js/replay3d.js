@@ -155,6 +155,7 @@ function acting(q,tr,who,mk,land){
   q.mesh=!q.pit&&hm&&hb>=0&&hb!==q.qb&&q.qb>=0?{t:hm.t,qb:q.qb,rb:hb,real:!!q.ho}:null;
   if(q.mesh){const k=clamp(Math.round(hm.t/dt),0,n-1),a=q.pos[q.qb][k],b=q.pos[hb][k],b1=q.pos[hb][Math.min(n-1,k+3)],vx=b1[0]-b[0],vz=b1[1]-b[1];q.mesh.side=vz*(a[0]-b[0])-vx*(a[1]-b[1])>0?1:-1;
     {const j=clamp(k,0,n-1),A=q.pos[q.qb][j],B=q.pos[hb][j],dx=A[0]-B[0],dz=A[1]-B[1],d=Math.hypot(dx,dz)||1;q.mesh.dir=[dx/d,dz/d];q.mesh.gap=clamp(d-.78,0,2.2);q.mesh.face=Math.atan2(-dx,-dz);
+      if(mk("read")&&q.read&&q.pos[q.read.i]){const e=q.pos[q.read.i][j],w=Math.atan2(e[0]-A[0],e[1]-A[1]);let g=(w-q.mesh.face)%(2*PI);if(g>PI)g-=2*PI;if(g<-PI)g+=2*PI;q.mesh.face+=g*.55}          // option : la poitrine entre le back et le défenseur lu, il tend le ballon sans le quitter des yeux
       const vl=Math.hypot(vx,vz)||1,nx=vz/vl,nz=-vx/vl,c=dx*nx+dz*nz,g=Math.max(0,.78-Math.abs(c))*(Math.abs(c)>.12?Math.sign(c):q.mesh.side);q.mesh.off=[nx*g,nz*g]}}                        // le QB s'écarte pour laisser passer le back à côté de lui, pas à travers
                   // de quel côté du back est le QB (1 : son bras gauche)
   q.dive=q.swat=q.star=-1;q.hop=0;q.duck=0;q.moves=[];q.mob=[];

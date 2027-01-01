@@ -21,6 +21,7 @@ LEARN_SPAN = 0.15            # ± part de la maîtrise selon le learning du joue
 FAMILIARITY_POWER = 2.0      # un jeu non cité par le schéma (poids 1) pèse (1/FULL_AT)^2 = 0,25 : inconnu ; un jeu cité fortement est bien su
 SKILL_SHARE = 0.9            # assignations partagées (blocs, protections) : part de la maîtrise du jeu
 
+RS = "Run n Shoot"
 W, A, AR, EP, WZ, PR, OP = ("West Coast", "Air Coryell", "Air Raid / Spread", "Erhardt-Perkins", "Wide Zone (Shanahan)", "Power Run", "Option / RPO")
 D43, D34, T2, C3, F6, PM, P46, ZB, MU = ("4-3 Under", "3-4 Base", "Tampa 2", "Cover 3 (Seattle)", "Fangio (Cover 6)", "Press Man", "46 Pressure",
                                           "Zone Blitz (LeBeau)", "Multiple (Hybrid)")
@@ -35,7 +36,7 @@ PHILOSOPHY = {
     "Missouri": (AR, D43), "Virginia Tech": (EP, PM), "North Carolina": (AR, D43), "NC State": (EP, D34), "Pittsburgh": (PR, P46),
     "Louisville": (A, ZB), "Kansas State": (OP, D43), "TCU": (AR, D34), "Baylor": (AR, F6), "Texas Tech": (AR, D34), "West Virginia": (AR, D34),
     "Minnesota": (WZ, D43), "Stanford": (W, D34), "California": (W, D34), "Arizona State": (OP, D43), "Colorado": (AR, MU),
-    "Mississippi State": (AR, D43), "Vanderbilt": (EP, D43), "Boise State": (WZ, C3), "Cincinnati": (EP, ZB), "Houston": (AR, D34),
+    "Mississippi State": (AR, D43), "Vanderbilt": (EP, D43), "Boise State": (WZ, C3), "Cincinnati": (EP, ZB), "Houston": (RS, D34), "Hawaii": (RS, D43),
     "UCF": (OP, D43), "Memphis": (AR, D43), "SMU": (AR, D43), "Tulane": (OP, ZB), "San Diego State": (WZ, D34), "Appalachian State": (OP, D43),
     "Fresno State": (AR, D43), "Toledo": (AR, D43), "Liberty": (OP, D34), "Western Kentucky": (AR, D43), "Troy": (AR, D43), "Marshall": (EP, D43),
     "Air Force": (OP, D34),
@@ -47,7 +48,7 @@ def philosophy(college):
     if college in PHILOSOPHY:
         return PHILOSOPHY[college]
     h = int(hashlib.sha1(str(college).encode()).hexdigest()[:8], 16)
-    offs, defs = list(schemes.OFFENSE_SCHEMES), list(schemes.DEFENSE_SCHEMES)
+    offs, defs = [s for s in schemes.OFFENSE_SCHEMES if s != RS], list(schemes.DEFENSE_SCHEMES)
     return offs[h % len(offs)], defs[(h // 7) % len(defs)]
 
 
