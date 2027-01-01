@@ -36,10 +36,10 @@ def situation_key(down: int, distance: int, yard_line: int, available=None) -> L
     return keys
 
 
-CONCEPT = "@"                # appel composé sur la feuille : « @concept|personnel|formation|motion|côté fort|tags|côté|variante » (seuls les deux premiers sont obligatoires)
+CONCEPT = "@"                # appel composé sur la feuille : « @concept|personnel|formation|motion|côté fort|tags|côté|variante|shift|action|protection » (seuls les deux premiers sont obligatoires)
 BOOK = "book:"               # concept du livre (« book:smash ») ; sinon le nom d'un concept du joueur
 PROCEDURE = "proc:"          # formation : une procédure enregistrée (formation dessinée, shift, motion)
-REF_FIELDS = ("concept", "personnel", "formation", "motion", "strength", "tags", "side", "choice")
+REF_FIELDS = ("concept", "personnel", "formation", "motion", "strength", "tags", "side", "choice", "shift", "action", "protection")
 
 
 def concept_ref(name: str) -> Dict[str, str]:
@@ -60,7 +60,24 @@ def call_strength(name: str) -> Optional[str]:
     return (concept_ref(name)["strength"] or None) if str(name).startswith(CONCEPT) else None
 
 
-def concept_play(team: Optional[str], name: str):
+def _shifted(call: str, setup, personnel: str, own):
+    """La mise en place avec le shift appelé ; ValueError avec la raison."""
+    from FootballEngine import custom_formation as CF, shifts as SH
+    snap, spots, move, shift, shift_call = setup
+    if shift:                                   # la procédure a déjà le sien
+        return setup
+    if call.startswith(SH.FROM):                # la formation appelée est celle d'arrivée : on part d'ailleurs
+        start = SH.hide(call, spots)
+        at = {s.label: (s.dx, s.dy) for s in start}
+        shift = {s.label: (s.dx, s.dy) for s in spots if at[s.label] != (s.dx, s.dy)}
+        return snap, start, move, shift, call
+    shift = SH.places(call, spots, personnel, snap, own)
+    if not shift:
+        raise ValueError(f"{SH.label(call)} moves nobody from this formation")
+    return snap, spots, move, shift, call
+
+
+def concept_play(team: Optional[str], name: str, why: Optional[list] = None):
     """
     Le jeu monté à partir d'un appel « procédure + concept + tags » : formation du jeu ou procédure enregistrée (vide : la première formation qui le
     permet), concept du livre ou du joueur lu sur l'alignement au snap, tags posés sur les receveurs libres. None : supprimé, ou impossible avec ces réglages.
@@ -98,7 +115,15 @@ def concept_play(team: Optional[str], name: str):
         setups = ((FORMATIONS[f]["snap"], CP.from_formation(f, personnel), motion or None, {}, "") for f in order if formation_allowed(f, personnel, kind))
 
     changes, choice = parse_tags(ref["tags"]), int(ref["choice"]) if ref["choice"].isdigit() else 0
-    for snap, spots, move, shift, shift_call in setups:
+    why = [] if why is None else why
+    for setup in setups:
+        if ref["shift"]:
+            try:
+                setup = _shifted(ref["shift"], setup, personnel, cfg.get("custom_formations") or [])
+            except ValueError as e:
+                why.append(str(e))
+                continue
+        snap, spots, move, shift, shift_call = setup
         if concept:
             sides = [o.side for o in CC.eligibility(concept, CP.moved(spots, shift), personnel, snap).options]
         else:
@@ -106,8 +131,10 @@ def concept_play(team: Optional[str], name: str):
         if ref["side"]:
             sides = [ref["side"]] + [x for x in sides if x != ref["side"]]
         for side in dict.fromkeys(sides):
-            cp = CP.CustomPlay(play, personnel, snap, spots, side, {}, choice, concept, move, shift, shift_call, "snap")
-            if not CP.build(cp).legal:                    # le côté et la formation se choisissent sans les tags : un tag ne déplace jamais le concept
+            cp = CP.CustomPlay(play, personnel, snap, spots, side, {}, choice, concept, move, shift, shift_call, "snap", None, ref["action"], ref["protection"])
+            built = CP.build(cp)
+            if not built.legal:                           # le côté et la formation se choisissent sans les tags : un tag ne déplace jamais le concept
+                why += built.errors[:1]
                 continue
             if not changes:
                 return cp

@@ -10,7 +10,7 @@ from typing import Dict, Optional
 from FootballEngine import motions as MO, shifts as SH
 from FootballEngine import block_rules as BR, run_look as LOOK, run_schemes as RSC
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB, protections as PROT
-from FootballEngine import custom_run as RUN
+from FootballEngine import custom_run as RUN, plays2d
 from FootballEngine import team_settings as TS
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, STANDARD_PERSONNEL, formation_allowed
 
@@ -439,14 +439,41 @@ def concept_call_view(save, name: str) -> dict:
     """
     from FootballEngine import callsheet
     team, ref = save.get("team"), callsheet.concept_ref(name)
-    plain = saved_play(team, callsheet.make_ref(**{**ref, "tags": ""}))
+    why, bare = [], callsheet.make_ref(**{**ref, "tags": ""})
+    plain = saved_play(team, bare)
+    extra = {"routes": CC.routes(), **_call_choices(team, ref)}
     if plain is None:
-        return {"diagram": None, "tags": {}, "routes": CC.routes()}
+        callsheet.concept_play(team, bare, why)
+        return {"diagram": None, "tags": {}, "why": why[0] if why else "", **extra}
     built = CP.build(plain)
     tags = {lab: built.routes.get(lab, "block") for lab in built.free} if plain.kind == "pass" else {}
     wanted = {lab: r for lab, r in callsheet.parse_tags(ref["tags"]).items() if lab in tags}
     cp = saved_play(team, callsheet.make_ref(**{**ref, "tags": "&".join(f"{k}={v}" for k, v in wanted.items())})) or plain
-    return {"diagram": diagram(CP.to_dict(cp)), "tags": tags, "routes": CC.routes()}
+    return {"diagram": diagram(CP.to_dict(cp)), "tags": tags, **extra}
+
+
+def _call_choices(team: str, ref: dict) -> dict:
+    """Ce qu'on peut appeler par-dessus : shifts (pour ce personnel), et pour une passe hors écran, action du QB et protection."""
+    from FootballEngine import callsheet
+    from FootballEngine.playbook import RUN_PLAYS
+    cfg = TS.get(team) if team else {}
+    own = cfg.get("custom_formations") or []
+    name = ref["concept"]
+    if name.startswith(callsheet.BOOK):
+        play = name[len(callsheet.BOOK):]
+        passing = play not in RUN_PLAYS and play != "screen" and C.PLAY_CONCEPT.get(play) != "screens"
+        base = PASS_CONCEPTS.get(play)
+        fake, out_of_pocket, fixed = (base.play_action, base.rollout, play in plays2d.BOOT_CONCEPTS or play == "flea_flicker") if base else (False, False, False)
+    else:
+        concept = next((c for c in cfg.get("custom_concepts") or [] if c["name"] == name), None)
+        passing = bool(concept) and not CC.is_run(concept) and CC.depth_of(concept) != "screen"
+        fake, out_of_pocket, fixed = bool(concept) and bool(concept.get("play_action")), bool(concept) and bool(concept.get("rollout")), False
+    # un concept qui a besoin du play action le garde : seul le boot reste possible
+    actions = {k: v[0] for k, v in CP.ACTIONS.items() if not fixed and (not fake or k == "boot" and not out_of_pocket)}
+    opt = lambda d: [{"id": k, "label": v} for k, v in d.items()]      # noqa: E731
+    shifts = ([{"id": SH.RULE + k, "label": v[0]} for k, v in SH.RULES.items()] + [{"id": SH.FROM + k, "label": v[0]} for k, v in SH.STARTS.items()]
+              + [{"id": t["id"], "label": "to " + t["label"] + (" (yours)" if t["mine"] else "")} for t in SH.targets(ref["personnel"], own)] if ref["personnel"] else [])
+    return {"shifts": shifts, "actions": opt(actions) if passing else [], "protections": opt(CP.PROTECTIONS) if passing else []}
 
 
 def convert_plays(save) -> None:
@@ -517,6 +544,13 @@ def diagram(d: dict) -> Optional[dict]:
             routes.append({"label": p["label"], "kind": "motion", "settle": False, "start": flat(x, y), "pts": [flat(*q) for q in p["pts"]]})
         for p in CP.shift_paths(cp):
             routes.append({"label": p["label"], "kind": "shift", "settle": False, "start": flat(*built.start[p["label"]]), "pts": [flat(*q) for q in p["pts"]]})
+        concept = (built.concept or PASS_CONCEPTS[cp.play]) if cp.kind == "pass" else None
+        if concept:                                        # le QB qui recule loin (fausse remise) ou sort de la poche : son trajet, aux points que vise le moteur
+            pa, boot = concept.play_action, concept.rollout or concept.id in plays2d.BOOT_CONCEPTS
+            if pa or boot:
+                side = built.boot_side or G.BOOT_SIDE
+                to = (-6.0, 7.5 * side) if pa and boot else (-7.0, 0.0) if pa else (-5.5, 7.0 * side)
+                routes.append({"label": "QB", "kind": "qb", "settle": False, "start": flat(G.QB_SPOT[cp.snap], 0.0), "pts": [flat(*to)]})
     except (KeyError, TypeError, ValueError):
         return None
     return {"players": [{"label": lab, "group": g, "x": at[lab][0], "y": dx} for lab, g, dx, _ in spots], "routes": routes}

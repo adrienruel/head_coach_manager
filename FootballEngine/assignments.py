@@ -122,7 +122,7 @@ def register_concept(key: str, routes, play_action: bool, run: str = "", qb: str
 
 def is_play(key: str) -> bool:
     """Un jeu d'attaque (course, passe ou concept créé) : sa connaissance propre part de 0."""
-    return key in RUN_PLAYS or key in PASS_CONCEPTS or key.startswith("custom:")
+    return key in RUN_PLAYS or key in PASS_CONCEPTS or key.startswith(("custom:", "prot:"))
 
 
 def nearest_route(route: str) -> str:
@@ -222,6 +222,10 @@ def skills_for(position: str, key: str) -> List[str]:
         return [MOTION_SKILL]
     if not is_play(key):
         return []
+    if key.startswith("prot:"):                                           # une protection : la ligne apprend son schéma, le back et le TE à bloquer
+        if position == "OL":
+            return [f"{PREFIX}block:outside_zone" if key == "prot:naked" else f"{PREFIX}pro:{key[5:]}"]
+        return [f"{PREFIX}block:pass"] if position in ("RB", "FB", "TE") else []
     run = _scheme(key)
     if position == "QB":
         return [_qb_skill(key)]

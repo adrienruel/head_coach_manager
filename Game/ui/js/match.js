@@ -112,7 +112,7 @@ function nhOn(p){if(p.clock_mode==="milk")return false;return LS.nh===null?p.clo
 function liveCall(){
   const p=LIVE.pending;if(!p)return;
   if(p.kind==="offense"){
-    if(LS.custom){liveSend({action:"call",call:{custom:LS.custom,no_huddle:nhOn(p)},...CS.took()});return}
+    if(LS.custom){liveSend({action:"call",call:CS.focused({custom:LS.custom,no_huddle:nhOn(p)}),...CS.took()});return}
     if(!LS.play){toast("Choose a play",true);return}
     liveSend({action:"call",call:CS.focused({personnel:LS.personnel,kind:LS.kind,play:LS.play,tag:LS.kind==="pass"?LS.tag:"",formation:LS.formation,motion:LS.motion||"",strength:LS.strength||"",no_huddle:nhOn(p)}),...CS.took()});
   }else if(p.kind==="defense"){

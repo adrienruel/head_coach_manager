@@ -189,6 +189,11 @@ class T2:
     YAC_CTX = -20.0                          # points de contexte du receveur après la réception (négatif : pris de face, plaquages plus sûrs) ; à 0, 3 % des passes faisaient 40 yards et plus
     YAC_SHORT = 6.0                          # passes courtes : le receveur attrape en mouvement, plus de yards après la réception
     PA_EXTRA = 0.05
+    # sprint out (le QB sort sans fausse remise) : il contourne le blitz et ne lit qu'un côté ; en échange il lance en courant, un blitz de ce côté n'est pas pris
+    # par la protection automatique, et les zones tournent avec lui (la défense n'a que la moitié du terrain à défendre)
+    SPRINT_READ = 0.10                       # un seul côté à lire : probabilité de bonne lecture en plus
+    SPRINT_ERR, SPRINT_ERR_AGILITY = 1.5, 0.008       # dispersion du lancer en courant, réduite par l'agilité du QB (par point au-dessus de 75)
+    SPRINT_ROTATE = 6.0                      # yards dont chaque zone glisse vers le côté où sort le QB
     BACKWARD, BACKWARD_PENALTY = 0.8, 200.0  # un receveur à moins de 0,8 yard devant le QB n'est pas une cible : il attend qu'il avance, ou lit le suivant
     SCREEN_AHEAD, SCREEN_WAIT = 2.5, 2.6     # écran : le receveur est au moins 2,5 yards devant le QB et presque arrivé ; au-delà de 2,6 s, le QB n'attend plus
     SCREEN_CONVOY, SCREEN_READ = 3, 0.35     # OL qui sortent ; temps moyen avant que la défense lise l'écran
@@ -3372,6 +3377,16 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         if abs(o.y - d.y) < 4.5 or d.group == "DL":
             o.info["target"] = d
             taken.add(id(d))
+    sprint = boot and not pa
+    ambush = []                                             # sprint out : le blitz du côté où court le QB, que la protection automatique ne va pas chercher
+    if sprint and spec is None and blitz.extra_rushers:
+        ambush = [d for d in rush_b if d.group != "DL" and (d.y - ball_y) * boot_side > 1.0]
+        for d in ambush:
+            for o in ol:
+                if o.info.get("target") is d:
+                    o.info["target"] = None
+                    o.info["blind"] = True
+            taken.add(id(d))                                # ni le lineman ni le back : il arrive libre
     if blitz.extra_rushers and not hot:                     # un linebacker ou un défensive back qui vient : le lineman qui doit le prendre ne le voit pas toujours arriver
         for o in ol:
             d = o.info.get("target")
@@ -3422,6 +3437,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             d.info["bite"] = (T2.PA_DL_BITE + (0.2 if def_tags and def_tags[0] == "run" else 0.0)) * run_threat       # la défense ne croit à la fausse remise que si la course est une menace
         if job is None or job.kind == "rush":
             continue
+        if sprint and job.kind == "zone" and not job.deep:               # rotation naturelle : les zones sous la profondeur glissent vers le côté du sprint
+            d.job = job = replace(job, y=G.clamp(job.y + T2.SPRINT_ROTATE * boot_side, 3.0, G.FIELD_W - 3.0))
         if long_down and job.kind == "zone" and not job.deep and not job.match:          # 3e et long : il laisse la passe courte et se pose à la ligne du 1er essai, d'autant mieux qu'il connaît la situation
             line = los + min(float(to_go), ZONE_STICKS_MAX) - ZONE_STICKS_UNDER
             if line > job.x:
@@ -3456,6 +3473,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         plan.edge.info["bite"] = max(plan.edge.info.get("bite", 0.0), (T2.PA_DL_BITE + (0.2 if def_tags and def_tags[0] == "run" else 0.0)) * run_threat)
     # --- progression
     p_read = R.clip(R.read_probability(aware, dc_quality, oc_quality, read_bonus) + READ_AWARE * (aware - 78.0), 0.2, 0.98)
+    if sprint:
+        p_read = min(0.98, p_read + T2.SPRINT_READ)
     read_ok = rng.random() < p_read
     key_ok = read_ok or rng.random() < KEY_SEEN                            # lire un seul défenseur est plus simple que reconnaître la couverture
     flags: List[str] = []
@@ -3470,6 +3489,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     if protect:
         max_reads = min(max_reads, 2)
     order = [t for t in _progression(w, off, concept, rng, boot_side if boot else 0.0) if w.body(t) is not None and w.body(t).state == "route"]
+    if sprint:                                                       # il ne lit que son côté : les tracés qui finissent de l'autre ne sont plus des cibles
+        order = [t for t in order if not w.body(t).route or (w.body(t).route[-1][1] - ball_y) * boot_side > -2.0] or order
     feared, fear = R.shutdown_corner(dfn)                            # le corner qu'on évite : le coordinateur commence la progression ailleurs, le QB exige plus face à lui
     lock = w.body(feared) if fear > 0.0 else None
     locked = _shadowed(w, lock) if lock is not None else None
@@ -4734,7 +4755,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     px, py, T = _aim(w, qb, r, vb)
     depth = "short" if px - los < 8.0 else "intermediate" if px - los < 18.0 else "deep"          # la vraie profondeur du lancer, pas celle du jeu : un checkdown sur un jeu long reste une passe courte
     span = math.hypot(px - qb.x, py - qb.y)                      # la vraie longueur du lancer : une out de 10 yards côté opposé est un ballon de 30 yards
-    sd = _spread_sd(max(px - los, span - DROP_SPAN)) * max(0.4, T2.ERR_BASE + T2.ERR_ACC * (T2.ERR_QB - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (1.0 if boot else 1.0) * _arm_strain(span, qb.p["arm_talent"])
+    sd = _spread_sd(max(px - los, span - DROP_SPAN)) * max(0.4, T2.ERR_BASE + T2.ERR_ACC * (T2.ERR_QB - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (max(1.05, T2.SPRINT_ERR - T2.SPRINT_ERR_AGILITY * (qb.p["agility"] - 75.0)) if boot and not concept.play_action else 1.0) * _arm_strain(span, qb.p["arm_talent"])
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
