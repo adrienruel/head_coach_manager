@@ -4098,7 +4098,7 @@ def _option_read(w: World, b: Body):
     if b.settle and b.wp >= len(b.route) and b.route and b.group in ("WR", "TE") and b.info.get("route") not in SCREEN_ROUTES:
         _find_hole(w, b)
     kind = G.OPTION_ROUTES.get(b.info.get("route", ""))
-    if not kind or b.info.get("read_done") or b.state != "route" or b.wp < len(b.route):
+    if not kind or b.info.get("read_done") or b.state not in ("route", "ball") or b.wp < len(b.route):          # le ballon peut déjà être en l'air : il lit quand même
         return
     b.info["read_done"], b.info["read_at"] = True, w.t
     b.info["broke"], b.info["stem"] = w.t, (1.0, 0.0)          # sa lecture est sa cassure : même duel que sur les autres routes (_sold)
