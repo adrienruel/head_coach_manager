@@ -28,7 +28,8 @@ READS = {k: tuple(v.split()) for k, v in {
     "rns_switch": "switch_read_in switch_read_out option fade_option checkdown", "rns_choice": "choice_read option drag go checkdown",
     "rns_slide": "option flat curl choice_read checkdown", "pa_shot": "post go drag flat"}.items()}
 
-VERTICAL = {"go", "seam", "fade", "stick_go", "slant_go", "double_move", "switch_in", "switch_out", "wheel"}
+VERTICAL = {"go", "seam", "fade", "stick_go", "slant_go", "double_move", "switch_in", "switch_out", "wheel", "skinny_post", "dig_and_go", "whip_and_go", "rail"}
+FAKES = ("double_move", "slant_go", "stick_go", "post_corner", "corner_post", "dig_and_go", "whip_and_go")          # vendent une première cassure avant la vraie
 VERTICAL_AT = 11.0         # une route verticale se lance quand le receveur a pris cette profondeur (yards depuis son départ)
 MESH_PAST = 2.5            # ... et le croiseur d'un mesh quand il a dépassé le croisement
 FLAT_AT = 4.0              # une flat se lance quand il a pris de la largeur, bien avant la touche
@@ -70,7 +71,7 @@ def ready(b, t: float, early: float) -> bool:
         return False
     if b.info.get("route") in VERTICAL and b.info.get("quick"):                # pop pass : le ballon part dès que le linebacker est dépassé
         return b.x - b.x0 >= 4.5
-    if b.info.get("route") in ("double_move", "slant_go", "stick_go") and b.wp <= 1:          # la première cassure est une feinte : il attend qu'il soit reparti
+    if b.info.get("route") in FAKES and b.wp <= 1:          # la première cassure est une feinte : il attend qu'il soit reparti
         return False
     if "read_at" in b.info:                                  # route à lecture : sa lecture est sa cassure ; une fois la fin choisie, le QB le regarde comme ouvert, sans attendre qu'il arrive au bout
         return True

@@ -627,6 +627,27 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "chip": (((1.5, -2.5), (3.0, -10.0), (3.5, -14.0)), False),               # bloque d'abord, puis sort : vers le flat... (CHIP_ROUTES)
     "delay": (((5.5, 1.0), (5.2, 1.5)), True),                                 # ... se pose au milieu (hook)
     "sneak": (((3.5, 2.5), (5.5, 9.0), (6.5, 32.0)), False),                  # ... traverse le terrain (drag)
+    # le reste de l'arbre des tracés (branche route-tree, décembre 2026) : libres dans l'éditeur et les tags
+    "quick_hitch": (((3.5, 0.0), (2.8, 0.3)), True),
+    "return": (((5.0, 0.0), (5.5, -3.0), (5.5, 6.0)), False),                 # part dehors puis revient dedans : l'inverse du whip
+    "pivot": (((5.0, 0.0), (6.0, 3.0), (4.5, -2.5)), True),
+    "glance": (((3.0, 0.0), (8.0, 3.5), (18.0, 8.0)), False),
+    "in": (((10.0, 0.0), (10.5, 12.0)), False),
+    "drift": (((8.0, 0.0), (13.0, 7.0)), True),
+    "sail": (((10.0, 0.0), (17.0, -10.0)), False),
+    "middle_sit": (((6.0, 2.0), (10.0, 4.0)), True),
+    "back_shoulder": (((10.0, 0.0), (22.0, -3.0), (20.0, -4.0)), True),
+    "deep_curl": (((18.0, 0.0), (16.0, 1.5)), True),
+    "skinny_post": (((10.0, 0.0), (32.0, 4.5)), False),
+    "deep_post": (((16.0, 0.0), (36.0, 11.0)), False),
+    "deep_corner": (((16.0, 0.0), (28.0, -10.0)), False),
+    "bender": (((12.0, 0.0), (20.0, 6.0), (23.0, 13.0)), False),
+    "post_corner": (((10.0, 0.0), (15.0, 4.0), (28.0, -9.0)), False),
+    "corner_post": (((10.0, 0.0), (15.0, -4.0), (30.0, 9.0)), False),
+    "dig_and_go": (((11.0, 0.0), (12.0, 5.0), (32.0, 5.0)), False),
+    "whip_and_go": (((4.0, 0.0), (5.5, 3.0), (7.0, -3.0), (30.0, -5.0)), False),
+    "rail": (((1.0, -5.0), (4.0, -8.0), (26.0, -8.0)), False),
+    "middle_leak": (((2.0, 1.0), (8.0, 2.0), (12.0, 2.0)), False),
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route

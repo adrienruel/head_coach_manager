@@ -5109,7 +5109,7 @@ JUMP_AT, JUMP_FAR = 0.9, 11.0           # instant où il part vers la route qu'i
 JUMP_SHORT, JUMP_SIT = 8.0, 0.35        # route courte : il ne recule pas dans sa zone, il l'attend devant (sinon son élan l'emporte derrière elle)
 
 
-FAKES = ("double_move", "slant_go", "stick_go")          # routes qui vendent une première cassure avant de repartir en profondeur
+FAKES = PR.FAKES          # routes qui vendent une première cassure avant de repartir en profondeur
 FAKE_EARLY, FAKE_WAIT = 12.0, 0.5
 FAKE_STEP, FAKE_STUN = 3.0, 0.50           # yards qu'il fait au-delà de la fausse cassure ; le temps de se retourner
 

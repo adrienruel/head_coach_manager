@@ -139,11 +139,13 @@ def nearest_route(route: str) -> str:
 
 # Familles de tracés : travailler un tracé fait progresser ceux de sa famille (même pied d'appui, même lecture du défenseur) ; Game/playbook_learning.py : ROUTE_TRANSFER
 ROUTE_FAMILIES = (
-    ("slant", "quick_in", "quick_out", "hitch", "flat", "spot", "stick", "bubble", "tunnel", "drag", "whip", "swing"),                    # jeu rapide
+    ("slant", "quick_in", "quick_out", "hitch", "flat", "spot", "stick", "bubble", "tunnel", "drag", "whip", "swing",
+     "quick_hitch", "return", "pivot", "middle_leak"),                    # jeu rapide
     ("out", "curl", "comeback", "dig", "deep_out", "deep_cross", "choice", "fade_stop",
-     "option", "y_opt", "fade_option", "choice_read"),                                # intermédiaire : cassures
+     "option", "y_opt", "fade_option", "choice_read", "in", "drift", "sail", "middle_sit", "back_shoulder", "deep_curl", "glance"),                                # intermédiaire : cassures
     ("go", "post", "corner", "fade", "seam", "double_move", "stick_go", "slant_go", "switch_in", "switch_out",
-     "seam_option", "switch_read_in", "switch_read_out"),                                                # vertical
+     "seam_option", "switch_read_in", "switch_read_out", "skinny_post", "deep_post", "deep_corner", "bender", "post_corner", "corner_post",
+     "dig_and_go", "whip_and_go", "rail"),                                                # vertical
 )
 
 
