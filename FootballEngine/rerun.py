@@ -68,6 +68,8 @@ def _who(e, role):
 def _cost(e, res, kind, los):
     """Distance entre un essai et l'action du journal, en yards ; None : ce n'est pas la même action (autre joueur, autre fin)."""
     togo = 100 - los
+    if ("fumble_kept" in (e.get("flags") or ())) != bool(res.fumble is not None and res.fumble.kept):
+        return None
     if e["result"] == "fumble":
         if not res.fumble_lost or res.fumble is None:
             return None
@@ -135,6 +137,9 @@ def _snap(e, off_t, def_t, seed, budget):
     if e.get("turnover") and e["result"] in ("interception", "fumble"):
         back = ((e.get("matchups") or {}).get("fumble") or {}).get("return", 0) if e["result"] == "fumble" else e["yards"]
         script = {"by": _who(e, "recoverer"), "back": int(back), "td": bool(e["touchdown"])}
+
+    if "fumble_kept" in (e.get("flags") or ()):
+        script = {"by": _who(e, "recoverer"), "back": 0, "td": False}
 
     best = None
     for i in range(TRIES):

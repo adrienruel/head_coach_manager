@@ -620,7 +620,7 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "fade_option": (((10.0, 0.0),), False),                                    # fade ou comeback : 10 yards sur la ligne, puis il lit le corner (coussin : comeback ; collé : fade)                                    # seam à lecture : reste dans la couture, ou s'assoit dans le trou s'il y a un safety au-dessus
     "stick_go": (((5.0, 0.0), (5.5, 0.0), (34.0, 0.5)), False),               # stick nod : il montre le stick, puis part en profondeur
     "fade_stop": (((8.0, 0.0), (14.0, -4.0), (13.2, -4.5)), True),            # fade qui s'arrête devant le safety
-    "y_opt": (((10.0, 0.0), (11.5, 4.5)), True),                              # route à option du TE : il lit le défenseur et choisit entre l'entrée et la sortie
+    "y_opt": (((10.0, 0.0),), False),                              # route à option du TE : il lit le défenseur et choisit entre l'entrée et la sortie
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -805,7 +805,34 @@ def valid_path(name: str) -> bool:
 
 
 # routes dont la fin n'est pas écrite : le receveur la choisit au bout de sa première partie, selon le défenseur qu'il lit
-OPTION_ROUTES = {"option": "leverage", "seam_option": "safety", "fade_option": "cushion"}
+OPTION_ROUTES = {"option": "leverage", "seam_option": "safety", "fade_option": "cushion", "y_opt": "leverage"}
+
+
+def option_branches(kind: str, x: float, y: float, ball_y: float) -> Dict[str, Tuple[List[Tuple[float, float]], bool]]:
+    """
+    Les suites possibles d'une route à lecture, depuis l'endroit où le receveur lit : {nom: (points de passage, le receveur se pose)}. Le moteur en court une
+    (plays2d._option_read), les schémas les dessinent toutes en pointillés (Game/playbook_view.py, Game/play_designer.py).
+    """
+    inward, out = 1.0 if ball_y >= y else -1.0, 1.0 if y >= FIELD_W / 2 else -1.0
+    wide = lambda v: clamp(v, 1.0, FIELD_W - 1.0)      # noqa: E731
+    if kind == "leverage":
+        return {"sit": ([(x + 0.8, y + 0.4 * inward)], True), "out": ([(x + 1.0, y - 3.5 * inward), (x + 1.5, y - 9.0 * inward)], False),
+                "in": ([(x + 2.5, y + 3.5 * inward), (x + 5.0, y + 9.0 * inward)], False)}
+    if kind == "cushion":
+        return {"comeback": ([(x + 5.0, y), (x + 2.5, wide(y + 1.5 * out))], True), "fade": ([(min(x + 22.0, 109.0), wide(y + 4.0 * out))], False)}
+    return {"seam": ([(min(x + 24.0, 109.0), y)], False), "sit": ([(x + 1.5, y + 2.5 * inward)], True)}
+
+
+BRANCH_DRAWN = 11.0             # yards : un schéma coupe là une branche qui file en profondeur
+
+
+def drawn_branches(name: str, pts, ball_y: float) -> List[dict]:
+    """Les branches d'une route à lecture, prêtes à dessiner (elles partent du dernier point de la route) ; vide pour une route ordinaire."""
+    kind = OPTION_ROUTES.get(name or "")
+    if not kind or not pts:
+        return []
+    x, y = pts[-1]
+    return [{"name": k, "pts": [(min(px, x + BRANCH_DRAWN), py) for px, py in way], "settle": settle} for k, (way, settle) in option_branches(kind, x, y, ball_y).items()]
 
 
 def route_shape(name: str):

@@ -163,7 +163,8 @@ def _routes(built: CP.Built, cp: CP.CustomPlay):
                 out.append({"label": lab, "kind": "block", "pts": [[dx + 1.5, dy]]})
                 continue
             pts, settle = G.route_points(name, dx, G.MID + dy, 1 if dy > 0 else -1 if dy < 0 else 0)
-            out.append({"label": lab, "kind": "route", "pts": [[x, y - G.MID] for x, y in pts], "settle": settle})
+            out.append({"label": lab, "kind": "route", "pts": [[x, y - G.MID] for x, y in pts], "settle": settle,
+                        "options": [{"pts": [[x, y - G.MID] for x, y in b["pts"]], "settle": b["settle"]} for b in G.drawn_branches(name, pts, G.MID)]})
         elif lab == "RB":
             aim_y = G.run_aim(cp.play, G.MID)[0] - G.MID
             out.append({"label": lab, "kind": "run", "pts": [[-1.0, aim_y], [5.0, aim_y]]})

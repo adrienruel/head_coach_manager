@@ -466,7 +466,7 @@ class Game(gameclock.RealClock):
             ev.touchdown = True
             self._score_touchdown(ev, receiving)
         elif dropped:
-            self._return_fumble(ev, R.lost_fumble(rng, dropped[2], start), dropped[0], dropped[1], receiving, kicking)
+            self._return_fumble(ev, R.own_recovery(rng, dropped[3], dropped[2], start, "return"), dropped[0], dropped[1], receiving, kicking)
         if touchback:
             self._scene(ev, SCN.kickoff_touchback, self.teams[receiving], self.teams[kicking], kicker, self._scene_seed(ev), teams=(receiving, kicking))
         self._emit(ev, ev.situation)
@@ -1488,6 +1488,7 @@ class Game(gameclock.RealClock):
             res = R.resolve_run(off, dfn, play, cov, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng, pa, pd_,
                                 ev.offense_call.get("formation"), dcall.blitz != "none", yards_to_goal=100 - self.yard, known=known, baited=baited)
         ball_y = self.ball_y
+        self._forward_fumble(res)
         self._spatial(ev, res)
         if self._live_foul(ev, res, "run", ball_y):
             return None
@@ -1501,11 +1502,28 @@ class Game(gameclock.RealClock):
         rotation.carry(res.carrier)
         if res.fumble_lost and not td:
             return self._fumble(ev, res, "run", res.carrier, res.tackler, off_t, def_t)
+        self._fumble_kept(ev, res, res.tackler, def_t)
         if res.tackler and not td:
             self._tackle(ev, dfn, res, res.tackler, def_t.name, int(yards < 0))
         if self.yard + yards <= 0:                                             # plaqué dans son propre en-but
             return self._safety(ev, off_t, def_t)
         self._advance(ev, yards, "rush", self._out_of_bounds(res, 0.12, 0.35, spatial_floor=0.09), off_t)
+
+    def _forward_fumble(self, res):
+        """Règle NFL : au 4e essai et dans les deux dernières minutes d'une mi-temps, un ballon repris plus loin par un coéquipier revient là où il a été lâché."""
+        f = getattr(res, "fumble", None)
+        if f is not None and f.kept and f.x > round(f.spot) and (self.down == 4 or self.quarter in (2, 4) and self.clock <= 120):
+            res.yards -= f.x - int(round(f.spot))
+
+    def _fumble_kept(self, ev, res, forced, def_t):
+        """Ballon lâché puis repris par un coéquipier : l'action compte comme une autre, à l'endroit où il est tombé dessus. Le défenseur garde le mérite de l'avoir fait sauter."""
+        f = getattr(res, "fumble", None)
+        if f is None or not f.kept:
+            return
+        ev.flags.append("fumble_kept")
+        ev.players["recoverer"] = self._who(f.by)
+        if forced is not None:
+            self._bump(forced, def_t.name, forced_fum=1)
 
     def _fumble(self, ev, res, kind, loser, forced, off_t, def_t):
         """Ballon perdu : la défense repart de l'endroit où elle l'a ramassé, plus le retour ; jusqu'à l'en-but, c'est un touchdown."""
@@ -1575,6 +1593,7 @@ class Game(gameclock.RealClock):
                                  100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus,
                                  workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]}, in_game=True, **doubles)
         ball_y = self.ball_y
+        self._forward_fumble(res)
         self._spatial(ev, res)
         if self._live_foul(ev, res, "pass", ball_y):
             return None
@@ -1591,6 +1610,7 @@ class Game(gameclock.RealClock):
                 return self._safety(ev, off_t, def_t)
             if res.fumble_lost:
                 return self._fumble(ev, res, "sack", res.qb, res.defender, off_t, def_t)
+            self._fumble_kept(ev, res, res.defender, def_t)
             return self._advance(ev, yards, "sack", False, off_t, kind="sack")
         if k == "scramble":
             yards = max(-self.yard, min(res.yards, 100 - self.yard))
@@ -1623,6 +1643,7 @@ class Game(gameclock.RealClock):
                 self._tackle(ev, dfn, res, tackler, def_t.name)
             if res.fumble_lost and not td:
                 return self._fumble(ev, res, "pass", res.target, tackler, off_t, def_t)
+            self._fumble_kept(ev, res, tackler, def_t)
             if self.yard + yards <= 0:
                 return self._safety(ev, off_t, def_t)
             return self._advance(ev, yards, "complete", self._out_of_bounds(res, 0.10, 0.40), off_t, kind="pass")
@@ -2067,7 +2088,7 @@ class Game(gameclock.RealClock):
             ev.touchdown = True
             self._score_touchdown(ev, receiving)
         elif dropped:
-            self._return_fumble(ev, R.lost_fumble(self.rng, dropped[2], net_spot), dropped[0], dropped[1], receiving, off_t.name)
+            self._return_fumble(ev, R.own_recovery(self.rng, dropped[3], dropped[2], net_spot, "return"), dropped[0], dropped[1], receiving, off_t.name)
         elif picked is not None:
             self._block_return(ev, picked, off_t, receiving)
         self._emit(ev, ev.situation)
@@ -2119,7 +2140,7 @@ class Game(gameclock.RealClock):
             self._bump(tackler, kicking, tackles=1, st_tackles=1)
             if returners and not td and self.rng.random() < R.fumble_chance(R.Tuning.RETURN_FUMBLE_RATE, returners[0]):
                 by = self.rng.choice([p for p in cover if p is not tackler] or cover)
-                return returners[0], tackler, by
+                return returners[0], tackler, by, [p for n, p in ST_.unit(self.teams[receiving], phase) if p is not returners[0]]
         return None
 
     def _return_event(self, ev, ret, receiving: str, kicking: str):
@@ -2146,6 +2167,13 @@ class Game(gameclock.RealClock):
 
     def _return_fumble(self, ev, f, loser, forced, receiving: str, kicking: str):
         """Ballon perdu par le retourneur : l'équipe qui a botté repart de là où elle l'a ramassé, plus son retour. `turnover` reste faux : l'attaque de l'action est celle qui botte."""
+        if f.kept:                                           # un coéquipier se couche dessus : la balle reste à eux
+            ev.flags.append("return_fumble_kept")
+            ev.players["recoverer"] = self._who(f.by)
+            self._bump(forced, kicking, forced_fum=1)
+            self.yard = f.x
+            self.dist = min(10, 100 - self.yard)
+            return
         ev.flags.append("return_fumble")
         ev.players["recoverer"] = self._who(f.by)
         ev.matchups["fumble"] = {"return": f.back, "lost_by": receiving}

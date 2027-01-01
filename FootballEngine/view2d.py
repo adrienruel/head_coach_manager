@@ -136,6 +136,8 @@ def play_view(ev) -> dict:
     foul = next((f[5:] for f in ev.flags or () if f.startswith("foul_")), "delay_of_game" if "delay_of_game" in (ev.flags or ()) else next((f for f in ev.flags or () if f in ("illegal_motion", "false_start")), None))
     if ev.touchdown and (ev.turnover or ev.result == "blocked" or "return_fumble" in (ev.flags or ())):      # marqué par l'équipe qui n'avait pas le ballon
         item["six"] = 1
+    if {"fumble_kept", "return_fumble_kept"} & set(ev.flags or ()):                                          # ballon lâché, repris par un coéquipier
+        item["kept"] = 1
     if ev.type == "penalty" and foul:
         from FootballEngine import fouls2d
         item["foul"] = {"id": foul, "name": fouls2d.NAMES.get(foul, "Delay of game")}

@@ -54,7 +54,7 @@ function prep(p){
   const e=mk("tackle")||(tr.marks||[]).filter(m=>m.type==="end").pop();q.end=q.sk?q.sk.t:e?Math.min(e.t,q.T):q.T;q.how=q.sk||mk("tackle")?"tackled":e&&e.how||"";
   /* ballon perdu : il jaillit et rebondit (hops : instant, x, z, hauteur du sommet), quelqu'un se couche dessus ou le ramasse et repart. L'action finit avec le retour */
   const fm=mk("fumble"),fr=mk("fumble_recovery");q.fum=null;
-  if(fm&&fr){const pile=mk("pile"),pu=mk("pile_up"),tk=mk("tackle"),ix=v=>tr.players.findIndex(x=>x.i===v);q.fum={t:fm.t,who:who(fm),by:fm.by==null?-1:ix(fm.by),rec:fr.t,rb:who(fr),pile:!!pile,sack:!!q.sk,tk:tk?who(tk):-1,div:(tr.marks||[]).filter(m=>m.type==="loose_dive").map(who).filter(i=>i>=0),hops:fm.hops.map(h=>[h[0],-(h[2]-FW/2),-h[1],h[3]])};
+  if(fm&&fr){const pile=mk("pile"),pu=mk("pile_up"),tk=mk("tackle"),ix=v=>tr.players.findIndex(x=>x.i===v);const own=who(fm)>=0&&who(fr)>=0&&tr.players[who(fm)].t===tr.players[who(fr)].t;q.fum={own,t:fm.t,who:who(fm),by:fm.by==null?-1:ix(fm.by),rec:fr.t,rb:who(fr),pile:!!pile,sack:!!q.sk,tk:tk?who(tk):-1,div:(tr.marks||[]).filter(m=>m.type==="loose_dive").map(who).filter(i=>i>=0),hops:fm.hops.map(h=>[h[0],-(h[2]-FW/2),-h[1],h[3]])};
     /* le tas : tout le monde s'entasse sur celui qui a le ballon, reste au sol (suspense), puis l'arbitre désigne l'équipe qui l'a et on se relève à `open` */
     if(pile&&pu){q.fum.heap=pu.players.map((id,k)=>({i:ix(id),at:pu.at[k]})).filter(h=>h.i>=0&&h.i!==q.fum.who&&h.i!==q.fum.by&&h.i!==q.fum.rb);q.fum.open=pile.t;q.fum.t1=pu.t}
     q.sk=null;q.end=pile?(q.fum.open!=null?pile.t:fr.t+.3):e?Math.min(e.t,q.T):q.T;q.how=pile||tk?"tackled":"touchdown"}
@@ -489,7 +489,7 @@ function sideline(q,t,dt,first){
   crew.forEach((r,i)=>{let w=spots[i];if(fh&&i===0&&t>=fh.rec-.4){const H=fh.hops[fh.hops.length-1],ax=H[1]+2.9,az=H[2]+1.5;w=[ax,az,Math.atan2(H[1]-ax,H[2]-az)]}r.root.visible=!(dead&&dead.show);if(!r.root.visible||i===4&&dead&&dead.busy)return;const p=r.root.position;if(first){p.set(w[0],0,w[1]);r.ph=i}const dx=(w[0]-p.x)*k,dz=(w[1]-p.z)*k,sp=dt?Math.min(8,Math.hypot(dx,dz)/dt):0;p.x+=dx;p.z+=dz;r.ph+=sp*dt*3;
     r.root.rotation.y=angMix(r.root.rotation.y,sp>2?Math.atan2(dx,dz):late>.1&&i<3?Math.atan2(b.x-p.x,b.z-p.z):w[2],first?1:.15);
     let L=null,G=null;const c=sm(.15,.4,late),up=[-3.0,.10,-.05,0,c];
-    if(q&&q.fum&&!td&&late>.3&&i===0)r.root.rotation.y=angMix(r.root.rotation.y,0,.3);
+    if(q&&q.fum&&!td&&late>.3&&i===0)r.root.rotation.y=angMix(r.root.rotation.y,q.fum.own?PI:0,.3);
     if(live&&late>0){if(td)L=G=i===4?null:up;else if(q.good){if(q.good.type==="good")L=G=i>2?up:null;else{const x=Math.sin(t*9)*.75;L=[-1.35,.1-x,-.1,0,c];G=[-1.35,.1-x,-.1,0,c]}}
       else if(q.dead&&(i<3)){const x=Math.sin(t*9)*.75;L=[-1.35,.1-x,-.1,0,c];G=[-1.35,.1-x,-.1,0,c]}
       else if((cur.first||q.fum)&&i===0)G=[-1.6,.05,-.05,0,sm(.5,.75,late)];else if(i&&i<4&&!q.flag)G=[-2.9,.12,-.05,0,c]}

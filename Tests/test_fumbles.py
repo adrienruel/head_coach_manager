@@ -59,6 +59,31 @@ class Fumbles(unittest.TestCase):
             self.assertEqual(total("def_td"), sum(e.touchdown for e in g.events if e.turnover and e.result in ("fumble", "interception") or e.result == "blocked" or "return_fumble" in e.flags))
             self.assertEqual(total("rush_td"), sum(e.touchdown for e in g.events if e.type == "run" and not e.turnover))
 
+    def test_the_offense_can_fall_on_it_and_keeps_the_ball(self):
+        kept = [(g, i, e) for g in self.games for i, e in enumerate(g.events) if "fumble_kept" in e.flags]
+        self.assertGreater(len(kept), 15)
+        for g, i, e in kept:
+            self.assertNotEqual(e.result, "fumble")
+            mine = {p["id"] for p in e.to_dict()["players"].values() if p} and {str(p.id) for l in roster.load_team(e.situation.offense).players.values() for p in l}
+            self.assertIn(str(e.players["recoverer"]["id"]), mine)
+            self.assertIn("fell on it", render_text.describe(e))
+            n = after(g.events, i)
+            if n is not None and n.type in ("run", "pass", "sack") and n.situation.quarter == e.situation.quarter and not e.turnover and not e.touchdown:
+                self.assertEqual(n.situation.offense, e.situation.offense)
+                self.assertEqual(n.situation.yard_line, e.situation.yard_line + e.yards)
+            if e.trace:
+                m = {x["type"]: x for x in e.trace["marks"]}
+                self.assertEqual(m["fumble_recovery"]["player"], e.players["recoverer"]["id"])
+                self.assertIn("pile", m)
+
+    def test_a_fumble_forward_gains_nothing_on_fourth_down(self):
+        from types import SimpleNamespace as NS
+        from FootballEngine.game import Game
+        for down, want in ((3, 9), (4, 6)):
+            res = NS(yards=9, fumble=R.Fumble(None, 39, 0, True, 36.0))
+            Game._forward_fumble(NS(down=down, quarter=1, clock=700), res)
+            self.assertEqual(res.yards, want)
+
     def test_the_text_names_who_has_the_ball(self):
         for _, _, e in self.lost:
             text = render_text.describe(e)
@@ -80,7 +105,7 @@ class Fumbles(unittest.TestCase):
             for seed in range(30):
                 r = [P.run_2d(off, dfn, PB.RUN_PLAYS["inside_center"], PB.COVERAGES["cover_3"], (None, None), 70, 70, random.Random(seed), formation="shotgun", record=k) for k in (True, False)]
                 self.assertEqual(*[(x.yards, x.fumble_lost, round(x.end_y, 6), x.fumble and (x.fumble.by.id, x.fumble.x, x.fumble.back)) for x in r])
-                found += r[0].fumble_lost
+                found += r[0].fumble is not None
         self.assertGreater(found, 15)
 
     def test_the_trace_tells_the_same_story(self):

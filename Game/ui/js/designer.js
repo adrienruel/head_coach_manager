@@ -213,6 +213,7 @@ function dsgSvg(){
     const col=r.kind==="run"?"#3ddc97":r.kind==="keep"?"#ffb84d":r.kind==="pull"?"#c58bff":r.kind==="kick"?"#ffb84d":r.kind==="block"?"#8793a6":core?"#f2b84b":"#fff";
     o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width=".4" ${r.kind==="run"||r.kind==="keep"?'stroke-dasharray="1.4 .8"':""}/>`;
     const e=pts[pts.length-1];
+    for(const b of r.options||[]){const q=b.pts[b.pts.length-1];o+=`<path d="M${X(e[1])} ${Y(e[0])}${b.pts.map(k=>"L"+X(k[1])+" "+Y(k[0])).join("")}" fill="none" stroke="${col}" stroke-width=".35" stroke-opacity=".8" stroke-dasharray=".8 .6"/>`+(b.settle?`<line x1="${X(q[1])-.8}" x2="${X(q[1])+.8}" y1="${Y(q[0])}" y2="${Y(q[0])}" stroke="${col}" stroke-width=".5"/>`:`<circle cx="${X(q[1])}" cy="${Y(q[0])}" r=".4" fill="${col}"/>`)}
     o+=r.kind==="block"||r.kind==="kick"||r.kind==="pull"||r.settle?`<line x1="${X(e[1])-1}" x2="${X(e[1])+1}" y1="${Y(e[0])}" y2="${Y(e[0])}" stroke="${col}" stroke-width=".6"/>`:`<circle cx="${X(e[1])}" cy="${Y(e[0])}" r=".5" fill="${col}"/>`;
   }
   if((!play||step==="concept")&&p.defense)for(const q of p.defense){if(q.x>14||Math.abs(q.y)>W/2)continue;

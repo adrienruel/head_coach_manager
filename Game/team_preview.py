@@ -34,11 +34,14 @@ def view(preset, team):
     staff = []
     tc, coaches = _read(preset, "Coaches", "team_coaches.csv"), _read(preset, "Coaches", "coaches.csv")
     if tc is not None and coaches is not None:
+        from Game import coach_grades
+        curve = coach_grades.Curve(coaches, tc)
         by_id = coaches.drop_duplicates("coach_id").set_index("coach_id")
         for _, r in tc[tc["Team"] == team].iterrows():
             if r["Coach"] in by_id.index:
                 c = by_id.loc[r["Coach"]]
                 staff.append({"role": r["Position"], "name": c["name"], "age": int(c["age"]), "scheme": c["scheme"], "rating": round(M.role_rating(c, r["Position"]), 1)})
+                staff[-1]["letter"] = curve.letter(r["Position"], "rating", staff[-1]["rating"])
     order = {k: i for i, k in enumerate(["HC", "OC", "DC", "ST", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"])}
     staff.sort(key=lambda s: order.get(s["role"], 99))
     cap = _read(preset, "Rosters", "draft_capital.csv")

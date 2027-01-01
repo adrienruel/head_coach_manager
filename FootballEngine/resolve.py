@@ -29,9 +29,10 @@ class Tuning:
     RUN_MEAN, RUN_SLOPE, RUN_SD = 4.68, 0.130, 2.85
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
     EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.016, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %) ; baissé le 29 déc. avec le recalage des courses
-    FUMBLE_RATE = 0.008
-    CATCH_FUMBLE_RATE = 0.005                # ballon perdu par un receveur plaqué (NFL : ~0,5 % des réceptions)
-    RETURN_FUMBLE_RATE = 0.008               # ... par un retourneur
+    FUMBLE_RATE = 0.013                      # ballon lâché par course ; la défense en récupère 6 sur 10 (KEPT_SHARE), soit 0,8 % de ballons perdus
+    CATCH_FUMBLE_RATE = 0.0063               # ... par un receveur plaqué (0,5 % de perdus)
+    RETURN_FUMBLE_RATE = 0.012               # ... par un retourneur (0,8 % de perdus)
+    SACK_FUMBLE_RATE = 0.144                 # ... par un QB sacké (6,5 % de perdus), pour les deux moteurs
     # --- protection / pression : chaque rusher affronte un bloqueur ; la pression arrive dès qu'un duel est perdu à temps
     PRESS_CENTER = 0.0
     PAIR_BASE, PAIR_SLOPE = 0.0856, 0.0025
@@ -76,6 +77,7 @@ class Tuning:
     # --- profil du receveur : la distance de la passe dépend de qui la reçoit (WR). Un sprinteur, surtout plus rapide que précis dans ses tracés, va chercher
     # le ballon plus loin ; un technicien reste plus court et plus sûr. RB : après réception, ils gagnaient autant que des receveurs.
     WR_AIR, WR_AIR_SPEED, WR_AIR_STYLE, WR_AIR_CATCH = 0.23, 0.016, 0.006, 0.08      # de base, par point de vitesse, par point de (vitesse - tracé), complétion perdue pour +100 %
+    RR_COMP = 0.0015                         # route running : la séparation à la cassure, en complétion par point (mesurée sur le 2D, où elle se joue sur le terrain)
     WR_SPEED_REF, WR_STYLE_REF = 89.5, 12.0
     YAC_SHAPE = 0.75           # forme de la loi gamma des yards après réception (1 : exponentielle ; plus petit : plus de petits gains et une queue plus lourde)
     RB_YAC = 0.45
@@ -386,11 +388,17 @@ FUMBLE_BACK_MEAN = 9.0                # retour moyen quand il est ramassé en co
 FUMBLE_OPEN_FIELD = 0.17              # ... et part de ces retours où personne n'est devant : 20 à 100 yards
 
 
+KEPT_SHARE = {"run": 0.39, "pass": 0.21, "sack": 0.55, "return": 0.33}       # part des ballons lâchés que l'attaque récupère, mesurée en 2D
+
+
 @dataclass
 class Fumble:
-    by: Player                        # le défenseur qui le récupère
+    by: Player                        # celui qui le récupère
     x: int                            # yard du ramassage (repère de l'attaque : 0 = son en-but)
     back: int                         # yards de retour ; back >= x : touchdown de la défense
+    kept: bool = False                # récupéré par l'équipe qui l'avait : elle se couche dessus et garde la balle à cet endroit
+    spot: float = 0.0                 # là où le ballon a été lâché (repère de l'attaque)
+    y: Optional[float] = None         # moteur 2D : où il s'arrête, en largeur
 
 
 def fumble_chance(rate: float, carrier: Player) -> float:
@@ -420,9 +428,22 @@ OOB_RATE = 0.3
 HIT_BREAK, HIT_BREAK_2D = 0.07, 0.15          # passes lâchées sous le choc (Big hitter)
 
 
-def lost_fumble(rng, by: Player, spot: float) -> Fumble:
-    """Le ballon roule un peu, `by` le récupère, et le ramène ou non."""
-    x = int(round(clip(spot + rng.gauss(-0.5, 2.0), 1, 99)))
+def loose_x(rng, spot: float) -> int:
+    """Le ballon jaillit et roule un peu : le yard où il s'arrête."""
+    return int(round(clip(spot + rng.gauss(-0.5, 2.0), 1, 99)))
+
+
+def own_recovery(rng, mates: List[Player], by: Player, spot: float, kind: str) -> Fumble:
+    """Moteur rapide : qui arrive le premier sur le ballon ? Un coéquipier (KEPT_SHARE, mesuré sur le 2D où la course au ballon se joue sur le terrain), sinon le défenseur `by`."""
+    if mates and rng.random() < KEPT_SHARE[kind]:
+        mate = rng.choices(mates, [max(1.0, p["awareness"]) * max(1.0, p["speed"]) for p in mates])[0]
+        return Fumble(mate, loose_x(rng, spot), 0, True, spot)
+    return lost_fumble(rng, by, spot)
+
+
+def lost_fumble(rng, by: Player, spot: float, x: Optional[int] = None) -> Fumble:
+    """Le ballon roule un peu, `by` (la défense) le récupère, et le ramène ou non."""
+    x = loose_x(rng, spot) if x is None else x
     script = getattr(rng, "script", None)                 # action remontrée (FootballEngine/rerun.py) : la suite est déjà écrite
     if script is not None:
         return Fumble(by, x, x if script["td"] else min(script["back"], x - 1))
@@ -606,7 +627,11 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
         flags.append("option_keep" if option["keep"] else "option_give")
         if not option["correct"]:
             flags.append("bad_read")
-    dropped = lost_fumble(rng, rng.choice([p for p in tackler_pool if p is not tackler] or tackler_pool), 100 - (yards_to_goal or 60) + yards) if lost and tackler_pool else None
+    start, dropped = 100 - (yards_to_goal or 60), None
+    if lost and tackler_pool:
+        dropped = own_recovery(rng, [p for p in [off.qb] + off.rbs + off.wrs + off.tes + off.ol if p is not carrier], rng.choice([p for p in tackler_pool if p is not tackler] or tackler_pool), start + yards, "run")
+        if dropped.kept:                                      # l'attaque garde la balle là où elle l'a reprise
+            lost, yards = False, min(dropped.x - start, play.max_yards or 99)
     return RunResult(yards, carrier, tackler, lost, flags, fumble=dropped, matchups={"edge": round(edge, 2), "block": round(block, 1), "front": round(front_edge, 1),
                                                           "runner": round(runner, 1), "duels": duels, **({"option": option} if option else {})})
 
@@ -933,9 +958,12 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         mobility = q.mix(agility=.5, speed=.2, awareness=.3)
         if rng.random() < clip(Tuning.SACK_BASE + (Tuning.MATCH_SACK if in_game else 0.0) + Tuning.SACK_SLOPE * (d_win - 6.0) - 0.004 * (mobility - 80), 0.04, 0.55) * (CHECK_SACK if "checkdown" in q.traits else 1.0):
             res = PassResult("sack", -int(clip(rng.gauss(6.5, 2.5), 1, 15)), qb, defender=sacker, flags=flags, matchups=matchups,
-                             fumble_lost=rng.random() < 0.10)
+                             fumble_lost=rng.random() < Tuning.SACK_FUMBLE_RATE)
             if res.fumble_lost:
-                res.fumble = lost_fumble(rng, rng.choice([p for p in dfn.dl + dfn.lb if p is not sacker] or [sacker]), 100 - yards_to_goal + res.yards)
+                start = 100 - yards_to_goal
+                res.fumble = own_recovery(rng, off.rbs + off.ol, rng.choice([p for p in dfn.dl + dfn.lb if p is not sacker] or [sacker]), start + res.yards, "sack")
+                if res.fumble.kept:
+                    res.fumble_lost, res.yards = False, min(-1, res.fumble.x - start)
             return res
         itchy = (HAPPY_SCRAMBLE if "happy_feet" in q.traits else 0.0) + (SPIN_SCRAMBLE if any("spin" in r.traits for r in rushers) else 0.0)
         if rng.random() < clip((Tuning.SCRAMBLE_BASE + Tuning.SCRAMBLE_SPEED * (q["speed"] - 75)) * concept.scramble_mult + itchy, 0.0, Tuning.SCRAMBLE_MAX):
@@ -1023,7 +1051,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     seen = chosen_o - (1.0 - Tuning.COMP_CONTEXT) * context
     open_c = seen if seen < 0 else Tuning.COMP_OPEN_HIGH * seen
     p_comp = clip(Tuning.COMP_BASE[depth] + fit_comp + Tuning.COMP_OPEN_SLOPE * open_c + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER) + Tuning.COMP_AWARE_SLOPE * (aware - Tuning.COMP_AWARE_CENTER)
-                  - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + concept.comp_adj + (Tuning.MATCH_COMP if in_game else 0.0), 0.04, 0.95)
+                  - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + (Tuning.RR_COMP * (chosen["route running"] - 84) if chosen.position in ("WR", "TE") else 0.0) + concept.comp_adj + (Tuning.MATCH_COMP if in_game else 0.0), 0.04, 0.95)
     if chosen is fav:
         p_comp = clip(p_comp + FAV_COMP, 0.04, 0.95)
     if chosen_d is not None and "big_hitter" in chosen_d.traits:
@@ -1062,7 +1090,10 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
         hitter = chosen_d if chosen_d is not None and "peanut" in chosen_d.traits else None
         if in_game and total < yards_to_goal and pool and rng.random() < fumble_chance(Tuning.CATCH_FUMBLE_RATE, chosen) * punch(hitter):
             res.tackler, res.fumble_lost = hitter or rng.choice(pool), True
-            res.fumble = lost_fumble(rng, rng.choice([p for p in pool if p is not res.tackler] or pool), 100 - yards_to_goal + total)
+            start = 100 - yards_to_goal
+            res.fumble = own_recovery(rng, [p for p in off.wrs + off.tes + off.rbs + off.ol if p is not chosen], rng.choice([p for p in pool if p is not res.tackler] or pool), start + total, "pass")
+            if res.fumble.kept:
+                res.fumble_lost, res.yards = False, res.fumble.x - start
         return res
     bold = (GUN_INT if "gunslinger" in q.traits else 1.0) * (CHECK_INT if pressured and "checkdown" in q.traits else 1.0)
     bold *= (GAMBLE_INT if chosen_d is not None and "gambler" in chosen_d.traits else 1.0) * (FAV_FORCED_INT if chosen is fav and chosen_o < 0 else 1.0)

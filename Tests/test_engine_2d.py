@@ -96,7 +96,7 @@ class RunsIn2D(unittest.TestCase):
             self.assertTrue(all(len(f) == 44 for f in tr["frames"]))
             end_ball_x = tr["ball"][-1][0] / tr["scale"]
             capped = PB.RUN_PLAYS[play].max_yards and res.yards == PB.RUN_PLAYS[play].max_yards
-            self.assertAlmostEqual(end_ball_x - 30, res.yards, delta=1.5 if res.matchups["end"] != "touchdown" and not capped and not res.fumble_lost else 99)      # ballon perdu : la trace suit le retour
+            self.assertAlmostEqual(end_ball_x - 30, res.yards, delta=1.5 if res.matchups["end"] != "touchdown" and not capped and res.fumble is None else 99)      # ballon perdu : la trace suit le retour
             self.assertEqual(res.matchups["engine"], "2d")
             self.assertEqual(len(res.matchups["duels"]), 2)
             self.assertIsNotNone(res.carrier)

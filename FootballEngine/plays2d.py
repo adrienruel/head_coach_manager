@@ -154,9 +154,9 @@ class T2:
     CTX_LAG = 0.022                          # secondes de retard du défenseur par point de contexte
     MAN_LAG, MAN_SLOPE = 0.22, 0.012         # retard en couverture individuelle (route running contre man coverage)
     ZONE_REACT = 0.20
-    BALL_REACT = 0.15                        # temps de réaction des défenseurs quand la balle part
+    BALL_REACT = 0.10                        # temps de réaction des défenseurs quand la balle part
     ERR_DIST, ERR_DIST_FROM = 0.18, 18.0                  # l'imprécision grandit avec la distance réelle du lancer (+18 % par 10 yards au-delà de 18)
-    ERR_SHORT, ERR_MID, ERR_DEEP = 0.70, 1.25, 1.60          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
+    ERR_SHORT, ERR_MID, ERR_DEEP = 0.83, 1.40, 1.75          # imprécision du lancer (yards) par profondeur (calé sur ~65 % de réussite, comme le moteur de ligue)
     ERR_PRESSURE = 2.0                       # lancer sous pression : imprécision multipliée (1,45 : 53 % de réussite et presque autant de yards que dans une poche propre)
     CATCH_R, PLAY_R = 1.35, 1.45
     CATCH_BASE, CATCH_SKILL, CATCH_DIST = 0.985, 0.004, 0.09
@@ -173,7 +173,7 @@ class T2:
     SCRAMBLE_SLIDE = 6.0                     # il ne glisse qu'à partir de tant de yards au-delà de la ligne
     SCRAMBLE_CLEAR = 3.2                     # pas de défenseur libre à moins de cette distance pour sortir de la poche en courant
     SCRAMBLE_WIN = -5.0                       # sans pression : il ne court que si sa meilleure fenêtre est négative
-    SACK_FUMBLE = 0.065                      # ballon perdu sur un sack (NFL : ~6 %)
+    SACK_FUMBLE = R.Tuning.SACK_FUMBLE_RATE  # ballon lâché sur un sack
     THROWAWAY = 0.12
     FORCE_MIN, SAFE_AWAY = -7.0, 0.10          # fin de progression sans pression : sous -3,5 yards de fenêtre, ballon jeté dehors (selon l'awareness ; -2,2 / 0,30 : ~10 % de passes jetées)
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
@@ -1867,6 +1867,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     lost = how != "touchdown" and rng.random() < R.fumble_chance(R.Tuning.FUMBLE_RATE, runner_p) * R.punch(tackler.p if tackler is not None else None)
     lost = lost and how != "out_of_bounds" and round(spot) < 100
     dropped = _lost_ball(w, c, tackler, spot) if lost else None
+    lost = dropped is not None and not dropped.kept
     _show_fall(w, c)
     fin = (c.x, c.y)                                         # le reste n'est que de l'image : le porteur se relève et bouge encore pendant un retour
     if dropped is not None and w.rec.on:
@@ -1879,6 +1880,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         yards = int(100 - los)
     if play.max_yards and yards > play.max_yards:            # sneak : quelques yards au plus
         yards = play.max_yards
+    if dropped is not None and dropped.kept:                 # l'attaque garde la balle là où elle l'a reprise
+        yards = min(dropped.x - int(los), play.max_yards or 99)
     if yards >= 15:
         flags.append("explosive")
     if yards < 0 and tackler is not None and tackler.group == "DL" and any(p.d is tackler for p in w.duels):
@@ -2331,7 +2334,7 @@ WALL_IN = 3.6             # buck, pin and pull : le second lineman qui tire mont
 HOLE_REACH = 1.6          # le guard qui tire peut entrer jusqu'à cette distance du trou prévu
 HOLE_DRIFT = 0.4          # ce que coûte chaque yard d'écart au trou prévu
 CLOGGED = 0.8             # un joueur au bloc à moins de cette distance de sa ligne : le guard bute dedans...
-HESITATE = 0.6            # il n'a pas lu le trou : il cherche où entrer et le traverse au ralenti
+PULL_SLOW = 0.6            # il n'a pas lu le trou : il cherche où entrer et le traverse au ralenti
 CLOG_SPEED = 0.35         # ... et n'avance plus qu'à cette part de sa vitesse
 HOLE_CLEAR = 1.5          # espace de chaque côté au-delà duquel un trou est grand ouvert
 
@@ -2528,7 +2531,7 @@ def _blocker_move(w: World, o: Body, c: Body, t: float, fb: Optional[Body], aim_
             return
         if o.x < los + 0.4 and not wide:                            # il traverse la ligne dans le trou
             stuck = any(b is not o and b is not c and b.pair is not None and abs(b.y - pull_to) < CLOGGED and los - 1.0 < b.x < los + 2.2 for b in w.bodies)
-            o.steer(max(o.x + 1.2, los - 0.4), pull_to, factor=(CLOG_SPEED if stuck else 1.0) * (1.0 if o.info.get("reads") or wide else HESITATE), arrive=False, acc_mult=PULL_ACC)          # trou bouché : il bute dans le tas
+            o.steer(max(o.x + 1.2, los - 0.4), pull_to, factor=(CLOG_SPEED if stuck else 1.0) * (1.0 if o.info.get("reads") or wide else PULL_SLOW), arrive=False, acc_mult=PULL_ACC)          # trou bouché : il bute dans le tas
             return
         tgt = o.info.get("target")
         if tgt is None or tgt.state == "down" or tgt.pair is not None:
@@ -3009,6 +3012,11 @@ def _run_defender(w: World, d: Body, c: Body, t: float, los: float, aim_y: float
 
 
 # ----------------------------------------------------------------------------- PASSE
+def _open_skill(p, depth: str) -> float:
+    """Qualité d'un receveur hors route running : le reste se voit dans le contexte, le route running se joue à la cassure (_sold)."""
+    return R._receiver_skill(p, depth) - RR_SHARE[depth] * (p["route running"] - SELL_RR)
+
+
 def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag, def_tags, oc_q, dc_q, plan_off, plan_def,
                   protect: bool, formation: Optional[str] = None) -> Dict[int, float]:
     """Points de contexte par receveur (mêmes termes que resolve_pass, sans les écarts de joueurs que l'espace mesure déjà)."""
@@ -3017,7 +3025,7 @@ def _receiver_ctx(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, o
     common = (-T2.TAG_PASS_SCALE * defense_tag_points(def_tags, "pass", depth, trick)
               - (BLITZ_PROTECT_OPENNESS_COST if protect else 0.0) + plan_off - plan_def + _ctx_coach(oc_q, dc_q)
               )
-    skills = {id(t): R._receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs}
+    skills = {id(t): _open_skill(t, depth) for t in off.wrs + off.tes + off.rbs}          # le route running se joue à la cassure (_sold), pas ici : sinon le QB croit le bon route runner ouvert avant qu'il ait cassé
     mean = sum(skills.values()) / max(1, len(skills))
     out = {}
     for i, t in enumerate(off.wrs + off.tes + off.rbs):
@@ -3402,7 +3410,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 d.job = job = replace(job, x=job.x + (line - job.x) * R.clip(ZONE_STICKS + 0.012 * (aw - 75.0), 0.3, 1.0))
         if job.kind == "man":
             r = w.body(job.target)
-            rr = r.p.mix(route__running=.6, speed=.25, agility=.15) if r is not None else 70.0
+            rr = 0.6 * SELL_RR + r.p.mix(speed=.25, agility=.15) * 0.4 if r is not None else 70.0          # coller à lui en ligne droite : la vitesse ; le route running se paie à la cassure (_sold)
             rr = R.receiver_value(r.p if r is not None else None, rr)
             ms = R.coverage_value(d.p, d.p.mix(man_coverage=.6, speed=.2, awareness=.2))         # même poids de la qualité du défenseur que le moteur abstrait
             lag = T2.MAN_LAG + T2.MAN_SLOPE * (rr - ms) + T2.CTX_LAG * ctx.get(id(job.target), 0.0)
@@ -3439,7 +3447,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         for d in w.dfn:
             if d.group in ("LB", "S") and d.job is not None and d.job.kind in ("zone", "deep_free") and rng.random() < blind:
                 d.info["unseen"] = True
-    skill_mean = sum(R._receiver_skill(t, depth) for t in off.wrs + off.tes + off.rbs) / max(1, len(off.wrs + off.tes + off.rbs))
+    skill_mean = sum(_open_skill(t, depth) for t in off.wrs + off.tes + off.rbs) / max(1, len(off.wrs + off.tes + off.rbs))
     max_reads = 1 + (aware >= 60) + (aware >= 75) + (aware >= 88)
     if protect:
         max_reads = min(max_reads, 2)
@@ -3704,7 +3712,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if r.p is fav:
                 perceived += R.FAV_READ
             if not screen:                                                      # il fait plus confiance à ses meilleurs receveurs, moins aux autres
-                perceived += R.clip(STAR_TRUST * (R._receiver_skill(r.p, depth) - skill_mean + (STAR_ROLE if r.p.id == off.star else 0.0)), -STAR_TRUST_MAX, STAR_TRUST_MAX)
+                perceived += R.clip(STAR_TRUST * (_open_skill(r.p, depth) - skill_mean + (STAR_ROLE if r.p.id == off.star else 0.0)), -STAR_TRUST_MAX, STAR_TRUST_MAX)
             if pressured and "checkdown" in q.traits and px - los > T2.DEEP_FROM:
                 perceived -= 3.0
             if sticks is not None and not screen:                               # 3e essai : derrière la ligne du 1er essai d'abord
@@ -3789,8 +3797,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                            fumble_lost=rng.random() < T2.SACK_FUMBLE)
         end_y = qb.y
         if res.fumble_lost:
-            res.fumble = _lost_ball(w, qb, sacker, los + res.yards)
-            if w.rec.on and los + res.yards > 0:
+            at = los + res.yards
+            res.fumble = _lost_ball(w, qb, sacker, at)
+            if res.fumble.kept:
+                res.fumble_lost = False
+                if at > 0:                                   # dans son en-but : safety de toute façon
+                    res.yards = min(-1, int(res.fumble.x - los))
+            if w.rec.on and at > 0:
                 _show_fall(w, qb)
                 _show_fumble(w, qb, sacker, res.fumble)
         return _finish(res, w, qb, end_y)
@@ -3987,18 +4000,30 @@ def _picks_up(w: World, rb: Body, qb: Body, t: float) -> bool:
 
 
 HOLE_R, HOLE_MOVE = 5.0, 2.5            # receveur arrêté face à une zone : il s'écarte du défenseur à moins de cette distance, au plus de HOLE_MOVE yards
+HOLE_SEE, HOLE_AHEAD = 9.0, 0.25          # les défenseurs dont il tient compte, et l'instant d'avance avec lequel il les regarde
+HOLE_WAYS = ((0.0, 1.0), (0.0, -1.0), (-0.5, 0.87), (-0.5, -0.87), (0.5, 0.87), (0.5, -0.87))          # de côté, en revenant vers le QB, ou un peu plus loin
 
 
 def _find_hole(w: World, b: Body):
-    """Arrêté devant une zone, il glisse vers l'espace, loin des deux défenseurs les plus proches ; un bon route runner le trouve mieux."""
-    near = sorted((d for d in w.dfn if d.pair is None and d.state != "down" and (d.job is None or d.job.kind != "rush") and d.dist(b) < HOLE_R), key=lambda d: d.dist(b))[:2]
+    """
+    Arrêté face à une zone, il cherche l'espace : parmi les points à sa portée, celui qui est le plus loin de tous les défenseurs autour (là où ils seront dans un instant). Trouver le
+    bon trou et y aller vite, c'est le route running : un bon route runner voit et couvre plus de terrain, un mauvais reste là où sa route l'a posé.
+    """
+    near = [d for d in w.dfn if d.pair is None and d.state != "down" and (d.job is None or d.job.kind != "rush") and d.dist(b) < HOLE_SEE]
     x0, y0 = b.route[-1]
-    if not near:
+    if not any(d.dist(b) < HOLE_R for d in near):
         b.info["hole"] = None
         return
-    push = sum((1.0 if b.y >= d.y else -1.0) * (HOLE_R - d.dist(b)) / HOLE_R for d in near)
-    reach = HOLE_MOVE * R.clip(0.7 + (b.p.mix(route__running=.4, awareness=.6) - 75.0) / 40.0, 0.2, 1.4)          # sentir la zone, c'est surtout de l'awareness
-    b.info["hole"] = (x0, G.clamp(y0 + R.clip(push * 2.5, -1.0, 1.0) * reach, 1.5, G.FIELD_W - 1.5))
+    reach = HOLE_MOVE * R.clip(0.6 + (b.p.mix(route__running=.7, awareness=.3) - 75.0) / 25.0, 0.0, 1.5)
+    spots = [(d.x + HOLE_AHEAD * d.vx, d.y + HOLE_AHEAD * d.vy) for d in near]
+
+    def room(x, y):
+        return min(math.hypot(x - dx, y - dy) for dx, dy in spots) - 0.25 * math.hypot(x - x0, y - y0)
+    points = [(x0 + reach * k * ux, G.clamp(y0 + reach * k * uy, 1.5, G.FIELD_W - 1.5)) for k in (0.5, 1.0) for ux, uy in HOLE_WAYS]
+    b.info["hole"] = max([(x0, y0)] + [(x, y) for x, y in points if x > w.los + 1.0], key=lambda q: room(*q))
+
+
+OPT_READ, OPT_SLOPE, OPT_REF = 0.80, 0.012, 81.0          # chance qu'un receveur moyen lise juste, par point, et ce niveau moyen
 
 
 def _option_read(w: World, b: Body):
@@ -4009,37 +4034,116 @@ def _option_read(w: World, b: Body):
     if not kind or b.info.get("read_done") or b.state != "route" or b.wp < len(b.route):
         return
     b.info["read_done"] = True
+    b.info["broke"], b.info["stem"] = w.t, (1.0, 0.0)          # sa lecture est sa cassure : même duel que sur les autres routes (_sold)
+    good = w.rng.random() < R.clip(OPT_READ + OPT_SLOPE * (b.p.mix(route__running=.7, awareness=.3) - OPT_REF), 0.35, 0.98)          # lire le bon défenseur et choisir l'espace, c'est du route running ; un mauvais choix l'envoie dans la couverture
+    w.mark("option_read", player=b.p.id, ok=good)
     inward = 1.0 if w.ball_y >= b.y else -1.0
     near = [d for d in w.dfn if d.group != "DL" and abs(d.y - b.y) < 7.0 and 0.0 <= d.x - b.x < 7.0]
+    ways = G.option_branches(kind, b.x, b.y, w.ball_y)
     if kind == "leverage":                                  # défenseur à l'intérieur : sortie ; à l'extérieur : intérieur ; personne : il s'assoit
         d = min(near, key=lambda q: q.dist(b), default=None)
-        lat = (d.y - b.y) * inward if d is not None else 0.0
-        if d is None or abs(lat) < 0.8:
-            b.route.append((b.x + 0.8, b.y + 0.4 * inward)); b.settle = True
-        elif lat > 0:
-            b.route += [(b.x + 1.0, b.y - 3.5 * inward), (b.x + 1.5, b.y - 9.0 * inward)]
-        else:
-            b.route += [(b.x + 2.5, b.y + 3.5 * inward), (b.x + 5.0, b.y + 9.0 * inward)]
-        return
-    if kind == "cushion":                                   # corner devant ou à distance : comeback vers la ligne de touche ; collé derrière lui : fade
-        out = 1.0 if b.y >= G.FIELD_W / 2 else -1.0
+        lat = ((d.y - b.y) * inward if d is not None else 0.0) * (1.0 if good else -1.0)
+        way = "sit" if d is None or abs(lat) < 0.8 else "out" if lat > 0 else "in"
+    elif kind == "cushion":                                 # corner devant ou à distance : comeback vers la ligne de touche ; collé derrière lui : fade
         d = min([q for q in w.dfn if q.group in ("CB", "S") and abs(q.y - b.y) < 6.0 and -2.0 <= q.x - b.x < 9.0], key=lambda q: q.dist(b), default=None)
-        if d is not None and d.x - b.x > 1.5 or d is None:
-            b.route += [(b.x + 5.0, b.y), (b.x + 2.5, G.clamp(b.y + 1.5 * out, 1.0, G.FIELD_W - 1.0))]; b.settle = True
-        else:
-            b.route.append((min(b.x + 22.0, 109.0), G.clamp(b.y + 4.0 * out, 1.0, G.FIELD_W - 1.0)))
-        return
-    over = [d for d in w.dfn if d.group in ("S", "CB") and 3.0 < d.x - b.x < 14.0 and abs(d.y - b.y) < 6.0]
-    if not over:                                            # personne au-dessus : il part dans la couture
-        b.route.append((min(b.x + 24.0, 109.0), b.y))
-        return
-    under = [d for d in near if d.group == "LB"]
-    side = -inward if under and under[0].y > b.y else inward
-    b.route += [(b.x + 1.5, b.y + 2.5 * side)]; b.settle = True      # un safety le couvre : il s'assoit dans le trou, loin du linebacker
+        way = "comeback" if (d is not None and d.x - b.x > 1.5 or d is None) == good else "fade"
+    else:                                                   # personne au-dessus : il part dans la couture ; un safety le couvre : il s'assoit dans le trou, loin du linebacker
+        over = [d for d in w.dfn if d.group in ("S", "CB") and 3.0 < d.x - b.x < 14.0 and abs(d.y - b.y) < 6.0]
+        way = "seam" if (not over) == good else "sit"
+        under = [d for d in near if d.group == "LB"]
+        if way == "sit" and under and (under[0].y > b.y) == (inward > 0):
+            ways["sit"] = ([(b.x + 1.5, b.y - 2.5 * inward)], True)
+    pts, settle = ways[way]
+    b.route += pts
+    b.settle = b.settle or settle
 
 
 JAM_EDGE = 3.0             # le corner choisit le moment du contact
 JAM_WON, JAM_LOST = 0.60, 0.30          # press : temps que perd un receveur bien bousculé (secondes) ; retard d'un corner qui rate son jam
+
+
+SELL, SELL_SLOPE, SELL_MIN, SELL_MAX = 0.0, 0.03, -0.5, 0.8      # secondes de retard du défenseur à la cassure : duel moyen, par point d'écart, bornes (< 0 : il l'a lue et la devance)
+SELL_COS, SELL_FADE = 0.94, 0.90             # angle à partir duquel un changement de direction est une cassure ; temps pour que le défenseur se recolle
+RR_SHARE = {"short": .35, "intermediate": .40, "deep": .25}          # part du route running dans resolve._receiver_skill
+LEVEL_BACK = 0.5
+CUT_PLANT, CUT_TIME = 1.0, 0.6                 # il plante son pied à la cassure : il freine et repart plus fort que sur sa tige
+HIPS = 30.0                                  # points de route running qui doublent cet avantage d appuis
+CUT_ACC = 1.09                               # accélération d'un receveur sur sa route (celle d'un route running moyen)
+SELL_RR, SELL_COVER = 84.0, 81.0             # route running et lecture d'un duel moyen de la ligue
+
+
+def _cut_edge(r: Body, d: Body) -> float:
+    """Le duel de la cassure, en points : le route running contre la couverture et l'awareness de celui qui le suit (0 : duel moyen de la ligue)."""
+    man = d.job is not None and d.job.kind == "man"
+    sees = d.p.mix(man_coverage=.6, awareness=.4) if man else d.p.mix(zone_coverage=.6, awareness=.4)
+    return (r.attr("route running") - SELL_RR) - 0.5 * (sees - SELL_COVER)
+
+
+def _sold(r: Body, d: Body, t: float) -> float:
+    """
+    La cassure : le route runner vend sa route jusqu'au bout et change d'appuis sans ralentir, le défenseur continue une fraction de seconde vers l'ancienne route (> 0) ;
+    un mauvais route runner s'annonce, le défenseur lit la cassure et part avec lui (< 0). L'avantage fond en SELL_FADE secondes.
+    """
+    at = r.info.get("broke")
+    if at is None or t - at >= SELL_FADE:
+        return 0.0
+    return R.clip(SELL + SELL_SLOPE * _cut_edge(r, d), SELL_MIN, SELL_MAX) * min(1.0, 2.0 * (1.0 - (t - at) / SELL_FADE))
+
+
+def _trail(r: Body, d: Body, t: float, lag: float) -> float:
+    """Retard (secondes) de celui qui suit ce receveur : son retard habituel, la feinte de la cassure, puis il revient dans la hanche et la fenêtre se referme, moins vite face à un bon route runner."""
+    at = r.info.get("broke")
+    if at is None:
+        return max(0.0, lag)
+    close = R.clip(CLOSE - CLOSE_SLOPE * _cut_edge(r, d), 0.0, 1.0) * R.clip((t - at - CLOSE_FROM) / CLOSE_TIME, 0.0, 1.0)
+    return max(-LEAD_MAX, lag + _sold(r, d, t) - CLOSE_GAIN * close)
+
+
+def _ghost(r: Body, lag: float, start: Tuple[float, float]) -> Tuple[float, float]:
+    """Là où le défenseur voit son receveur : sa trace d'il y a `lag` secondes ; négatif, il a pris l'angle et joue là où le receveur va."""
+    if lag < 0.0:
+        return r.x - lag * r.vx, r.y - lag * r.vy
+    k = int(round(lag / DT))
+    return r.hist[-1 - k] if len(r.hist) > k else start
+
+
+CLOSE_GAIN, LEAD_MAX = 0.8, 0.4          # secondes regagnées une fois la fenêtre refermée ; avance au plus
+
+
+CLOSE, CLOSE_SLOPE, CLOSE_FROM, CLOSE_TIME = 0.55, 0.05, 0.4, 0.8          # part du retard qu'un défenseur moyen rattrape, par point de duel, quand il commence et en combien de temps
+
+
+def _bites_cut(d: Body, r: Body, t: float) -> bool:
+    """Le défenseur battu par la cassure continue sur l'ancienne route tant que dure la feinte (_sold) ; True : son pas est joué."""
+    s, at = _sold(r, d, t), r.info.get("broke")
+    if s <= 0.0 or t - at >= s + SELL_REACT:
+        return False
+    ux, uy = r.info.get("stem", (1.0, 0.0))
+    d.steer(d.x + 3.0 * ux, G.clamp(d.y + 3.0 * uy, 1.0, G.FIELD_W - 1.0), arrive=False, factor=0.9)
+    return True
+
+
+def _still_sold(d: Body, r: Body, t: float) -> bool:
+    """Ballon en l'air : le défenseur en individuelle est-il encore sur l'ancienne route ? (son pas est joué)"""
+    return r.info.get("broke") is not None and _bites_cut(d, r, t)
+
+
+def _cut_acc(r: Body, t: float) -> float:
+    """Accélération sur la route : la tige, tout le monde la court au même rythme ; à la cassure, un bon route runner change d'appuis et repart plus vite."""
+    return CUT_ACC * (R.clip(CUT_PLANT + (r.attr("route running") - SELL_RR) / HIPS, 0.6, 1.8) if t - r.info.get("broke", -9.0) < CUT_TIME else 1.0)
+
+
+def _break_to_ball(r: Body, bx: float, by: float, t: float) -> None:
+    """Le ballon est parti avant la cassure : le receveur casse vers lui, et c'est le même duel que sur une cassure de sa route."""
+    if r.info.get("broke") is None and r.speed > 2.0 and r.wp < len(r.route):
+        ux, uy = r.vx / r.speed, r.vy / r.speed
+        qx, qy = _unit(bx - r.x, by - r.y)
+        if ux * qx + uy * qy < SELL_COS:
+            r.info["broke"], r.info["stem"] = t, (ux, uy)
+
+
+SELL_NEAR = 10.0            # yards : en zone, à quelle distance d'un receveur un défenseur joue sa route plutôt que son espace
+SELL_REACT = 0.10          # le temps, pour lui aussi, de changer d'appuis
 
 
 def _route_step(b: Body, t: float):
@@ -4061,19 +4165,35 @@ def _route_step(b: Body, t: float):
         fx, fy = b.route[b.wp - 1] if b.wp else (b.x0, b.y0)
         ux, uy = _unit(tx - fx, ty - fy)
         beyond = not last and b.dist_to(tx, ty) < 3.0 and (b.x - tx) * ux + (b.y - ty) * uy > 0.0          # emporté par sa vitesse, il a dépassé la cassure : il repart d'où il est, il ne revient pas la toucher
+        level = b.wp > 0 and not (last and b.settle) and b.info.get("broke") is not None          # sorti de sa cassure : il court parallèle au tracé, d'où ses appuis l'ont laissé, au lieu de revenir en arrière le chercher
+        if level:
+            beyond = (b.x - tx) * ux + (b.y - ty) * uy > -0.3
         if beyond or b.dist_to(tx, ty) < (0.35 if last and b.settle else cut):
+            b.info["stem"] = (ux, uy)
+            if not last:
+                nx, ny = b.route[b.wp + 1]
+                qx, qy = _unit(nx - tx, ny - ty)
+                if ux * qx + uy * qy < SELL_COS:              # une vraie cassure : c'est là que se joue la séparation (_sold)
+                    b.info["broke"] = t
+            elif b.settle:                                    # il s'arrête net (curl, hitch) : même duel
+                b.info["broke"] = t
             b.wp += 1
             if b.wp < len(b.route):
+                fx, fy, level = tx, ty, False
                 tx, ty = b.route[b.wp]
+                ux, uy = _unit(tx - fx, ty - fy)
                 last = b.wp == len(b.route) - 1
+        if level:
+            side = (b.x - fx) * uy - (b.y - fy) * ux          # écart au tracé : il le resserre doucement
+            tx, ty = b.x + 4.0 * ux - LEVEL_BACK * side * uy, b.y + 4.0 * uy + LEVEL_BACK * side * ux
         v_end = None
-        if not last:                                          # freine avant la cassure selon l'angle (un bon route runner garde plus de vitesse)
+        if not last and not level:                            # freine avant la cassure selon l'angle (un bon route runner garde plus de vitesse)
             nx, ny = b.route[b.wp + 1]
             ax, ay = _unit(tx - b.x, ty - b.y)
             bx_, by_ = _unit(nx - tx, ny - ty)
             cos_t = ax * bx_ + ay * by_
             v_end = b.vmax * max(0.25, min(1.0, 0.55 + 0.45 * cos_t + 0.004 * (rr - 75.0)))
-        b.steer(tx, ty, factor=carry_speed_factor(b.vmax), arrive=last and b.settle, acc_mult=1.0 + (rr - 75.0) / 100.0, v_end=v_end)
+        b.steer(tx, ty, factor=carry_speed_factor(b.vmax), arrive=last and b.settle, acc_mult=_cut_acc(b, t), v_end=v_end)
     elif b.settle:
         if b.info.get("hole"):
             b.steer(*b.info["hole"], factor=0.45)
@@ -4082,6 +4202,11 @@ def _route_step(b: Body, t: float):
     else:
         sp = b.speed
         ux, uy = (b.vx / sp, b.vy / sp) if sp > 0.3 else (1.0, 0.0)
+        if len(b.route) >= 2:                                # il finit dans l'axe de sa route : emporté par sa vitesse à la cassure, il ne dérive pas vers sa ligne
+            (ax, ay), (cx, cy) = b.route[-2], b.route[-1]
+            ex, ey = _unit(cx - ax, cy - ay)
+            if ex * ux + ey * uy > 0.0 and abs(ey) > 0.3:
+                ux, uy = ex, ey
         ty = b.y + uy * 3.0
         room = TOUCH_ROOM if abs(uy) > 0.5 and b.x < BACK_LINE - 3.0 else 1.5          # une route vers la touche remonte avant la ligne : elle laisse au QB la place de lancer
         wall = ty < room or ty > G.FIELD_W - room
@@ -4401,18 +4526,20 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
             if help_on is not None:
                 d.info["rob"] = help_on
         if r is not None and d.info.get("matched"):          # zone « match » ou règle : il suit le receveur qu'il a pris
-            lag = int(round(d.info.get("lag", 0.3) / DT))
-            hx, hy = r.hist[-1 - lag] if len(r.hist) > lag else (r.x, r.y)
+            hx, hy = _ghost(r, _trail(r, d, t, d.info.get("lag", 0.3)), (r.x, r.y))
             lead = 1.5 + 0.35 * max(0.0, r.vx) if hx - los > READ_DEPTH else 0.3
             d.steer(hx + lead, hy, arrive=False, v_end=max(r.speed, 1.0))
             return
         if r is None:
             d.hold(0.5)
             return
-        lag = int(round(d.info.get("lag", 0.3) / DT))
-        hx, hy = r.hist[-1 - lag] if len(r.hist) > lag else (r.x0, r.y0)
+        hx, hy = _ghost(r, _trail(r, d, t, d.info.get("lag", 0.3)), (r.x0, r.y0))
         # coussin de départ qui se referme (le défenseur recule en miroir au lieu de foncer sur son receveur), puis il colle à la trace
+        if _bites_cut(d, r, t):
+            return
         cushion = max(0.6, (d.x0 - r.x0) - 1.5 * t)
+        if r.info.get("broke") is not None:                   # il a cassé : plus de profondeur à garder, il vient dans la hanche
+            cushion = max(0.3, cushion * (1.0 - R.clip((t - r.info["broke"] - CLOSE_FROM) / CLOSE_TIME, 0.0, 1.0)))
         tx = max(hx + cushion + 0.35 * max(0.0, r.vx), d.x0 - 1.0)   # recule en anticipant la vitesse du receveur, ne redescend jamais
         if _traffic(w, d, r):
             return
@@ -4477,6 +4604,8 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
     if job.match:
         d.job = G.Job("man", threat.p)
         d.info["matched"], d.info["lag"] = True, T2.MAN_LAG
+    if threat.dist(d) < SELL_NEAR and _bites_cut(d, threat, t):          # en zone aussi, celui qui a les yeux sur lui suit la feinte
+        return
     if job.deep:                                             # reste au-dessus du receveur (coussin) et dans son couloir
         tx = min(DEEPEST, max(lx - 1.0, threat.x + (CB_OVER if d.group == "CB" else DEEP_OVER) + DEEP_RUN * max(0.0, threat.vx)))          # plus profond que le plus profond : il se retourne et court avant d'être dépassé
         also = [r.y for r in w.off if r is not threat and r.state == "route" and r.x > threat.x - 6.0 and r.x > los + 8.0 and abs(r.y - ly) <= radius]
@@ -4489,8 +4618,7 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
             return
         d.steer(tx, ty, arrive=False, v_end=max(threat.vx, 0.0) if threat.vx > 3.0 else 0.0 if tx - d.x < 0.5 else None)
         return
-    lag = int(round(d.info.get("zreact", 0.3) / DT))
-    hx, hy = threat.hist[-1 - lag] if len(threat.hist) > lag else (threat.x, threat.y)
+    hx, hy = _ghost(threat, _trail(threat, d, t, d.info.get("zreact", 0.3)), (threat.x, threat.y))
     if threat is d.info.get("carry") and abs(threat.vy) > 0.7 * threat.vx and threat.x > los + 8.0:          # il casse au-dessus de lui (corner, post) : c'est aux safeties, il revient dans sa zone
         d.info["carry"] = None
         d.info["let"] = d.info.get("let", ()) + (id(threat),)
@@ -4564,6 +4692,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     react_extra = T2.CTX_LAG * cx
     for d in w.dfn:
         d.info["ball_t"] = w.t + max(0.05, d.react + react_extra - (UNSEEN_JUMP if d.info.get("unseen") else 0.0))          # celui que le QB n'a pas vu lisait ses yeux : il part plus tôt
+    cuts = r.wp <= _last_cut(r)                                       # la cassure est encore à venir
     # vol du ballon
     tried: set = set()
     while w.t < t_land - 1e-6:
@@ -4571,7 +4700,8 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         if w.t >= t_land - 0.75 * T or r.dist_to(bx, by) < 6.0:
             left = max(DT, t_land - w.t)
             pace = r.dist_to(bx, by) / left                                   # il règle sa course pour arriver en même temps que le ballon, sans s'arrêter pour l'attendre
-            r.steer(bx, by, factor=G.clamp(pace / max(r.vmax, 1.0), 0.25, 1.0), arrive=False)
+            _break_to_ball(r, bx, by, w.t)
+            r.steer(bx, by, factor=G.clamp(pace / max(r.vmax, 1.0), 0.25, 1.0), arrive=False, acc_mult=_cut_acc(r, w.t))          # les mêmes appuis que sur sa route : le QB a lancé là où ils le mènent
         else:
             _option_read(w, r); _route_step(r, w.t)
         for b in w.off:
@@ -4589,6 +4719,12 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         for d in w.dfn:
             if d.pair is not None:
                 continue
+            if d.job is not None and d.job.kind == "man" and d.job.target is r.p:          # il regarde son receveur, pas le QB
+                if _still_sold(d, r, w.t):                            # il croit encore à l'ancienne route : le ballon est parti sans lui
+                    continue
+                if r.info.get("broke") is None and cuts and w.t < t_land - 0.35 * T:          # lancé avant la cassure : rien ne lui dit encore où va la route
+                    _cover_step(w, d, qb, w.t, los)
+                    continue
             if w.t >= d.info["ball_t"] and d.job is not None and d.job.kind != "rush":
                 reach = d.vmax * max(0.0, t_land - w.t) + 3.0
                 if d.dist_to(bx, by) < reach:                    # fond sur le point de réception (sans s'arrêter : il veut plaquer)
@@ -4715,10 +4851,13 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     res = R.PassResult("complete", min(yards, int(100 - los)), qbp, rp, defender, flags, reads, matchups, air_yards=air)
     res.tackler, res.helper = tackler.p if tackler is not None else None, _helper(w, r, tackler)
     if how == "tackled" and los + yards < 100 and rng.random() < R.fumble_chance(R.Tuning.CATCH_FUMBLE_RATE, rp) * R.punch(tackler.p if tackler is not None else None):
-        res.fumble_lost, res.fumble = True, _lost_ball(w, r, tackler, los + yards)
+        res.fumble = _lost_ball(w, r, tackler, los + yards)
+        res.fumble_lost = not res.fumble.kept
+        if res.fumble.kept:
+            res.yards = int(res.fumble.x - los)
     _show_fall(w, r)
     end_y = r.y                                              # le reste n'est que de l'image
-    if res.fumble_lost and w.rec.on:
+    if res.fumble is not None and w.rec.on:
         _show_fumble(w, r, tackler, res.fumble)
     w.mark("end", how=how)
     w.frame()
@@ -4851,14 +4990,14 @@ def _ricochet(w: World, bx: float, by: float, but: Optional[Body]) -> Optional[B
     return min(near, key=lambda d: d.dist_to(bx, by)) if near else None
 
 
-HELP_R = 2.6               # yards : le deuxième défenseur est sur le plaquage
+ASSIST_R = 2.6               # yards : le deuxième défenseur est sur le plaquage
 
 
 def _helper(w: World, c: Body, tackler: Optional[Body]):
     """Le défenseur le plus proche du porteur quand il tombe, en plus de celui qui l'a plaqué."""
     if tackler is None:
         return None
-    near = [d for d in w.dfn if d is not tackler and d.p is not None and d.state != "down" and d.dist(c) < HELP_R]
+    near = [d for d in w.dfn if d is not tackler and d.p is not None and d.state != "down" and d.dist(c) < ASSIST_R]
     return min(near, key=lambda d: d.dist(c)).p if near else None
 
 
@@ -4868,11 +5007,27 @@ def _int_pos(d: Body) -> float:
 
 
 def _lost_ball(w: World, c: Body, hitter: Optional[Body], spot: float) -> "R.Fumble":
-    """Ballon perdu : le défenseur libre qui y arrive le premier le récupère (pas celui qui vient de plaquer)."""
-    script = getattr(w.rng, "script", None)                  # action remontrée (rerun.py) : on sait qui le ramasse
-    near = [d for d in w.dfn if script and d.p is not None and str(d.p.id) == script["by"]] or [d for d in w.dfn if d is not hitter and d.p is not None] or [d for d in w.dfn if d.p is not None]
-    d = min(near, key=lambda d: d.dist(c) / max(4.0, d.vmax) + d.stun + (0.5 if d.pair is not None else 0.0) + (3.0 if d.state == "down" else 0.0))
-    return R.lost_fumble(w.rng, d.p, spot)
+    """
+    Ballon lâché : il roule jusqu'à un point du terrain, et le premier qui arrive dessus l'a, des deux équipes (ni le porteur ni le plaqueur : ils sont au sol). Comptent la
+    distance, la vitesse, la réaction (awareness), un bloc en cours ; ceux qui y sont avant que le ballon s'arrête de rebondir se le disputent (LOOSE_LUCK).
+    """
+    rng, script = w.rng, getattr(w.rng, "script", None)      # action remontrée (rerun.py) : on sait qui le ramasse
+    x = R.loose_x(rng, spot)
+    y = G.clamp(c.y + rng.choice((-1.0, 1.0)) * rng.uniform(1.5, 5.0), 2.0, G.FIELD_W - 2.0)
+    free = [b for b in w.bodies if b.p is not None and b is not c and b is not hitter]
+
+    def arrival(b):
+        run = b.dist_to(x, y) / max(4.0, b.vmax) + b.stun + LOOSE_SEE * (75.0 - b.p["awareness"]) + (0.5 if b.pair is not None else 0.0) + (3.0 if b.state == "down" else 0.0)
+        run += LOOSE_BACK if b.team == c.team and b.group in ("OL", "RB", "TE") and c.x < b.x else 0.0      # un bloqueur tourne le dos au ballon lâché derrière lui
+        return max(LOOSE_SETTLE, run) + rng.gauss(0.0, LOOSE_LUCK)
+    when = [(arrival(b), i) for i, b in enumerate(free)]
+    d = next((b for b in free if script and str(b.p.id) == script["by"]), None) or free[min(when)[1]]
+    f = R.Fumble(d.p, x, 0, True, spot) if d.team == c.team else R.lost_fumble(rng, d.p, spot, x)
+    f.spot, f.y = spot, y
+    return f
+
+
+LOOSE_SETTLE, LOOSE_LUCK, LOOSE_SEE, LOOSE_BACK = 0.7, 0.3, 0.008, 0.35      # secondes : avant que le ballon se laisse attraper, hasard des rebonds, réaction par point d'awareness, et retard de qui lui tourne le dos
 
 
 GROUNDED = 1.5                # temps passé au sol par le porteur, le plaqueur et ceux qui plongent sur le ballon
@@ -4887,8 +5042,7 @@ def _show_fumble(w: World, c: Body, hitter: Optional[Body], f):
     d = w.body(f.by)
     x0, y0, t0 = c.x, c.y, w.t
     x1 = float(f.x)
-    spots = [G.clamp(y0 + s * k, 2.0, G.FIELD_W - 2.0) for s in (1.0, -1.0) for k in (rnd.uniform(2.2, 3.4), rnd.uniform(3.4, 5.2))]     # il file du côté où il y a de la place
-    y1 = min(spots, key=lambda y: sum(max(0.0, 3.5 - b.dist_to(x1, y)) for b in w.bodies if b not in (c, hitter, d)) + 0.12 * d.dist_to(x1, y))
+    y1 = f.y                                                                                  # là où la course au ballon s'est jouée (_lost_ball)
     # rebonds : [instant, x, y, hauteur du sommet de l'arc qui commence là]
     hops, t = [], 0.0
     for part, dur, top in ((0.0, 0.52, 1.0), (0.46, 0.38, 0.85), (0.74, 0.27, 0.38), (0.91, 0.18, 0.14), (1.0, 0.0, 0.0)):

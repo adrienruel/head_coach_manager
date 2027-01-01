@@ -13,6 +13,7 @@ const RHUD=(()=>{
     if(p.type==="two_point")return p.result==="good"?["TWO-POINT CONVERSION!",o]:["NO GOOD",d];
     if(p.result==="safety")return["SAFETY!",d];
     if(p.hl==="turnover")return[m("interception")?"INTERCEPTION!":p.result==="fumble"||m("fumble")?(m("fumble_recovery")?`${d.toUpperCase()} BALL!`:"FUMBLE!"):"TURNOVER!",d];
+    if(p.kept&&p.hl!=="sack")return[`${o.toUpperCase()} KEEP IT!`,o];
     if(p.hl==="sack")return["SACK!",d];
     if(p.type==="penalty")return[p.foul?`${p.foul.name.toUpperCase()} · ${Math.abs(p.yards||0)} YARDS`:"FLAG ON THE PLAY",p.result==="offense_penalty"?o:d];
     if(p.result==="blocked")return["BLOCKED!",d];
