@@ -630,7 +630,7 @@ def resolve_run(off: OffUnit, dfn: DefUnit, play: RunPlay, cov: Coverage, def_ta
     if lost and tackler_pool:
         dropped = own_recovery(rng, [p for p in [off.qb] + off.rbs + off.wrs + off.tes + off.ol if p is not carrier], rng.choice([p for p in tackler_pool if p is not tackler] or tackler_pool), start + yards, "run")
         if dropped.kept:                                      # l'attaque garde la balle là où elle l'a reprise
-            lost, yards = False, dropped.x - start
+            lost, yards = False, min(dropped.x - start, play.max_yards or 99)
     return RunResult(yards, carrier, tackler, lost, flags, fumble=dropped, matchups={"edge": round(edge, 2), "block": round(block, 1), "front": round(front_edge, 1),
                                                           "runner": round(runner, 1), "duels": duels, **({"option": option} if option else {})})
 

@@ -1881,7 +1881,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     if play.max_yards and yards > play.max_yards:            # sneak : quelques yards au plus
         yards = play.max_yards
     if dropped is not None and dropped.kept:                 # l'attaque garde la balle là où elle l'a reprise
-        yards = dropped.x - int(los)
+        yards = min(dropped.x - int(los), play.max_yards or 99)
     if yards >= 15:
         flags.append("explosive")
     if yards < 0 and tackler is not None and tackler.group == "DL" and any(p.d is tackler for p in w.duels):
