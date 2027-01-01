@@ -19,7 +19,7 @@ function dsgSet(k,v){DSG.design[k]=v;if(k==="side")DSG.design.choice=0;dsgPrevie
 const dsgTool=()=>["formation","concept","play"].includes(CUS.tool)?CUS.tool:"play";
 
 /* ---- la procédure, étape par étape : départ, shift, motion, puis le concept sur l'alignement au snap ---- */
-const DSG_STEPS=[["start","Formation"],["shift","Shift"],["motion","Motion"],["concept","Concept"]];
+const DSG_STEPS=[["start","Formation"],["shift","Shift"],["motion","Motion"],["concept","Try a concept"]];
 const dsgStep=()=>dsgTool()==="play"?DSG.step||"start":"start";
 function dsgGo(s){DSG.step=s;DSG.drawing=null;dsgStop();dsgDraw()}
 /* places à l'étape affichée */
@@ -142,10 +142,10 @@ function dsgDelRole(i){DSG.design.concept.roles.splice(i,1);dsgFirstNeed();DSG.d
 const dsgFirstNeed=()=>{const r=DSG.design.concept.roles;if(r.length&&r[0].need==="near")r[0].need="any"};
 function dsgMoveRole(i){const r=DSG.design.concept.roles;[r[i-1],r[i]]=[r[i],r[i-1]];dsgFirstNeed();DSG.drawing=null;dsgPreview()}
 async function dsgSaveConcept(){
-  try{const r=await api("/api/designer_concept_save",{concept:DSG.design.concept});DSG.meta.my_concepts=r.my_concepts;DSG.meta.saved=r.saved;delete cache.playbook;toast("Concept saved");dsgPreview()}catch(e){toast(e.message,true)}
+  try{const r=await api("/api/designer_concept_save",{concept:DSG.design.concept});DSG.meta.my_concepts=r.my_concepts;DSG.meta.saved=r.saved;delete cache.playbook;delete cache.cdiag;toast("Concept saved");dsgPreview()}catch(e){toast(e.message,true)}
 }
 async function dsgDeleteConcept(i){
-  try{DSG.meta.my_concepts=(await api("/api/designer_concept_delete",{name:DSG.meta.my_concepts[i].name})).my_concepts;dsgDraw()}catch(e){toast(e.message,true)}
+  try{DSG.meta.my_concepts=(await api("/api/designer_concept_delete",{name:DSG.meta.my_concepts[i].name})).my_concepts;delete cache.playbook;dsgDraw()}catch(e){toast(e.message,true)}
 }
 function dsgOpenConcept(i){dsgPlay("c:"+DSG.meta.my_concepts[i].name)}
 
@@ -176,10 +176,10 @@ async function dsgPreset(personnel,formation){
 }
 async function dsgTest(){try{await api("/api/designer_test",{design:DSG.design});watchJob()}catch(e){toast(e.message,true)}}
 async function dsgSave(){
-  try{DSG.meta.saved=(await api("/api/designer_save",{name:DSG.name,design:DSG.design})).saved;delete cache.playbook;dsgDraw();toast("Play saved");if((await api("/api/designer_label",{})).started)watchJob()}catch(e){toast(e.message,true)}
+  try{DSG.meta.saved=(await api("/api/designer_save",{name:DSG.name,design:DSG.design})).saved;delete cache.playbook;delete cache.cdiag;dsgDraw();toast("Play saved");if((await api("/api/designer_label",{})).started)watchJob()}catch(e){toast(e.message,true)}
 }
 async function dsgDelete(i){
-  try{DSG.meta.saved=(await api("/api/designer_delete",{name:DSG.meta.saved[i].name})).saved;delete cache.playbook;dsgDraw()}catch(e){toast(e.message,true)}
+  try{DSG.meta.saved=(await api("/api/designer_delete",{name:DSG.meta.saved[i].name})).saved;delete cache.playbook;delete cache.cdiag;dsgDraw()}catch(e){toast(e.message,true)}
 }
 async function dsgSaveFormation(){
   try{DSG.meta.my_formations=(await api("/api/designer_formation_save",{name:DSG.fname,design:DSG.design})).my_formations;toast("Formation saved");dsgDraw()}catch(e){toast(e.message,true)}
@@ -349,10 +349,10 @@ function dsgDraw(){
       :`<span class="muted">${p.covered.includes(lab)?"covered: must block":"required by the concept"}</span>`;
     return `<tr><td><b>${lab}</b></td><td>${esc(dsgRouteName(route))}</td><td>${ctl}</td></tr>`}).join(""):"";
   const tool=dsgTool(),step=dsgStep();
-  const TITLE={formation:"Create a formation",concept:"Create a concept",play:"Create a play"}[tool];
+  const TITLE={formation:"Create a formation",concept:"Create a concept",play:"Create a procedure"}[tool];
   const INTRO={formation:"Drag your five skill players to a new alignment (7 must stay on the line), name it and save it. The list shows which concepts it allows.",
     concept:"Design a pass or a run concept: who runs which route, in the quarterback's read order. A new concept starts unlearned and is practised with your offense every week.",
-    play:"In the order it happens: line up, shift if you want, send a man in motion if you want, then pick the concept. Saved plays appear when you call plays in a live match; simulated games ignore them."}[tool];
+    play:"A procedure is how you line up: formation, shift if you want, motion if you want. Save it, then call it on your play calling sheet with any concept, and tag a receiver there to change his route. The last step only lets you try it with a concept."}[tool];
   const conceptHint=tool==="concept"&&!d.concept?`<p class="muted">Start a new pass or run concept below, or open one of yours.</p>`:"";
   const adjust=tool==="formation"?"":`${DSG.drawing?`<div class="row mb8"><b class="warn">Drawing ${esc(dsgDrawLabel()||"?")}: click up to 4 points on the field.</b>
           <label class="muted"><input type="checkbox" ${DSG.drawing.settle?"checked":""} onchange="DSG.drawing.settle=this.checked;DSG.drawing.pts.length?dsgApplyDrawing():dsgDraw()"> stops at the end</label>
@@ -363,8 +363,7 @@ function dsgDraw(){
         ${DSG.old?`<p class="warn fs12">Older play: its concept is now placed where your players stand at the snap. Check the routes before you save it.</p>`:""}
         ${rows?`<table><thead><tr><th>Player</th><th>Route</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}
         <div class="row" style="margin-top:10px"><button class="btn" onclick="dsgTest()" ${p.routes.length?"":"disabled"}>Test this play</button>
-          <input placeholder="Name your play" maxlength="40" value="${esc(DSG.name)}" oninput="DSG.name=this.value" style="width:170px">
-          <button class="btn primary" onclick="dsgSave()" ${p.routes.length?"":"disabled"}>Save play</button></div>`:(tool==="concept"?`${p.errors.map(e=>`<p class="bad">${esc(e)}</p>`).join("")}`:"");
+          <span class="muted fs12">To call it, save the procedure and pick a concept on your play calling sheet.</span></div>`:(tool==="concept"?`${p.errors.map(e=>`<p class="bad">${esc(e)}</p>`).join("")}`:"");
   /* étapes 1 à 3 */
   const who=Object.keys(d.shift||{}),mo=dsgMo(),book=d.motion&&!mo?(m.motions||[]).find(x=>x.id===d.motion):null,sec=p.seconds||{};
   const nm=p.names||{},done={start:`${d.personnel}${nm.start?" · "+nm.start:""}`,shift:who.length?nm.shift||(nm.end?(nm.start?nm.start+" ":"")+"to "+nm.end:who.join(", ")):"none",motion:mo?mo.label:book?book.label:"none",concept:d.concept?d.concept.name:(cur&&cur.label)||"pick one"};
@@ -384,10 +383,10 @@ function dsgDraw(){
         ${book?`<p class="muted fs12">${esc(book.text)}</p>`:""}
         ${d.motion?`<p class="row">${mo?`<button class="btn mini" onclick="dsgMoUndo()">Undo point</button>`:""}<button class="btn mini" onclick="dsgMoBook('')">No motion</button>${sec.motion?`<span class="muted fs12">about ${sec.motion} s</span>`:""}</p>`:""}${nextBtn}`:"";
   const errs=tool==="play"?p.errors.map(e=>`<p class="bad">${esc(e)}</p>`).join(""):"";
-  const procBlock=tool==="play"?`<h3 style="font-size:13px">My procedures</h3><p class="muted fs12">Formation + shift + motion, ready for another concept. Several plays out of one procedure is how you fool the defense.</p>
+  const procBlock=tool==="play"?`<h3 style="font-size:13px">My procedures</h3><p class="muted fs12">Formation + shift + motion, ready for another concept. Several concepts out of one procedure is how you fool the defense.</p>
         <div class="row mb8"><input placeholder="Name this procedure" maxlength="40" value="${esc(DSG.pname||"")}" oninput="DSG.pname=this.value" style="width:170px"><button class="btn" onclick="dsgSaveProcedure()">Save procedure</button></div>
         ${(m.my_procedures||[]).map((x,i)=>`<div class="mb8"><div class="row"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)}${x.shift?" · "+esc(x.shift_name||"shift"):""}${x.motion?" · motion":""}</span><span class="ml-auto"><button class="btn" onclick="dsgOpenProcedure(${i})">Use</button> <button class="btn" onclick="dsgDeleteProcedure(${i})">Delete</button></span></div>
-          <div class="fs12 ${x.expected||x.plays.length===1?"warn":"muted"}">${x.expected?`The league has seen it ${x.seen} times and expects ${esc(x.expected)}.`:x.plays.length===1?"One play only: the defense will guess it after two or three snaps.":""} <span class="muted">${x.plays.length?"Plays: "+x.plays.map(esc).join(", "):"No play yet."}</span></div></div>`).join("")||`<p class="muted">No saved procedure yet.</p>`}`:"";
+          <div class="fs12 ${x.expected?"warn":"muted"}">${x.expected?`The league has seen it ${x.seen} times and expects ${esc(x.expected)}.`:""}</div></div>`).join("")||`<p class="muted">No saved procedure yet.</p>`}`:"";
   const conceptBlock=tool==="concept"?`<h3 style="font-size:13px">My concepts</h3>
         <div class="row mb8"><button class="btn primary" onclick="dsgNewConcept()">New pass concept</button> <button class="btn primary" onclick="dsgNewRunConcept()">New run concept</button></div>
         <div class="row mb8"><label class="muted">Start from a book run <select onchange="dsgBookRun(this.value)"><option value="">Pick a run…</option>${m.run_options.book.map(b=>`<option value="${esc(b.id)}">${esc(b.label)}</option>`).join("")}</select></label></div>
@@ -397,7 +396,7 @@ function dsgDraw(){
           <button class="btn primary" onclick="dsgSaveFormation()" ${p.concepts.length?"":"disabled"}>Save formation</button></div>
         ${(m.my_formations||[]).map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.personnel)} · ${esc(x.snap.replace("_"," "))}</span><span class="ml-auto"><button class="btn" onclick="dsgOpenFormation(${i})">Open</button> <button class="btn" onclick="dsgDeleteFormation(${i})">Delete</button></span></div>`).join("")||`<p class="muted">No saved formation yet.</p>`}
         ${p.concepts.length?`<details class="mb8"><summary>Concepts this formation allows: ${p.concepts.filter(c=>c.ok).length} / ${p.concepts.length}</summary>${p.concepts.map(c=>`<div class="fs12 ${c.ok?"good":"muted"}">${c.ok?"✓":"✗"} ${esc(c.label)}${c.ok?"":" — "+esc(c.reason)}</div>`).join("")}</details>`:""}`:"";
-  const playsBlock=tool==="play"?`<h3 style="font-size:13px">My plays</h3>${m.saved.length?m.saved.map((x,i)=>`<div class="row mb8"><b>${esc(x.name)}</b><span class="muted">${esc(x.concept?x.concept.name:x.play.replace(/_/g," "))} · ${esc(x.personnel)}</span>${(x.beats||[]).map(k=>`<span class="chip good">beats ${esc(k.replace(/_/g," "))}</span>`).join("")}<span class="ml-auto"><button class="btn" onclick="dsgLoad(${i})">Open</button> <button class="btn" onclick="dsgDelete(${i})">Delete</button></span></div>`).join(""):`<p class="muted">No saved play yet.</p>`}`:"";
+  const playsBlock="";
   custMain().innerHTML=`<div class="card"><h2>${TITLE}</h2>
     <p class="muted fs12">${INTRO}</p>
     ${stepBar}<div class="row mb8" ${tool==="play"&&step!=="start"?"hidden":""}>

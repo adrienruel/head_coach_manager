@@ -83,7 +83,7 @@ def procedures_view(save) -> list:
         cp = CP.from_dict({**p, "play": "deep", "side": "both", "anchor": "snap"})
         look = LK.key(LK.formation_id(cp.snap, cp), cp.motion)
         read = LK.labelled(LK.burned({look: film[look]}), save["team"]) if look in film else []
-        out.append({**p, "shift_name": SH.full_name(p.get("shift_call") or "", _formation_name(cp.spots, cp.snap, own), _formation_name(cp.aligned, cp.snap, own)), "plays": [x["name"] for x in cfg.get("custom_plays") or [] if _same_procedure(x, p)], "seen": sum(film.get(look, {}).values()),
+        out.append({**p, "shift_name": SH.full_name(p.get("shift_call") or "", _formation_name(cp.spots, cp.snap, own), _formation_name(cp.aligned, cp.snap, own)), "plays": [x["name"] for x in cfg.get("custom_plays") or [] if not x.get("converted") and _same_procedure(x, p)], "seen": sum(film.get(look, {}).values()),
                     "expected": read[0]["play_label"] if read else None})
     return out
 
@@ -414,10 +414,87 @@ def delete_formation(save, body: dict):
 
 
 def saved_play(team: str, name: str) -> Optional[CP.CustomPlay]:
-    for p in TS.get(team).get("custom_plays") or []:
-        if p["name"] == name:
-            return CP.from_dict(p)
-    return None
+    """Jeu enregistré, ou concept appelé directement depuis la feuille (FootballEngine/callsheet.py)."""
+    from FootballEngine import callsheet
+    return callsheet.custom_play(team, name)
+
+
+def concept_calls(team: str) -> list:
+    """Concepts du joueur appelables sur la feuille : pour chaque personnel les formations du jeu qui les permettent, et les procédures qui s'y prêtent."""
+    from FootballEngine import callsheet
+    from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL
+    cfg, out = TS.get(team) if team else {}, []
+    for c in cfg.get("custom_concepts") or []:
+        works = lambda p, f: callsheet.concept_play(team, callsheet.make_ref(concept=c["name"], personnel=p, formation=f)) is not None      # noqa: E731
+        fits = {p: [f for f in FORMATIONS if works(p, f)] for p in OFF_PERSONNEL}
+        procs = [x["name"] for x in cfg.get("custom_procedures") or [] if works(x["personnel"], callsheet.PROCEDURE + x["name"])]
+        out.append({"name": c["name"], "kind": "run" if CC.is_run(c) else "pass", "formations": {p: v for p, v in fits.items() if v}, "procedures": procs})
+    return out
+
+
+def concept_call_view(save, name: str) -> dict:
+    """
+    L'appel tel que la feuille le compose : son schéma (None : impossible avec ces réglages), les receveurs qui acceptent un tag avec leur tracé par
+    défaut, et les tracés proposés. Un tag sur un joueur qui n'est pas libre ici est ignoré pour le dessin.
+    """
+    from FootballEngine import callsheet
+    team, ref = save.get("team"), callsheet.concept_ref(name)
+    plain = saved_play(team, callsheet.make_ref(**{**ref, "tags": ""}))
+    if plain is None:
+        return {"diagram": None, "tags": {}, "routes": CC.routes()}
+    built = CP.build(plain)
+    tags = {lab: built.routes.get(lab, "block") for lab in built.free} if plain.kind == "pass" else {}
+    wanted = {lab: r for lab, r in callsheet.parse_tags(ref["tags"]).items() if lab in tags}
+    cp = saved_play(team, callsheet.make_ref(**{**ref, "tags": "&".join(f"{k}={v}" for k, v in wanted.items())})) or plain
+    return {"diagram": diagram(CP.to_dict(cp)), "tags": tags, "routes": CC.routes()}
+
+
+def convert_plays(save) -> None:
+    """
+    La notion de « play » est remplacée par « procédure + concept + tags » : chaque ancien jeu enregistré devient une procédure du même nom, et les cases
+    de la feuille qui le nommaient reçoivent l'appel composé. Rien n'est effacé : l'ancien jeu reste dans les réglages, marqué comme converti.
+    """
+    from FootballEngine import adapter, callsheet
+    team, year = save.get("team"), save.get("year")
+    cfg = TS.get(team) if team else {}
+    plays = cfg.get("custom_plays") or []
+    if all(p.get("converted") for p in plays):
+        return
+    procs, refs, done = list(cfg.get("custom_procedures") or []), {}, []
+    concepts = {c["name"] for c in cfg.get("custom_concepts") or []}
+    for p in plays:
+        if p.get("converted"):
+            done.append(p)
+            continue
+        try:
+            base = p["name"].replace("|", "/")
+            proc = CP.clean_procedure({**p, "name": base})
+            taken = {x["name"]: x for x in procs}
+            n = 2
+            while proc["name"] in taken and taken[proc["name"]] != proc:
+                proc, n = {**proc, "name": f"{base[:36]} ({n})"}, n + 1
+            own = (p.get("concept") or {}).get("name")
+            if own and own not in concepts:
+                raise ValueError("concept missing")
+            ref = callsheet.make_ref(concept=own or callsheet.BOOK + p["play"], personnel=p["personnel"], formation=callsheet.PROCEDURE + proc["name"],
+                                     tags="&".join(f"{k}={v}" for k, v in (p.get("changes") or {}).items()), side=p.get("side"), choice=p.get("choice") or "")
+        except (KeyError, TypeError, ValueError):
+            done.append(p)                                   # ne se monte plus : il reste tel quel dans « My plays »
+            continue
+        if proc["name"] not in taken:
+            procs.append(proc)
+        refs[p["name"]] = ref
+        done.append({**p, "converted": True})
+    if not refs:
+        return
+    TS.update(team, {"custom_procedures": procs, "custom_plays": done})
+    for name in [n for n, ref in refs.items() if callsheet.custom_play(team, ref) is None]:      # l'appel composé ne se monte pas : l'ancien jeu reste
+        refs.pop(name)
+        TS.update(team, {"custom_plays": [{k: v for k, v in p.items() if k != "converted"} if p["name"] == name else p for p in TS.get(team)["custom_plays"]]})
+    sheet = adapter.load_call_sheet(year, team) if year else {}
+    new = {k: [{"custom": refs[e["custom"]]} if e.get("custom") in refs else e for e in v] for k, v in sheet.items()}
+    if new != sheet:
+        adapter.save_call_sheet(year, team, new)
 
 
 def diagram(d: dict) -> Optional[dict]:
@@ -431,7 +508,9 @@ def diagram(d: dict) -> Optional[dict]:
         spots += [(lab, "OL", -0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)] + [("QB", "QB", G.QB_SPOT[cp.snap], 0.0)]
         at = {lab: [round(G.FIELD_W - (G.MID + dy), 1), dx] for lab, _, dx, dy in spots}
         routes = [{"label": r["label"], "kind": "run" if r["kind"] == "run" else "block" if r["kind"] == "block" else "route", "settle": bool(r.get("settle")), "start": at[r["label"]],
-                   "pts": [[round(G.FIELD_W - (G.MID + q[1]), 1), round(q[0], 1)] for q in r["pts"]]} for r in _routes(built, cp) if r["label"] in at and r["pts"]]
+                   "pts": [[round(G.FIELD_W - (G.MID + q[1]), 1), round(q[0], 1)] for q in r["pts"]],
+                   "options": [{"pts": [[round(G.FIELD_W - (G.MID + q[1]), 1), round(q[0], 1)] for q in b["pts"]], "settle": b["settle"]} for b in r.get("options") or []]}     # route à lecture : les suites, en pointillés
+                  for r in _routes(built, cp) if r["label"] in at and r["pts"]]
         flat = lambda x, y: [round(G.FIELD_W - (G.MID + y), 1), round(x, 1)]      # noqa: E731
         for p in CP.motion_paths(cp):                                           # la motion, puis le shift : d'où ils viennent
             x, y = built.spots[p["label"]]

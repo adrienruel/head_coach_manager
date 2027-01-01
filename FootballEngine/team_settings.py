@@ -128,7 +128,7 @@ def validate(fields: dict) -> dict:
                 built = CP.build(cp)
                 if not built.legal:
                     raise ValueError("Illegal custom play: " + "; ".join(built.errors))
-                clean.append({"name": str(p["name"])[:40], **CP.to_dict(cp)})
+                clean.append({"name": str(p["name"])[:40], **CP.to_dict(cp), **({"converted": True} if p.get("converted") else {})})      # converti en procédure + concept + tags (play_designer.convert_plays)
             plays = clean
         out["custom_plays"] = plays
     if "custom_formations" in fields:

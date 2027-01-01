@@ -139,6 +139,8 @@ def clean_procedure(d: dict) -> dict:
     name = str(d.get("name") or "").strip()[:40]
     if not name:
         raise ValueError("Give your procedure a name.")
+    if "|" in name:
+        raise ValueError("A procedure name cannot contain '|'.")
     cp = from_dict({**{k: d.get(k) for k in ("personnel", "snap", "spots", "shift", "shift_call", "motion")}, "play": "deep", "side": "both", "anchor": "snap"})
     problems = procedure_errors(cp)
     if problems:

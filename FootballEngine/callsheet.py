@@ -36,24 +36,106 @@ def situation_key(down: int, distance: int, yard_line: int, available=None) -> L
     return keys
 
 
+CONCEPT = "@"                # appel composé sur la feuille : « @concept|personnel|formation|motion|côté fort|tags|côté|variante » (seuls les deux premiers sont obligatoires)
+BOOK = "book:"               # concept du livre (« book:smash ») ; sinon le nom d'un concept du joueur
+PROCEDURE = "proc:"          # formation : une procédure enregistrée (formation dessinée, shift, motion)
+REF_FIELDS = ("concept", "personnel", "formation", "motion", "strength", "tags", "side", "choice")
+
+
+def concept_ref(name: str) -> Dict[str, str]:
+    parts = (str(name)[len(CONCEPT):].split("|") + [""] * len(REF_FIELDS))[:len(REF_FIELDS)]
+    return dict(zip(REF_FIELDS, parts))
+
+
+def make_ref(**ref) -> str:
+    return CONCEPT + "|".join(str(ref.get(k) or "") for k in REF_FIELDS).rstrip("|")
+
+
+def parse_tags(text: str) -> Dict[str, str]:
+    """« X=fade_option&SL=option » : le tracé demandé à un receveur à la place de son tracé par défaut."""
+    return dict(t.split("=", 1) for t in str(text or "").split("&") if "=" in t)
+
+
+def call_strength(name: str) -> Optional[str]:
+    return (concept_ref(name)["strength"] or None) if str(name).startswith(CONCEPT) else None
+
+
+def concept_play(team: Optional[str], name: str):
+    """
+    Le jeu monté à partir d'un appel « procédure + concept + tags » : formation du jeu ou procédure enregistrée (vide : la première formation qui le
+    permet), concept du livre ou du joueur lu sur l'alignement au snap, tags posés sur les receveurs libres. None : supprimé, ou impossible avec ces réglages.
+    """
+    from dataclasses import replace
+    from FootballEngine import custom_concept as CC, custom_play as CP, schemes as SCH, team_settings as TS
+    from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, formation_allowed
+    if not team:
+        return None
+    ref, cfg = concept_ref(name), TS.get(team)
+    personnel, formation, motion = ref["personnel"], ref["formation"], ref["motion"]
+    concept, play = None, ref["concept"][len(BOOK):]
+    if ref["concept"].startswith(BOOK):
+        if play not in PASS_CONCEPTS and play not in RUN_PLAYS:
+            return None
+        kind = "run" if play in RUN_PLAYS else "pass"
+    else:
+        concept = next((c for c in cfg.get("custom_concepts") or [] if c["name"] == ref["concept"]), None)
+        if concept is None:
+            return None
+        concept = CC.clean(concept)
+        play, kind = CC.base_play(concept), "run" if CC.is_run(concept) else "pass"
+    if personnel not in OFF_PERSONNEL:
+        return None
+
+    if formation.startswith(PROCEDURE):
+        proc = next((p for p in cfg.get("custom_procedures") or [] if p["name"] == formation[len(PROCEDURE):]), None)
+        if proc is None or proc["personnel"] != personnel:
+            return None
+        base = CP.from_dict({**proc, "play": "deep", "side": "both", "anchor": "snap"})
+        setups = [(base.snap, base.spots, base.motion or motion or None, base.shift, base.shift_call)]
+    else:
+        listed = {} if concept else SCH.play_formations(play)
+        order = [formation] if formation else sorted(FORMATIONS, key=lambda f: (-listed.get(f, 0), FORMATIONS[f]["snap"] != "shotgun"))
+        setups = ((FORMATIONS[f]["snap"], CP.from_formation(f, personnel), motion or None, {}, "") for f in order if formation_allowed(f, personnel, kind))
+
+    changes, choice = parse_tags(ref["tags"]), int(ref["choice"]) if ref["choice"].isdigit() else 0
+    for snap, spots, move, shift, shift_call in setups:
+        if concept:
+            sides = [o.side for o in CC.eligibility(concept, CP.moved(spots, shift), personnel, snap).options]
+        else:
+            sides = ["left", "right", "both"]
+        if ref["side"]:
+            sides = [ref["side"]] + [x for x in sides if x != ref["side"]]
+        for side in dict.fromkeys(sides):
+            cp = CP.CustomPlay(play, personnel, snap, spots, side, {}, choice, concept, move, shift, shift_call, "snap")
+            if not CP.build(cp).legal:                    # le côté et la formation se choisissent sans les tags : un tag ne déplace jamais le concept
+                continue
+            if not changes:
+                return cp
+            tagged = replace(cp, changes=changes)
+            return tagged if CP.build(tagged).legal else None
+    return None
+
+
 def custom_play(team: Optional[str], name: str):
-    """Jeu créé par le joueur, retrouvé par son nom (None s'il a été renommé ou supprimé depuis)."""
+    """Jeu créé par le joueur, retrouvé par son nom (None s'il a été renommé ou supprimé depuis), ou concept appelé directement (`CONCEPT`)."""
     from FootballEngine import custom_play as CP, team_settings as TS
     d = next((p for p in TS.get(team).get("custom_plays") or [] if p["name"] == name), None) if team else None
-    return CP.from_dict(d) if d else None
+    if d:
+        return CP.from_dict(d)
+    return concept_play(team, name) if str(name).startswith(CONCEPT) else None
 
 
 def to_call(entry: Dict, team: Optional[str] = None) -> Optional[OffCall]:
     if entry.get("custom"):
         cp = custom_play(team, entry["custom"])
-        return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, None, cp)
+        return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, None, cp, strength=call_strength(entry["custom"]))
     return OffCall(entry["personnel"], entry["kind"], entry["play"], entry.get("tag") or None, entry.get("formation") or None, entry.get("motion") or None,
                    strength=entry.get("strength") or None)
 
 
 def validate_entry(entry: Dict) -> Dict:
     if entry.get("custom"):                                  # jeu créé par le joueur : seul le nom est noté, le dessin reste celui du playbook
-        return {"custom": str(entry["custom"])[:80]}
+        return {"custom": str(entry["custom"])[:900]}                    # un tracé ou une motion dessinés tiennent dans le nom de l'appel
     call = OffCall(entry.get("personnel"), entry.get("kind"), entry.get("play"), entry.get("tag") or None, entry.get("formation") or None, entry.get("motion") or None,
                    strength=entry.get("strength") or None)
     validate_off_call(call)

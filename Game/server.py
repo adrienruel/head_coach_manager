@@ -103,6 +103,7 @@ GET = {
     "/api/playbook_context": lambda s, q: playbook_import.context_file(s),
     "/api/defense_playbook": lambda s, q: playbook_view.defense_team_view(s),
     "/api/defense_calls": lambda s, q: playbook_view.defense_calls(s, (q.get("calls") or [""])[0]),
+    "/api/concept_play": lambda s, q: play_designer.concept_call_view(s, (q.get("name") or [""])[0]),
     "/api/play_diagrams": lambda s, q: playbook_view.diagrams((q.get("formation") or [""])[0], (q.get("personnel") or [""])[0], (q.get("motion") or [""])[0]),
     "/api/schemes": lambda s, q: playbook_view.scheme_list(),
     "/api/scheme_preview": lambda s, q: playbook_view.scheme_preview((q.get("side") or ["offense"])[0], (q.get("scheme") or [""])[0]),

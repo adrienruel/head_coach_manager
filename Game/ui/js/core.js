@@ -311,7 +311,9 @@ function openOffers(){SUBS.trade="offers";markOffersSeen();go("trade")}
 const LEVELS=["Problematic","Very low","Low","Mid","High","Very high","Exceptional"];
 const LV_EDGES={std:[20,35,50,65,80,92],know:[15,30,45,62,78,90],wear:[10,22,35,50,65,82],body:[35,50,62,74,85,95]};
 const lvI=(v,k)=>(LV_EDGES[k||"std"]||LV_EDGES.std).filter(e=>v>=e).length;
-const lvT=(v,k)=>v==null||v===""?"?":LEVELS[lvI(+v,k)];
+/* l'usure a ses propres mots : peu d'usure est une bonne nouvelle, « Problematic » disait l'inverse */
+const WEAR_LEVELS=["Fresh","Rested","Light","Moderate","Tired","Worn down","Exhausted"];
+const lvT=(v,k)=>v==null||v===""?"?":(k==="wear"?WEAR_LEVELS:LEVELS)[lvI(+v,k)];
 /* couleur : haut = bien, sauf pour l'usure et l'irritation */
 const lvC=(v,k)=>{const i=lvI(+v,k),j=k==="wear"?6-i:i;return j>=4?"good":j===3?"":j===2?"warn":"bad"};
 const lv=(v,k,tip)=>v==null?"–":`<span class="lv ${lvC(v,k)}"${tip?` title="${esc(tip)}"`:""}>${lvT(v,k)}</span>`;
