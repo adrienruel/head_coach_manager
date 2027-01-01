@@ -14,7 +14,7 @@ import pandas as pd
 
 from Coaches import coach_market as CM
 from Coaches import coach_model as M
-from Game import coach_hiring
+from Game import coach_grades, coach_hiring
 
 ROLES = ["HC", "OC", "DC", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "ST", "SCOUT", "PHYSIO"]
 ROLE_LABELS = {"HC": "Head coach", "OC": "Offensive coordinator", "DC": "Defensive coordinator", "ST": "Special Teams Coordinator",
@@ -82,12 +82,13 @@ def _reference(coaches, mine):
 def staff_view(save):
     coaches, tc, mine = _load(save)
     by_id = coaches.drop_duplicates("coach_id").set_index("coach_id", drop=False)
+    curve = coach_grades.Curve(coaches, tc)
     rows = []
     for role in ROLES:
         r = mine[mine["Position"] == role]
         entry = {"role": role, "label": ROLE_LABELS[role], "coach": None}
         if len(r) and r.iloc[0]["Coach"] in by_id.index:
-            entry["coach"] = _row(by_id.loc[r.iloc[0]["Coach"]], role, mine, r.iloc[0]["contract"], r.iloc[0]["salary"])
+            entry["coach"] = curve.mark(_row(by_id.loc[r.iloc[0]["Coach"]], role, mine, r.iloc[0]["contract"], r.iloc[0]["salary"]), role)
         rows.append(entry)
     year = int(save["year"])
     return {"open": staff_open(save), "market": save.get("phase") == "coach_hiring", "team": save["team"], "roles": rows,
@@ -150,7 +151,7 @@ def firing_review(save):
         if role == "DC" and team in bad_def:
             reasons.append("one of the league's 8 worst defenses")
         owed = 0.5 * float(c.get("salary") or 0) * max(0, int(c.get("contract") or 1) - 1)
-        out.append({"role": role, "label": entry["label"], "name": c["name"], "rating": c["rating"], "percentile": round(rank * 100), "contract": c.get("contract"),
+        out.append({"role": role, "label": entry["label"], "name": c["name"], "rating": c["rating"], "letter": c["letters"]["rating"], "percentile": round(rank * 100), "contract": c.get("contract"),
                     "salary": c.get("salary"), "severance": owed, "advice": "fire" if reasons else "keep", "reasons": reasons})
     return out
 
@@ -183,6 +184,9 @@ def candidates(save, role, search=None, limit=40):
             why = "" if ok else M.refusal_reason(c["motivation"])
         rows.append({**row, "in_staff": bool(ours), "willing": ok, "reason": why, "ask": ask, "price": float(round(price, -3))})
     rows.sort(key=lambda r: -r["rating"])
+    curve = coach_grades.Curve(coaches, tc)
+    for r in rows[:limit]:
+        curve.mark(r, role)
     return {"role": role, "label": ROLE_LABELS[role], "appeal": round(appeal, 2), "players": rows[:limit]}
 
 

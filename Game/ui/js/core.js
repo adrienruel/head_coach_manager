@@ -31,10 +31,10 @@ const tierDots=t=>`<span class="tier" title="Tier ${t}/5: ${TIER_TXT[t]}">${[1,2
 /* lettre d'un prospect jamais scouté (A+ à D), même palette */
 const LETTER_VAL={"A+":93,"A":89,"A-":85,"B+":81,"B":77,"B-":73,"C+":70,"C":67,"C-":65,"D":61};
 const letterTag=l=>l?`<span class="gr letter" style="background:${gradeColor(LETTER_VAL[l]||60)}" title="Overall evaluation, potentially inaccurate (scouting tier 1 or 2)">${esc(l)}</span>`:"–";
-/* note de coach / scout / physio : lettre (A+ à D) ; la valeur exacte reste dans l'infobulle */
+/* note de coach / scout / physio : lettre (A+ à D) par rapport à ceux qui font le même métier dans la ligue (Game/coach_grades.py) ; la valeur exacte reste dans l'infobulle */
 const COACH_LETTERS=[[90,"A+"],[85,"A"],[80,"A-"],[75,"B+"],[70,"B"],[65,"B-"],[60,"C+"],[55,"C"],[50,"C-"],[0,"D"]];
 const coachLetter=v=>(COACH_LETTERS.find(([m])=>v>=m)||[0,"D"])[1];
-const cl=(v,tip)=>`<span class="gr letter" style="background:${gradeColor(LETTER_VAL[coachLetter(v)]||60)}" title="${tip!=null?esc(String(tip)):Math.round(v)}">${coachLetter(v)}</span>`;
+const cl=(v,tip,l)=>{l=l||coachLetter(v);return `<span class="gr letter" style="background:${gradeColor(LETTER_VAL[l]||60)}" title="${tip!=null?esc(String(tip)):Math.round(v)}">${l}</span>`};
 /* confirmation dans l'interface (remplace confirm() du navigateur) : Entrée valide, Échap annule */
 function uiConfirm(msg,{ok="Confirm",cancel="Cancel"}={}){
   return new Promise(resolve=>{

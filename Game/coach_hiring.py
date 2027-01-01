@@ -84,6 +84,16 @@ def _records(coaches):
     return {r["coach_id"]: r for r in coaches.to_dict("records")}
 
 
+def _poach_letters(save):
+    """Les offres de débauchage avec la lettre du coach à son poste et au poste proposé (Game/coach_grades.py)."""
+    offers = _poach(save)
+    if not offers:
+        return offers
+    from Game import coach_grades
+    curve = coach_grades.Curve(*load_all(int(save["year"])))
+    return [{**o, "old_letter": curve.letter(o["from_role"], "rating", o["old_rating"]), "letter": curve.letter(o["to_role"], "rating", o["rating"])} for o in offers]
+
+
 def refresh_scouting(year, reevaluate=True):
     """
     Teams/team_scouts.csv suit le scout de chaque équipe (niveau par poste, niveau pour le potentiel ; niveau moyen sans scout).
@@ -494,7 +504,10 @@ def candidates(save, role, search=None, limit=40):
         rows.append(row)
     rows.sort(key=lambda r: (not r["former_staff"], -r["rating"]))        # d'abord vos anciens coachs
     from Coaches import coach_legends
+    from Game import coach_grades
+    curve = coach_grades.Curve(coaches, tc)
     for r in rows[:limit]:
+        curve.mark(r, role)
         r["legend"] = coach_legends.public(r["coach_id"])                  # coach emblématique : son histoire
     return {"role": role, "appeal": round(ap, 2), "players": rows[:limit]}
 
@@ -508,7 +521,7 @@ def state(save):
     if m.get("firing") and market_open(save):
         from Game import staff as staff_module            # (pas « staff » : le nom écraserait le dictionnaire du staff juste au-dessus)
         review = staff_module.firing_review(save)
-    return {"open": market_open(save), "firing": bool(m.get("firing")) and market_open(save), "review": review, "poach": _poach(save), "round": m["round"], "rounds": m["rounds"], "over": m["over"],
+    return {"open": market_open(save), "firing": bool(m.get("firing")) and market_open(save), "review": review, "poach": _poach_letters(save), "round": m["round"], "rounds": m["rounds"], "over": m["over"],
             "round_roles": _round_roles(save), "vacant": [r for r in CM.ALL_ROLES if r not in staff],
             "payroll": float(payrolls_of(tc).get(team, 0.0)), "budget": budget_of(save),
             "bids": m["bids"], "log": m["log"][-6:]}
