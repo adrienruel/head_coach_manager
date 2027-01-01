@@ -208,11 +208,10 @@ def meeting(save):
                        "special": {"opponent": report.get("special"), "you": own.get("special")},     # 2-minute / 5-minute offense : ce qu'ils ont montré, et ce que les autres savent de vous
                        "last_season": scouting_api.last_season(save, game["opponent"]) if int(report.get("games") or 0) < 4 else None,
                        "offense": _compact(report.get("offense")), "defense": _compact(report.get("defense"))}
-    out["focus"] = {"max": gameplan.MAX_FOCUS, "offense_options": [{"id": k, "label": v} for k, v in gameplan.OFFENSE_FOCUS.items()],
-                    "defense_options": [{"id": k, "label": v} for k, v in gameplan.DEFENSE_FOCUS.items()],
+    out["focus"] = {"max": gameplan.MAX_FOCUS, "offense_options": [{"id": k, "label": v, "pays": gameplan.FOCUS_HELP[k][0], "costs": gameplan.FOCUS_HELP[k][1]} for k, v in gameplan.OFFENSE_FOCUS.items()],
+                    "defense_options": [{"id": k, "label": v, "pays": gameplan.FOCUS_HELP[k][0], "costs": gameplan.FOCUS_HELP[k][1]} for k, v in gameplan.DEFENSE_FOCUS.items()],
                     "offense": off, "defense": dfn,
-                    "quality_offense": round(gameplan.quality(team.oc.play_calling), 2), "quality_defense": round(gameplan.quality(team.dc.gameplanning), 2),
-                    "points": gameplan.FOCUS_POINTS}
+                    "quality_offense": round(gameplan.quality(team.oc.play_calling), 2), "quality_defense": round(gameplan.quality(team.dc.gameplanning), 2)}
     sel_r, sel_v = selected_double(save, game)
     out["focus"]["double"] = {"max": gameplan.MAX_DOUBLE, "options": double_options(game["opponent"]), "rushers": sel_r, "receivers": sel_v}
     out["practice"] = _practice(save)

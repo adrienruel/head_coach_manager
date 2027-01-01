@@ -22,17 +22,18 @@ class FocusPoints(unittest.TestCase):
         with self.assertRaises(ValueError):
             gameplan.validate(["run_inside", "run_inside"], [])
 
-    def test_bonus_only_when_the_call_matches_the_focus(self):
+    def test_a_focus_pays_when_the_call_matches_and_costs_when_it_does_not(self):
         plan = gameplan.make_plan(["run_inside", "beat_man"], ["cover_deep", "pass_rush"], 90, 90)
-        a, d = gameplan.run_points(plan, plan, "inside")
-        self.assertGreater(a, 0)
-        self.assertEqual(gameplan.run_points(plan, plan, "outside")[0], 0)
-        self.assertEqual(gameplan.run_points(plan, plan, "outside")[1], 0)
+        self.assertGreater(gameplan.run_points(plan, None, "inside")[0], 0)
+        self.assertLess(gameplan.run_points(plan, None, "outside")[0], 0)
+        self.assertLess(gameplan.run_points(None, plan, "outside")[1], 0)          # une ligne lancée sur le quarterback, des défenseurs qui reculent
         pa, pd_, pp = gameplan.pass_points(plan, plan, "deep", "man")
         self.assertGreater(pa, 0)                      # beat_man
         self.assertGreater(pd_, 0)                     # cover_deep
         self.assertGreater(pp, 0)                      # pass_rush
-        self.assertEqual(gameplan.pass_points(plan, plan, "short", "zone")[:2], (0.0, 0.0))
+        pa, pd_, _ = gameplan.pass_points(plan, plan, "short", "zone")
+        self.assertLess(pa, 0)
+        self.assertLess(pd_, 0)
 
     def test_better_coordinator_gets_more_from_the_same_focus(self):
         good = gameplan.make_plan(["run_inside"], [], 95, 95)

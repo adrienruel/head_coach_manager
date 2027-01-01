@@ -34,6 +34,11 @@ def weaken(t, positions, delta):
     return balance.boosted(t, positions, -delta)
 
 
+def often(t, side, focus, opponent=None, n=80):
+    """Part des semaines où ce staff choisit ce focus : sa lecture du film est imparfaite, un seul plan ne prouve rien."""
+    return sum(focus in getattr(GP.ai_plan(renamed(t, f"Staff{i}"), opponent=opponent), side) for i in range(n)) / n
+
+
 class Coherence(unittest.TestCase):
     def test_plans_are_valid_deterministic_and_never_contradict_themselves(self):
         names = sorted({"Patriots", "Chiefs", "Eagles", "Cowboys", "49ers"})
@@ -59,11 +64,9 @@ class Coherence(unittest.TestCase):
         old = GP.unit_profile
         GP.unit_profile = lambda t: dict(neutral)
         try:
-            self.assertIn("run_inside", GP.ai_plan(run_heavy).offense)
-            self.assertIn("pass_deep", GP.ai_plan(air_raid).offense)
-            self.assertIn("pass_rush", GP.ai_plan(blitzer).defense)
-            self.assertIn("press_man", GP.ai_plan(blitzer).defense)
-            self.assertIn("zone_discipline", GP.ai_plan(run_heavy).defense)
+            for who, other, side, focus in ((run_heavy, air_raid, "offense", "run_inside"), (air_raid, run_heavy, "offense", "pass_deep"), (blitzer, run_heavy, "defense", "pass_rush"),
+                                            (blitzer, run_heavy, "defense", "press_man"), (run_heavy, blitzer, "defense", "zone_discipline")):
+                self.assertGreater(often(who, side, focus), often(other, side, focus) + 0.15, focus)
         finally:
             GP.unit_profile = old
 
@@ -88,7 +91,8 @@ class StrengthsAndWeaknesses(unittest.TestCase):
     def test_a_great_secondary_calls_for_man_coverage_and_a_poor_one_for_zone_discipline(self):
         neutral = {"man_zone": 50, "blitz": 50}
         great = balance.boosted(team(dc=neutral), ["CB", "S"], 12)
-        self.assertIn("press_man", GP.ai_plan(great).defense)
+        poor = weaken(team(dc=neutral), ["CB", "S"], 12)
+        self.assertGreater(often(great, "defense", "press_man"), often(poor, "defense", "press_man") + 0.15)
 
     def test_a_dominant_front_calls_for_the_pass_rush(self):
         neutral = {"blitz": 50}

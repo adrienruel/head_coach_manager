@@ -1,12 +1,11 @@
 """
-Plan de match de la semaine : quelques « focus » stratégiques travaillés par le staff. Un focus donne un bonus d'exécution quand le jeu
-appelé (ou la défense face à lui) correspond. L'efficacité dépend de la qualité du coordinateur concerné (play_calling / gameplanning).
+Plan de match de la semaine : quelques « focus » stratégiques travaillés par le staff. Un focus est un pari sur ce qui va se passer : il rapporte quand
+cela arrive, il coûte quand cela n'arrive pas, et il vaut zéro contre une équipe moyenne (voir `bet`). L'efficacité dépend de la qualité du coordinateur concerné (play_calling / gameplanning).
 """
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 MAX_FOCUS = 2                 # par côté du ballon
-FOCUS_POINTS = 2.75           # points de notes à qualité maximale, face à un adversaire moyen (voir matchup_fit)
 
 OFFENSE_FOCUS: Dict[str, str] = {
     "run_inside": "Inside runs", "run_outside": "Outside runs", "pass_short": "Short passes", "pass_intermediate": "Intermediate passes",
@@ -16,6 +15,24 @@ DEFENSE_FOCUS: Dict[str, str] = {
     "stop_inside": "Stop inside runs", "stop_outside": "Stop outside runs", "cover_short": "Cover short",
     "cover_intermediate": "Cover the intermediate", "cover_deep": "Cover deep", "pass_rush": "Pressure the QB",
     "press_man": "Man coverage", "zone_discipline": "Zone discipline",
+}
+
+# ce que chaque focus parie, montré au joueur : (il paie quand, il coûte quand)
+FOCUS_HELP: Dict[str, Tuple[str, str]] = {
+    "run_inside": ("your inside runs are crisper", "everything else gets fewer reps"), "run_outside": ("your outside runs are crisper", "everything else gets fewer reps"),
+    "pass_short": ("your short passes are crisper", "everything else gets fewer reps"), "pass_intermediate": ("your intermediate passes are crisper", "everything else gets fewer reps"),
+    "pass_deep": ("your deep shots are crisper", "everything else gets fewer reps"),
+    "beat_man": ("they play man: your receivers shake their man", "they sit in zone: your routes run into it"),
+    "beat_zone": ("they play zone: your receivers find the windows", "they play man: nobody separates"),
+    "protection": ("they blitz: your line and your backs are ready", "they do not: blockers stay home for nothing"),
+    "stop_inside": ("they run inside: your linebackers shoot the gap", "they do anything else: play action and outside runs fool them"),
+    "stop_outside": ("they run outside: your edge is set early", "they do anything else: your defenders are stretched"),
+    "cover_short": ("they throw short: your corners jump the route", "they do anything else, most of all deep: beaten over the top"),
+    "cover_intermediate": ("they throw intermediate: the window closes early", "they do anything else: you are out of position"),
+    "cover_deep": ("they throw deep: your safeties are already there", "they do anything else: the underneath is open"),
+    "pass_rush": ("they pass: your rush gets home", "they run: your front runs itself out of the play"),
+    "press_man": ("you call man: tighter coverage", "you call zone: it was not rehearsed"),
+    "zone_discipline": ("you call zone: tighter coverage", "you call man: it was not rehearsed"),
 }
 
 
@@ -129,36 +146,21 @@ def play_in_focus(focus: str, play_id: str) -> bool:
     return False
 
 
-FIT_SLOPE, FIT_MIN, FIT_MAX = 0.8, 0.3, 1.9      # un focus vaut FIT_MIN (adversaire fort là-dessus : effort perdu) à FIT_MAX fois sa valeur de base (adversaire faible là-dessus)
-FIT_CENTER, FIT_GAIN = 0.90, 2.0       # un focus vaut FIT_GAIN × (adéquation − FIT_CENTER) fois sa valeur de base : 0 face à un adversaire moyen (0,90 est la moyenne de la ligue), négatif face à une force (effort perdu, jeu prévisible)
-
-
-IDENTITY_FIT = True
-
-
-def identity_tendencies(opponent) -> Dict[str, float]:
-    """Identité réelle d'un staff adverse (ce que le scouting finit par montrer) : part de couvertures individuelles et de blitz de sa défense."""
-    dc = opponent.dc
-    return {"man_pct": max(0.0, min(100.0, 49.0 + 1.3 * (dc.man_zone - 53.0))), "blitz_pct": max(0.0, min(100.0, 43.0 + 0.9 * (dc.blitz - 52.0)))}
-
-
-def matchup_fit(team, opponent) -> Dict[str, float]:
-    """
-    Multiplicateur de chaque focus de `team` face à `opponent` : un focus ne vaut que par ce que l'adversaire concède. Même lecture des unités que le staff IA
-    (unit_profile) mais seulement le terme « adversaire » : charger la course interne contre une défense qui plie vaut bien plus que contre une défense qui tient.
-    La moyenne sur tous les focus est proche de 1,0 : seul le choix change le résultat.
-    """
-    if opponent is None:
-        return {}
-    prof = unit_profile(opponent)
-    ident = identity_tendencies(opponent) if IDENTITY_FIT else {}
-    out: Dict[str, float] = {}
-    for scorer in (_offense_scores, _defense_scores):
-        with_opp, neutral = scorer(team, prof, ident, 1.0), scorer(team, None, {}, 1.0)
-        for f in with_opp:
-            out[f] = max(FIT_MIN, min(FIT_MAX, 1.0 + FIT_SLOPE * (with_opp[f] - neutral[f])))
-    return out
-
+# --- Le plan est un pari sur ce que l'adversaire va faire -------------------------------------------------------------------------------------------------
+# Un focus gagne B × (1 − part) quand ce qu'il prépare arrive, et perd B × part quand il n'arrive pas ; `part` est la moyenne de la ligue. Il vaut donc zéro contre une
+# équipe moyenne, et ce que la salle vidéo (Game/film_room.py) montre de l'adversaire contre les autres. Rien ne dépend de notes cachées.
+#   ce que la défense LIT (stop_*, cover_*)   : les défenseurs reconnaissent le jeu ou mordent (les `known` / `baited` des deux moteurs : ils partent tôt, ou du mauvais côté)
+#   ce que l'attaque prépare contre la défense (beat_*, protection) et la pression (pass_rush)          : points d'exécution
+#   ce qu'on TRAVAILLE soi-même (run_*, pass_*, press_man, zone_discipline)   : ces jeux mieux exécutés, les autres un peu moins
+SHARE = {"run_inside": .32, "run_outside": .09, "pass_short": .35, "pass_intermediate": .17, "pass_deep": .07,            # part de chaque famille dans les jeux d'une attaque
+         "stop_inside": .32, "stop_outside": .09, "cover_short": .35, "cover_intermediate": .17, "cover_deep": .07, "pass_rush": .59,
+         "beat_man": .40, "beat_zone": .60, "protection": .33, "press_man": .40, "zone_discipline": .60}                   # part des passes : individuelle, zone, blitz
+SPREAD = {"stop_inside": .079, "stop_outside": .077, "cover_short": .055, "cover_intermediate": .043, "cover_deep": .042, "pass_rush": .085,
+          "beat_man": .30, "beat_zone": .30, "protection": .19}                                                            # écart-type entre équipes : ce qui est vraiment inhabituel
+READ_BET = {"stop_inside": .75, "stop_outside": .75, "cover_short": 1.0, "cover_intermediate": 1.0, "cover_deep": 1.0}       # chance de reconnaître (ou de mordre) en jeu, staff et semaine moyens
+POINT_BET = {"beat_man": 10.0, "beat_zone": 10.0, "protection": 10.0, "pass_rush": 9.0, "stop_inside": 11.0, "stop_outside": 11.0, "cover_short": 12.0, "cover_intermediate": 12.0, "cover_deep": 12.0,
+             "run_inside": 4.0, "run_outside": 4.0, "pass_short": 4.0, "pass_intermediate": 4.0, "pass_deep": 4.0, "press_man": 4.0, "zone_discipline": 4.0}
+READ_TOP = 0.85
 
 MIND_GAIN, GOOD_READ, SAFE_READ, MASTER_READ = 1.15, 1.30, 0.50, 1.25      # arbres de stratégie : plan 15 % plus puissant ; une bonne lecture vaut 30 % de plus ; une mauvaise coûte moitié moins ; le sommet : bonne lecture encore 25 % de plus
 
@@ -168,48 +170,52 @@ def mind(plan: Optional["Plan"], side: str) -> float:
     return MIND_GAIN if plan is not None and f"{side}_mind" in plan.perks else 1.0
 
 
-def focus_factor(fit: Optional[Dict[str, float]], focus: str, plan: Optional["Plan"] = None, side: str = "off") -> float:
+def bet(plan: Optional["Plan"], side: str, focus: str, happened: bool, size: float) -> float:
+    """Ce que rapporte (> 0) ou coûte (< 0) un focus sur une action : 0 s'il n'est pas dans le plan."""
+    if plan is None or focus not in (plan.offense if side == "off" else plan.defense):
+        return 0.0
+    v = size * (plan.quality_off if side == "off" else plan.quality_def) * mind(plan, side) * plan.w(focus)
+    if happened:
+        return v * (1.0 - SHARE[focus]) * (GOOD_READ if f"{side}_good" in plan.perks else 1.0) * (MASTER_READ if f"{side}_master" in plan.perks else 1.0)
+    return -v * SHARE[focus] * (SAFE_READ if f"{side}_safe" in plan.perks else 1.0)
+
+
+def defense_read(dfn: Optional["Plan"], family: str) -> float:
     """
-    Multiplicateur du bonus d'un focus. Sans lecture de l'adversaire (`fit` vide ou focus absent) : 1,0, la valeur de base. Avec lecture : le focus ne vaut que par ce que
-    l'adversaire concède, de -FIT_GAIN × (FIT_CENTER − FIT_MIN) (viser sa force) à FIT_GAIN × (FIT_MAX − FIT_CENTER) (viser sa faiblesse). Un plan qui couvre simplement
-    les jeux les plus fréquents ne rapporte plus rien en moyenne : il faut viser ce que l'adversaire concède.
+    Ce que la semaine de la défense change sur ce jeu (`family` : inside, outside, short, intermediate, deep) : > 0, elle l'attendait et le reconnaît ; < 0, elle en attendait
+    un autre et mord. À passer à `with_read`.
     """
-    if not fit or focus not in fit:
-        return 1.0
-    v = FIT_GAIN * (fit[focus] - FIT_CENTER)
-    if plan is not None and plan.perks:
-        if v > 0:
-            v *= (GOOD_READ if f"{side}_good" in plan.perks else 1.0) * (MASTER_READ if f"{side}_master" in plan.perks else 1.0)
-        elif f"{side}_safe" in plan.perks:
-            v *= SAFE_READ
-    return v
+    return sum(bet(dfn, "def", f, f in (f"stop_{family}", f"cover_{family}"), READ_BET[f]) for f in READ_BET)
 
 
-def run_points(off: Optional[Plan], dfn: Optional[Plan], gap: str, fit_off: Optional[Dict[str, float]] = None, fit_def: Optional[Dict[str, float]] = None) -> Tuple[float, float]:
-    """(points pour l'attaque, points pour la défense) sur une course inside / outside. `fit_*` : multiplicateurs de l'adversaire (matchup_fit) ; absent = 1,0."""
-    fo, fd = fit_off or {}, fit_def or {}
-    a = FOCUS_POINTS * off.quality_off * mind(off, "off") * off.w(f"run_{gap}") * focus_factor(fo, f"run_{gap}", off, "off") if off and f"run_{gap}" in off.offense else 0.0
-    d = FOCUS_POINTS * dfn.quality_def * mind(dfn, "def") * dfn.w(f"stop_{gap}") * focus_factor(fd, f"stop_{gap}", dfn, "def") if dfn and f"stop_{gap}" in dfn.defense else 0.0
-    return a, d
+def defense_exec(dfn: Optional["Plan"], family: str) -> float:
+    """Points d'exécution de la défense sur ce jeu : elle joue mieux ce qu'elle a répété, moins bien ce qu'elle n'attendait pas."""
+    return sum(bet(dfn, "def", f, f in (f"stop_{family}", f"cover_{family}"), POINT_BET[f]) for f in READ_BET)
 
 
-def pass_points(off: Optional[Plan], dfn: Optional[Plan], depth: str, family: str, fit_off: Optional[Dict[str, float]] = None,
-                fit_def: Optional[Dict[str, float]] = None) -> Tuple[float, float, float]:
-    """(points attaque, points défense, points de pression) sur une passe de cette profondeur contre cette famille de couverture. `fit_*` : voir run_points."""
-    a = d = p = 0.0
-    fo, fd = fit_off or {}, fit_def or {}
-    if off:
-        q = FOCUS_POINTS * off.quality_off * mind(off, "off")
-        a += q * off.w(f"pass_{depth}") * focus_factor(fo, f"pass_{depth}", off, "off") if f"pass_{depth}" in off.offense else 0.0
-        a += 0.8 * q * off.w(f"beat_{family}") * focus_factor(fo, f"beat_{family}", off, "off") if f"beat_{family}" in off.offense else 0.0
-        p -= 0.8 * q * off.w("protection") * focus_factor(fo, "protection", off, "off") if "protection" in off.offense else 0.0
-    if dfn:
-        q = FOCUS_POINTS * dfn.quality_def * mind(dfn, "def")
-        d += q * dfn.w(f"cover_{depth}") * focus_factor(fd, f"cover_{depth}", dfn, "def") if f"cover_{depth}" in dfn.defense else 0.0
-        for fam, focus in (("man", "press_man"), ("zone", "zone_discipline")):
-            if family == fam and focus in dfn.defense:
-                d += 0.8 * q * dfn.w(focus) * focus_factor(fd, focus, dfn, "def")
-        p += 0.8 * q * dfn.w("pass_rush") * focus_factor(fd, "pass_rush", dfn, "def") if "pass_rush" in dfn.defense else 0.0
+def with_read(known: float, baited: float, read: float) -> Tuple[float, float]:
+    """(reconnu, trompé) une fois la semaine de préparation comptée : elle s'ajoute à ce que la défense sait déjà, ou s'en retire, et au-delà elle la trompe."""
+    if read >= 0.0:
+        return max(known, min(READ_TOP, 1.0 - (1.0 - known) * (1.0 - min(1.0, read)))), baited
+    left = known + read
+    return max(0.0, left), max(baited, min(READ_TOP, 1.0 - (1.0 - baited) * (1.0 + left))) if left < 0.0 else baited
+
+
+def run_points(off: Optional[Plan], dfn: Optional[Plan], gap: str) -> Tuple[float, float]:
+    """(points pour l'attaque, points pour la défense) sur une course inside / outside. La lecture de la défense est à part (defense_read)."""
+    a = sum(bet(off, "off", f, f == f"run_{gap}", POINT_BET[f]) for f in ("run_inside", "run_outside", "pass_short", "pass_intermediate", "pass_deep"))
+    return a, defense_exec(dfn, gap) + bet(dfn, "def", "pass_rush", False, POINT_BET["pass_rush"])           # une ligne lancée sur le quarterback laisse des trous
+
+
+def pass_points(off: Optional[Plan], dfn: Optional[Plan], depth: str, family: str, blitz: bool = False) -> Tuple[float, float, float]:
+    """(points attaque, points défense, points de pression) sur une passe de cette profondeur contre cette famille de couverture (man / zone), avec ou sans blitz."""
+    a = sum(bet(off, "off", f, f == f"pass_{depth}", POINT_BET[f]) for f in ("run_inside", "run_outside", "pass_short", "pass_intermediate", "pass_deep"))
+    a += bet(off, "off", "beat_man", family == "man", POINT_BET["beat_man"]) + bet(off, "off", "beat_zone", family == "zone", POINT_BET["beat_zone"])
+    guard = bet(off, "off", "protection", blitz, POINT_BET["protection"])
+    p = -max(0.0, guard) + bet(dfn, "def", "pass_rush", True, POINT_BET["pass_rush"])
+    a += min(0.0, guard)                                                             # pas de blitz : des bloqueurs gardés pour rien, moins de receveurs
+    d = bet(dfn, "def", "press_man", family == "man", POINT_BET["press_man"]) + bet(dfn, "def", "zone_discipline", family == "zone", POINT_BET["zone_discipline"])
+    d += defense_exec(dfn, depth)
     return a, d, p
 
 
@@ -275,6 +281,22 @@ def decision_quality(team, side: str) -> float:
     return max(0.0, min(1.0, (base - 40.0) / 50.0))
 
 
+def _shares(pass_pct: float, outside_share: float, depth: Dict[str, float]) -> Dict[str, float]:
+    """Part de chaque famille (inside, outside, short, intermediate, deep) dans tous les jeux d'une attaque, en % : ce que la salle vidéo compte."""
+    n = sum(depth.get(k, 0) for k in ("short", "intermediate", "deep")) or 1
+    run = 100.0 - pass_pct
+    return {"inside": run * (1.0 - outside_share / 100.0), "outside": run * outside_share / 100.0, **{k: pass_pct * depth.get(k, 0) / n for k in ("short", "intermediate", "deep")}}
+
+
+def philosophy_tendencies(opponent) -> Dict[str, float]:
+    """Avant d'avoir du film : ce que la philosophie connue des coordinateurs laisse attendre."""
+    oc, dc = opponent.oc, opponent.dc
+    pp = max(40.0, min(75.0, 59.0 + 0.25 * (oc.run_pass - 50.0)))
+    deep = max(4.0, 12.0 + 0.15 * (oc.pass_depth - 50.0))
+    return {"pass_pct": pp, **_shares(pp, 22.0, {"deep": deep, "intermediate": 29.0, "short": 71.0 - deep}), "man_pct": max(0.0, min(100.0, 40.0 + 1.0 * (dc.man_zone - 50.0))),
+            "blitz_pct": max(0.0, min(100.0, 33.0 + 0.6 * (dc.blitz - 50.0)))}
+
+
 def tendencies_from_history(h: Optional[dict]) -> Dict[str, float]:
     """Habitudes d'une équipe d'après les compteurs de la saison (FootballEngine.season_tendencies) : le scouting dont dispose un staff IA en ligue."""
     out: Dict[str, float] = {}
@@ -293,6 +315,8 @@ def tendencies_from_history(h: Optional[dict]) -> Dict[str, float]:
             out["outside_share"] = 100.0 * gap.get("outside", 0) / sum(gap.values())
         if n_pass:
             out["sack_pct"] = 100.0 * misc.get("sacks", 0) / n_pass
+        if sum(gap.values()) >= 30 and sum(depth.values()) >= 30:
+            out.update(_shares(out["pass_pct"], out["outside_share"], depth))
         if misc.get("runs", 0) >= 30:
             out["off_ypc"] = misc.get("run_yds", 0) / misc["runs"]
     n_man, n_zone = cov.get("man", 0), cov.get("zone", 0)
@@ -323,6 +347,8 @@ def tendencies_from_events(events, opp: str, min_plays: int = 20) -> Dict[str, f
         if len(runs) >= 6:
             out["outside_share"] = 100.0 * sum(1 for e in runs if RUN_PLAYS[e.offense_call["play"]].gap == "outside") / len(runs)
             out["off_ypc"] = sum(e.yards for e in runs) / len(runs)
+        if len(depths) >= 8 and len(runs) >= 6:
+            out.update(_shares(out["pass_pct"], out["outside_share"], {k: depths.count(k) for k in ("short", "intermediate", "deep")}))
         if passes:
             out["sack_pct"] = 100.0 * sum(1 for e in passes if e.type == "sack") / len(passes)
     if len(dfn) >= min_plays:
@@ -347,12 +373,27 @@ def _opp_tendencies(report: Optional[dict]) -> Dict[str, float]:
         out["deep_share"] = depth.get("deep", depth.get("profonde", 0.0))
         gaps = {d.get("name") or d.get("label"): d.get("share", d.get("pct", 0)) for d in off.get("run_gaps") or [] if isinstance(d, dict)}
         out["outside_share"] = gaps.get("outside", gaps.get("outside", 0.0))
+        if sum(depth.get(k, 0) or 0 for k in ("short", "intermediate", "deep")):
+            out.update(_shares(out["pass_pct"], out["outside_share"], depth))
         out["sack_pct"] = off.get("sack_pct", 0.0)
         out["off_ypc"] = off.get("ypc", 4.2)
     if dfn:
         out["man_pct"], out["blitz_pct"] = dfn.get("man_pct", 0.0), dfn.get("blitz_pct", 0.0)
         out["ypc_allowed"], out["press_pct"] = dfn.get("ypc_allowed", 4.2), dfn.get("pressure_pct", 0.0)
     return out
+
+
+FILM_KEY = {"stop_inside": "inside", "stop_outside": "outside", "cover_short": "short", "cover_intermediate": "intermediate", "cover_deep": "deep", "pass_rush": "pass_pct",
+            "beat_man": "man_pct", "beat_zone": "man_pct", "protection": "blitz_pct"}
+
+
+def unusual(t: Dict[str, float], focus: str) -> float:
+    """Ce que le film montre d'inhabituel pour ce focus, en écarts-types de la ligue (0 : équipe moyenne, ou rien de vu)."""
+    seen = t.get(FILM_KEY[focus])
+    if seen is None:
+        return 0.0
+    share = (100.0 - seen if focus == "beat_zone" else seen) / 100.0
+    return max(-2.5, min(2.5, (share - SHARE[focus]) / SPREAD[focus]))
 
 
 def _offense_scores(team, opp_prof: Optional[Dict[str, float]], t: Dict[str, float], wopp: float) -> Dict[str, float]:
@@ -368,9 +409,9 @@ def _offense_scores(team, opp_prof: Optional[Dict[str, float]], t: Dict[str, flo
         "pass_short": 0.6 * pp - 1.0 * depth + 0.55 * me["qb_acc"] + 0.5 * me["route"] + wopp * (0.8 * rd("rush") - 0.5 * rd("zone_cov") - 0.5 * rd("lb")),
         "pass_intermediate": 0.5 * pp - 0.1 * abs(depth) + 0.35 * me["qb"] + 0.35 * me["route"] + 0.2 * me["te"] + wopp * (-0.6 * rd("zone_cov") - 0.3 * rd("lb")),
         "pass_deep": 0.4 * pp + 1.0 * depth + 0.6 * me["qb_arm"] + 0.55 * me["speed"] + 0.3 * me["pass_block"] + wopp * (-0.8 * rd("deep_cov") - 0.5 * rd("rush")),
-        "beat_man": 0.5 * mz * -1.0 + 0.5 * me["route"] + 0.4 * me["speed"] + wopp * (-0.8 * rd("man_cov") + 0.012 * (t.get("man_pct", 0.0) - 30.0)),
-        "beat_zone": 0.5 * mz + 0.4 * me["qb"] + 0.3 * me["te"] + wopp * (-0.8 * rd("zone_cov") + 0.012 * (30.0 - t.get("man_pct", 30.0))),
-        "protection": 0.3 * pp - 0.9 * me["pass_block"] + wopp * (0.9 * rd("rush") + 0.015 * (t.get("blitz_pct", 25.0) - 25.0)),
+        "beat_man": 0.25 * me["route"] + 0.2 * me["speed"] + wopp * unusual(t, "beat_man"),                       # ce que l'adversaire fait vraiment : sa part de couverture individuelle
+        "beat_zone": 0.2 * me["qb"] + 0.15 * me["te"] + wopp * unusual(t, "beat_zone"),
+        "protection": 0.3 * pp - 0.9 * me["pass_block"] + wopp * (unusual(t, "protection") + 0.3 * rd("rush")),      # et de blitz
     }
     if t:
         sc["run_inside"] += wopp * 0.25 * (t.get("ypc_allowed", 4.2) - 4.2)
@@ -384,17 +425,15 @@ def _defense_scores(team, opp_prof: Optional[Dict[str, float]], t: Dict[str, flo
     mz = (dc.man_zone - 50.0) / 50.0
     o = opp_prof or {}
     rd = lambda k: o.get(k, 0.0)
-    pass_pct = t.get("pass_pct", 58.0)
-    runny = (50.0 - pass_pct) / 12.0
     sc = {
-        "stop_inside": 0.6 * me["dl_run"] + 0.3 * me["lb"] - 0.2 * bl + wopp * (0.6 * rd("rb") + 0.5 * rd("run_block") + 0.5 * runny),
-        "stop_outside": 0.4 * me["lb"] + 0.3 * me["deep_cov"] + 0.15 * me["dl_run"] + wopp * (0.5 * rd("rb") + 0.012 * (t.get("outside_share", 40.0) - 40.0) + 0.3 * runny),
-        "cover_short": 0.3 * me["lb"] + 0.3 * me["zone_cov"] + wopp * (0.5 * rd("qb_acc") + 0.4 * rd("route") + 0.012 * (pass_pct - 58.0) - 0.015 * (t.get("deep_share", 20.0) - 20.0)),
-        "cover_intermediate": 0.3 * me["zone_cov"] + 0.2 * me["lb"] + wopp * (0.3 * rd("qb") + 0.3 * rd("te") + 0.2 * rd("route")),
-        "cover_deep": 0.6 * me["deep_cov"] + wopp * (0.6 * rd("qb_arm") + 0.5 * rd("speed") + 0.03 * (t.get("deep_share", 20.0) - 20.0)),
-        "pass_rush": 0.7 * me["rush"] + 1.5 * bl + wopp * (-0.9 * rd("pass_block") + 0.03 * (t.get("sack_pct", 6.5) - 6.5)),
-        "press_man": 1.2 * mz + 0.6 * me["man_cov"] + wopp * (-0.5 * rd("route") - 0.3 * rd("speed")),
-        "zone_discipline": -1.2 * mz + 0.6 * me["zone_cov"] + wopp * (0.2 * rd("qb") - 0.2 * rd("route") + 0.2 * rd("te")),
+        "stop_inside": 0.3 * me["dl_run"] + 0.15 * me["lb"] - 0.1 * bl + wopp * unusual(t, "stop_inside"),            # une lecture ne vaut que par ce que l'adversaire appelle
+        "stop_outside": 0.2 * me["lb"] + 0.15 * me["deep_cov"] + wopp * unusual(t, "stop_outside"),
+        "cover_short": 0.15 * me["lb"] + 0.15 * me["zone_cov"] + wopp * unusual(t, "cover_short"),
+        "cover_intermediate": 0.15 * me["zone_cov"] + 0.1 * me["lb"] + wopp * unusual(t, "cover_intermediate"),
+        "cover_deep": 0.3 * me["deep_cov"] + wopp * unusual(t, "cover_deep"),
+        "pass_rush": 0.7 * me["rush"] + 1.0 * bl + wopp * (unusual(t, "pass_rush") - 0.3 * rd("pass_block")),
+        "press_man": 1.2 * mz + 0.6 * me["man_cov"],                                                                      # son propre travail : ce qu'il appelle
+        "zone_discipline": -1.2 * mz + 0.6 * me["zone_cov"],
     }
     return sc
 
@@ -470,18 +509,24 @@ def _ai_doubles(team, opponent, q_off: float, q_def: float, me: Dict[str, float]
 WOPP_BASE, WOPP_GAIN = 0.3, 2.7        # poids de l'adversaire dans le choix : le gain d'un focus ne dépend que de ce qu'il concède, un bon staff vise donc surtout cela
 
 
+STAFF_BLUR, STAFF_BLUR_BAD = 0.85, 1.2        # erreur de lecture du film par le staff, en écarts-types de la ligue (gameplanning excellent, puis ce qu'ajoute un mauvais)
+
+
 def _choose(team, opponent, tend: Dict[str, float], rng, bias: Optional[Dict[str, Dict[str, float]]] = None):
     """Focus de chaque côté : (focus, qualité de lecture, profil de l'adversaire, profil de l'équipe)."""
     opp_prof = unit_profile(opponent) if opponent is not None else None
     chosen, quals = {}, {}
+    if opponent is not None:
+        tend = {**philosophy_tendencies(opponent), **tend}
     for side, scorer in (("offense", _offense_scores), ("defense", _defense_scores)):
         q = decision_quality(team, side)
         wopp = WOPP_BASE + WOPP_GAIN * q                                  # un bon staff s'adapte à l'adversaire, un faible reste sur ses habitudes
         scores = scorer(team, opp_prof, tend if q > 0.15 else {}, wopp)
         for f, v in ((bias or {}).get(side) or {}).items():
             scores[f] = scores.get(f, 0.0) + v * (0.4 + 0.6 * q)         # le contexte (score) pèse selon la lecture du staff
-        sd = 0.55 * (1.0 - q) ** 1.5                           # une mauvaise lecture peut faire passer à côté du bon focus
-        scores = {f: v + rng.gauss(0.0, sd) for f, v in scores.items()}
+        sd = 0.55 * (1.0 - q) ** 1.5                           # sa propre équipe, il la connaît : un mauvais staff s'y trompe un peu
+        blur = wopp * (STAFF_BLUR + STAFF_BLUR_BAD * (1.0 - q))      # l'adversaire, il en survole le film : même bon, il ne voit pas tout ; mauvais, il passe souvent à côté
+        scores = {f: v + rng.gauss(0.0, sd + (blur if f in FILM_KEY else 0.0)) for f, v in scores.items()}
         chosen[side], quals[side] = _pick(scores), q
     return chosen, quals, opp_prof
 

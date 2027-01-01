@@ -269,14 +269,14 @@ class Strategy(Base):
 
     def test_the_plan_of_a_strategist_is_worth_more_and_reads_pay_more(self):
         from FootballEngine import gameplan as GP
-        fit = {"run_inside": 1.5, "pass_short": 0.4}
-        base = GP.make_plan(("run_inside", "pass_short"), ("stop_inside", "cover_short"), 90, 90)
-        mind = GP.Plan(base.offense, base.defense, base.quality_off, base.quality_def, base.weights, perks=("off_mind",))
-        self.assertAlmostEqual(GP.run_points(mind, None, "inside", fit)[0], GP.run_points(base, None, "inside", fit)[0] * GP.MIND_GAIN)
-        good = GP.Plan(base.offense, base.defense, base.quality_off, base.quality_def, base.weights, perks=("off_good", "off_safe"))
-        self.assertGreater(GP.focus_factor(fit, "run_inside", good, "off"), GP.focus_factor(fit, "run_inside", base, "off"))        # bonne lecture : plus
-        self.assertGreater(GP.focus_factor(fit, "pass_short", good, "off"), GP.focus_factor(fit, "pass_short", base, "off"))         # mauvaise : moins coûteuse (négative, plus proche de zéro)
-        self.assertEqual(GP.focus_factor(fit, "run_inside", good, "def"), GP.focus_factor(fit, "run_inside", base, "def"))           # l'arbre offensif ne touche pas la défense
+        base = GP.make_plan(("run_inside",), ("stop_inside",), 90, 90)
+        with_perks = lambda *k: GP.Plan(base.offense, base.defense, base.quality_off, base.quality_def, base.weights, perks=k)
+        value = lambda plan, side, happened: GP.bet(plan, side, "run_inside" if side == "off" else "stop_inside", happened, 4.0)
+        self.assertAlmostEqual(value(with_perks("off_mind"), "off", True), value(base, "off", True) * GP.MIND_GAIN)
+        good = with_perks("off_good", "off_safe")
+        self.assertAlmostEqual(value(good, "off", True), value(base, "off", True) * GP.GOOD_READ)                # bonne lecture : plus
+        self.assertAlmostEqual(value(good, "off", False), value(base, "off", False) * GP.SAFE_READ)              # mauvaise : moins coûteuse
+        self.assertEqual(value(good, "def", True), value(base, "def", True))                                     # l'arbre offensif ne touche pas la défense
 
     def test_the_perks_follow_the_nodes_you_own(self):
         from Game import strategy_perks as SP

@@ -2,7 +2,7 @@
 Arbres de stratégie du head coach (Game/skill_tree.py : Offensive Strategist et Defensive Strategist) -> ce que le moteur lit.
 
 Le moteur (FootballEngine) ne connaît pas la sauvegarde : ce module écrit `Games/<année>/strategy_perks.json` ({équipe: [perks]}) et `adapter.build_plans` les met sur le
-plan de chaque équipe (`Plan.perks`, lus par `gameplan.focus_factor` et `gameplan.mind`).
+plan de chaque équipe (`Plan.perks`, lus par `gameplan.bet` et `gameplan.mind`).
 
   off_mind / def_mind     la racine : le plan de ce côté vaut 15 % de plus
   off_good / def_good     Motion Man / Disguise : une bonne lecture vaut 30 % de plus
