@@ -193,7 +193,7 @@ Mesure sur 600 matchs, données committées (checkout propre). Réglages du mote
 - Stats : forced_fum, fum_rec, def_td (interceptions ramenées comprises).
 - Le tas (23/12/2026) : quand le défenseur se couche sur le ballon, les 8 plus proches des deux équipes (porteur et plaqueur compris) se jettent en cercle par-dessus lui (`plays2d._pile_up`, marques `pile_up` puis `pile`), le tas reste au sol 2,4 secondes (suspense), l'arbitre vient au bord, se penche, puis désigne l'équipe qui a le ballon (geste déjà là) pendant qu'on se relève. Possession décidée avant, comme toujours : seule la mise en scène change.
 - [x] Ballon perdu après une réception (0,5 %) et sur un retour de coup de pied (0,8 %).
-- [ ] Un ballon perdu n'est pas encore récupéré par l'attaque.
+- [x] Ballon lâché récupéré par l'attaque (01/01/2027) : le ballon s'arrête à un point du terrain et le premier joueur qui y arrive l'a, des deux équipes (`plays2d._lost_ball`) ; un bloqueur qui lui tourne le dos réagit plus tard. Part gardée par l'attaque : courses 39 %, réceptions 21 %, sacks 55 %, retours 33 %, reprise telle quelle par le rapide (`resolve.KEPT_SHARE`). Autant de ballons perdus qu'avant (0,45 par équipe et par match en 2D, 0,48 avant). Au 4e essai et dans les deux dernières minutes, un ballon repris plus loin revient là où il a été lâché.
 
 ### Screens (23/12/2026)
 

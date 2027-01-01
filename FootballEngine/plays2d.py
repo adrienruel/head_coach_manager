@@ -173,7 +173,7 @@ class T2:
     SCRAMBLE_SLIDE = 6.0                     # il ne glisse qu'à partir de tant de yards au-delà de la ligne
     SCRAMBLE_CLEAR = 3.2                     # pas de défenseur libre à moins de cette distance pour sortir de la poche en courant
     SCRAMBLE_WIN = -5.0                       # sans pression : il ne court que si sa meilleure fenêtre est négative
-    SACK_FUMBLE = 0.065                      # ballon perdu sur un sack (NFL : ~6 %)
+    SACK_FUMBLE = R.Tuning.SACK_FUMBLE_RATE  # ballon lâché sur un sack
     THROWAWAY = 0.12
     FORCE_MIN, SAFE_AWAY = -7.0, 0.10          # fin de progression sans pression : sous -3,5 yards de fenêtre, ballon jeté dehors (selon l'awareness ; -2,2 / 0,30 : ~10 % de passes jetées)
     SIDELINE = 4.0                           # à moins de 4 yards de la touche, un porteur rattrapé sort du terrain
@@ -1867,6 +1867,7 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     lost = how != "touchdown" and rng.random() < R.fumble_chance(R.Tuning.FUMBLE_RATE, runner_p) * R.punch(tackler.p if tackler is not None else None)
     lost = lost and how != "out_of_bounds" and round(spot) < 100
     dropped = _lost_ball(w, c, tackler, spot) if lost else None
+    lost = dropped is not None and not dropped.kept
     _show_fall(w, c)
     fin = (c.x, c.y)                                         # le reste n'est que de l'image : le porteur se relève et bouge encore pendant un retour
     if dropped is not None and w.rec.on:
@@ -1879,6 +1880,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
         yards = int(100 - los)
     if play.max_yards and yards > play.max_yards:            # sneak : quelques yards au plus
         yards = play.max_yards
+    if dropped is not None and dropped.kept:                 # l'attaque garde la balle là où elle l'a reprise
+        yards = dropped.x - int(los)
     if yards >= 15:
         flags.append("explosive")
     if yards < 0 and tackler is not None and tackler.group == "DL" and any(p.d is tackler for p in w.duels):
@@ -3789,8 +3792,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                            fumble_lost=rng.random() < T2.SACK_FUMBLE)
         end_y = qb.y
         if res.fumble_lost:
-            res.fumble = _lost_ball(w, qb, sacker, los + res.yards)
-            if w.rec.on and los + res.yards > 0:
+            at = los + res.yards
+            res.fumble = _lost_ball(w, qb, sacker, at)
+            if res.fumble.kept:
+                res.fumble_lost = False
+                if at > 0:                                   # dans son en-but : safety de toute façon
+                    res.yards = min(-1, int(res.fumble.x - los))
+            if w.rec.on and at > 0:
                 _show_fall(w, qb)
                 _show_fumble(w, qb, sacker, res.fumble)
         return _finish(res, w, qb, end_y)
@@ -4715,10 +4723,13 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     res = R.PassResult("complete", min(yards, int(100 - los)), qbp, rp, defender, flags, reads, matchups, air_yards=air)
     res.tackler, res.helper = tackler.p if tackler is not None else None, _helper(w, r, tackler)
     if how == "tackled" and los + yards < 100 and rng.random() < R.fumble_chance(R.Tuning.CATCH_FUMBLE_RATE, rp) * R.punch(tackler.p if tackler is not None else None):
-        res.fumble_lost, res.fumble = True, _lost_ball(w, r, tackler, los + yards)
+        res.fumble = _lost_ball(w, r, tackler, los + yards)
+        res.fumble_lost = not res.fumble.kept
+        if res.fumble.kept:
+            res.yards = int(res.fumble.x - los)
     _show_fall(w, r)
     end_y = r.y                                              # le reste n'est que de l'image
-    if res.fumble_lost and w.rec.on:
+    if res.fumble is not None and w.rec.on:
         _show_fumble(w, r, tackler, res.fumble)
     w.mark("end", how=how)
     w.frame()
@@ -4868,11 +4879,27 @@ def _int_pos(d: Body) -> float:
 
 
 def _lost_ball(w: World, c: Body, hitter: Optional[Body], spot: float) -> "R.Fumble":
-    """Ballon perdu : le défenseur libre qui y arrive le premier le récupère (pas celui qui vient de plaquer)."""
-    script = getattr(w.rng, "script", None)                  # action remontrée (rerun.py) : on sait qui le ramasse
-    near = [d for d in w.dfn if script and d.p is not None and str(d.p.id) == script["by"]] or [d for d in w.dfn if d is not hitter and d.p is not None] or [d for d in w.dfn if d.p is not None]
-    d = min(near, key=lambda d: d.dist(c) / max(4.0, d.vmax) + d.stun + (0.5 if d.pair is not None else 0.0) + (3.0 if d.state == "down" else 0.0))
-    return R.lost_fumble(w.rng, d.p, spot)
+    """
+    Ballon lâché : il roule jusqu'à un point du terrain, et le premier qui arrive dessus l'a, des deux équipes (ni le porteur ni le plaqueur : ils sont au sol). Comptent la
+    distance, la vitesse, la réaction (awareness), un bloc en cours ; ceux qui y sont avant que le ballon s'arrête de rebondir se le disputent (LOOSE_LUCK).
+    """
+    rng, script = w.rng, getattr(w.rng, "script", None)      # action remontrée (rerun.py) : on sait qui le ramasse
+    x = R.loose_x(rng, spot)
+    y = G.clamp(c.y + rng.choice((-1.0, 1.0)) * rng.uniform(1.5, 5.0), 2.0, G.FIELD_W - 2.0)
+    free = [b for b in w.bodies if b.p is not None and b is not c and b is not hitter]
+
+    def arrival(b):
+        run = b.dist_to(x, y) / max(4.0, b.vmax) + b.stun + LOOSE_SEE * (75.0 - b.p["awareness"]) + (0.5 if b.pair is not None else 0.0) + (3.0 if b.state == "down" else 0.0)
+        run += LOOSE_BACK if b.team == c.team and b.group in ("OL", "RB", "TE") and c.x < b.x else 0.0      # un bloqueur tourne le dos au ballon lâché derrière lui
+        return max(LOOSE_SETTLE, run) + rng.gauss(0.0, LOOSE_LUCK)
+    when = [(arrival(b), i) for i, b in enumerate(free)]
+    d = next((b for b in free if script and str(b.p.id) == script["by"]), None) or free[min(when)[1]]
+    f = R.Fumble(d.p, x, 0, True, spot) if d.team == c.team else R.lost_fumble(rng, d.p, spot, x)
+    f.spot, f.y = spot, y
+    return f
+
+
+LOOSE_SETTLE, LOOSE_LUCK, LOOSE_SEE, LOOSE_BACK = 0.7, 0.3, 0.008, 0.35      # secondes : avant que le ballon se laisse attraper, hasard des rebonds, réaction par point d'awareness, et retard de qui lui tourne le dos
 
 
 GROUNDED = 1.5                # temps passé au sol par le porteur, le plaqueur et ceux qui plongent sur le ballon
@@ -4887,8 +4914,7 @@ def _show_fumble(w: World, c: Body, hitter: Optional[Body], f):
     d = w.body(f.by)
     x0, y0, t0 = c.x, c.y, w.t
     x1 = float(f.x)
-    spots = [G.clamp(y0 + s * k, 2.0, G.FIELD_W - 2.0) for s in (1.0, -1.0) for k in (rnd.uniform(2.2, 3.4), rnd.uniform(3.4, 5.2))]     # il file du côté où il y a de la place
-    y1 = min(spots, key=lambda y: sum(max(0.0, 3.5 - b.dist_to(x1, y)) for b in w.bodies if b not in (c, hitter, d)) + 0.12 * d.dist_to(x1, y))
+    y1 = f.y                                                                                  # là où la course au ballon s'est jouée (_lost_ball)
     # rebonds : [instant, x, y, hauteur du sommet de l'arc qui commence là]
     hops, t = [], 0.0
     for part, dur, top in ((0.0, 0.52, 1.0), (0.46, 0.38, 0.85), (0.74, 0.27, 0.38), (0.91, 0.18, 0.14), (1.0, 0.0, 0.0)):

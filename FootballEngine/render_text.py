@@ -83,6 +83,11 @@ def _recovery(ev) -> str:
     return f", recovered by {_name(ev, 'recoverer')}" + (" and returned for a TOUCHDOWN!" if ev.touchdown else f" and returned {back} yards!" if back >= 2 else "!")
 
 
+def _kept(ev) -> str:
+    """Ballon lâché puis repris par un coéquipier."""
+    return f" The ball came out, {_name(ev, 'recoverer')} fell on it." if {"fumble_kept", "return_fumble_kept"} & set(ev.flags or ()) else ""
+
+
 def headline(ev) -> str:
     s = ev.situation
     downs = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
@@ -161,7 +166,7 @@ def _describe(ev, details: bool = False) -> str:
             return f"Kickoff returned{who} to the {y}, FUMBLE{_recovery(ev)}"
         if ev.touchdown:
             return f"Kickoff returned{who} all the way: TOUCHDOWN (+6)!"
-        return f"Kickoff returned{who} to the {y}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
+        return f"Kickoff returned{who} to the {y}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".") + _kept(ev)
     if t == "extra_point":
         if ev.result == "blocked":
             by = f"Extra point BLOCKED{_by(ev, 'blocker')}"
@@ -194,7 +199,7 @@ def _describe(ev, details: bool = False) -> str:
                 return base + f", {ry}-yard return by {_name(ev, 'returner')}, FUMBLE{_recovery(ev)}"
             if ev.touchdown:
                 return base + f", returned by {_name(ev, 'returner')} all the way: TOUCHDOWN (+6)!"
-            return base + f", {ry}-yard return by {_name(ev, 'returner')}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".")
+            return base + f", {ry}-yard return by {_name(ev, 'returner')}" + (f", tackled by {_name(ev, 'tackler')}." if ev.players.get("tackler") else ".") + _kept(ev)
         return base + "."
     if t == "field_goal" and ev.result == "blocked":
         back = ((ev.matchups or {}).get("block") or {}).get("return", 0)
@@ -258,10 +263,10 @@ def _describe(ev, details: bool = False) -> str:
             text = f"{who} is stopped for a loss of {-y}" + (", 1st down." if ev.first_down else ".")
         else:
             text = f"{who} {verb} for {yards}" + (", 1st down." if ev.first_down else ".")
-        return f"{play}{setup}: {text}{tail}"
+        return f"{play}{setup}: {text}{_kept(ev)}{tail}"
     if t == "sack":
         text = f"{_name(ev, 'qb')} sacked by {_name(ev, 'defender')} ({y} yards)." + (f" Fumble{_recovery(ev)}" if ev.turnover else " In the end zone: SAFETY (+2)!" if ev.result == "safety" else "")
-        return f"Sack{setup}: {text}{tail}"
+        return f"Sack{setup}: {text}{_kept(ev)}{tail}"
     if t == "pass":
         qb, target = _name(ev, "qb"), _name(ev, "target")
         r = ev.result
@@ -279,7 +284,7 @@ def _describe(ev, details: bool = False) -> str:
             text = f"pass interference on the throw to {target}: {y} yards and a 1st down."
         else:
             text = f"{qb} to {target}: incomplete."
-        return f"{play}{setup}: {text}{tail}"
+        return f"{play}{setup}: {text}{_kept(ev)}{tail}"
     return f"{t} {ev.result}"
 
 
