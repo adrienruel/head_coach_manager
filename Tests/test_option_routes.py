@@ -14,13 +14,13 @@ from FootballEngine import assignments as AS, custom_concept as CC, custom_play 
 
 
 def spot(x, y, group, route=None):
-    return SimpleNamespace(x=x, y=y, group=group, p=SimpleNamespace(id="wr", mix=lambda **w: 81.0), state="route", wp=1, route=[(x, y)], settle=False, info={"route": route} if route else {},
+    return SimpleNamespace(x=x, y=y, group=group, p=SimpleNamespace(id="wr", mix=lambda **w: 81.0, a={}, position="WR", mastery={"y_option": 55.0}), state="route", wp=1, route=[(x, y)], settle=False, info={"route": route} if route else {},
                            dist=lambda o, s=None: 0.0)
 
 
 class World:
     def __init__(self, defenders, ball_y=26.5, right=True):
-        self.ball_y, self.dfn, self.t, self.seen = ball_y, defenders, 1.0, []
+        self.ball_y, self.dfn, self.t, self.seen, self.play = ball_y, defenders, 1.0, [], "y_option"
         self.rng = SimpleNamespace(random=lambda: 0.0 if right else 1.0)          # il lit juste, ou il se trompe
 
     def mark(self, kind, **kw):

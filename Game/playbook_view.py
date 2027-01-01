@@ -609,6 +609,21 @@ def save_settings(save, body):
     return settings_view(save["team"], None, None)
 
 
+def same_reads(team):
+    """Les jeux où une route se choisit en courant : la chance que le QB et chacun de ses trois premiers receveurs voient la même chose, {jeu: [(nom, %)]}. Elle monte avec les répétitions."""
+    from FootballEngine import geometry as G, plays2d as P2, roster
+    from FootballEngine.playbook import OFF_PERSONNEL
+    from FootballEngine import resolve as R
+    try:
+        off = R.build_off_unit(roster.load_team(team).fresh(), OFF_PERSONNEL["11"], "pass")
+    except (KeyError, IndexError, ValueError, AttributeError):          # effectif incomplet (intersaison)
+        return {}
+    if off.qb is None:
+        return {}
+    plays = [pid for pid in PL.OFF_PLAYS if any(r in G.OPTION_ROUTES for r in G.CONCEPT_ROUTES.get(pid, {}).values())]
+    return {pid: [(r.name, round(100 * P2.same_page(off.qb, r, pid))) for r in off.wrs[:3]] for pid in plays}
+
+
 def view(save):
     from Game import play_designer
     play_designer.convert_plays(save)
@@ -622,6 +637,7 @@ def view(save):
     scheme = oc.scheme if oc else ""
     signature = SCH.offense_scheme(scheme).get("signature", ())
     plays = []
+    reads = same_reads(team)
     assign = assignments_view(team, book, players, "OL", PL.OFF_PLAYS)
     ol_skill = {i["key"]: i["mastery"] for i in assign["items"]}
     for pid in PL.OFF_PLAYS:
@@ -638,6 +654,8 @@ def view(save):
             item["info"] = {"Depth": {"short": "Short", "intermediate": "Medium", "deep": "Long"}[c.depth],
                             "First target": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
             item["covers"] = {COVER_LABEL[k]: round(c.fit.get(k, 0) / FIT_PER_YARD, 1) for k in COVERS}          # en yards par action, mesurés if c.fit else {}
+        if reads.get(pid):
+            item["info"]["Same read as the QB"] = ", ".join(f"{name} {pct}%" for name, pct in reads[pid]) + " (grows with reps of this play, for both of them)"
         from FootballEngine import assignments as AS
         skills = AS.skills_for("OL", pid)
         if skills:

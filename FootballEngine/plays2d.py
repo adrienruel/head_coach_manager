@@ -448,6 +448,7 @@ class World:
         self.trail = {}                         # course : positions du back pas à pas (ce que les linebackers voient, en retard)
         self.banjos: set = set()               # paires de défenseurs qui ont déjà vu leurs receveurs se croiser
         self.long_down = False                 # 3e ou 4e et long : tout le monde s'attend à la passe
+        self.play = ""                          # le jeu de passe appelé : sa maîtrise compte dans les routes à lecture
         self.green_dog = False                  # un défenseur en individuelle dont l'homme reste bloquer part sur le QB (_green_dogs)
         self.protect = False                    # le back et le TE restent bloquer : moins de receveurs, donc des défenseurs libres pour aider
         self.off = [Body(s.player, "O", s.label, s.group, s.x, s.y, s.side) for s in off_slots]
@@ -3248,6 +3249,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     _send(w, dfn, blitz)
     w.cov_id = cov.id
     w.protect = protect or rb_stays or te_stays
+    w.play = concept.id
     w.green_dog = blitz.id == "green_dog"
     qb = w.body(qbp)
     w.holder = qb
@@ -4170,6 +4172,25 @@ def _option_way(w: World, kind: str, x: float, y: float, good: bool, lead: float
     return (way, *ways[way])
 
 
+READ_KNOWN = 0.30                # lire pareil s'apprend à force de répétitions : ce que 100 points de maîtrise du jeu ajoutent à la chance de bien lire, pour le QB comme pour le receveur
+
+
+def route_read(p, play: str) -> float:
+    """Chance qu'un receveur lise le bon défenseur et choisisse l'espace : son route running, son awareness, et sa maîtrise de ce jeu."""
+    return R.clip(OPT_READ + OPT_SLOPE * (p.mix(route__running=.7, awareness=.3) - OPT_REF) + READ_KNOWN * (KN.mastery_of(p, play) - KN.NEUTRAL_OFFENSE) / 100.0, 0.35, 0.98)
+
+
+def qb_read(p, play: str) -> float:
+    """Chance que le QB voie la même lecture que son receveur : son awareness et sa maîtrise de ce jeu."""
+    return R.clip(QB_SEES + QB_SEES_SLOPE * (p["awareness"] - QB_SEES_REF) + READ_KNOWN * (KN.mastery_of(p, play) - KN.NEUTRAL_OFFENSE) / 100.0, 0.35, 0.99)
+
+
+def same_page(qb, receiver, play: str) -> float:
+    """Chance que le QB et ce receveur choisissent la même fin de route (tous les deux justes, ou trompés de la même façon)."""
+    a, b = qb_read(qb, play), route_read(receiver, play)
+    return a * b + (1.0 - a) * (1.0 - b)
+
+
 QB_SEES, QB_SEES_SLOPE, QB_SEES_REF = 0.85, 0.010, 80.0          # chance que le QB lise le même défenseur que le receveur, par point d'awareness
 
 
@@ -4182,9 +4203,30 @@ def _guess(w: World, qb: Body, r: Body):
     if not kind or r.info.get("read_done") or not r.route:
         return None
     if "qb_sees" not in r.info:
-        r.info["qb_sees"] = w.rng.random() < R.clip(QB_SEES + QB_SEES_SLOPE * (qb.p["awareness"] - QB_SEES_REF), 0.4, 0.99)
+        r.info["qb_sees"] = w.rng.random() < qb_read(qb.p, w.play)
     x, y = r.route[-1]
-    return _option_way(w, kind, x, y, r.info["qb_sees"], min(1.0, r.dist_to(x, y) / max(r.vmax, 1.0)))[1:]
+    r.info["qb_way"], pts, settle = _option_way(w, kind, x, y, r.info["qb_sees"], min(1.0, r.dist_to(x, y) / max(r.vmax, 1.0)))
+    return pts, settle
+
+
+LATE_EYES, LATE_SLOPE = 0.40, 0.012          # parti ailleurs que le ballon : secondes avant de le voir, et ce qu'en retire chaque point d'awareness au-dessus de 80
+
+
+def _blind_to_ball(w: World, r: Body, bet: Optional[str]) -> bool:
+    """
+    Le QB a lancé une route à lecture avant la lecture (`bet` : la fin qu'il a cru voir). Le receveur ne sait rien du ballon tant qu'il n'a pas lu ; s'il lit comme le QB, le ballon est
+    là quand il tourne. S'il part ailleurs, il court sa route, cherche le ballon des yeux, puis doit freiner et se retourner : ses appuis et sa vitesse décident s'il revient à temps.
+    """
+    if bet is None:
+        return False
+    if not r.info.get("read_done"):
+        return True
+    if r.info.get("way") == bet:
+        return False
+    if "finds_ball" not in r.info:
+        r.info["finds_ball"] = r.info["read_at"] + max(0.15, LATE_EYES - LATE_SLOPE * (r.attr("awareness") - 80.0))
+        w.mark("crossed", player=r.p.id, thrown=bet, ran=r.info.get("way"))
+    return w.t < r.info["finds_ball"]
 
 
 def _option_read(w: World, b: Body):
@@ -4196,7 +4238,7 @@ def _option_read(w: World, b: Body):
         return
     b.info["read_done"], b.info["read_at"] = True, w.t
     b.info["broke"], b.info["stem"] = w.t, (1.0, 0.0)          # sa lecture est sa cassure : même duel que sur les autres routes (_sold)
-    good = w.rng.random() < R.clip(OPT_READ + OPT_SLOPE * (b.p.mix(route__running=.7, awareness=.3) - OPT_REF), 0.35, 0.98)          # lire le bon défenseur et choisir l'espace, c'est du route running ; un mauvais choix l'envoie dans la couverture
+    good = w.rng.random() < route_read(b.p, w.play)          # lire le bon défenseur et choisir l'espace
     w.mark("option_read", player=b.p.id, ok=good)
     b.info["way"], pts, settle = _option_way(w, kind, b.x, b.y, good)
     b.route += pts
@@ -4837,6 +4879,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     span = math.hypot(px - qb.x, py - qb.y)                      # la vraie longueur du lancer : une out de 10 yards côté opposé est un ballon de 30 yards
     sd = _spread_sd(max(px - los, span - DROP_SPAN)) * max(0.4, T2.ERR_BASE + T2.ERR_ACC * (T2.ERR_QB - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (max(1.05, T2.SPRINT_ERR - T2.SPRINT_ERR_AGILITY * (qb.p["agility"] - 75.0)) if boot and not concept.play_action else 1.0) * _arm_strain(span, qb.p["arm_talent"])
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
+    bet = r.info.get("qb_way") if r.info.get("route") in G.OPTION_ROUTES and not r.info.get("read_done") else None          # lancé avant sa lecture : la fin sur laquelle le QB parie
     T = _fly(w, qb, bx, by, vb, r)
     t_land = w.t + T
     r.state, r.inside = "ball", False
@@ -4849,11 +4892,11 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     tried: set = set()
     while w.t < t_land - 1e-6:
         w.t += DT
-        if w.t >= t_land - 0.75 * T or r.dist_to(bx, by) < 6.0:
+        if (w.t >= t_land - 0.75 * T or r.dist_to(bx, by) < 6.0) and not _blind_to_ball(w, r, bet):
             left = max(DT, t_land - w.t)
             pace = r.dist_to(bx, by) / left                                   # il règle sa course pour arriver en même temps que le ballon, sans s'arrêter pour l'attendre
             _break_to_ball(r, bx, by, w.t)
-            r.steer(bx, by, factor=G.clamp(pace / max(r.vmax, 1.0), 0.25, 1.0), arrive=False, acc_mult=_cut_acc(r, w.t))          # les mêmes appuis que sur sa route : le QB a lancé là où ils le mènent
+            r.steer(bx, by, factor=G.clamp(pace / max(r.vmax, 1.0), 0.25, 1.0), arrive=False, acc_mult=1.0 if "finds_ball" in r.info else _cut_acc(r, w.t))          # les mêmes appuis que sur sa route : le QB a lancé là où ils le mènent
         else:
             _option_read(w, r); _route_step(r, w.t)
         for b in w.off:
