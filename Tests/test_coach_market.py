@@ -240,7 +240,8 @@ class Poaching(FullMarket):
         from unittest import mock
         for star in [t for t in tc.Team.unique() if t not in ("A", "B")][:2]:                 # le même poste vacant, seule l'unité en vue change
             tc.to_csv("Coaches/team_coaches.csv", index=False)
-            if not ((tc.Team == star) & (tc.Position == "OC")).any():
+            oc = tc[(tc.Team == star) & (tc.Position == "OC")]
+            if oc.empty or oc.iloc[0].Coach in set(tc[tc.Position == "HC"].Coach):          # pas de coordinateur, ou un head coach qui cumule : personne ne le débauche
                 continue
             with mock.patch.object(coach_hiring, "unit_ranks", return_value={(star, "OC"): (1.0, 1)}), mock.patch.object(coach_hiring, "HOT_MIN_RATING", -1000.0),                     mock.patch.object(coach_hiring, "HOT_CHANCE", 1.1), mock.patch.object(coach_hiring, "HOT_POINTS", 2000.0):
                 _, moves = coach_hiring.poaching(YEAR, user_team="A", rng=np.random.default_rng(3))

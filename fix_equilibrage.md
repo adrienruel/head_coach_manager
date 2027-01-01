@@ -503,5 +503,5 @@ Une équipe tenue par l'expert (GM et coach, ses matchs en 2D), 31 équipes IA. 
 | C | **Évaluation des joueurs selon la philosophie**, avec la variance du GM et des scouts. Coach ou GM : ça dépend de leur poids. **Un coach réputé impose son profil** ; un coach sans réputation suit davantage la vision du GM. Health check complet (salaires, starters par tour, âge). | à faire |
 | D | **Le TE ne sert à rien** : route running 0,2 puis −0,2 yard (marge 0,3), vitesse et réception 0,4, blocs de course 0,3, blocage de passe 0,1. Il doit peser par ce qui le définit : bloquer au point d'attaque, libérer la ligne, et être un problème pour les linebackers et les safeties dans le milieu. | à faire |
 | E | Pass rush des LB, tenue de balle et protection des RB, presse des CB (`chantier_attributs.md`) | à faire |
-| F | Test de débauchage des coachs instable (un échec sur quatre environ) | à faire |
+| F | Test de débauchage des coachs instable (un échec sur quatre environ) | fait : le coordinateur choisi était parfois aussi head coach, donc indébauchable |
 
