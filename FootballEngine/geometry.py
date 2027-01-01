@@ -620,7 +620,7 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "fade_option": (((10.0, 0.0),), False),                                    # fade ou comeback : 10 yards sur la ligne, puis il lit le corner (coussin : comeback ; collé : fade)                                    # seam à lecture : reste dans la couture, ou s'assoit dans le trou s'il y a un safety au-dessus
     "stick_go": (((5.0, 0.0), (5.5, 0.0), (34.0, 0.5)), False),               # stick nod : il montre le stick, puis part en profondeur
     "fade_stop": (((8.0, 0.0), (14.0, -4.0), (13.2, -4.5)), True),            # fade qui s'arrête devant le safety
-    "y_opt": (((10.0, 0.0), (11.5, 4.5)), True),                              # route à option du TE : il lit le défenseur et choisit entre l'entrée et la sortie
+    "y_opt": (((10.0, 0.0),), False),                              # route à option du TE : il lit le défenseur et choisit entre l'entrée et la sortie
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -805,7 +805,7 @@ def valid_path(name: str) -> bool:
 
 
 # routes dont la fin n'est pas écrite : le receveur la choisit au bout de sa première partie, selon le défenseur qu'il lit
-OPTION_ROUTES = {"option": "leverage", "seam_option": "safety", "fade_option": "cushion"}
+OPTION_ROUTES = {"option": "leverage", "seam_option": "safety", "fade_option": "cushion", "y_opt": "leverage"}
 
 
 def route_shape(name: str):

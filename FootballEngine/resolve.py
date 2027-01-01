@@ -77,6 +77,7 @@ class Tuning:
     # --- profil du receveur : la distance de la passe dépend de qui la reçoit (WR). Un sprinteur, surtout plus rapide que précis dans ses tracés, va chercher
     # le ballon plus loin ; un technicien reste plus court et plus sûr. RB : après réception, ils gagnaient autant que des receveurs.
     WR_AIR, WR_AIR_SPEED, WR_AIR_STYLE, WR_AIR_CATCH = 0.23, 0.016, 0.006, 0.08      # de base, par point de vitesse, par point de (vitesse - tracé), complétion perdue pour +100 %
+    RR_COMP = 0.0015                         # route running : la séparation à la cassure, en complétion par point (mesurée sur le 2D, où elle se joue sur le terrain)
     WR_SPEED_REF, WR_STYLE_REF = 89.5, 12.0
     YAC_SHAPE = 0.75           # forme de la loi gamma des yards après réception (1 : exponentielle ; plus petit : plus de petits gains et une queue plus lourde)
     RB_YAC = 0.45
@@ -1050,7 +1051,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     seen = chosen_o - (1.0 - Tuning.COMP_CONTEXT) * context
     open_c = seen if seen < 0 else Tuning.COMP_OPEN_HIGH * seen
     p_comp = clip(Tuning.COMP_BASE[depth] + fit_comp + Tuning.COMP_OPEN_SLOPE * open_c + Tuning.COMP_ACC_SLOPE * (acc - Tuning.COMP_ACC_CENTER) + Tuning.COMP_AWARE_SLOPE * (aware - Tuning.COMP_AWARE_CENTER)
-                  - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + concept.comp_adj + (Tuning.MATCH_COMP if in_game else 0.0), 0.04, 0.95)
+                  - (pressure_penalty if pressured else 0.0) + 0.002 * (chosen["catching"] - 85) + (Tuning.RR_COMP * (chosen["route running"] - 84) if chosen.position in ("WR", "TE") else 0.0) + concept.comp_adj + (Tuning.MATCH_COMP if in_game else 0.0), 0.04, 0.95)
     if chosen is fav:
         p_comp = clip(p_comp + FAV_COMP, 0.04, 0.95)
     if chosen_d is not None and "big_hitter" in chosen_d.traits:
