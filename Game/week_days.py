@@ -219,7 +219,8 @@ def _sheet_game(save):
 
 def sheet_view(save):
     """Les deux feuilles (attaque et défense) ; `can` : les côtés que vous dirigez."""
-    from Game import live_match
+    from Game import live_match, play_designer
+    play_designer.convert_plays(save)                                # les anciens « plays » deviennent procédure + concept + tags
     auto_sheets(save)
     year, team = save["year"], save["team"]
     options = live_match.options(team)                              # inscrit aussi vos fronts, pressions et couvertures

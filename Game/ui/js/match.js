@@ -224,7 +224,7 @@ function lookReading(look){
 function lookList(rows,title,cls){
   return rows&&rows.length?`<div class="row mb8" style="flex-wrap:wrap;gap:6px"><b class="${cls}">${title}</b>${rows.map(r=>`<span class="chip">${esc(r.formation_label)} + ${esc(r.motion_label)} → ${esc(r.play_label)} <span class="muted">${r.seen} of ${r.total}</span></span>`).join("")}</div>`:"";
 }
-const sheetLabel=(o,e)=>e.custom||((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
+const sheetLabel=(o,e)=>(e.custom&&e.custom[0]==="@"?(n=>n.startsWith("book:")?([...(o.run||[]),...(o.pass||[])].find(x=>x.id===n.slice(5))||{}).label||n.slice(5):n)(e.custom.slice(1).split("|")[0]):e.custom)||((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
 const ordinal=n=>n+({1:"st",2:"nd",3:"rd"}[n]||"th");
 function decisionPanel(l){
   const p=l.pending, o=l.options, ord=ordinal;

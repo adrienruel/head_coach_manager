@@ -62,7 +62,7 @@ class LiveController:
         if ans is not None and ans.get("custom"):
             from Game import play_designer
             cp = play_designer.saved_play(self.live.club, ans["custom"])
-            return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, ans.get("no_huddle"), cp)
+            return None if cp is None else OffCall(cp.personnel, cp.kind, cp.play, None, cp.snap, cp.motion, ans.get("no_huddle"), cp, strength=callsheet.call_strength(ans["custom"]))
         return None if ans is None else OffCall(ans["personnel"], ans["kind"], ans["play"], ans.get("tag") or None, ans.get("formation") or None, ans.get("motion") or None,
                                       ans["no_huddle"] if isinstance(ans.get("no_huddle"), bool) else None, strength=ans.get("strength") or None)
 

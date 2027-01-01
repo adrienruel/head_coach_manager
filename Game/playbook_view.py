@@ -605,6 +605,8 @@ def save_settings(save, body):
 
 
 def view(save):
+    from Game import play_designer
+    play_designer.convert_plays(save)
     team = save.get("team")
     players = PL.offense_players()
     mine = players[players["team"] == team]
@@ -656,7 +658,7 @@ def view(save):
                 for k, (lab, grp) in CPT.DEFENSES.items()]
     from FootballEngine import team_settings as TS
     from Game import play_designer
-    return {"custom_plays": [{**p, "diagram": play_designer.diagram(p)} for p in TS.get(team).get("custom_plays") or []], "motions": motions_view(team, book, mine, scheme), **settings_view(team, book, mine), "assignments": assign, "team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
+    return {"my_concepts": play_designer.concept_calls(team), "my_procedures": [{"name": p["name"], "personnel": p["personnel"], "motion": p.get("motion") or ""} for p in TS.get(team).get("custom_procedures") or []], "custom_plays": [{**p, "diagram": play_designer.diagram(p)} for p in TS.get(team).get("custom_plays") or []], "motions": motions_view(team, book, mine, scheme), **settings_view(team, book, mine), "assignments": assign, "team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
             "formations": forms, "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()], "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
 
 

@@ -812,7 +812,8 @@ def sheet_plays(save):
     if not team or not save.get("year"):
         return []
     calls = [callsheet.to_call(e, team) for entries in (adapter.load_call_sheet(save["year"], team) or {}).values() for e in entries]
-    return [p for p in dict.fromkeys(c.play for c in calls if c is not None) if p in RUN_PLAYS or p in PASS_CONCEPTS]
+    calls = [c for c in calls if c is not None and not (c.custom and c.custom.concept)]      # un concept à vous se travaille sous sa propre clé (my_concepts), pas sous son jeu générique
+    return [p for p in dict.fromkeys(c.play for c in calls) if p in RUN_PLAYS or p in PASS_CONCEPTS]
 
 
 def sheet_defense(save):
@@ -953,7 +954,7 @@ def _train_motions(save, book):
             oc = (roster.coach_table().get(team) or {}).get("OC")
             use = motions.SCHEME_USE.get(oc.scheme if oc else "")
             vocab[team] = list(use["weights"]) if use else []
-            own = [motions.book_id(p.get("motion")) for p in team_settings.get(team).get("custom_plays") or []]      # les motions de vos propres jeux se répètent aussi
+            own = [motions.book_id(p.get("motion")) for key in ("custom_plays", "custom_procedures") for p in team_settings.get(team).get(key) or []]      # les motions de vos procédures se répètent aussi
             vocab[team] += [mid for mid in dict.fromkeys(own) if mid in motions.MOTIONS and mid not in vocab[team]]
             teach[team] = _teaching(team)
         for mid in vocab[team]:

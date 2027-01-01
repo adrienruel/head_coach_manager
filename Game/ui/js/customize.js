@@ -1,6 +1,6 @@
 /* ---------- Customize playbook : un seul onglet, Offense (formation, concept, jeu) ou Defense (front, pressure, coverage) ---------- */
 const CUS={side:"offense",tool:"play"};
-const CUS_TOOLS={offense:[["formation","Create a formation"],["concept","Create a concept"],["play","Create a play"]],
+const CUS_TOOLS={offense:[["formation","Create a formation"],["concept","Create a concept"],["play","Create a procedure"]],
                  defense:[["front","Create a front"],["pressure","Create a pressure"],["coverage","Create a coverage"]]};
 const custMain=()=>$("#cusBody")||$("#main");              // les écrans de création s'affichent dans le corps de l'onglet
 function cusPick(side,tool){
