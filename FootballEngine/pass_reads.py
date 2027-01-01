@@ -24,7 +24,7 @@ READS = {k: tuple(v.split()) for k, v in {
     "deep_cross": "deep_cross corner checkdown seam", "pa_wheel": "wheel post out flat", "all_curls": "curl checkdown", "pa_drive": "drag leak post curl flat",
     "pa_power_cross": "deep_cross curl flat go", "pa_te_corner": "corner post flat go", "pa_sprint": "corner stick flat deep_cross", "rub_pick": "slant quick_out flat checkdown",
     "te_whip": "whip curl dig checkdown", "glance": "slant flat hitch", "pop_pass": "seam hitch flat go", "dino": "post curl checkdown", "twin_post": "post drag checkdown",
-    "sluggo": "slant_go seam checkdown", "rns_go": "flat seam_option go fade_option checkdown", "rns_streak": "seam_option option fade_option checkdown",
+    "sluggo": "slant_go seam checkdown", "rns_go": "seam_option flat fade_option go checkdown", "rns_streak": "seam_option option fade_option checkdown",
     "rns_switch": "switch_read_in switch_read_out option fade_option checkdown", "rns_choice": "choice_read option drag go checkdown",
     "rns_slide": "option flat curl choice_read checkdown", "pa_shot": "post go drag flat"}.items()}
 
@@ -94,10 +94,10 @@ KEYS = {"smash": ("corner", "hitch"), "double_smash": ("corner", "hitch"), "curl
         "intermediate": ("dig", "out"), "dig": ("dig", "out"), "post": ("post", "dig"), "mills": ("post", "dig"), "short": ("hitch", "quick_in"),
         "rub_pick": ("slant", "quick_out"), "corner": ("corner", "flat"), "y_cross": ("deep_cross", "seam"), "bang8": ("post", "dig"),
         "pa_post": ("post", "deep_cross"), "pa_boot": ("out", "deep_cross"), "waggle": ("deep_cross", "out"), "pa_leak": ("leak", "post"),
-        "pa_te_corner": ("corner", "flat"), "sprint_out": ("corner", "flat"), "pa_sprint": ("corner", "flat"), "spacing": ("stick", "flat")}
+        "pa_te_corner": ("corner", "flat"), "sprint_out": ("corner", "flat"), "rns_go": ("seam_option", "flat"), "pa_sprint": ("corner", "flat"), "spacing": ("stick", "flat")}
 # Qui est la clé : le corner (hitch dessous, corner dessus), le défenseur du flat, ou sinon celui du milieu, pris entre les deux routes.
 READ_CORNER = {"smash", "double_smash", "corner", "snag", "sprint_out", "pa_sprint", "pa_te_corner"}
-READ_FLAT = {"curl", "slant", "glance", "stick", "sail", "flood", "spacing", "hi_lo", "rub_pick"}
+READ_FLAT = {"curl", "slant", "glance", "stick", "sail", "flood", "spacing", "hi_lo", "rub_pick", "rns_go"}
 KEY_R = 9.0                # le défenseur lu est à moins de cette distance du milieu des deux routes
 
 

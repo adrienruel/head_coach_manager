@@ -3110,9 +3110,13 @@ def _back_screen(b: Body, name: str, los: float, ball_y: float, set_x: float, rn
 def _aim(w: World, qb: Body, r: Body, vb: float) -> Tuple[float, float, float]:
     T = r.dist(qb) / vb + 0.15
     px, py = r.x, r.y
+    route, settle, seen = r.route, r.settle, _guess(w, qb, r)
+    if seen is not None:                                    # sa route n'est pas encore écrite : le QB vise la fin qu'il croit voir
+        r.route, r.settle = route + seen[0], settle or seen[1]
     for _ in range(3):
         px, py = _project(r, T, w.t)
         T = math.hypot(px - qb.x, py - qb.y) / vb + 0.15
+    r.route, r.settle = route, settle
     return px, G.clamp(py, min(AIM_IN, r.y), max(G.FIELD_W - AIM_IN, r.y)), T
 
 
@@ -4040,6 +4044,55 @@ def _find_hole(w: World, b: Body):
 OPT_READ, OPT_SLOPE, OPT_REF = 0.80, 0.012, 81.0          # chance qu'un receveur moyen lise juste, par point, et ce niveau moyen
 
 
+def _option_way(w: World, kind: str, x: float, y: float, good: bool, lead: float = 0.0):
+    """
+    La suite d'une route à lecture depuis (x, y), selon le défenseur que lit celui qui regarde : (nom, points de passage, se pose). `good` : il lit juste. Le receveur et le QB
+    passent tous les deux par ici : s'ils voient la même chose, le ballon arrive où le receveur va. `lead` : secondes avant que le receveur y soit (le QB anticipe).
+    """
+    inward = 1.0 if w.ball_y >= y else -1.0
+    dfn = [(d.group, d.x + lead * getattr(d, "vx", 0.0) - x, d.y + lead * getattr(d, "vy", 0.0) - y) for d in w.dfn if d.group != "DL"]
+    near = [q for q in dfn if abs(q[2]) < 7.0 and 0.0 <= q[1] < 7.0]
+    close = lambda q: math.hypot(q[1], q[2])      # noqa: E731
+    ways = G.option_branches(kind, x, y, w.ball_y)
+    if kind == "leverage":                                  # défenseur à l'intérieur : sortie ; à l'extérieur : intérieur ; personne : il s'assoit
+        d = min(near, key=close, default=None)
+        lat = (d[2] * inward if d is not None else 0.0) * (1.0 if good else -1.0)
+        way = "sit" if d is None or abs(lat) < 0.8 else "out" if lat > 0 else "in"
+    elif kind in ("cushion", "choice"):
+        d = min([q for q in dfn if q[0] in ("CB", "S") and abs(q[2]) < 6.0 and -2.0 <= q[1] < 9.0], key=close, default=None)
+        if kind == "cushion":                               # corner devant ou à distance : comeback vers la ligne de touche ; collé derrière lui : fade
+            way = "comeback" if (d is not None and d[1] > 1.5 or d is None) == good else "fade"
+        else:                                               # corner à distance : out devant lui ; collé : post si le milieu est vide, go si un safety seul le ferme
+            middle = any(q[0] == "S" and abs(q[2] + y - w.ball_y) < 7.0 and q[1] > 1.0 for q in dfn)
+            way = "out" if d is None or d[1] > 1.5 else "go" if middle else "post"
+            if not good:
+                way = {"out": "go", "go": "post", "post": "out"}[way]
+    else:                                                   # personne au-dessus : il part dans la couture ; un safety le couvre : il s'assoit dans le trou, loin du linebacker
+        over = [q for q in dfn if q[0] in ("S", "CB") and 3.0 < q[1] < 14.0 and abs(q[2]) < 6.0]
+        way = "seam" if (not over) == good else "sit"
+        under = [q for q in near if q[0] == "LB"]
+        if way == "sit" and under and (under[0][2] > 0.0) == (inward > 0):
+            ways["sit"] = ([(x + 1.5, y - 2.5 * inward)], True)
+    return (way, *ways[way])
+
+
+QB_SEES, QB_SEES_SLOPE, QB_SEES_REF = 0.85, 0.010, 80.0          # chance que le QB lise le même défenseur que le receveur, par point d'awareness
+
+
+def _guess(w: World, qb: Body, r: Body):
+    """
+    Lancer une route à lecture avant que le receveur ait choisi, c'est deviner sa fin : le QB lit le défenseur lui aussi. D'accord, le ballon est là quand le receveur tourne ; en désaccord,
+    il part dans le vide. Retourne (points de passage, se pose) tels que le QB les voit ; None si la route n'a pas de lecture à venir.
+    """
+    kind = G.OPTION_ROUTES.get(r.info.get("route", ""))
+    if not kind or r.info.get("read_done") or not r.route:
+        return None
+    if "qb_sees" not in r.info:
+        r.info["qb_sees"] = w.rng.random() < R.clip(QB_SEES + QB_SEES_SLOPE * (qb.p["awareness"] - QB_SEES_REF), 0.4, 0.99)
+    x, y = r.route[-1]
+    return _option_way(w, kind, x, y, r.info["qb_sees"], min(1.0, r.dist_to(x, y) / max(r.vmax, 1.0)))[1:]
+
+
 def _option_read(w: World, b: Body):
     """Route à lecture : arrivé au bout de la première partie, le receveur regarde un défenseur et choisit la suite (une seule fois)."""
     if b.settle and b.wp >= len(b.route) and b.route and b.group in ("WR", "TE") and b.info.get("route") not in SCREEN_ROUTES:
@@ -4051,30 +4104,7 @@ def _option_read(w: World, b: Body):
     b.info["broke"], b.info["stem"] = w.t, (1.0, 0.0)          # sa lecture est sa cassure : même duel que sur les autres routes (_sold)
     good = w.rng.random() < R.clip(OPT_READ + OPT_SLOPE * (b.p.mix(route__running=.7, awareness=.3) - OPT_REF), 0.35, 0.98)          # lire le bon défenseur et choisir l'espace, c'est du route running ; un mauvais choix l'envoie dans la couverture
     w.mark("option_read", player=b.p.id, ok=good)
-    inward = 1.0 if w.ball_y >= b.y else -1.0
-    near = [d for d in w.dfn if d.group != "DL" and abs(d.y - b.y) < 7.0 and 0.0 <= d.x - b.x < 7.0]
-    ways = G.option_branches(kind, b.x, b.y, w.ball_y)
-    if kind == "leverage":                                  # défenseur à l'intérieur : sortie ; à l'extérieur : intérieur ; personne : il s'assoit
-        d = min(near, key=lambda q: q.dist(b), default=None)
-        lat = ((d.y - b.y) * inward if d is not None else 0.0) * (1.0 if good else -1.0)
-        way = "sit" if d is None or abs(lat) < 0.8 else "out" if lat > 0 else "in"
-    elif kind == "cushion":                                 # corner devant ou à distance : comeback vers la ligne de touche ; collé derrière lui : fade
-        d = min([q for q in w.dfn if q.group in ("CB", "S") and abs(q.y - b.y) < 6.0 and -2.0 <= q.x - b.x < 9.0], key=lambda q: q.dist(b), default=None)
-        way = "comeback" if (d is not None and d.x - b.x > 1.5 or d is None) == good else "fade"
-    elif kind == "choice":                                  # corner à distance : out devant lui ; collé : post si le milieu est vide, go si un safety l'attend
-        d = min([q for q in w.dfn if q.group in ("CB", "S") and abs(q.y - b.y) < 6.0 and -2.0 <= q.x - b.x < 9.0], key=lambda q: q.dist(b), default=None)
-        post = (b.x + 12.0, b.y + 5.5 * inward)
-        middle = any(q.group == "S" and q.dist_to(*post) < 9.0 for q in w.dfn)
-        way = "out" if d is not None and d.x - b.x > 1.5 else "go" if middle else "post"
-        if not good:
-            way = {"out": "go", "go": "post", "post": "out"}[way]
-    else:                                                   # personne au-dessus : il part dans la couture ; un safety le couvre : il s'assoit dans le trou, loin du linebacker
-        over = [d for d in w.dfn if d.group in ("S", "CB") and 3.0 < d.x - b.x < 14.0 and abs(d.y - b.y) < 6.0]
-        way = "seam" if (not over) == good else "sit"
-        under = [d for d in near if d.group == "LB"]
-        if way == "sit" and under and (under[0].y > b.y) == (inward > 0):
-            ways["sit"] = ([(b.x + 1.5, b.y - 2.5 * inward)], True)
-    pts, settle = ways[way]
+    b.info["way"], pts, settle = _option_way(w, kind, b.x, b.y, good)
     b.route += pts
     b.settle = b.settle or settle
 
