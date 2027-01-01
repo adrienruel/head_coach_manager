@@ -62,6 +62,7 @@ OFFENSE_SCHEMES = {
                               "buck_left": 0.8, "buck_right": 0.8},
                      "formations": {"shotgun": 1.8, "pistol": 2.0, "trips": 1.2, "bunch": 0.8, "trey": 2.2, "doubles": 1.6, "empty": 1.4, "off_balanced": 1.2}, "personnel": {"11": 1.2, "12": 1.1},
                      "signature": ["draw", "pa_boot", "outside_left", "outside_right", "read_option_left", "read_option_right"]},
+    "Run n Shoot": {"concepts": {}, "runs": {}, "formations": {"doubles": 3.0, "trips": 3.0}, "personnel": {"10": 5.0}, "signature": ["rns_go"]},      # tables complètes : system_playbooks.py
 }
 
 # ----------------------------------------------------------------------------- philosophie du coordinateur -> goût pour chaque jeu
@@ -396,9 +397,9 @@ _EP = OFFENSE_SCHEMES["Erhardt-Perkins"]
 _EP["signature"] = ["drive", "levels", "dagger", "rub_pick", "te_whip"]
 _EP["personnel"] = {"12": 1.3, "11": 1.0, "21": 1.0, "22": 0.8, "13": 0.5}
 for _n, _c in {"Erhardt-Perkins": 1.35, "West Coast": 1.15, "Air Coryell": 1.1, "Option / RPO": 1.15, "Wide Zone (Shanahan)": 1.0,
-               "Air Raid / Spread": 0.85, "Power Run": 0.8}.items():
+               "Air Raid / Spread": 0.85, "Power Run": 0.8, "Run n Shoot": 1.25}.items():
     OFFENSE_SCHEMES[_n]["complexity"] = _c        # difficulté d'apprentissage du playbook (la contrepartie de sa richesse)
-for _n, _a in {"Erhardt-Perkins": 1.0, "West Coast": 0.5, "Air Coryell": 0.4, "Air Raid / Spread": 0.3, "Wide Zone (Shanahan)": 0.3, "Option / RPO": 0.4, "Power Run": 0.15}.items():
+for _n, _a in {"Erhardt-Perkins": 1.0, "West Coast": 0.5, "Air Coryell": 0.4, "Air Raid / Spread": 0.3, "Wide Zone (Shanahan)": 0.3, "Option / RPO": 0.4, "Power Run": 0.15, "Run n Shoot": 0.2}.items():
     OFFENSE_SCHEMES[_n]["plan_adapt"] = _a        # à quel point le plan de la semaine déplace les appels (identité fixe vs plan refait chaque semaine)
 _EP["tailor"] = 0.25                      # plan de match : repère la faille de la défense adverse bien plus souvent
 _EP["formation_variety"] = 0.95           # le même jeu sort de formations très variées
@@ -625,6 +626,7 @@ SCHEME_NEEDS = {
     "Wide Zone (Shanahan)": {"needs": {"run_block": 0.40, "rb": 0.25, "qb": 0.20, "te": 0.15}},
     "Power Run": {"needs": {"run_block": 0.45, "rb": 0.30, "te": 0.25}},
     "Option / RPO": {"needs": {"rb": 0.30, "qb": 0.30, "run_block": 0.25, "speed": 0.15}},
+    "Run n Shoot": {"needs": {"route": 0.40, "qb": 0.30, "pass_block": 0.20, "speed": 0.10}},
     "4-3 Under": {"needs": {"dl_run": 0.35, "rush": 0.25, "lb": 0.25, "zone_cov": 0.15}},
     "3-4 Base": {"needs": {"lb": 0.35, "dl_run": 0.25, "rush": 0.20, "zone_cov": 0.20}},
     "Tampa 2": {"needs": {"zone_cov": 0.40, "lb": 0.25, "rush": 0.25, "deep_cov": 0.10}},
