@@ -12,6 +12,8 @@ Les jeux se nomment par leur base : « power » vaut power_left et power_right, 
 from typing import Dict, List
 
 OUT_PLAY = 0.15
+OWN = {p: "Run n Shoot" for p in ("rns_go", "rns_streak", "rns_switch", "rns_choice", "rns_slide")}          # jeux d'un seul système : ils ne valent que si tous les receveurs lisent
+OUT_OWN = 0.01            # ... les autres ne les ont pas installés
 OUT_FORM = 0.10
 IN_BOOK = 0.7
 IN_BOOK_DEF = 1.1
@@ -276,7 +278,7 @@ def offense_tables(name: str) -> dict:
     unknown = set(spec["formations"]) - set(PB.FORMATIONS)
     if unknown:
         raise ValueError(f"{name}: unknown formations {sorted(unknown)}")
-    return {"runs": {p: runs.get(p, OUT_PLAY) for p in PB.RUN_PLAYS}, "concepts": {p: passes.get(p, OUT_PLAY) for p in PB.PASS_CONCEPTS},
+    return {"runs": {p: runs.get(p, OUT_PLAY) for p in PB.RUN_PLAYS}, "concepts": {p: passes.get(p, OUT_OWN if OWN.get(p, name) != name else OUT_PLAY) for p in PB.PASS_CONCEPTS},
             "formations": formations, "personnel": dict(spec["personnel"])}
 
 

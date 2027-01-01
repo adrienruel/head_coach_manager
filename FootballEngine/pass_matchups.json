@@ -57,6 +57,11 @@
 "pop_pass": 9.11,
 "post": 7.46,
 "rb_delay": 9.44,
+"rns_choice": 11.06,
+"rns_go": 9.67,
+"rns_slide": 9.05,
+"rns_streak": 12.49,
+"rns_switch": 11.39,
 "rub_pick": 7.56,
 "sail": 6.87,
 "screen": 7.35,
@@ -81,7 +86,7 @@
 "waggle": 9.43,
 "wheel": 7.13,
 "y_cross": 10.29,
-"y_option": 9.25,
+"y_option": 8.57,
 "yankee": 8.74
 },
 "plays": {
@@ -555,6 +560,56 @@
 "two_man": -3.49,
 "blitz": 5.65
 },
+"rns_choice": {
+"cover_1": -0.91,
+"cover_2": -1.87,
+"cover_3": 2.97,
+"cover_4": 1.62,
+"man": 0.24,
+"cover_6": 0.83,
+"two_man": -2.89,
+"blitz": 1.81
+},
+"rns_go": {
+"cover_1": -0.39,
+"cover_2": -0.88,
+"cover_3": 0.78,
+"cover_4": 1.17,
+"man": -0.42,
+"cover_6": 0.44,
+"two_man": -0.7,
+"blitz": 0.6
+},
+"rns_slide": {
+"cover_1": -0.19,
+"cover_2": 0.31,
+"cover_3": -0.66,
+"cover_4": 0.47,
+"man": -1.15,
+"cover_6": 1.06,
+"two_man": 0.16,
+"blitz": 0.95
+},
+"rns_streak": {
+"cover_1": 1.5,
+"cover_2": 0.12,
+"cover_3": -1.32,
+"cover_4": -1.46,
+"man": 1.74,
+"cover_6": -1.62,
+"two_man": 1.03,
+"blitz": 0.62
+},
+"rns_switch": {
+"cover_1": -0.07,
+"cover_2": 1.45,
+"cover_3": 0.17,
+"cover_4": -0.63,
+"man": -1.04,
+"cover_6": -1.21,
+"two_man": 1.32,
+"blitz": 0.71
+},
 "rub_pick": {
 "cover_1": 3.34,
 "cover_2": -3.33,
@@ -796,14 +851,14 @@
 "blitz": -2.59
 },
 "y_option": {
-"cover_1": -1.05,
-"cover_2": -0.28,
-"cover_3": -0.09,
-"cover_4": -1.2,
-"man": -0.31,
-"cover_6": -0.19,
-"two_man": 3.12,
-"blitz": -3.43
+"cover_1": -1.63,
+"cover_2": -2.0,
+"cover_3": 1.5,
+"cover_4": 0.56,
+"man": -0.95,
+"cover_6": -1.0,
+"two_man": 3.51,
+"blitz": 0.04
 },
 "yankee": {
 "cover_1": -0.63,

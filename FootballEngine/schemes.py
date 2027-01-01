@@ -431,8 +431,8 @@ PLAY_FORMATIONS.update({
     "twin_post": {"under_center": 2.5, "shotgun": 2.5, "twins": 2.5, "trey": 2, "doubles": 2, "split_back": 1.5, "trips": 1.5, "pistol": 1.5},
     "sluggo": {"shotgun": 3, "doubles": 2.5, "trips": 2.5, "trey": 2, "twins": 2, "under_center": 2, "empty": 1, "pistol": 1.5},
 })
-PLAY_FORMATIONS.update({"rns_go": {"trips": 3, "doubles": 2}, "rns_streak": {"doubles": 3, "trips": 2, "empty": 0.6}, "rns_switch": {"doubles": 3, "trips": 2},
-                        "rns_choice": {"trips": 3, "doubles": 1.5, "empty": 0.6}, "rns_slide": {"doubles": 3, "trips": 1.5}})
+PLAY_FORMATIONS.update({"rns_go": {"trips": 3, "doubles": 2, "shotgun": 0.6, "bunch": 0.3}, "rns_streak": {"doubles": 3, "trips": 2, "empty": 0.6, "shotgun": 0.6}, "rns_switch": {"doubles": 3, "trips": 2, "shotgun": 0.6, "bunch": 0.4},
+                        "rns_choice": {"trips": 3, "doubles": 1.5, "empty": 0.6, "shotgun": 0.5}, "rns_slide": {"doubles": 3, "trips": 1.5, "empty": 0.6, "shotgun": 0.6}})
 for _base in ("inside_veer", "midline", "load_option", "rpo_glance", "rpo_pop"):
     PLAY_FORMATIONS[f"{_base}_right"] = PLAY_FORMATIONS[f"{_base}_left"]
 PLAY_HOME.update({"inside_veer_left": ("11", "pistol"), "inside_veer_right": ("11", "pistol"), "midline_left": ("11", "pistol"), "midline_right": ("11", "pistol"),
