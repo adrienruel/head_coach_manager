@@ -161,6 +161,9 @@ READ_BET = {"stop_inside": .75, "stop_outside": .75, "cover_short": 1.0, "cover_
 POINT_BET = {"beat_man": 10.0, "beat_zone": 10.0, "protection": 10.0, "pass_rush": 9.0, "stop_inside": 11.0, "stop_outside": 11.0, "cover_short": 12.0, "cover_intermediate": 12.0, "cover_deep": 12.0,
              "run_inside": 4.0, "run_outside": 4.0, "pass_short": 4.0, "pass_intermediate": 4.0, "pass_deep": 4.0, "press_man": 4.0, "zone_discipline": 4.0}
 READ_TOP = 0.85
+# Mordre coûte plus de terrain que reconnaître n'en rapporte (mesuré dans les deux moteurs : 0,38 yard contre 0,26 en 2D, 0,66 contre 0,53 dans le rapide), et une ligne lancée sur le
+# quarterback perd plus sur une course qu'elle ne gagne sur une passe : sans ces facteurs un focus défensif perdrait contre une équipe moyenne.
+BITE, RUSH_ON_RUN = 0.65, 0.55
 
 MIND_GAIN, GOOD_READ, SAFE_READ, MASTER_READ = 1.15, 1.30, 0.50, 1.25      # arbres de stratégie : plan 15 % plus puissant ; une bonne lecture vaut 30 % de plus ; une mauvaise coûte moitié moins ; le sommet : bonne lecture encore 25 % de plus
 
@@ -185,7 +188,8 @@ def defense_read(dfn: Optional["Plan"], family: str) -> float:
     Ce que la semaine de la défense change sur ce jeu (`family` : inside, outside, short, intermediate, deep) : > 0, elle l'attendait et le reconnaît ; < 0, elle en attendait
     un autre et mord. À passer à `with_read`.
     """
-    return sum(bet(dfn, "def", f, f in (f"stop_{family}", f"cover_{family}"), READ_BET[f]) for f in READ_BET)
+    v = [bet(dfn, "def", f, f in (f"stop_{family}", f"cover_{family}"), READ_BET[f]) for f in READ_BET]
+    return sum(x if x > 0.0 else BITE * x for x in v)
 
 
 def defense_exec(dfn: Optional["Plan"], family: str) -> float:
@@ -204,7 +208,7 @@ def with_read(known: float, baited: float, read: float) -> Tuple[float, float]:
 def run_points(off: Optional[Plan], dfn: Optional[Plan], gap: str) -> Tuple[float, float]:
     """(points pour l'attaque, points pour la défense) sur une course inside / outside. La lecture de la défense est à part (defense_read)."""
     a = sum(bet(off, "off", f, f == f"run_{gap}", POINT_BET[f]) for f in ("run_inside", "run_outside", "pass_short", "pass_intermediate", "pass_deep"))
-    return a, defense_exec(dfn, gap) + bet(dfn, "def", "pass_rush", False, POINT_BET["pass_rush"])           # une ligne lancée sur le quarterback laisse des trous
+    return a, defense_exec(dfn, gap) + RUSH_ON_RUN * bet(dfn, "def", "pass_rush", False, POINT_BET["pass_rush"])           # une ligne lancée sur le quarterback laisse des trous
 
 
 def pass_points(off: Optional[Plan], dfn: Optional[Plan], depth: str, family: str, blitz: bool = False) -> Tuple[float, float, float]:
