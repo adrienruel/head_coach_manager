@@ -244,8 +244,8 @@ class Poaching(FullMarket):
                 continue
             with mock.patch.object(coach_hiring, "unit_ranks", return_value={(star, "OC"): (1.0, 1)}), mock.patch.object(coach_hiring, "HOT_MIN_RATING", 0.0),                     mock.patch.object(coach_hiring, "HOT_CHANCE", 1.1), mock.patch.object(coach_hiring, "HOT_POINTS", 300.0):
                 _, moves = coach_hiring.poaching(YEAR, user_team="A", rng=np.random.default_rng(3))
-            move = next(m for m in moves if m["to_role"] == "HC" and m["to_team"] == "B")
-            self.assertEqual((move["from_team"], move["from_role"]), (star, "OC"))
+            move = next(m for m in moves if (m["from_team"], m["from_role"]) == (star, "OC"))          # B, ou une autre équipe du mini-championnat restée sans head coach
+            self.assertEqual(move["to_role"], "HC")
             self.assertIn("#1 offense", move["why"])
 
     def test_user_answers_an_offer(self):

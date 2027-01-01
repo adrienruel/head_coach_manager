@@ -14,13 +14,17 @@ from FootballEngine import assignments as AS, custom_concept as CC, custom_play 
 
 
 def spot(x, y, group, route=None):
-    return SimpleNamespace(x=x, y=y, group=group, state="route", wp=1, route=[(x, y)], settle=False, info={"route": route} if route else {},
+    return SimpleNamespace(x=x, y=y, group=group, p=SimpleNamespace(id="wr", mix=lambda **w: 81.0), state="route", wp=1, route=[(x, y)], settle=False, info={"route": route} if route else {},
                            dist=lambda o, s=None: 0.0)
 
 
 class World:
-    def __init__(self, defenders, ball_y=26.5):
-        self.ball_y, self.dfn = ball_y, defenders
+    def __init__(self, defenders, ball_y=26.5, right=True):
+        self.ball_y, self.dfn, self.t, self.seen = ball_y, defenders, 1.0, []
+        self.rng = SimpleNamespace(random=lambda: 0.0 if right else 1.0)          # il lit juste, ou il se trompe
+
+    def mark(self, kind, **kw):
+        self.seen.append((kind, kw))
 
 
 def d(x, y, group="CB"):
@@ -56,6 +60,12 @@ class Read(unittest.TestCase):
         self.assertFalse(tight.settle)
         self.assertGreater(tight.route[-1][0], 85.0)
         self.assertIn("fade_option", CC.routes())
+
+    def test_a_wrong_read_runs_into_the_coverage(self):
+        b, w = spot(105.0, 10.0, "WR", "option"), World([d(108.0, 13.0)], right=False)          # défenseur à l'intérieur : il aurait fallu sortir
+        P2._option_read(w, b)
+        self.assertGreater(b.route[-1][1], 10.0)
+        self.assertEqual(w.seen, [("option_read", {"player": "wr", "ok": False})])
 
     def test_one_read_only(self):
         b = spot(105.0, 10.0, "WR", "option")
