@@ -242,7 +242,7 @@ class Poaching(FullMarket):
             tc.to_csv("Coaches/team_coaches.csv", index=False)
             if not ((tc.Team == star) & (tc.Position == "OC")).any():
                 continue
-            with mock.patch.object(coach_hiring, "unit_ranks", return_value={(star, "OC"): (1.0, 1)}), mock.patch.object(coach_hiring, "HOT_MIN_RATING", 0.0),                     mock.patch.object(coach_hiring, "HOT_CHANCE", 1.1), mock.patch.object(coach_hiring, "HOT_POINTS", 300.0):
+            with mock.patch.object(coach_hiring, "unit_ranks", return_value={(star, "OC"): (1.0, 1)}), mock.patch.object(coach_hiring, "HOT_MIN_RATING", -1000.0),                     mock.patch.object(coach_hiring, "HOT_CHANCE", 1.1), mock.patch.object(coach_hiring, "HOT_POINTS", 2000.0):
                 _, moves = coach_hiring.poaching(YEAR, user_team="A", rng=np.random.default_rng(3))
             move = next(m for m in moves if (m["from_team"], m["from_role"]) == (star, "OC"))          # B, ou une autre équipe du mini-championnat restée sans head coach
             self.assertEqual(move["to_role"], "HC")

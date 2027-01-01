@@ -1,23 +1,23 @@
 {
 "QB": {
 "accuracy": {
-"pass": 4.35,
-"pass_se": 0.31,
+"pass": 4.77,
+"pass_se": 0.3,
 "pass_same": false,
 "run": 0.0,
 "run_se": 0.15,
 "run_same": false
 },
 "arm_talent": {
-"pass": 3.45,
-"pass_se": 0.32,
+"pass": 3.62,
+"pass_se": 0.31,
 "pass_same": false,
 "run": 0.0,
 "run_se": 0.15,
 "run_same": false
 },
 "awareness": {
-"pass": 2.93,
+"pass": 2.9,
 "pass_se": 0.31,
 "pass_same": false,
 "run": 0.0,
@@ -141,15 +141,15 @@
 },
 "WR": {
 "speed": {
-"pass": 2.22,
+"pass": 2.23,
 "pass_se": 0.31,
 "pass_same": false,
-"run": 0.43,
+"run": 0.41,
 "run_se": 0.15,
 "run_same": false
 },
 "agility": {
-"pass": 1.08,
+"pass": 1.11,
 "pass_se": 0.31,
 "pass_same": false,
 "run": 0.28,
@@ -157,32 +157,32 @@
 "run_same": false
 },
 "catching": {
-"pass": 1.11,
-"pass_se": 0.31,
+"pass": 1.07,
+"pass_se": 0.3,
 "pass_same": false,
 "run": 0.0,
 "run_se": 0.15,
 "run_same": false
 },
 "route running": {
-"pass": 0.57,
-"pass_se": 0.31,
+"pass": 0.79,
+"pass_se": 0.3,
 "pass_same": false,
 "run": 0.0,
 "run_se": 0.15,
 "run_same": false
 },
 "size": {
-"pass": 0.24,
-"pass_se": 0.31,
+"pass": 0.11,
+"pass_se": 0.3,
 "pass_same": false,
-"run": -0.31,
+"run": -0.32,
 "run_se": 0.14,
 "run_same": false
 },
 "awareness": {
-"pass": 0.04,
-"pass_se": 0.31,
+"pass": 0.03,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.02,
 "run_se": 0.15,
@@ -207,48 +207,48 @@
 },
 "TE": {
 "speed": {
-"pass": 0.37,
-"pass_se": 0.31,
+"pass": 0.43,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.09,
 "run_se": 0.15,
 "run_same": false
 },
 "agility": {
-"pass": -0.07,
-"pass_se": 0.31,
+"pass": 0.35,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.0,
 "run_se": 0.15,
 "run_same": false
 },
 "catching": {
-"pass": 0.39,
-"pass_se": 0.31,
+"pass": 0.3,
+"pass_se": 0.3,
 "pass_same": false,
 "run": 0.0,
 "run_se": 0.15,
 "run_same": false
 },
 "route running": {
-"pass": 0.16,
-"pass_se": 0.31,
+"pass": -0.2,
+"pass_se": 0.3,
 "pass_same": false,
 "run": 0.0,
 "run_se": 0.15,
 "run_same": false
 },
 "size": {
-"pass": 0.31,
-"pass_se": 0.31,
+"pass": 0.01,
+"pass_se": 0.3,
 "pass_same": false,
-"run": 0.0,
+"run": -0.01,
 "run_se": 0.15,
 "run_same": false
 },
 "awareness": {
-"pass": 0.0,
-"pass_se": 0.31,
+"pass": -0.0,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.06,
 "run_se": 0.15,
@@ -421,10 +421,10 @@
 },
 "LB": {
 "speed": {
-"pass": 1.66,
+"pass": 1.31,
 "pass_se": 0.31,
 "pass_same": false,
-"run": 0.98,
+"run": 0.96,
 "run_se": 0.15,
 "run_same": false
 },
@@ -437,10 +437,10 @@
 "run_same": false
 },
 "awareness": {
-"pass": 0.93,
+"pass": 0.54,
 "pass_se": 0.31,
 "pass_same": false,
-"run": 0.68,
+"run": 0.67,
 "run_se": 0.15,
 "run_same": false
 },
@@ -469,8 +469,8 @@
 "run_same": false
 },
 "man_coverage": {
-"pass": 0.01,
-"pass_se": 0.31,
+"pass": 0.05,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.0,
 "run_se": 0.15,
@@ -502,7 +502,7 @@
 },
 "catching": {
 "pass": 0.02,
-"pass_se": 0.31,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.0,
 "run_se": 0.15,
@@ -511,15 +511,15 @@
 },
 "CB": {
 "speed": {
-"pass": 3.56,
-"pass_se": 0.33,
+"pass": 3.46,
+"pass_se": 0.32,
 "pass_same": false,
-"run": 1.2,
+"run": 1.17,
 "run_se": 0.16,
 "run_same": false
 },
 "man_coverage": {
-"pass": 2.73,
+"pass": 2.84,
 "pass_se": 0.31,
 "pass_same": false,
 "run": -0.0,
@@ -527,7 +527,7 @@
 "run_same": false
 },
 "zone_coverage": {
-"pass": 1.49,
+"pass": 1.75,
 "pass_se": 0.31,
 "pass_same": false,
 "run": -0.0,
@@ -535,10 +535,10 @@
 "run_same": false
 },
 "awareness": {
-"pass": 2.11,
+"pass": 2.07,
 "pass_se": 0.31,
 "pass_same": false,
-"run": 1.05,
+"run": 1.01,
 "run_se": 0.15,
 "run_same": false
 },
@@ -551,8 +551,8 @@
 "run_same": false
 },
 "catching": {
-"pass": 0.21,
-"pass_se": 0.31,
+"pass": 0.17,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.0,
 "run_se": 0.15,
@@ -585,34 +585,34 @@
 },
 "S": {
 "speed": {
-"pass": 1.24,
+"pass": 1.51,
 "pass_se": 0.31,
 "pass_same": false,
-"run": 0.8,
+"run": 0.79,
 "run_se": 0.16,
 "run_same": false
 },
 "man_coverage": {
-"pass": 0.18,
-"pass_se": 0.31,
+"pass": 0.13,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.0,
 "run_se": 0.15,
 "run_same": false
 },
 "zone_coverage": {
-"pass": 0.66,
-"pass_se": 0.31,
+"pass": 0.85,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.0,
 "run_se": 0.15,
 "run_same": false
 },
 "awareness": {
-"pass": 0.77,
-"pass_se": 0.31,
+"pass": 0.7,
+"pass_se": 0.3,
 "pass_same": false,
-"run": 0.42,
+"run": 0.41,
 "run_se": 0.15,
 "run_same": false
 },
@@ -625,8 +625,8 @@
 "run_same": false
 },
 "catching": {
-"pass": 0.06,
-"pass_se": 0.31,
+"pass": 0.07,
+"pass_se": 0.3,
 "pass_same": false,
 "run": -0.0,
 "run_se": 0.15,
