@@ -133,15 +133,17 @@ def nearest_route(route: str) -> str:
     pts = G.route_shape(route)[0]
     probe = lambda p: (p[min(1, len(p) - 1)], p[-1])                      # noqa: E731
     target = probe(pts)
-    return min((n for n in G.ROUTES if n != "block" and n not in ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")),
+    return min((n for n in G.ROUTES if n != "block" and n not in G.OPTION_ROUTES and n not in ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")),
                key=lambda n: sum((a - b) ** 2 for u, v in zip(probe(G.ROUTES[n][0]), target) for a, b in zip(u, v)))
 
 
 # Familles de tracés : travailler un tracé fait progresser ceux de sa famille (même pied d'appui, même lecture du défenseur) ; Game/playbook_learning.py : ROUTE_TRANSFER
 ROUTE_FAMILIES = (
     ("slant", "quick_in", "quick_out", "hitch", "flat", "spot", "stick", "bubble", "tunnel", "drag", "whip", "swing"),                    # jeu rapide
-    ("out", "curl", "comeback", "dig", "deep_out", "deep_cross", "choice", "fade_stop"),                                # intermédiaire : cassures
-    ("go", "post", "corner", "fade", "seam", "double_move", "stick_go", "slant_go", "switch_in", "switch_out"),                                                # vertical
+    ("out", "curl", "comeback", "dig", "deep_out", "deep_cross", "choice", "fade_stop",
+     "option", "y_opt", "fade_option", "choice_read"),                                # intermédiaire : cassures
+    ("go", "post", "corner", "fade", "seam", "double_move", "stick_go", "slant_go", "switch_in", "switch_out",
+     "seam_option", "switch_read_in", "switch_read_out"),                                                # vertical
 )
 
 
