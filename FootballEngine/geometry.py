@@ -624,6 +624,9 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "choice_read": (((9.0, 0.0),), False),                                     # Run n Shoot, receveur isolé : 9 yards, puis post, go ou out selon le corner et le safety
     "switch_read_in": (((3.0, 3.5), (9.0, 7.0)), False),                       # switch à lecture : l'extérieur passe par l'intérieur, puis lit le safety (couture ou arrêt)
     "switch_read_out": (((4.0, -3.0), (9.0, -7.0)), False),                    # ... et le slot sort dessous, puis lit le corner (fade ou comeback)
+    "chip": (((1.5, -2.5), (3.0, -10.0), (3.5, -14.0)), False),               # bloque d'abord, puis sort : vers le flat... (CHIP_ROUTES)
+    "delay": (((5.5, 1.0), (5.2, 1.5)), True),                                 # ... se pose au milieu (hook)
+    "sneak": (((3.5, 2.5), (5.5, 9.0), (6.5, 32.0)), False),                  # ... traverse le terrain (drag)
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -819,6 +822,10 @@ OPTION_ROUTES = {"option": "leverage", "seam_option": "safety", "fade_option": "
                  "choice_read": "choice", "switch_read_in": "safety", "switch_read_out": "cushion"}
 
 
+# Bloque puis sort : le tracé couru une fois sorti. Le moteur le fait bloquer d'abord (plays2d.CHIP_T) ; sa technique est celle de ce tracé, plus le blocage de passe.
+CHIP_ROUTES = {"chip": "flat", "delay": "hitch", "sneak": "drag"}
+
+
 def option_branches(kind: str, x: float, y: float, ball_y: float) -> Dict[str, Tuple[List[Tuple[float, float]], bool]]:
     """
     Les suites possibles d'une route à lecture, depuis l'endroit où le receveur lit : {nom: (points de passage, le receveur se pose)}. Le moteur en court une
@@ -862,10 +869,12 @@ def absolute_path(name: str, inward: int) -> str:
     return "abs:" + ";".join(f"{dx:g},{d * inward:g}" for dx, d in pts) + ("!" if settle else "")
 
 
-def route_points(name: str, x0: float, y0: float, side: int) -> Tuple[List[Tuple[float, float]], bool]:
+def route_points(name: str, x0: float, y0: float, side: int, los: Optional[float] = None) -> Tuple[List[Tuple[float, float]], bool]:
     """Waypoints absolus d'une route pour un receveur parti de (x0, y0) ; side = côté du ballon où il est aligné."""
     pts, settle = route_shape(name)
     inward = 1 if name.startswith("abs:") else -side if side else 1
+    if name in CHIP_ROUTES and los is not None:             # un back part de derrière : son tracé se compte depuis la ligne, où il sort
+        x0 = max(x0, los - 1.0)
     out = [(x0 + dx, clamp(y0 + d_in * inward, 1.0, FIELD_W - 1.0)) for dx, d_in in pts]
     return out, settle
 

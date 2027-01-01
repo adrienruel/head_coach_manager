@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 
 from Game.core import error_text, refusal
-from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
+from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, route_glossary, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
 from Game import farewell, franchise_hof, moments, rivalries, special_skills, skill_tree, weekly_report, record_watch, reviews, assistant_gm, delegation, career_points, goals, versions, job_market, deadline_day, engine, offseason_calendar, sim_to
 
@@ -93,6 +93,7 @@ GET = {
     "/api/defense_camp": lambda s, q: playbook_learning.defense_camp_view(s),
     "/api/playbook": lambda s, q: playbook_view.view(s),
     "/api/designer": lambda s, q: play_designer.view(s, (q.get("personnel") or ["11"])[0], (q.get("formation") or ["shotgun"])[0]),
+    "/api/route_glossary": lambda s, q: route_glossary.view(),
     "/api/designer_result": lambda s, q: play_designer.test_result(s),
     "/api/front": lambda s, q: front_designer.view(s, (q.get("personnel") or ["4-3"])[0], (q.get("front") or ["base"])[0]),
     "/api/front_result": lambda s, q: front_designer.test_result(s),

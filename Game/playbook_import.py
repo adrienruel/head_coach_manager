@@ -103,7 +103,7 @@ Pass plays:
 Run plays:
 {runs}
 
-Routes (for `changes` and concept roles): {", ".join(f"`{r}`" for r in CC.routes())}, `block`.
+Routes (for `changes` and concept roles): {", ".join(f"`{r}`" for r in CC.routes())}, `block`. `chip`, `delay` and `sneak` are for a back or a tight end who blocks first, then releases: to the flat, to a hook over the middle, or on a drag across.
 
 ### Concepts: `concepts` (only for calls that no existing play covers)
 Roles say who does what; the game finds the player in each formation. `who`: {", ".join(f"`{k}` ({v})" for k, v in CC.WHO.items())}. Receivers are counted from the sideline in.

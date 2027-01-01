@@ -129,11 +129,11 @@ def nearest_route(route: str) -> str:
     """Route préréglée la plus proche d'un tracé dessiné : c'est sa technique qui sert."""
     from FootballEngine import geometry as G
     if route in G.ROUTES:
-        return route
+        return G.CHIP_ROUTES.get(route, route)                            # bloquer puis sortir : la technique du tracé qu'il court ensuite
     pts = G.route_shape(route)[0]
     probe = lambda p: (p[min(1, len(p) - 1)], p[-1])                      # noqa: E731
     target = probe(pts)
-    return min((n for n in G.ROUTES if n != "block" and n not in G.OPTION_ROUTES and n not in ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")),
+    return min((n for n in G.ROUTES if n != "block" and n not in G.OPTION_ROUTES and n not in G.CHIP_ROUTES and n not in ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")),
                key=lambda n: sum((a - b) ** 2 for u, v in zip(probe(G.ROUTES[n][0]), target) for a, b in zip(u, v)))
 
 
@@ -162,13 +162,13 @@ def _route_skill(route: str) -> str:
 
 def _play_routes(position: str, key: str) -> List[str]:
     """Techniques d'un receveur sur une passe : les tracés que son poste y court."""
+    from FootballEngine import geometry as G
     if key in _CONCEPTS:
         routes = _CONCEPTS[key][0]
     else:
-        from FootballEngine import geometry as G
         table = G.CONCEPT_ROUTES.get(key, G.CONCEPT_ROUTES["short"])
         routes = [table[lab] for lab in _POSITION_LABELS[position] if lab in table]
-    return sorted({_route_skill(r) for r in routes})
+    return sorted({_route_skill(r) for r in routes} | ({_route_skill("block")} if any(r in G.CHIP_ROUTES for r in routes) else set()))
 
 
 def _scheme(key: str) -> str:

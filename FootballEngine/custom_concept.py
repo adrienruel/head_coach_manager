@@ -24,7 +24,8 @@ NEEDS = {"any": "anywhere", "wide": "split wide", "tight": "close to the formati
 
 
 def routes() -> List[str]:
-    return [r for r in G.ROUTES if r not in plays2d.SCREEN_ROUTES]          # les écrans ont leur propre mécanique dans le moteur
+    """Les tracés qu'on peut donner à un joueur, par ordre alphabétique (les écrans ont leur propre mécanique dans le moteur)."""
+    return sorted(r for r in G.ROUTES if r not in plays2d.SCREEN_ROUTES)
 
 
 def allowed(route: str) -> bool:

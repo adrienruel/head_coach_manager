@@ -214,6 +214,7 @@ function dsgSvg(){
     o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width=".4" ${r.kind==="run"||r.kind==="keep"?'stroke-dasharray="1.4 .8"':""}/>`;
     const e=pts[pts.length-1];
     for(const b of r.options||[]){const q=b.pts[b.pts.length-1];o+=`<path d="M${X(e[1])} ${Y(e[0])}${b.pts.map(k=>"L"+X(k[1])+" "+Y(k[0])).join("")}" fill="none" stroke="${col}" stroke-width=".35" stroke-opacity=".8" stroke-dasharray=".8 .6"/>`+(b.settle?`<line x1="${X(q[1])-.8}" x2="${X(q[1])+.8}" y1="${Y(q[0])}" y2="${Y(q[0])}" stroke="${col}" stroke-width=".5"/>`:`<circle cx="${X(q[1])}" cy="${Y(q[0])}" r=".4" fill="${col}"/>`)}
+    if(r.chip)o+=`<line x1="${X(s[3])-1.5}" x2="${X(s[3])+1.5}" y1="${Y(s[2])-1.9}" y2="${Y(s[2])-1.9}" stroke="#8793a6" stroke-width=".6"/>`;          /* il bloque d'abord */
     o+=r.kind==="block"||r.kind==="kick"||r.kind==="pull"||r.settle?`<line x1="${X(e[1])-1}" x2="${X(e[1])+1}" y1="${Y(e[0])}" y2="${Y(e[0])}" stroke="${col}" stroke-width=".6"/>`:`<circle cx="${X(e[1])}" cy="${Y(e[0])}" r=".5" fill="${col}"/>`;
   }
   if((!play||step==="concept")&&p.defense)for(const q of p.defense){if(q.x>14||Math.abs(q.y)>W/2)continue;
@@ -266,6 +267,8 @@ function dsgProfile(p){
 /* la conception dans la forme que le serveur renvoie avec le résultat (mêmes clés, même ordre) */
 const dsgStable=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
 function dsgKey(){const d=DSG.design;return {...(d.concept?{concept:d.concept}:{}),...(d.motion?{motion:d.motion}:{}),...(Object.keys(d.shift||{}).length?{shift:d.shift,...(d.shift_call?{shift_call:d.shift_call}:{})}:{}),...(d.anchor==="snap"?{anchor:"snap"}:{}),play:d.play,personnel:d.personnel,snap:d.snap,side:d.side,choice:d.choice,changes:d.changes,spots:d.spots}}
+/* la liste des tracés, par ordre alphabétique ; ce que fait chacun s'affiche au survol */
+function dsgRouteOpts(cur){const g=Object.fromEntries((DSG.meta.glossary||[]).map(x=>[x.id,x.text]));return DSG.meta.routes.map(r=>`<option value="${esc(r)}" title="${esc(g[r]||"")}" ${r===cur?"selected":""}>${esc(dsgRouteName(r))}</option>`).join("")}
 function dsgRouteName(r){return r.startsWith("path:")||r.startsWith("abs:")?"drawn":r.replace(/_/g," ")}
 /* concept de course : trou, schéma de bloc, linemen qui tirent, porteur, tâches */
 function dsgRunEditor(c){
@@ -313,7 +316,7 @@ function dsgEditor(){
   if(c.kind==="run")return dsgRunEditor(c);
   const m=DSG.meta,o=m.concept_options,p=DSG.prev;
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(l)}</option>`;
-  const routes=cur=>(cur.startsWith("path:")?opt(cur,"drawn route",cur):"")+opt("draw","✏️ draw it…","")+m.routes.map(r=>opt(r,r.replace(/_/g," "),cur)).join("");
+  const routes=cur=>(cur.startsWith("path:")?opt(cur,"drawn route",cur):"")+opt("draw","✏️ draw it…","")+dsgRouteOpts(cur);
   const rows=c.roles.map((r,i)=>`<tr><td>${i+1}</td><td><select onchange="dsgRole(${i},'who',this.value)">${Object.entries(o.who).map(([k,v])=>opt(k,v+(p.who&&p.who[k]?" · "+p.who[k]:" · none here"),r.who)).join("")}</select></td>
     <td><select onchange="dsgRole(${i},'route',this.value)">${routes(r.route)}</select></td>
     <td><select onchange="dsgRole(${i},'need',this.value)">${Object.entries(o.needs).filter(([k])=>i||k!=="near").map(([k,v])=>opt(k,v,r.need)).join("")}</select></td>
@@ -327,9 +330,9 @@ function dsgEditor(){
       ${c.rollout?`<label class="muted">Rollout side <select onchange="dsgConcept('boot',this.value)">${opt("both","either (follows the concept)",c.boot||"both")}${opt("left","left only",c.boot)}${opt("right","right only",c.boot)}</select></label>`:""}
       <label class="muted" title="${esc((o.protections[c.protection||"auto"]||{}).note||"")}">Protection <select onchange="dsgProtection(this.value)">${Object.entries(o.protections).map(([k,v])=>opt(k,v.label,dsgCustomPro(c)?"custom":c.protection||"auto")).join("")}</select></label>
       ${(()=>{const p=dsgCustomPro(c),cp=o.custom_protection;if(!p)return"";const sel=(k,t)=>`<label class="muted">${t} <select onchange="dsgCustomSet('${k}',this.value)">${Object.entries(cp[k]).map(([v,l])=>opt(v,l,p[k])).join("")}</select></label>`;return sel("line","Line")+sel("back","Back")+sel("te","Tight end")})()}
-      <label class="muted">Other players <select onchange="dsgConcept('others',this.value)">${opt("default","default routes",c.others)}${m.routes.map(r=>opt(r,r.replace(/_/g," "),c.others)).join("")}</select></label></div>
+      <label class="muted">Other players <select onchange="dsgConcept('others',this.value)">${opt("default","default routes",c.others)}${dsgRouteOpts(c.others)}</select></label></div>
     <table><thead><tr><th>Read</th><th>Player</th><th>Route</th><th>Alignment</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a role</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
+    <div class="row" style="margin-top:10px"><button class="btn" ${c.roles.length<o.max_roles?"":"disabled"} onclick="dsgAddRole()">Add a role</button> <button class="btn" onclick="routeGlossary()">Route glossary</button> <button class="btn primary" onclick="dsgSaveConcept()">Save concept</button></div></div>`;
 }
 const mover_=mo=>mo?mo.label:DSG.mover;
 function dsgDraw(){
@@ -345,7 +348,7 @@ function dsgDraw(){
     if(cur&&cur.kind==="run")return "";
     const route=(p.assigned||{})[lab]||"block";
     const ch=d.changes[lab]||"";
-    const ctl=p.free.includes(lab)?`<select onchange="dsgRoute('${lab}',this.value)"><option value="">default</option>${ch.startsWith("path:")?opt(ch,"drawn route",ch):""}${opt("draw","✏️ draw it…","")}${m.routes.map(r=>opt(r,r.replace(/_/g," "),ch)).join("")}</select>`
+    const ctl=p.free.includes(lab)?`<select onchange="dsgRoute('${lab}',this.value)"><option value="">default</option>${ch.startsWith("path:")?opt(ch,"drawn route",ch):""}${opt("draw","✏️ draw it…","")}${dsgRouteOpts(ch)}</select>`
       :`<span class="muted">${p.covered.includes(lab)?"covered: must block":"required by the concept"}</span>`;
     return `<tr><td><b>${lab}</b></td><td>${esc(dsgRouteName(route))}</td><td>${ctl}</td></tr>`}).join(""):"";
   const tool=dsgTool(),step=dsgStep();
@@ -362,7 +365,7 @@ function dsgDraw(){
           ${p.choices>1?`<label class="muted">Variant <select onchange="dsgSet('choice',+this.value)">${Array.from({length:p.choices},(_,i)=>opt(i,i+1,d.choice)).join("")}</select></label>`:""}</div>
         ${DSG.old?`<p class="warn fs12">Older play: its concept is now placed where your players stand at the snap. Check the routes before you save it.</p>`:""}
         ${rows?`<table><thead><tr><th>Player</th><th>Route</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:""}
-        <div class="row" style="margin-top:10px"><button class="btn" onclick="dsgTest()" ${p.routes.length?"":"disabled"}>Test this play</button>
+        <div class="row" style="margin-top:10px"><button class="btn" onclick="dsgTest()" ${p.routes.length?"":"disabled"}>Test this play</button> <button class="btn" onclick="routeGlossary()">Route glossary</button>
           <span class="muted fs12">To call it, save the procedure and pick a concept on your play calling sheet.</span></div>`:(tool==="concept"?`${p.errors.map(e=>`<p class="bad">${esc(e)}</p>`).join("")}`:"");
   /* étapes 1 à 3 */
   const who=Object.keys(d.shift||{}),mo=dsgMo(),book=d.motion&&!mo?(m.motions||[]).find(x=>x.id===d.motion):null,sec=p.seconds||{};

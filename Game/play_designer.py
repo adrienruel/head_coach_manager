@@ -13,6 +13,7 @@ from FootballEngine import concepts as C, concept_eligibility as CE, custom_conc
 from FootballEngine import custom_run as RUN, plays2d
 from FootballEngine import team_settings as TS
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, STANDARD_PERSONNEL, formation_allowed
+from Game import route_glossary as GL
 
 LABEL_SNAPS = 300           # actions jouées pour étiqueter un jeu (la moitié par défense) : une dizaine de secondes
 RESULT: Dict = {}          # dernier test : {"team", "design", "base", "custom", "alert"}
@@ -46,7 +47,7 @@ def view(save, personnel: str = "11", formation: str = "shotgun"):
             "start": {"personnel": personnel, "snap": FORMATIONS[formation]["snap"], "spots": spots},
             "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()],
             "motions": [{"id": m.id, "label": m.name, "kinds": list(m.kinds), "text": m.text} for m in MO.MOTIONS.values()],
-            "routes": CC.routes(),
+            "routes": CC.routes(), "glossary": GL.view(),
             "concept_options": {"who": CC.WHO, "needs": CC.NEEDS, "max_roles": CC.MAX_ROLES, "max_waypoints": G.MAX_WAYPOINTS,
                                 "protections": {"auto": {"label": "Automatic", "note": "The protection the engine gives the concept's depth.", "rollout": False, "fake": False},
                                                 **{k: {"label": v[0], "note": v[1], "rollout": v[2], "fake": v[3]} for k, v in PROT.SCHEMES.items()},
@@ -162,8 +163,8 @@ def _routes(built: CP.Built, cp: CP.CustomPlay):
             if name == "block":
                 out.append({"label": lab, "kind": "block", "pts": [[dx + 1.5, dy]]})
                 continue
-            pts, settle = G.route_points(name, dx, G.MID + dy, 1 if dy > 0 else -1 if dy < 0 else 0)
-            out.append({"label": lab, "kind": "route", "pts": [[x, y - G.MID] for x, y in pts], "settle": settle,
+            pts, settle = G.route_points(name, dx, G.MID + dy, 1 if dy > 0 else -1 if dy < 0 else 0, 0.0)
+            out.append({"label": lab, "kind": "route", "chip": name in G.CHIP_ROUTES, "pts": [[x, y - G.MID] for x, y in pts], "settle": settle,
                         "options": [{"pts": [[x, y - G.MID] for x, y in b["pts"]], "settle": b["settle"]} for b in G.drawn_branches(name, pts, G.MID)]})
         elif lab == "RB":
             aim_y = G.run_aim(cp.play, G.MID)[0] - G.MID
