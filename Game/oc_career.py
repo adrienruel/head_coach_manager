@@ -76,8 +76,8 @@ HCGM_MIN_SEASONS_AS_HC = 2
 REPUTATION_CENTER = 40.0
 STAGE_REPUTATION = {"Did not qualify": 0, "Eliminated in Wild Card": 1.5, "Eliminated in Divisional": 3, "Eliminated in conference championship": 4.5,
                     "Super Bowl finalist": 6, "Champion": 10}
-CHARACTER_POINTS = 24                 # points à répartir à la création
-CHARACTER_BASE, CHARACTER_MAX, CHARACTER_MIN = 52, 70, 40      # on peut descendre un attribut jusqu'à CHARACTER_MIN pour récupérer des points
+CHARACTER_POINTS = 40                 # points à répartir à la création
+CHARACTER_BASE, CHARACTER_MAX, CHARACTER_MIN = 50, 70, 40      # on peut descendre un attribut jusqu'à CHARACTER_MIN pour récupérer des points
 CHARACTER_AGE = (30, 48)
 
 

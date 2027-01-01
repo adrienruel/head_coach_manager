@@ -92,8 +92,8 @@ async function goHome(){
 const CHAR={name:"",age:36,side:"offense",scheme:"West Coast",boosts:{},gm_boosts:{},skills:{hc:"big_brother",gm:"smooth_talker"}};
 const CHAR_DEF_SCHEMES=["4-3 Under","3-4 Base","Tampa 2","Cover 3 (Seattle)","Fangio (Cover 6)","Press Man","46 Pressure","Zone Blitz (LeBeau)","Multiple (Hybrid)"];
 function charSide(side){CHAR.side=side;CHAR.scheme=(side==="offense"?CHAR_SCHEMES:CHAR_DEF_SCHEMES)[0];vSetup()}
-const CHAR_BASE=52, CHAR_MAX=70, CHAR_MIN=40;
-const charPool=()=>MODE==="gm_coach"?30:24;
+const CHAR_MAX=70, CHAR_MIN=40, charBase=sheet=>sheet==="gm"?52:50;                  // mêmes valeurs que Game/profile.py et Game/oc_career.py
+const charPool=()=>MODE==="gm_coach"?50:MODE==="gm"?24:40;
 const charHasCoach=()=>["coach","gm_coach","career"].includes(MODE), charHasGm=()=>["gm","gm_coach"].includes(MODE);
 const CHAR_SCHEMES=["West Coast","Air Coryell","Air Raid / Spread","Erhardt-Perkins","Wide Zone (Shanahan)","Power Run","Option / RPO"];
 const CHAR_ATTRS={play_calling:"Play call",gameplanning:"Game plan",player_developpement:"Development",teaching:"Teaching",team_chemistry:"Cohesion",discipline:"Discipline"};
@@ -103,10 +103,10 @@ const charLeft=()=>charPool()-(charHasCoach()?sumVals(CHAR.boosts):0)-(charHasGm
 function charBoost(a,d,sheet){
   const box=sheet==="gm"?CHAR.gm_boosts:CHAR.boosts, cur=box[a]||0;
   if(d>0)d=Math.min(d,charLeft());                                  // « +5 » avec moins de 5 points restants : on met ce qui reste
-  box[a]=Math.max(CHAR_MIN-CHAR_BASE,Math.min(CHAR_MAX-CHAR_BASE,cur+d));vSetup();
+  box[a]=Math.max(CHAR_MIN-charBase(sheet),Math.min(CHAR_MAX-charBase(sheet),cur+d));vSetup();
 }
 function charTable(attrs,box,sheet){
-  return `<table class="scores">${Object.entries(attrs).map(([a,n])=>`<tr><td>${n}</td><td class="num">${CHAR_BASE+(box[a]||0)}</td><td class="num"><button class="btn" onclick="charBoost('${a}',-5,'${sheet}')">−5</button> <button class="btn" onclick="charBoost('${a}',-1,'${sheet}')">−</button> <button class="btn" onclick="charBoost('${a}',1,'${sheet}')">+</button> <button class="btn" onclick="charBoost('${a}',5,'${sheet}')">+5</button></td></tr>`).join("")}</table>`;
+  return `<table class="scores">${Object.entries(attrs).map(([a,n])=>`<tr><td>${n}</td><td class="num">${charBase(sheet)+(box[a]||0)}</td><td class="num"><button class="btn" onclick="charBoost('${a}',-5,'${sheet}')">−5</button> <button class="btn" onclick="charBoost('${a}',-1,'${sheet}')">−</button> <button class="btn" onclick="charBoost('${a}',1,'${sheet}')">+</button> <button class="btn" onclick="charBoost('${a}',5,'${sheet}')">+5</button></td></tr>`).join("")}</table>`;
 }
 function charCard(){
   const career=MODE==="career", coach=charHasCoach(), gm=charHasGm();

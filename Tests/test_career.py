@@ -155,5 +155,25 @@ class SummaryAfterAFiring(unittest.TestCase):
         self.assertEqual(C.career_summary([{"year": 2030, "event": "Fired by A"}])["seasons"], 0)
 
 
+
+class WeakRoster(unittest.TestCase):
+    def test_a_coach_with_a_poor_roster_is_blamed_less(self):
+        from Game import career as C
+        season = lambda mode, pct: C.season_patience(60.0, 2, 5.5, C.PLAYOFF_STAGES[0], mode, 0.0, 1.0, 30.0, strength=pct)          # noqa: E731
+        (weak, detail), (normal, _) = season("coach", 0.03), season("coach", 0.5)
+        self.assertGreater(weak, normal + 5)
+        self.assertGreater(detail["roster"], 0)
+        self.assertEqual(season("gm_coach", 0.03), season("gm_coach", 0.5))                 # l'effectif, c'est vous
+        self.assertEqual(season("gm", 0.03), season("gm", 0.5))
+        good = C.season_patience(60.0, 12, 5.5, C.PLAYOFF_STAGES[2], "coach", 0.0, 1.0, 60.0, strength=0.03)[1]
+        self.assertEqual(good["roster"], 0)                                                 # une bonne saison garde tout son mérite
+
+    def test_one_bad_year_with_one_of_the_worst_rosters_does_not_cost_the_job(self):
+        from Game import career as C
+        self.assertFalse(C.is_fired(C.keep_job(28.0, 12.0, 0.1, "coach")))
+        self.assertTrue(C.is_fired(C.keep_job(28.0, 12.0, 0.6, "coach")))
+        self.assertTrue(C.is_fired(C.keep_job(28.0, 12.0, 0.1, "gm_coach")))
+
+
 if __name__ == "__main__":
     unittest.main()
