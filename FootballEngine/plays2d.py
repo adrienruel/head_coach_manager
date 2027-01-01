@@ -1664,6 +1664,13 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
     zone_in = inside and not gap_front and style == "base" and not (sch is not None and (sch.quick or sch.iso))          # inside zone : le back lit
     w.zone_side = toward if zone_in and not (sch is not None and sch.duo) else 0.0
     crash = option is not None and option["crash"]
+    # jeu à lecture, back derrière le QB (pistol, sous le centre) : le QB s'écarte du côté opposé au défenseur lu et laisse le back passer entre eux ; il a les deux devant la poitrine
+    open_y, ride_man = None, decoy if c is qb else c
+    if option is not None and read_d is not None and not shotgun and not pitch and not _sweeps(play) and ride_man is not None and abs(ride_man.y0 - ball_y) < 1.2:
+        look = 1.0 if read_d.y >= ball_y else -1.0
+        across = look * (give_y - ball_y) < 0.0              # zone à l'opposé du défenseur lu (read option) ; sinon le back plonge droit devant lui (veer, midline)
+        open_y = ball_y - (OPEN_STEP if across else 0.75) * look
+        mesh = (mesh[0] + (0.5 if across else 0.0), ball_y + (-0.35 if across else 0.1) * look)          # il prend le ballon en passant devant le QB, déjà tourné vers son trou
     if option is not None and read_d is not None:
         w.mark("read", player=read_d.p.id, how="crash" if crash else "contain")
     sweep = option is not None and _sweeps(play)
@@ -1705,6 +1712,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                     qb.steer((mesh[0] - 0.8 if ran else qb.x0) if gun else los - 1.5, qb.y0, factor=0.7 if ran else 0.6)          # il s'avance jusqu'à la course du receveur, qui prend le ballon sans changer de direction
                 elif pitch:                                                     # option : il court sur l'ailier lu et l'oblige à le prendre avant de pitcher
                     qb.steer(los - 3.0, read_d.y - 1.0 * toward if read_d is not None else ball_y + 4.0 * toward, factor=0.9, arrive=False)
+                elif open_y is not None:
+                    qb.steer(qb.x0 - 0.3 if gun and abs(open_y - ball_y) > 0.9 else qb.x0 - 0.1 if gun else mesh[0], open_y, factor=0.9)
                 elif gun and not sweep:                                         # en retrait, il pivote sur place et tend le ballon
                     qb.steer(qb.x0, qb.y0 + 0.4 * (1 if mesh[1] >= qb.y0 else -1), factor=0.5)
                 elif sweep:                                                       # il présente le ballon sur place, le back passe devant lui
@@ -1777,6 +1786,8 @@ def run_2d(off, dfn, play: RunPlay, cov: Coverage, def_tags, oc_quality: float, 
                 ride *= R.clip(1.0 + DECISIVE * (vision - VISION_AVG), 0.70, 1.06)
             if c is qb and sch is not None and sch.iso == "rb" and t < 0.35:                 # QB draw : il recule comme pour passer
                 c.steer(c.x0 - 1.2, c.y0, factor=0.6)
+            elif c is qb and open_y is not None and t < (OPEN_GUN if gun else OPEN_UNDER) and not (decoy is not None and decoy.info.get("faked")):          # il regarde le défenseur pendant que le back passe devant lui
+                c.steer(c.x0 - 0.1 if gun else los - 3.3, open_y, factor=0.8)
             elif c is qb and option is not None and t < 0.35 and qb.x0 > los - 2.0:           # sous le centre : il s'écarte de la ligne avant de longer
                 c.steer(los - 3.4, c.y0 + 1.4 * toward, arrive=False)
             elif crash and (c is not qb if sweep else c is qb and not pitch) and read_d is not None and read_d.pair is None and t < 1.8 and to_aim * (c.y - read_d.y) < 1.5 and c.x < los - 0.8:      # l'ailier a plongé : il passe derrière lui, puis dehors
@@ -1992,6 +2003,8 @@ def _patience(w: World, c: Body, guard: Body, los: float) -> float:
     return max(PATIENCE, min(1.0, mine / max(0.05, gone)))
 
 
+OPEN_STEP = 1.05          # yards : le pas de côté du QB sur une option quand le back part derrière lui
+OPEN_GUN, OPEN_UNDER = 0.25, 0.25          # secondes qu'il passe à lire avant de garder le ballon, en pistol et sous le centre
 ARM = 1.1                 # distance à laquelle le QB met le ballon dans le ventre du back
 QB_OPEN, MESH_OPEN, MESH_WIDE = 0.95, 2.4, 4.0
 MESH_COUNTER = 4.0
@@ -2796,7 +2809,7 @@ def _read_step(w: World, d: Body, c: Body, qb: Body, back: Optional[Body], crash
         return True
     if c is qb or t > see - 0.5 * _recognize(d):                                # le QB garde contre un ailier en place : il le ferme ; ballon donné : il descend sur le back
         return False
-    d.steer(los + 0.1, out * max(out * d.y0 - 1.2, out * qb.y + CONTAIN_OUT), factor=0.6)
+    d.steer(los + 0.1, out * max(out * d.y0 - 1.2, out * ball_y + CONTAIN_OUT, out * qb.y + CONTAIN_OUT), factor=0.6)          # le pas de côté du QB ne le fait pas rentrer
     return True
 
 
