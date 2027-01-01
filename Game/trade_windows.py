@@ -15,8 +15,8 @@ def window(phase, week=0):
         return {"open": True, "label": f"Trades open — {LABELS[phase]}", "detail": "Players and picks" + extra}
     if phase == "season":
         if week < TRADE_DEADLINE_WEEK:
-            return {"open": True, "label": f"Trades open — before the week {week + 1}",
-                    "detail": f"Last window: before the week {TRADE_DEADLINE_WEEK}"}
+            return {"open": True, "label": f"Trades open — before week {week + 1}",
+                    "detail": f"Last window: before week {TRADE_DEADLINE_WEEK}"}
         return {"open": False, "label": "Trade deadline passed",
                 "detail": f"The last window was before week {TRADE_DEADLINE_WEEK}"}
     return {"open": False, "label": "Trades closed", "detail": ""}

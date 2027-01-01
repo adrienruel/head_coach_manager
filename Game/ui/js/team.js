@@ -69,7 +69,7 @@ async function vRoster(){
 async function cutAdviceCard(canCut){
   let a;try{a=await api("/api/cut_advice")}catch(e){return""}
   if(!a.suggestions.length)return"";
-  return`<div class="card"><div class="row"><h2 class="m0">Staff cut advice</h2><span class="muted">${a.over>0?`<b class="bad">${a.over} player${a.over>1?"s":""} too many</b> (${a.size}/${a.limit})`:`effectif ${a.size}/${a.limit}`} · never a starter, never a position below its minimum</span></div>
+  return`<div class="card"><div class="row"><h2 class="m0">Staff cut advice</h2><span class="muted">${a.over>0?`<b class="bad">${a.over} player${a.over>1?"s":""} too many</b> (${a.size}/${a.limit})`:`roster ${a.size}/${a.limit}`} · never a starter, never a position below its minimum</span></div>
     ${table([{h:"Player",k:"name",f:r=>`<a class="pl" onclick="showPlayer('${r.player_id}')">${esc(r.name)}</a>`},{h:"Pos",k:"position",f:r=>posTag(r.position)},{h:"Age",k:"age",num:1},{h:"Grade",k:"grade",num:1,f:r=>gr(r.grade)},
       {h:"Why",f:r=>`<span class="muted fs12">${r.reasons.map(esc).join(" · ")}</span>`},
       {h:"",f:r=>canCut?`<button class="btn" onclick="cut('${r.player_id}','${esc(r.name).replace(/'/g,"")}',${r.dead_if_cut||0})">Cut</button>`:""}],a.suggestions,"cutadvice")}</div>`;

@@ -87,7 +87,7 @@ def describe(mode, record=None, strength_rank=None):
     effect = {"win_now": "pay more for veterans, less for picks",
               "rebuild": "wants picks and young guys, trades away his veterans",
               "balanced": "values players and picks normally"}[mode]
-    return f"{LABELS[mode]} ({detail}) : {effect}" if detail else f"{LABELS[mode]} : {effect}"
+    return f"{LABELS[mode]} ({detail}): {effect}" if detail else f"{LABELS[mode]}: {effect}"
 
 
 def write_lineup_preferences(save):

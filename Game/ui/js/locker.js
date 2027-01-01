@@ -13,7 +13,7 @@ async function vLocker(){
     <td>${nameLink(p)}</td><td>${posTag(p.position)}</td><td class="num">${p.age}</td><td class="num">${p.exp}</td>
     <td>${p.leadership}</td><td>${p.sensitivity}</td>
     <td>${lv(p.morale)}</td><td>${p.trouble?charTag(p.trouble):""}</td></tr>`).join("");
-  const reqs=d.requests&&d.requests.length?`<div class="card"><h2 class="mt0">Player requests</h2>${d.requests.map(r=>`<div class="row" style="gap:8px;margin:4px 0"><b>${esc(r.name)}</b> ${posTag(r.position)} <span class="muted">wants to play more${r.share!=null?` (${r.share} % of plays)`:""}</span>${r.says?`<p class="my4" style="flex-basis:100%">${esc(r.says)}</p>`:""}
+  const reqs=d.requests&&d.requests.length?`<div class="card"><h2 class="mt0">Player requests</h2>${d.requests.map(r=>`<div class="row" style="gap:8px;margin:4px 0"><b>${esc(r.name)}</b> ${posTag(r.position)} <span class="muted">wants to play more${r.share!=null?` (${r.share}% of plays)`:""}</span>${r.says?`<p class="my4" style="flex-basis:100%">${esc(r.says)}</p>`:""}
       <button class="btn primary" onclick="answerRequest('${r.player_id}','promise')" title="He will be happy; he must be a starter within 3 weeks, or he will be furious">Promise playing time</button>
       <button class="btn" onclick="answerRequest('${r.player_id}','earn')" title="Depends on the man: a hard worker likes to hear it, a sensitive one does not">Go and earn it</button>
       <button class="btn" onclick="answerRequest('${r.player_id}','refuse')" title="He will not like it; he won't ask for anything for 4 weeks">Decline</button>

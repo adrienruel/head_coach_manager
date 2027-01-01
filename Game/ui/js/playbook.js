@@ -223,10 +223,10 @@ function vPlaybookBody(){
   }
   const d=cache.playbook;
   const f=cache.pbFilter||"all", view=cache.pbView||"type";
-  const chips=[["all","All games"],["base","Base offense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
+  const chips=[["all","All plays"],["base","Base offense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
   const tabs=PB_VIEWS.map(([k,n])=>`<button class="btn ${view===k?"primary":""}" onclick="cache.pbView='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
   const sec=pbSections(d,view,p=>f==="all"||p.base);
-  $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} games · ${d.formations.length} formations · ${d.concepts.length} Concepts · click a play for details</span><span class="ml-auto">${sideBtns} ${chips}</span></div>
+  $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} plays · ${d.formations.length} formations · ${d.concepts.length} concepts · click a play for details</span><span class="ml-auto">${sideBtns} ${chips}</span></div>
     <div class="row" style="margin-top:8px;gap:6px">${tabs}</div>
     <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · solid line = pass, dashed green = run, gray line = block. A play = a concept, playable from multiple formations; it beats certain defenses.<span class="mst"> Mastery is the average of your offensive players.</span></p></div>
     ${assignmentsCard(d.assignments,"offense")}${sec}`;
@@ -274,7 +274,7 @@ async function vSchemes(){
       body+=`<div class="card"><div class="pbtabs">${tabs.map(t=>`<button class="pbtab ${t[0]===cur?"on":""}" data-k="${k}" data-t="${esc(t[0])}" onclick="pbPickTab(this)">${t[0]} <span>${t[1]}</span></button>`).join("")}</div>${tabs.find(t=>t[0]===cur)[2]}</div>`;
     }else{
       body+=`<div class="card"><h3 class="mb6 mt0">Coverages</h3>${d.coverages.length?d.coverages.map(x=>`<div class="bar"><span class="l" style="width:110px">${esc(x.label)}${d.signature.includes(x.id)?` <span class="chip fs10">SIG</span>`:""}</span><div class="t"><i style="width:${Math.min(100,x.weight*30)}%"></i></div><b style="width:40px;text-align:right">×${x.weight}</b></div>`).join(""):`<p class="muted">No preferred coverage: the plan is chosen against each opponent.</p>`}
-        <p class="muted" style="margin:8px 0 0">${d.blitz!=null?`Blitz rate ×${d.blitz} · Press ${Math.round((d.press||0)*100)} %`:""}${d.personnel.length?` · Favorite packages: ${d.personnel.map(p=>`<b>${esc(p.id)}</b>`).join(", ")}`:""}</p></div>`;
+        <p class="muted" style="margin:8px 0 0">${d.blitz!=null?`Blitz rate ×${d.blitz} · Press ${Math.round((d.press||0)*100)}%`:""}${d.personnel.length?` · Favorite packages: ${d.personnel.map(p=>`<b>${esc(p.id)}</b>`).join(", ")}`:""}</p></div>`;
     }
     $("#main").innerHTML=body;
   }catch(e){toast(e.message,true)}

@@ -144,7 +144,7 @@ const fmtClock=c=>`${Math.floor(c/60)}:${String(c%60).padStart(2,"0")}`;
 /* dernière action jouée, affichée en haut (tableau de score) et dans le panneau d'appel vide */
 function lastPlayHtml(l,compact){
   const e=(l.events||[])[0];if(!e)return "";
-  return `<div class="lastplay${compact?" compact":""}"><span class="muted">Last play${e.headline?` · ${esc(e.headline)}`:""}</span><div><b>${esc(e.text)}</b>${e.score?` <span class="muted">— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</span>`:""}</div>${!compact&&e.detail?`<div class="muted fs11">${esc(e.detail)}</div>`:""}</div>`;
+  return `<div class="lastplay${compact?" compact":""}"><span class="muted">Last play${e.headline?` <span title="Situation before the snap">(${esc(e.headline)})</span>`:""}</span><div><b>${esc(e.text)}</b>${e.score?` <span class="muted">— ${Object.entries(e.score).map(([t,v])=>esc(t)+" "+v).join(" · ")}</span>`:""}</div>${!compact&&e.detail?`<div class="muted fs11">${esc(e.detail)}</div>`:""}</div>`;
 }
 function renderLive(){
   const l=LIVE;if(!l){vSeason();return}
@@ -154,7 +154,7 @@ function renderLive(){
   document.body.classList.toggle("live",!l.finished);
   const me=l.user, opp=l.opponent, ord=ordinal;
   const dots=n=>"●".repeat(n)+"○".repeat(Math.max(0,3-n));
-  const pos=l.yard_line, fd=Math.min(100,pos+l.distance), ownSide=pos<=50?`On ${esc(l.offense)} ${pos}`:`On the opponent ${100-pos}`;
+  const pos=l.yard_line, fd=Math.min(100,pos+l.distance), ownSide=pos<=50?`ball on their own ${pos}`:`ball on the opponent's ${100-pos}`;
   const board=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
     <div><b style="font-size:20px">${esc(l.away)} ${l.score[l.away]}</b> <span class="muted">@</span> <b style="font-size:20px">${esc(l.home)} ${l.score[l.home]}</b></div>
     <div>${l.finished?"<b>Game Over</b>":`<b>${l.overtime?"Extensions":"Q"+l.quarter}</b> · ${fmtClock(l.clock)}`}</div>
@@ -313,7 +313,7 @@ async function vScouting(){
     <button class="btn" onclick="NB.modal('${esc(d.team)}')">✎ My notebook</button>
     ${opp?`<span class="muted">Next opponent: <b>${esc(opp.team)}</b> (week ${opp.week}, ${opp.home?"at home":"away"})</span><button class="btn" onclick="cache.scoutTeam='${esc(opp.team)}';cache.scoutYear=null;vScouting()">View</button>`:""}</div>
     <p class="muted">${d.games} Game(s) analyzed · record ${d.record?d.record.wins+"-"+d.record.losses:"–"} · points ${d.record?d.record.points_for+" scored / "+d.record.points_against+" allowed":""}</p>
-    ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`W${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
+    ${(d.results||[]).length?`<p class="muted">${d.results.map(r=>`Wk ${r.week} ${esc(r.opponent)} ${r.for}-${r.against}`).join(" · ")}</p>`:""}</div>`;
   if(!o){$("#main").innerHTML=head+filmStatus(film,d.team)+staffCard(d.staff,d.team)+filmOurs(film)+scoutPlayers(d.key_players)+`<div class="card muted">No games played yet: the report fills up throughout the season.</div>`;return}
   const offense=`<div class="card"><h2>Offense</h2>
     <p>${o.plays} plays (${o.plays_per_game}/game) · <b>${o.pass_pct}% passes</b> / ${o.run_pct}% runs · ${o.yds_per_play} yds/play · ${o.ypc} yds/run · ${o.yds_per_att} yds/pass · completion ${o.comp_pct}% · INT ${o.int_pct}% · sacks ${o.sack_pct}% · pressure taken ${o.pressure_pct}% · ${o.turnovers_per_game} turnover/game</p>
