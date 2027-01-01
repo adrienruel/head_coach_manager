@@ -242,8 +242,18 @@ def upcoming_game(save):
     if save.get("phase") != "preseason" or not save.get("team"):
         return None
     n = int(_state(save)["step"])
-    if n < 1 or n > 3:
+    return _team_game(save, n) if 1 <= n <= 3 else None
+
+
+def sheet_game(save):
+    """Match que prépare la play calling sheet : votre prochain match de présaison, et dès le camp le premier."""
+    if save.get("phase") != "preseason" or not save.get("team"):
         return None
+    n = max(int(_state(save)["step"]), 1)
+    return _team_game(save, n) if n <= 3 else None
+
+
+def _team_game(save, n):
     year = save["year"]
     for i, (h, a) in enumerate(_pairings(save, n)):
         if save["team"] in (h, a):

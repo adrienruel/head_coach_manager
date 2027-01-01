@@ -369,9 +369,39 @@ def _run_routes(play_id, slots, by, los, flip):
     return routes, _who(jobs + blockers)
 
 
-def diagram(play_id, formation=None, personnel=None):
+def _motion_routes(motion, slots, kind, formation, code, los, by, flip):
+    """
+    La motion appelée avec le jeu, comme le moteur la joue (presnap2d) : les joueurs qui bougent sont mis à leur place du snap (leurs routes en partent)
+    et leur trajet est à dessiner. Retourne (trajets, raison si la motion ne se joue pas de cet alignement).
+    """
+    from FootballEngine import motions as MO
+    from FootballEngine import presnap2d as PRE
+    ok, why = MO.compatible(motion, formation, code, kind)
+    if not ok:
+        return [], why
+    m = MO.get(motion)
+    mover, partner, why = PRE._cast(slots, m, los, by)
+    if mover is None:
+        return [], why
+    spots = PRE.places(slots, mover, los, by)
+    side = mover.side or (1 if mover.y >= by else -1)
+    moves = [(mover, MO.waypoints(m, mover.x, mover.y, los, by, side, (partner.x, partner.y) if partner else None, spots))]
+    if partner:
+        moves.append((partner, [PRE._partner_end(m, partner, mover, los)]))
+    point = lambda x, y: [flip(y), round(x - los, 1)]
+    paths = []
+    for s, pts in moves:
+        paths.append({"label": s.label, "kind": "shift" if m.kind == "shift" else "motion", "start": point(s.x, s.y), "pts": [point(*p) for p in pts], "settle": m.kind == "shift" or m.settle})
+        s.x, s.y = pts[-1]
+        s.side = 1 if s.y >= by else -1
+        if s.x < los - 3.0 and abs(s.y - by) < 1.0:
+            s.side = spots["strong"]
+    return paths, ""
+
+
+def diagram(play_id, formation=None, personnel=None, motion=None):
     """Schéma d'un jeu en repère d'écran : x = largeur (0 à gauche, 53,3 à droite), y = profondeur en yards (positif vers l'en-but adverse).
-    `formation` (clé de FORMATIONS) et `personnel` : dessine le jeu depuis cet alignement au lieu de sa formation de schéma."""
+    `formation` (clé de FORMATIONS) et `personnel` : dessine le jeu depuis cet alignement au lieu de sa formation de schéma. `motion` : la motion appelée avec."""
     is_run = play_id in RUN_PLAYS
     code, form = _formation(play_id, is_run)
     if formation in FORMATIONS:
@@ -385,6 +415,7 @@ def diagram(play_id, formation=None, personnel=None):
     los, by = 0.0, G.MID
     slots = G.offense_alignment(off, form, los, by, strength="left" if is_run and play_id.endswith(("_left", "_right")) else None)      # « strong » = côté gauche
     flip = lambda y: round(G.FIELD_W - y, 1)                       # « gauche » = y croissants -> à gauche de l'écran
+    moves, motion_why = _motion_routes(motion, slots, "run" if is_run else "pass", form, code, los, by, flip) if motion else ([], "")
     players = [{"label": s.label, "group": s.group, "x": flip(s.y), "y": round(s.x - los, 1)} for s in slots]
     routes, who = [], []
     if is_run:
@@ -427,12 +458,12 @@ def diagram(play_id, formation=None, personnel=None):
             s = r["slot"]
             routes.append({"label": s.label, "kind": "route", "route": r["route"], "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in r["pts"]],
                            "settle": r["settle"], "start": [flip(s.y), round(s.x - los, 1)]})
-    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": routes, "who": who}
+    return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": moves + routes, "who": who, "motion_why": motion_why}
 
 
-def diagrams(formation, personnel):
+def diagrams(formation, personnel, motion=None):
     """Schémas de tous les jeux jouables depuis `formation` (clé de FORMATIONS), par identifiant de jeu."""
-    return {pid: diagram(pid, formation, personnel) for pid in PL.OFF_PLAYS}
+    return {pid: diagram(pid, formation, personnel, motion) for pid in PL.OFF_PLAYS}
 
 
 def category(play_id):

@@ -9,6 +9,7 @@ Phase pré-snap du moteur 2D : la motion se joue sur le terrain avant que le jeu
 Le résultat décrit ce que l'attaque en voit (suivi ou non) : `clue` (0 = zone, 1 = homme) et `man_prob`, l'indice que les audibles liront. Aucun tirage dans le hasard du match :
 le tirage de tromperie vient d'une clé déterministe, donc le coup d'œil pré-snap et le jeu donnent la même réponse.
 """
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Dict, List, Optional
 
@@ -91,6 +92,30 @@ def applicable(off_slots, motion_id: str, los: float, ball_y: float):
         return False, "unknown motion"
     mover, _, why = _cast(list(off_slots), m, los, ball_y)
     return mover is not None, why
+
+
+def called_slots(off_slots, motion_id: str, los: float, ball_y: float) -> list:
+    """
+    L'alignement tel qu'il sera au snap, motion faite : c'est sur lui qu'un concept distribue ses routes (un receveur qui change de côté change la combinaison).
+    Places voulues par l'appel, même si le joueur, parti en retard, n'y est pas tout à fait. Sans motion possible : l'alignement de départ.
+    """
+    slots, m = list(off_slots), M.get(motion_id) if motion_id else None
+    mover, partner, _ = _cast(slots, m, los, ball_y) if m else (None, None, "")
+    if mover is None:
+        return slots
+    spots = places(slots, mover, los, ball_y)
+    side = mover.side or (1 if mover.y >= ball_y else -1)
+    ends = {id(mover): M.waypoints(m, mover.x, mover.y, los, ball_y, side, (partner.x, partner.y) if partner else None, spots)[-1]}
+    if partner:
+        ends[id(partner)] = _partner_end(m, partner, mover, los)
+    out = []
+    for s in slots:
+        if id(s) in ends:
+            x, y = ends[id(s)]
+            new_side = spots["strong"] if x < los - 3.0 and abs(y - ball_y) < 1.0 else 1 if y >= ball_y else -1
+            s = replace(s, x=x, y=y, side=new_side)
+        out.append(s)
+    return out
 
 
 SHIFT_FACTOR = 0.55          # part de sa vitesse maximale : on change de place en trottant

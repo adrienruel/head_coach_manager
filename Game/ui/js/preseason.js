@@ -12,8 +12,8 @@ async function vPreseason(){
     <details style="margin-top:6px"><summary class="muted">Rest of the league (last round)</summary><table class="scores">${p.league_games.map(gm).join("")}</table></details></div>`:"";
   const log=p.log.length?p.log.slice().reverse().map(l=>`<div><b>${esc(l.step)}</b>${l.game?` — ${esc(l.game.away)} ${l.game.away_score}, ${esc(l.game.home)} ${l.game.home_score}`:""}${(l.injuries||[]).length?` — <span class="bad">injured: ${l.injuries.map(i=>esc(i.name)+" ("+i.weeks+" wk)").join(", ")}</span>`:""}: ${l.changes.length?l.changes.map(c=>`${esc(c.name)} (${esc(c.position)}) Tier ${c.from}→${c.to}`).join(", "):'<span class="muted">no tier change</span>'}</div>`).join(""):'<p class="muted">No plays made.</p>';
   const camp=modeOf()==="gm"?"":await campCard();                 // mode GM : le coach IA gère le training camp
-  let meet="";
-  if(!p.finished&&modeOf()!=="gm"){try{const m=await api("/api/meeting");if(m.available)meet=meetingCard(m,false)}catch(e){}}      // la même réunion des coachs qu'en saison : focus, entraînements
+  let meet="",sheet="";
+  if(!p.finished&&modeOf()!=="gm"){try{const m=await api("/api/meeting");if(m.available){meet=meetingCard(m,false);if(m.can_coach)sheet=sheetCard()}}catch(e){}}      // la même réunion des coachs qu'en saison : focus, entraînements
   let showCard="";if(!p.finished&&modeOf()!=="gm"){try{showCard=preseasonShowCard((await api("/api/film")).preseason)}catch(e){}}
   const cal=p.camp&&p.camp.calendar?`<p class="muted fs12">Calendar (NFL pattern): ${p.camp.calendar.map(c=>`${esc(c.label)} ${esc(dcDay(c.start))}`).join(" · ")}. Camp: ${p.camp.weeks} week(s).${p.finished?"":` Today: <b>${esc(dcDay(p.camp.today))}</b>, the same day as in the <a class="pl" onclick="go('daycal')">training calendar</a>.`}</p>`:"";
   $("#main").innerHTML=`<div class="card"><h2>Preseason ${S.year}</h2><div class="row g6">${steps}</div>
@@ -22,8 +22,9 @@ async function vPreseason(){
       ${p.live&&p.live.can&&!p.live.played&&!p.finished&&p.step>=1?`<button class="btn" onclick="preseasonAdvance()" title="The staff plays your game for you">Simulate it</button>`:""}
       ${p.live&&p.live.watch&&!p.live.played&&!p.finished&&p.step>=1?`<button class="btn" onclick="startLive()">👁 Watch game</button>`:""}
       ${p.live&&p.live.game?`<span class="muted">${p.live.game.at_home?"vs":"at"} <b>${esc(p.live.game.opponent)}</b>${p.live.played?" · played live, results pending":""}</span>`:""}</p></div>
-    ${cal}${shiftCtl(p)}${showCard}${meet}${camp}${cutdownCard(p)}${games}<div class="card"><h2>Players to Discover</h2>${rows?`<table class="scores"><tr><th>Pos</th><th>Player</th><th class="num">Age</th><th>Knowledge</th><th class="num">Grade</th><th class="num">Obs.</th><th class="num" title="Average share of the team's snaps played in preseason games">Snaps</th><th></th></tr>${rows}</table>`:'<p class="muted">All your rookies are already fully known.</p>'}</div>
+    ${cal}${shiftCtl(p)}${showCard}${meet}${sheet}${camp}${cutdownCard(p)}${games}<div class="card"><h2>Players to Discover</h2>${rows?`<table class="scores"><tr><th>Pos</th><th>Player</th><th class="num">Age</th><th>Knowledge</th><th class="num">Grade</th><th class="num">Obs.</th><th class="num" title="Average share of the team's snaps played in preseason games">Snaps</th><th></th></tr>${rows}</table>`:'<p class="muted">All your rookies are already fully known.</p>'}</div>
     <div class="card"><h2>Journal</h2>${log}</div>`;
+  if(sheet)loadSheet();
 }
 /* dernier jour de la présaison : coupes à 53 (votre effectif + ce que les équipes IA ont coupé) */
 function cutdownCard(p){

@@ -157,7 +157,7 @@ def _scene(t, rng):
             _opt("friend", f"Ask {cap} to have a word with him.", 0.50 + 0.40 * lead, {"chem": 1.0}, {"players": one(p, -7.0), "chem": -1.0}, "They had dinner. Nobody heard about it again.", "Now it is a problem between two players.", "+Works with strong captains")]))
     if high and t["wins"] >= 6 and t["week"] >= 9 and t["unit"]:
         side = t["unit"][0]
-        pool.append((0.7, "courted", "Everybody wants our coordinator", f"Your {side[:-3]}se ranks #{t['unit'][1]} in points {"scored" if side == "offensive" else "allowed"}, and two teams have asked about {t['unit'][2]}, your {side} coordinator. He told you before you read it, which is to his credit. He has not slept much either.", [
+        pool.append((0.7, "courted", "Everybody wants our coordinator", f"Your {side[:-3]}e ranks #{t['unit'][1]} in points {'scored' if side == 'offensive' else 'allowed'}, and two teams have asked about {t['unit'][2]}, your {side} coordinator. He told you before you read it, which is to his credit. He has not slept much either.", [
             _opt("talk", "Listen to them. You have earned it.", 0.60, {"chem": 2.0}, {"match": -8.0}, "He takes one call, then goes back to his film.", "He is on the phone during the walkthrough.", "-He may have his mind elsewhere this week"),
             _opt("wait", "In January. Until then you are ours.", 0.55 + 0.30 * hc, {"morale": 0.5}, {"chem": -4.0}, "\"January, then.\" He shakes your hand.", "He stays, a little further down the hall.", "-He may resent it")]))
     if high and t["streak"] >= 4 and t["worn"]:
