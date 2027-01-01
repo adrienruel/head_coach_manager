@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 
 from Teams import engine_fit, scheme_need
-from Teams.scouting import (OWN_PLAYER_SD_FACTOR, _gain_noise, by_position, perceived_values, ponderate_need,
+from Teams.scouting import (OWN_PLAYER_SD_FACTOR, _gain_noise, by_position, coach_say, perceived_values, ponderate_need,
                             team_normals, team_weights)
 
 
@@ -44,7 +44,7 @@ def create_draftboard(team, base_data):
 
     z_by_id = team_normals(team, df["player_id"], len(attribute_cat))
     fit = fits.get(team, 0.0)                                           # l'œil du GM de l'équipe pour ce que le moteur récompense (0 pour l'équipe du joueur GM)
-    eye_scale = 0.5 + 0.5 * float(fit)                                   # the engine eye helps read what the scheme demands
+    eye_scale = (0.5 + 0.5 * float(fit)) * coach_say(player_philo)                                   # the engine eye helps read what the scheme demands
     dfs = [evaluate_position(pos, df, potential_df, scouts, needs, philo, player_philo, player_weights,
                              attribute_cat, team, z_by_id, own_ids, fit, eye_scale * scheme_shift.get(pos, 0.0))
            for pos in df["position"].unique()]
@@ -66,7 +66,9 @@ def _sync_philosophy():
     if not (os.path.exists("Coaches/coaches.csv") and os.path.exists("Coaches/team_coaches.csv")):
         return
     from Teams import coach_philosophy
-    coach_philosophy.sync(pd.read_csv("Coaches/coaches.csv"), pd.read_csv("Coaches/team_coaches.csv"))
+    from Coaches import reputation
+    coaches, staff = pd.read_csv("Coaches/coaches.csv"), pd.read_csv("Coaches/team_coaches.csv")
+    coach_philosophy.sync(coaches, staff, gms=engine_fit.gms_by_team(exempt=engine_fit.user_team()), reputations=reputation.by_team(coaches, staff))
 
 
 def main():

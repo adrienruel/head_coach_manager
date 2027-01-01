@@ -90,11 +90,15 @@ def user_team():
     return None
 
 
-def team_fits(exempt=None):
-    """{équipe: part de l'évaluation qui suit le moteur} d'après le GM en poste ; vide sans fichier de GM. `exempt` : équipe sans œil (la vôtre)."""
+def gms_by_team(exempt=None):
+    """{équipe: ligne de son GM}, sans l'équipe `exempt` (la vôtre, si vous en êtes le GM)."""
     if not os.path.exists(GMS_PATH):
         return {}
-    from Teams import gm_model
     df = pd.read_csv(GMS_PATH)
-    df = df[df["Team"].fillna("") != ""]
-    return {r["Team"]: Eye(gm_model.fit_share(r), gm_model.eye_error(r), r.get("gm_id", r["Team"])) for r in df.to_dict("records") if r["Team"] != exempt}
+    return {r["Team"]: r for r in df[df["Team"].fillna("") != ""].to_dict("records") if r["Team"] != exempt}
+
+
+def team_fits(exempt=None):
+    """{équipe: part de l'évaluation qui suit le moteur} d'après le GM en poste ; vide sans fichier de GM. `exempt` : équipe sans œil (la vôtre)."""
+    from Teams import gm_model
+    return {t: Eye(gm_model.fit_share(r), gm_model.eye_error(r), r.get("gm_id", t)) for t, r in gms_by_team(exempt).items()}

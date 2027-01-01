@@ -445,10 +445,20 @@ function staffSide(title,x){
     ${x.philosophy?`<p class="muted" style="font-size:12px;margin:4px 0">${esc(x.philosophy)}</p>`:""}
     ${x.weaknesses&&x.weaknesses.length?`<p class="fs12 my2"><span class="warn">Weak against:</span> ${x.weaknesses.map(esc).join(" · ")}</p>`:""}</div>`;
 }
+/* Qui fixe les profils recherchés : le head coach selon sa réputation, le GM pour le reste (Teams/coach_philosophy.describe) */
+function recruitingBlock(r){
+  if(!r)return "";
+  const gm=r.gm&&r.share<100;
+  const who=gm?`The head coach${r.label?` (${esc(r.label.toLowerCase())}, reputation ${r.reputation})`:""} weighs <b>${r.share}%</b> in the player profiles the team looks for. GM ${esc(r.gm)} weighs <b>${100-r.share}%</b> and believes in ${esc(r.off)} and ${esc(r.def)}.`
+    :"The coordinators' systems set the player profiles this team looks for.";
+  const rows=r.positions.map(p=>`<tr><td><b>${esc(p.position)}</b></td><td>${esc(p.coach)}</td>${gm?`<td class="${p.gm===p.coach?"muted":"warn"}">${esc(p.gm)}</td>`:""}</tr>`).join("");
+  return `<details class="my4"><summary><b>Player profiles wanted</b> <span class="muted fs12">${gm?`coach ${r.share}% · GM ${100-r.share}%`:"coaches"}</span></summary><p class="muted fs12">${who} A respected coach imposes his players. The depth chart always follows the coaches.</p>
+    <table class="scores"><tr><th>Position</th><th>Coaches want</th>${gm?"<th>GM wants</th>":""}</tr>${rows}</table></details>`;
+}
 function staffCard(st,team){
   if(!st||(!st.offense&&!st.defense))return "";
   return `<div class="card"><h2 class="mt0">${esc(team||st.team)}: coaching staff <span class="muted fs12 fw4">public knowledge: scheme and philosophy${st.hc?" · head coach "+esc(st.hc.name):""}</span></h2>
-    <div class="grid2">${staffSide("Offense",st.offense)}${staffSide("Defense",st.defense)}</div>${st.hc&&st.hc.st_style?`<p class="muted" style="margin:8px 0 0">Special teams: ${esc(st.hc.st_style)}.</p>`:""}${staffHistory(st)}</div>`;
+    <div class="grid2">${staffSide("Offense",st.offense)}${staffSide("Defense",st.defense)}</div>${st.hc&&st.hc.st_style?`<p class="muted" style="margin:8px 0 0">Special teams: ${esc(st.hc.st_style)}.</p>`:""}${recruitingBlock(st.recruiting)}${staffHistory(st)}</div>`;
 }
 
 function staffHistory(st){

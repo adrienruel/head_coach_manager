@@ -6,7 +6,7 @@ import pandas
 from Draft import user_scouting
 from Teams import engine_fit, scheme_need
 from Draft.colleges import context_effect, load_colleges
-from Teams.scouting import _gain_noise, by_position, perceived_drive, perceived_values, ponderate_need, team_normals, team_weights
+from Teams.scouting import _gain_noise, by_position, coach_say, perceived_drive, perceived_values, ponderate_need, team_normals, team_weights
 
 # Effet de la production universitaire sur la note d'une équipe : points de grade par écart-type
 # de production (~15 points) une fois le contexte universitaire retiré par les scouts.
@@ -44,7 +44,7 @@ def create_draftboard(team, data):
 
     z_by_id = team_normals(team, prospects["player_id"], len(attribute_cat))
 
-    eye_scale = 0.5 + 0.5 * float(fits.get(team, 0.0))
+    eye_scale = (0.5 + 0.5 * float(fits.get(team, 0.0))) * coach_say(player_philo)
     fit = fits.get(team, 0.0)                                                             # l'œil du GM de l'équipe pour ce que le moteur récompense (0 pour l'équipe du joueur GM)
     frames = []
     for pos, (pos_df, pot) in by_position(prospects, potential_df).items():

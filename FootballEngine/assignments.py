@@ -10,6 +10,7 @@ jamais travaillé part de 0 ; ce que le joueur en sait se compose de deux partie
 Les techniques se stockent dans Players/playbook_mastery.csv avec les autres maîtrises, sous la clé « skill:<nom> ». Aucune ligne = niveau d'un
 joueur de son expérience (knowledge.technique_default). Étendre à d'autres postes = une entrée dans WEIGHTS et dans skills_for.
 """
+import math
 from typing import Dict, List
 
 from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
@@ -125,16 +126,30 @@ def is_play(key: str) -> bool:
     return key in RUN_PLAYS or key in PASS_CONCEPTS or key.startswith(("custom:", "prot:"))
 
 
+def _along(points, n=8):
+    """Le tracé en n points également espacés depuis le départ : deux tracés se comparent sur toute leur course, pas sur leurs seules cassures."""
+    path = [(0.0, 0.0), *points]
+    legs = [math.dist(a, b) for a, b in zip(path, path[1:])]
+    out = []
+    for k in range(1, n + 1):
+        left = sum(legs) * k / n
+        for a, b, leg in zip(path, path[1:], legs):
+            if left <= leg + 1e-9:
+                f = left / max(leg, 1e-9)
+                out.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f))
+                break
+            left -= leg
+    return out
+
+
 def nearest_route(route: str) -> str:
     """Route préréglée la plus proche d'un tracé dessiné : c'est sa technique qui sert."""
     from FootballEngine import geometry as G
     if route in G.ROUTES:
         return G.CHIP_ROUTES.get(route, route)                            # bloquer puis sortir : la technique du tracé qu'il court ensuite
-    pts = G.route_shape(route)[0]
-    probe = lambda p: (p[min(1, len(p) - 1)], p[-1])                      # noqa: E731
-    target = probe(pts)
+    target = _along(G.route_shape(route)[0])
     return min((n for n in G.ROUTES if n != "block" and n not in G.OPTION_ROUTES and n not in G.CHIP_ROUTES and n not in ("rb_screen", "bubble", "tunnel", "slip", "rb_mid")),
-               key=lambda n: sum((a - b) ** 2 for u, v in zip(probe(G.ROUTES[n][0]), target) for a, b in zip(u, v)))
+               key=lambda n: sum(math.dist(u, v) for u, v in zip(_along(G.ROUTES[n][0]), target)))
 
 
 # Familles de tracés : travailler un tracé fait progresser ceux de sa famille (même pied d'appui, même lecture du défenseur) ; Game/playbook_learning.py : ROUTE_TRANSFER

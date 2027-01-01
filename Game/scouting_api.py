@@ -145,6 +145,8 @@ def staff_profile(team, save=None):
                      "st_style": "Offense and defense first: special teams get little practice time" if table["HC"].st_focus < 35 else
                                  "Special teams matter to him: lots of practice time" if table["HC"].st_focus > 65 else "Balanced use of practice time"}
     out["history"] = _staff_history(team, table, save)
+    from Teams import coach_philosophy
+    out["recruiting"] = coach_philosophy.describe(team)                # qui fixe les profils de joueurs que l'équipe cherche : head coach ou GM
     oc, dc = table.get("OC"), table.get("DC")
     if oc:
         c = SC.OFFENSE.get(oc.scheme, {})

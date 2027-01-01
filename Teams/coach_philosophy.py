@@ -2,6 +2,9 @@
 Philosophie de jeu de chaque équipe, tirée du PLAYBOOK de ses coordinateurs : le schéma et les réglages (run_pass, pass_depth, blitz, man_zone) de
 l'OC fixent le profil recherché à chaque poste offensif, ceux du DC les postes défensifs. Teams/team_players_philosophy.csv (utilisé par les
 évaluations des équipes et par la composition automatique) est recalculé à chaque changement de staff. K et P gardent leur profil.
+
+Qui décide des joueurs que l'équipe cherche ? Les colonnes GM_<poste> portent les profils voulus par le GM (Teams/gm_model.vision), Coach_weight la part des
+coachs : un head coach réputé impose les siens, un inconnu suit surtout le GM (Coaches/reputation.py). La composition, elle, reste celle des coachs.
 """
 import os
 
@@ -9,6 +12,8 @@ import pandas as pd
 
 PATH = "Teams/team_players_philosophy.csv"
 COLUMNS = ["Team", "Off_philo", "Def_philo", "QB", "RB", "FB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K", "P", "LS"]
+GM_POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S"]
+GM_COLUMNS = ["GM_off", "GM_def"] + ["GM_" + p for p in GM_POSITIONS] + ["HC_reputation", "Coach_weight"]
 
 
 def _v(coach, key):
@@ -39,10 +44,43 @@ def defense_profile(coach):
     return {"DL": dl, "LB": lb, "CB": cb, "S": s}
 
 
-def sync(coaches, team_coaches, path=PATH):
+def gm_columns(gm, reputation):
+    """Ce que veut le GM à chaque poste et la part laissée aux coachs ; sans GM IA (ou sans head coach connu) les coachs décident seuls."""
+    if gm is None or reputation is None:
+        return {**dict.fromkeys(GM_COLUMNS, ""), "HC_reputation": "" if reputation is None else round(reputation, 1), "Coach_weight": 1.0}
+    from Coaches import reputation as R
+    from Teams import gm_model
+    see = gm_model.vision(gm)
+    wanted = {**offense_profile(see["OFF"]), **defense_profile(see["DEF"])}
+    return {"GM_off": see["OFF"]["scheme"], "GM_def": see["DEF"]["scheme"], **{"GM_" + p: k for p, k in wanted.items()},
+            "HC_reputation": round(reputation, 1), "Coach_weight": round(R.authority(reputation), 3)}
+
+
+def describe(team):
+    """Qui fixe les profils recherchés par l'équipe, pour l'affichage : {share, reputation, label, gm, off, def, positions}. None si personne n'est en poste."""
+    from Coaches import reputation as R
+    from Teams import engine_fit
+    coaches, staff = pd.read_csv("Coaches/coaches.csv"), pd.read_csv("Coaches/team_coaches.csv")
+    rep = R.by_team(coaches, staff[staff["Team"] == team]).get(team)
+    gm = engine_fit.gms_by_team(exempt=engine_fit.user_team()).get(team)
+    by_id, mine = coaches.drop_duplicates("coach_id").set_index("coach_id"), {}
+    for role, profile in (("OC", offense_profile), ("DC", defense_profile)):
+        who = staff[(staff["Team"] == team) & (staff["Position"] == role)]["Coach"]
+        if len(who) and who.iloc[0] in by_id.index:
+            mine.update(profile(by_id.loc[who.iloc[0]].to_dict()))
+    if not mine:
+        return None
+    his = gm_columns(gm, rep)
+    return {"share": round(100 * his["Coach_weight"]), "reputation": None if rep is None else round(rep), "label": None if rep is None else R.label(rep),
+            "gm": " ".join(str(gm["name"]).split()) if gm else None, "off": his["GM_off"], "def": his["GM_def"],
+            "positions": [{"position": p, "coach": mine[p], "gm": his["GM_" + p]} for p in GM_POSITIONS if p in mine]}
+
+
+def sync(coaches, team_coaches, path=PATH, gms=None, reputations=None):
     """
     Réécrit le fichier de philosophie des équipes d'après leurs OC / DC. coaches : table des coachs (coach_id, scheme, run_pass...) ; team_coaches :
     (Team, Position, Coach). Les équipes sans OC ou DC gardent l'ancien profil de ce côté du terrain ; K et P sont conservés.
+    gms : {équipe: ligne de Teams/gms.csv} des GM qui ont leur mot à dire ; reputations : {équipe: réputation du head coach}.
     """
     old = pd.read_csv(path, index_col=0) if os.path.exists(path) else pd.DataFrame(columns=COLUMNS)
     old = old.set_index("Team", drop=False) if len(old) else old
@@ -59,7 +97,8 @@ def sync(coaches, team_coaches, path=PATH):
             coach = by_id.loc[g.iloc[0]["Coach"]].to_dict()
             row[f"{side}_philo"] = coach.get("scheme", row[f"{side}_philo"])
             row.update(offense_profile(coach) if role == "OC" else defense_profile(coach))
+        row.update(gm_columns((gms or {}).get(team), (reputations or {}).get(team)))
         rows.append(row)
-    out = pd.DataFrame(rows, columns=COLUMNS)
+    out = pd.DataFrame(rows, columns=COLUMNS + GM_COLUMNS)
     out.to_csv(path)
     return out

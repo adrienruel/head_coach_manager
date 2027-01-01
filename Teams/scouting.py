@@ -105,6 +105,24 @@ def perceived_values(position, pos_df, pot, weights, scouts, attribute_cat, z_by
 _WEIGHTS = {"table": None, "engine": None, "rows": {}}
 
 
+def coach_part(player_philo):
+    """Part (0-1) du profil recherché que fixent les coachs ; 1 pour un fichier sans vision de GM (anciennes parties)."""
+    value = player_philo["Coach_weight"].values[0] if "Coach_weight" in player_philo.columns and len(player_philo) else 1.0
+    return 1.0 if pd.isna(value) else float(value)
+
+
+def coach_say(player_philo):
+    """Multiplicateur du besoin de schéma (Teams/scheme_need.py), demandé par les coordinateurs : 1 pour un head coach moyen, moins pour un inconnu, plus pour un grand nom."""
+    part = coach_part(player_philo)
+    return 1.0 if part >= 1.0 else 0.5 + part
+
+
+def _gm_kind(position, player_philo):
+    column = "GM_" + position
+    kind = player_philo[column].values[0] if column in player_philo.columns else None
+    return kind if isinstance(kind, str) and kind else None
+
+
 def team_weights(position, player_philo, player_weights, columns, fit=0.0):
     """Pondérations normalisées de l'équipe pour un poste (selon sa philosophie) ; `fit` : part du jugement qui suit le moteur de match (Teams/engine_fit.py)."""
     pos_philo = player_philo[position].values[0] if position in player_philo.columns else "Balanced"
@@ -113,16 +131,26 @@ def team_weights(position, player_philo, player_weights, columns, fit=0.0):
     if _WEIGHTS["table"] is not player_weights or _WEIGHTS["engine"] is not engine:          # même table relue du disque : ce qui est calculé reste bon (trois évaluations de la ligue par intersaison)
         same = _WEIGHTS["table"] is not None and _WEIGHTS["engine"] is engine and _WEIGHTS["table"].equals(player_weights)
         _WEIGHTS.update(table=player_weights, engine=engine, rows=_WEIGHTS["rows"] if same and len(_WEIGHTS["rows"]) < 5000 else {})
-    key = (position, pos_philo, float(fit), getattr(fit, "sigma", 0.0), getattr(fit, "key", ""), tuple(columns))          # chaque GM a ses propres erreurs de lecture (engine_fit.Eye)
+    gm_philo, part = _gm_kind(position, player_philo), coach_part(player_philo)
+    if gm_philo is None or gm_philo == pos_philo:
+        gm_philo, part = None, 1.0
+    key = (position, pos_philo, gm_philo, part, float(fit), getattr(fit, "sigma", 0.0), getattr(fit, "key", ""), tuple(columns))          # chaque GM a ses propres erreurs de lecture (engine_fit.Eye)
     if key not in _WEIGHTS["rows"]:
-        _WEIGHTS["rows"][key] = _team_weights(position, pos_philo, player_weights, columns, fit)
+        _WEIGHTS["rows"][key] = _team_weights(position, pos_philo, player_weights, columns, fit, gm_philo, part)
     return _WEIGHTS["rows"][key]
 
 
-def _team_weights(position, pos_philo, player_weights, columns, fit):
-    weights = player_weights[(player_weights["Position"] == position) & (player_weights["Philosophy"] == pos_philo)].drop(columns=["Position", "Philosophy"]).iloc[0]
-    weights = weights[(weights > 0) & weights.index.isin(columns)]
-    weights = weights / weights.sum()
+def _profile_weights(position, kind, player_weights, columns):
+    weights = player_weights[(player_weights["Position"] == position) & (player_weights["Philosophy"] == kind)].drop(columns=["Position", "Philosophy"]).iloc[0].astype(float)
+    weights = weights.where(weights.index.isin(columns), 0.0)
+    return weights / weights.sum()
+
+
+def _team_weights(position, pos_philo, player_weights, columns, fit, gm_philo=None, coach_part=1.0):
+    weights = _profile_weights(position, pos_philo, player_weights, columns)
+    if gm_philo:                                                 # le profil des coachs et celui du GM, selon le poids du head coach
+        weights = coach_part * weights + (1.0 - coach_part) * _profile_weights(position, gm_philo, player_weights, columns)
+    weights = weights[weights > 0]
     if fit > 0:
         from Teams import engine_fit
         weights = engine_fit.blend(weights, position, fit)

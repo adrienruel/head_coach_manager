@@ -91,7 +91,8 @@ def staff_view(save):
             entry["coach"] = curve.mark(_row(by_id.loc[r.iloc[0]["Coach"]], role, mine, r.iloc[0]["contract"], r.iloc[0]["salary"]), role)
         rows.append(entry)
     year = int(save["year"])
-    return {"open": staff_open(save), "market": save.get("phase") == "coach_hiring", "team": save["team"], "roles": rows,
+    from Teams import coach_philosophy
+    return {"recruiting": coach_philosophy.describe(save["team"]), "open": staff_open(save), "market": save.get("phase") == "coach_hiring", "team": save["team"], "roles": rows,
             "payroll": float(mine["salary"].sum()), "budget": coach_hiring.budget_of(save), "severance": float(save.get("staff_severance", 0.0)),
             "reason": "" if staff_open(save) else "The staff changes outside the regular season (after the season, until pre-season)."}
 
@@ -210,8 +211,8 @@ def fire_coach(save, role):
         write_save(save)
     if role == "SCOUT":
         coach_hiring.refresh_scouting(int(save["year"]), reevaluate=False)          # sans scout : niveau moyen
-    elif role in ("OC", "DC"):
-        _reevaluate()                                                               # la philosophie des évaluations suit le coordinateur
+    elif role in ("HC", "OC", "DC"):
+        _reevaluate()                                                               # la philosophie des évaluations suit le coordinateur, son poids celui du head coach
     return {"ok": True, "role": role, "severance": owed}
 
 
@@ -259,6 +260,6 @@ def hire_coach(save, role, coach_id, years):
     if role == "SCOUT":
         import os
         coach_hiring.refresh_scouting(int(save["year"]), reevaluate=os.path.exists("Teams/team_players_evaluation.csv"))
-    elif role in ("OC", "DC"):
+    elif role in ("HC", "OC", "DC"):
         _reevaluate()
     return {"accepted": True, "rating": row["rating"], "salary": float(round(price, -3))}

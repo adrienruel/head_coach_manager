@@ -132,6 +132,23 @@ def eye_error(gm):
     return ERR_MAX - (ERR_MAX - ERR_MIN) * eye_skill(gm)
 
 
+VISION_SD = 12.0
+
+
+def vision(gm):
+    """
+    Le football auquel croit ce GM : un schéma d'attaque et un de défense, avec ses nuances, tirés de façon stable depuis son identifiant. C'est lui qui fixe les profils
+    de joueurs que le GM cherche quand son head coach n'a pas le poids d'imposer les siens (Teams/coach_philosophy.py).
+    """
+    from Coaches import coach_model as M
+    rng = np.random.default_rng(zlib.crc32((str(gm.get("gm_id", "")) + "|vision").encode()))
+    out = {}
+    for side, table, keys in (("OFF", M.OFFENSE_SCHEMES, ("run_pass", "pass_depth")), ("DEF", M.DEFENSE_SCHEMES, ("blitz", "man_zone"))):
+        scheme = list(table)[int(rng.integers(len(table)))]
+        out[side] = {"scheme": scheme, **{k: float(np.clip(table[scheme].get(k, 50.0) + rng.normal(0, VISION_SD), 0, 100)) for k in keys}}
+    return out
+
+
 def _z(value):
     return float(np.clip((float(value) - 50.0) / 50.0, -1.0, 1.0))
 
