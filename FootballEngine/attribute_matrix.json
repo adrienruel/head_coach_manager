@@ -1,50 +1,50 @@
 {
 "QB": {
 "accuracy": {
-"pass": 4.77,
-"pass_se": 0.3,
+"pass": 4.61,
+"pass_se": 0.23,
 "pass_same": false,
 "run": 0.0,
 "run_se": 0.15,
-"run_same": false
+"run_same": true
 },
 "arm_talent": {
-"pass": 3.62,
-"pass_se": 0.31,
+"pass": 3.37,
+"pass_se": 0.23,
 "pass_same": false,
 "run": 0.0,
 "run_se": 0.15,
-"run_same": false
+"run_same": true
 },
 "awareness": {
-"pass": 2.9,
-"pass_se": 0.31,
+"pass": 2.87,
+"pass_se": 0.24,
 "pass_same": false,
-"run": 0.0,
+"run": 0.27,
 "run_se": 0.15,
 "run_same": false
 },
 "speed": {
-"pass": 0.35,
-"pass_se": 0.31,
+"pass": 0.31,
+"pass_se": 0.24,
 "pass_same": false,
-"run": 0.03,
+"run": 0.88,
 "run_se": 0.15,
 "run_same": false
 },
 "agility": {
-"pass": 0.3,
-"pass_se": 0.31,
+"pass": 0.2,
+"pass_se": 0.24,
 "pass_same": false,
-"run": -0.04,
+"run": 0.45,
 "run_se": 0.15,
 "run_same": false
 },
 "size": {
-"pass": -0.01,
-"pass_se": 0.31,
+"pass": 0.02,
+"pass_se": 0.24,
 "pass_same": false,
-"run": 0.0,
+"run": 0.01,
 "run_se": 0.15,
 "run_same": false
 }

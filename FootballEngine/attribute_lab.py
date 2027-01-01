@@ -34,6 +34,7 @@ NAMES = {"accuracy": "Précision", "arm_talent": "Bras", "awareness": "Awareness
          "man_coverage": "Couverture man", "zone_coverage": "Couverture zone"}
 PASSES = ("curl", "slant", "stick", "smash", "dig", "drive", "mesh", "verticals", "post", "sail", "pa_post", "pa_boot", "screen", "out", "flood")
 RUNS = ("inside_center", "inside_right", "outside_right", "power_left", "counter_right", "duo_left", "stretch_left", "toss_right", "draw", "iso_left")
+QB_RUNS = ("read_option_left", "inside_veer_right", "power_read_left", "qb_draw", "qb_power_right", "speed_option_left", "counter_read_right", "midline_left")      # là où le QB porte ou lit : ailleurs il ne fait que la remise
 COVERS, BLITZES_ = ("cover_1", "cover_2", "cover_3", "cover_4", "cover_3"), ("none", "none", "none", "lb")
 CLEAR, STRONG = 2.0, 4.5         # écart en nombre d'erreurs du tirage : la note se voit / elle pèse lourd
 
@@ -66,7 +67,7 @@ def _play(args):
                 passes += short(lab.sample(c, (COVERS[i % 5], "none"), n // 2, seed=1000 * i, drill=lab.READY))
                 passes += short(lab.sample(c, (COVERS[(i + 2) % 5], BLITZES_[i % 4]), n // 2, seed=1000 * i + 500, drill=lab.READY))
         if "run" in kinds:
-            for i, c in enumerate(RUNS):
+            for i, c in enumerate(QB_RUNS if pos == "QB" else RUNS):
                 runs += short(lab.sample(c, (COVERS[i % 5], "none"), n * 3 // 2, seed=1000 * i + 300, drill=lab.READY))
     finally:
         setattr(R, side, keep)
@@ -122,7 +123,7 @@ def page(path: str = PAGE, data: str = DATA) -> str:
             cells += "<td></td>" if c is None else f'<td class="{level(c)}">' + ("aucun" if level(c) == "none" else f'<b>{c["pass"]:+.1f}</b><i>{c["run"]:+.1f}</i>') + "</td>"
         rows += f"<tr><th>{name}</th>{cells}</tr>"
     html = (f'<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>À quoi sert chaque attribut</title><style>{STYLE}</style><h1>À quoi sert chaque attribut</h1>'
-            "<p>Tous les joueurs d'un poste à +15 puis à -15 sur une seule note, mêmes actions, moteur 2D. L'écart est en yards par action, à l'avantage de celui qui a la bonne note : <b>passe</b>, puis course. "
+            "<p>Tous les joueurs d'un poste à +15 puis à -15 sur une seule note, mêmes actions, moteur 2D. Le QB est jugé sur les courses où il porte ou lit (read option, veer, QB power...). L'écart est en yards par action, à l'avantage de celui qui a la bonne note : <b>passe</b>, puis course. "
             "Une case vide : le jeu ne donne pas cette note à ce poste.</p>"
             '<p class="k"><span class="strong">fort</span><span class="clear">net</span><span class="weak">trop faible pour se distinguer du hasard</span><span class="none">aucun effet</span></p>'
             '<div class="w"><table><thead><tr><th></th>' + "".join(f"<th>{p}</th>" for p in RATED) + f"</tr></thead><tbody>{rows}</tbody></table></div></html>\n")
