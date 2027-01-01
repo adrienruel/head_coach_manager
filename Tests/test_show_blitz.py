@@ -133,10 +133,13 @@ class InGames(unittest.TestCase):
                     game.show_choice = self.choice
                 return None
         for choice in (True, False):
-            c = Coach(choice)
-            g = Game(roster.load_team("Bears"), roster.load_team("Steelers"), seed=3, engine="2d", keep_traces=False, controllers={"Bears": c})
-            r = g.play()
-            got = [e.offense_call["show_adjust"] for e in r.events if e.offense_call and e.situation.offense == "Bears" and "show_adjust" in e.offense_call and e.offense_call["play"] in PB.PASS_CONCEPTS]
+            c, got = Coach(choice), []
+            for seed in range(3, 9):                                          # un match sans blitz montré existe : on joue jusqu'à en voir un
+                g = Game(roster.load_team("Bears"), roster.load_team("Steelers"), seed=seed, engine="2d", keep_traces=False, controllers={"Bears": c})
+                r = g.play()
+                got += [e.offense_call["show_adjust"] for e in r.events if e.offense_call and e.situation.offense == "Bears" and "show_adjust" in e.offense_call and e.offense_call["play"] in PB.PASS_CONCEPTS]
+                if c.seen:
+                    break
             self.assertGreater(c.seen, 0)
             self.assertTrue(all(x == choice for x in got))
 
