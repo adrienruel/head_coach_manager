@@ -55,7 +55,8 @@ PASS_CONCEPTS_2D = frozenset({"short", "intermediate", "deep", "pa_post", "pa_bo
                               "texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "bang8", "pa_texas",
                               "yankee", "deep_cross", "pa_wheel", "all_curls", "pa_drive",
                               "pa_power_cross", "pa_te_corner", "pa_sprint", "rub_pick", "rb_delay", "te_whip",
-                              "glance", "pop_pass", "dino", "twin_post", "sluggo", "flea_flicker"})
+                              "glance", "pop_pass", "dino", "twin_post", "sluggo", "flea_flicker",
+                              "rns_go", "rns_streak", "rns_switch", "rns_choice", "rns_slide"})
 
 
 BOOT_CONCEPTS = frozenset({"pa_boot", "waggle", "sprint_out", "pa_wheel", "pa_drive", "pa_sprint"})      # le QB sort de la poche
@@ -4060,6 +4061,13 @@ def _option_read(w: World, b: Body):
     elif kind == "cushion":                                 # corner devant ou à distance : comeback vers la ligne de touche ; collé derrière lui : fade
         d = min([q for q in w.dfn if q.group in ("CB", "S") and abs(q.y - b.y) < 6.0 and -2.0 <= q.x - b.x < 9.0], key=lambda q: q.dist(b), default=None)
         way = "comeback" if (d is not None and d.x - b.x > 1.5 or d is None) == good else "fade"
+    elif kind == "choice":                                  # corner à distance : out devant lui ; collé : post si le milieu est vide, go si un safety l'attend
+        d = min([q for q in w.dfn if q.group in ("CB", "S") and abs(q.y - b.y) < 6.0 and -2.0 <= q.x - b.x < 9.0], key=lambda q: q.dist(b), default=None)
+        post = (b.x + 12.0, b.y + 5.5 * inward)
+        middle = any(q.group == "S" and q.dist_to(*post) < 9.0 for q in w.dfn)
+        way = "out" if d is not None and d.x - b.x > 1.5 else "go" if middle else "post"
+        if not good:
+            way = {"out": "go", "go": "post", "post": "out"}[way]
     else:                                                   # personne au-dessus : il part dans la couture ; un safety le couvre : il s'assoit dans le trou, loin du linebacker
         over = [d for d in w.dfn if d.group in ("S", "CB") and 3.0 < d.x - b.x < 14.0 and abs(d.y - b.y) < 6.0]
         way = "seam" if (not over) == good else "sit"

@@ -148,6 +148,11 @@ def _option_routes(look):
     return _per_side(look, build, "needs an inside receiver")
 
 
+def _run_shoot(look):
+    return _per_side(look, lambda side, n: [{n[0]: "fade_option", n[1]: "seam_option"}] if len(n) >= 2 and look.width(n[0]) >= WIDE_SPLIT else [],
+                     "needs two receivers on the same side, the outside one split wide")
+
+
 def _rub(look):
     return _per_side(look, lambda side, n: [{n[0]: "out", n[1]: "slant"}]
                      if len(n) >= 2 and look.width(n[0]) - look.width(n[1]) <= RUB_MAX_GAP else [],
@@ -353,7 +358,7 @@ def _basic_pass(look):
 
 RULES: Dict[str, Callable[[Look], Tuple[List[Option], str]]] = {
     "mesh": _mesh, "smash": _smash, "stick": _stick, "verticals": _verticals, "slant": _slant, "hitch_curl": _hitch_curl,
-    "out_routes": _out_routes, "texas": _texas, "hi_lo": _hi_lo, "option_routes": _option_routes, "rub": _rub, "yankee": _yankee,
+    "out_routes": _out_routes, "texas": _texas, "hi_lo": _hi_lo, "option_routes": _option_routes, "rub": _rub, "run_shoot": _run_shoot, "yankee": _yankee,
     "spacing": _spacing, "crossers": _crossers, "dig": _dig, "post": _post, "backs": _backs,
     **{cid: _run_family(cid) for cid in ("inside_zone", "outside_zone", "power", "counter", "draw", "sweep", "qb_run")}, "option": _option,
     "screens": _screens, "play_action": _play_action, "rollout": _rollout, "trick_pass": _trick_pass, "basic_pass": _basic_pass,

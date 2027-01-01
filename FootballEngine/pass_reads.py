@@ -24,7 +24,9 @@ READS = {k: tuple(v.split()) for k, v in {
     "deep_cross": "deep_cross corner checkdown seam", "pa_wheel": "wheel post out flat", "all_curls": "curl checkdown", "pa_drive": "drag leak post curl flat",
     "pa_power_cross": "deep_cross curl flat go", "pa_te_corner": "corner post flat go", "pa_sprint": "corner stick flat deep_cross", "rub_pick": "slant quick_out flat checkdown",
     "te_whip": "whip curl dig checkdown", "glance": "slant flat hitch", "pop_pass": "seam hitch flat go", "dino": "post curl checkdown", "twin_post": "post drag checkdown",
-    "sluggo": "slant_go seam checkdown", "pa_shot": "post go drag flat"}.items()}
+    "sluggo": "slant_go seam checkdown", "rns_go": "flat seam_option go fade_option checkdown", "rns_streak": "seam_option option fade_option checkdown",
+    "rns_switch": "switch_read_in switch_read_out option fade_option checkdown", "rns_choice": "choice_read option drag go checkdown",
+    "rns_slide": "option flat curl choice_read checkdown", "pa_shot": "post go drag flat"}.items()}
 
 VERTICAL = {"go", "seam", "fade", "stick_go", "slant_go", "double_move", "switch_in", "switch_out", "wheel"}
 VERTICAL_AT = 11.0         # une route verticale se lance quand le receveur a pris cette profondeur (yards depuis son départ)

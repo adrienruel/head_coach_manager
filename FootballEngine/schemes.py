@@ -430,12 +430,16 @@ PLAY_FORMATIONS.update({
     "twin_post": {"under_center": 2.5, "shotgun": 2.5, "twins": 2.5, "trey": 2, "doubles": 2, "split_back": 1.5, "trips": 1.5, "pistol": 1.5},
     "sluggo": {"shotgun": 3, "doubles": 2.5, "trips": 2.5, "trey": 2, "twins": 2, "under_center": 2, "empty": 1, "pistol": 1.5},
 })
+PLAY_FORMATIONS.update({"rns_go": {"trips": 3, "doubles": 2}, "rns_streak": {"doubles": 3, "trips": 2, "empty": 0.6}, "rns_switch": {"doubles": 3, "trips": 2},
+                        "rns_choice": {"trips": 3, "doubles": 1.5, "empty": 0.6}, "rns_slide": {"doubles": 3, "trips": 1.5}})
 for _base in ("inside_veer", "midline", "load_option", "rpo_glance", "rpo_pop"):
     PLAY_FORMATIONS[f"{_base}_right"] = PLAY_FORMATIONS[f"{_base}_left"]
 PLAY_HOME.update({"inside_veer_left": ("11", "pistol"), "inside_veer_right": ("11", "pistol"), "midline_left": ("11", "pistol"), "midline_right": ("11", "pistol"),
                   "load_option_left": ("21", "split_back"), "load_option_right": ("21", "split_back"), "rpo_glance_left": ("11", "shotgun"), "rpo_glance_right": ("11", "shotgun"),
                   "rpo_pop_left": ("11", "shotgun"), "rpo_pop_right": ("11", "shotgun"), "glance": ("11", "shotgun"), "pop_pass": ("12", "shotgun"),
                   "dino": ("21", "twins"), "twin_post": ("11", "under_center"), "sluggo": ("11", "trips")})
+PLAY_HOME.update({"rns_go": ("10", "trips"), "rns_streak": ("10", "doubles"), "rns_switch": ("10", "doubles"), "rns_choice": ("10", "trips"), "rns_slide": ("10", "doubles")})
+PLAY_STYLE.update({"rns_streak": (("aggressiveness", 0.4),), "rns_switch": (("aggressiveness", 0.3),), "rns_slide": (("tempo", 0.3),)})
 PLAY_STYLE.update({**{f"{k}_{s}": (("trick_plays", 0.5), ("tempo", 0.3)) for k in ("inside_veer", "midline", "load_option") for s in ("left", "right")},
                    "dino": (("aggressiveness", 0.5),), "twin_post": (("aggressiveness", 0.4),), "sluggo": (("aggressiveness", 0.5), ("trick_plays", 0.2),)})
 for _name, _extra in {"Air Coryell": {"dino": 2.4, "twin_post": 2.2, "sluggo": 1.8}, "Option / RPO": {"glance": 1.8, "pop_pass": 1.6},
@@ -469,6 +473,7 @@ SPECIALTY += ("texas", "y_option", "hi_lo", "sprint_out", "waggle", "sail", "ban
               "wham_left", "wham_right", "gt_counter_left", "gt_counter_right", "power_1b_left", "power_1b_right", "counter_lead_left", "counter_lead_right",
               "pa_power_cross", "pa_te_corner", "pa_sprint", "rub_pick", "rb_delay", "te_whip", "glance", "pop_pass", "dino", "twin_post", "sluggo",
               "inside_veer_left", "inside_veer_right", "midline_left", "midline_right", "load_option_left", "load_option_right")
+SPECIALTY += ("rns_go", "rns_streak", "rns_switch", "rns_choice", "rns_slide")
 SPECIALTY_DEFAULT = 0.4
 
 

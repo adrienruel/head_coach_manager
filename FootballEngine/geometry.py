@@ -621,6 +621,9 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "stick_go": (((5.0, 0.0), (5.5, 0.0), (34.0, 0.5)), False),               # stick nod : il montre le stick, puis part en profondeur
     "fade_stop": (((8.0, 0.0), (14.0, -4.0), (13.2, -4.5)), True),            # fade qui s'arrête devant le safety
     "y_opt": (((10.0, 0.0),), False),                              # route à option du TE : il lit le défenseur et choisit entre l'entrée et la sortie
+    "choice_read": (((9.0, 0.0),), False),                                     # Run n Shoot, receveur isolé : 9 yards, puis post, go ou out selon le corner et le safety
+    "switch_read_in": (((3.0, 3.5), (9.0, 7.0)), False),                       # switch à lecture : l'extérieur passe par l'intérieur, puis lit le safety (couture ou arrêt)
+    "switch_read_out": (((4.0, -3.0), (9.0, -7.0)), False),                    # ... et le slot sort dessous, puis lit le corner (fade ou comeback)
     "block": ((), True),                     # reste protéger le QB
 }
 # route de chaque receveur (étiquette de l'alignement) selon le concept ; « RB_fake » : fausse remise puis route
@@ -777,6 +780,13 @@ CONCEPT_ROUTES: Dict[str, Dict[str, str]] = {
     "sluggo": {"X": "slant_go", "Z": "slant_go", "SL": "slant", "SR": "go", "SL2": "flat", "Y": "seam", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "block"},
     "pa_texas": {"X": "curl", "Z": "hitch", "SL": "quick_in", "SR": "quick_in", "SL2": "hitch", "Y": "stick", "Y2": "flat", "H": "flat",
                  "RB": "angle", "FB": "flat"},
+    # Run n Shoot : tous les receveurs lisent la couverture ; les places se montent dans SIDE_CORE
+    "rns_go": {"X": "fade_option", "Z": "go", "SL": "seam_option", "SR": "seam_option", "SL2": "flat", "Y": "seam_option", "Y2": "flat", "H": "flat", "RB": "flat", "FB": "flat"},
+    "rns_streak": {"X": "fade_option", "Z": "fade_option", "SL": "seam_option", "SR": "seam_option", "SL2": "option", "Y": "seam_option", "Y2": "flat", "H": "flat",
+                   "RB": "checkdown", "FB": "flat"},
+    "rns_switch": {"X": "fade_option", "Z": "fade_option", "SL": "option", "SR": "option", "SL2": "option", "Y": "option", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "flat"},
+    "rns_choice": {"X": "choice_read", "Z": "go", "SL": "option", "SR": "option", "SL2": "drag", "Y": "option", "Y2": "flat", "H": "flat", "RB": "checkdown", "FB": "flat"},
+    "rns_slide": {"X": "choice_read", "Z": "curl", "SL": "option", "SR": "option", "SL2": "flat", "Y": "option", "Y2": "flat", "H": "flat", "RB": "flat", "FB": "flat"},
 }
 DROP = {"short": (-5.5, 1.0), "intermediate": (-7.0, 1.6), "deep": (-8.0, 1.65)}        # (profondeur du QB sous le centre, temps de drop)
 BOOT_SIDE = 1                                  # jeux du joueur : le bootleg part à gauche ; ceux du playbook suivent leurs routes (plays2d._boot_side)
@@ -805,7 +815,8 @@ def valid_path(name: str) -> bool:
 
 
 # routes dont la fin n'est pas écrite : le receveur la choisit au bout de sa première partie, selon le défenseur qu'il lit
-OPTION_ROUTES = {"option": "leverage", "seam_option": "safety", "fade_option": "cushion", "y_opt": "leverage"}
+OPTION_ROUTES = {"option": "leverage", "seam_option": "safety", "fade_option": "cushion", "y_opt": "leverage",
+                 "choice_read": "choice", "switch_read_in": "safety", "switch_read_out": "cushion"}
 
 
 def option_branches(kind: str, x: float, y: float, ball_y: float) -> Dict[str, Tuple[List[Tuple[float, float]], bool]]:
@@ -820,6 +831,9 @@ def option_branches(kind: str, x: float, y: float, ball_y: float) -> Dict[str, T
                 "in": ([(x + 2.5, y + 3.5 * inward), (x + 5.0, y + 9.0 * inward)], False)}
     if kind == "cushion":
         return {"comeback": ([(x + 5.0, y), (x + 2.5, wide(y + 1.5 * out))], True), "fade": ([(min(x + 22.0, 109.0), wide(y + 4.0 * out))], False)}
+    if kind == "choice":
+        return {"out": ([(x + 1.0, y - 3.0 * inward), (x + 1.0, wide(y - 7.0 * inward))], False), "post": ([(min(x + 20.0, 109.0), y + 9.0 * inward)], False),
+                "go": ([(min(x + 24.0, 109.0), wide(y - 1.0 * inward))], False)}
     return {"seam": ([(min(x + 24.0, 109.0), y)], False), "sit": ([(x + 1.5, y + 2.5 * inward)], True)}
 
 
@@ -869,6 +883,11 @@ SIDE_CORE = {
     "mills": {"side": ("post", "dig"), "far": "drag", "back": False, "not_away": ("dig", "post"), "away": ("curl", "drag")},
     "switch": {"side": ("switch_in", "switch_out"), "back": False, "not_away": ("switch_in", "switch_out"), "away": ("go", "seam")},
     "smash": {"side": ("hitch", "corner", "flat"), "far": "drag", "wide": "post", "back": False, "not_away": ("corner",), "away": ("hitch", "drag")},      # le post opposé garde les safeties au milieu
+    "rns_go": {"side": ("go", "seam_option", "flat"), "far": "seam_option", "wide": "fade_option", "back": True, "not_away": (), "away": ("fade_option", "seam_option")},
+    "rns_streak": {"side": ("fade_option", "seam_option", "option"), "far": "seam_option", "wide": "fade_option", "back": False, "not_away": (), "away": ("fade_option", "seam_option")},
+    "rns_switch": {"side": ("switch_read_in", "switch_read_out", "option"), "far": "option", "wide": "fade_option", "back": False, "not_away": (), "away": ("fade_option", "option")},
+    "rns_choice": {"side": ("go", "option", "drag"), "far": "option", "wide": "choice_read", "back": False, "not_away": (), "away": ("choice_read", "option")},
+    "rns_slide": {"side": ("curl", "option", "flat"), "far": "option", "wide": "choice_read", "back": True, "not_away": (), "away": ("choice_read", "option")},
     "snag": {"side": ("spot", "corner", "flat"), "back": True, "not_away": ("spot", "corner"), "away": ("hitch", "stick")},
 }
 
