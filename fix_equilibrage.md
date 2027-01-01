@@ -452,7 +452,7 @@ Joueurs scriptés, avec seulement ce que l'interface montre. Mêmes équipes, m�
 | Plan de match tiré du film | −2,0 ± 0,9 | −0,8 ± 0,5 |
 | Novice (appels au hasard) | −6,0 ± 0,8 | −4,7 ± 0,8 |
 
-**Plan de match, à revoir :** la valeur d'un focus (`gameplan.matchup_fit`) vient des notes des joueurs adverses et du style du coordinateur, pas de ce que l'équipe montre en match. Même en lisant cette adéquation exacte, on ne bat pas nettement le plan du staff (−1,6 ± 0,8 en 2D, +0,7 ± 0,4 en rapide).
+**Plan de match (refait le 01/01, voir la dernière section) :** la valeur d'un focus (`gameplan.matchup_fit`) vient des notes des joueurs adverses et du style du coordinateur, pas de ce que l'équipe montre en match. Même en lisant cette adéquation exacte, on ne bat pas nettement le plan du staff (−1,6 ± 0,8 en 2D, +0,7 ± 0,4 en rapide).
 
 **GM** (2 ligues rapides de 6 saisons, 4 équipes expertes et 4 novices par ligue, moyennes 2038-2042) : expert 10,2 victoires et +4,2 points par match (7,2 victoires avant), novice 8,6 (8,2 avant), IA environ 8,2. Le novice perd pourtant 0,5 à 1 point de note chez ses titulaires sans perdre de matchs : mal gérer n'est pas puni.
 
@@ -468,3 +468,27 @@ Une équipe tenue par l'expert (GM et coach, ses matchs en 2D), 31 équipes IA. 
 **À surveiller :** Falcons avant correction et Bears après, l'expert gagne 11 titres en 20 saisons : un très bon joueur domine beaucoup.
 
 **Coach seul (01/01), GM IA, 10 saisons chacun, camp corrigé :** Bears 3 Super Bowls, 10,4 victoires ; Falcons 4 Super Bowls, 12,0 victoires (dont 3 avec un head coach noté 53 en play calling et 46 en gameplanning). En GM + coach : 6 et 5 (Falcons mesurés avant la correction du camp). Ces Falcons ont une attaque dans les 9 premières chaque année avec un QB classé 21e à 32e ; chez les Bears, l'attaque tombe de 1re à 21e quand le QB passe de 1er à 32e. Poids du QB à vérifier.
+
+---
+## Le plan de match est un pari sur le film (01/01)
+
+**Avant :** la valeur d'un focus venait d'un calcul caché (notes adverses, style du coordinateur). Lire le film perdait 2 points par match contre le staff.
+
+**Maintenant (`gameplan.bet`, dans les deux moteurs) :** un focus gagne `mise × (1 − part)` quand ce qu'il prépare arrive, et coûte `mise × part` sinon, où `part` est la fréquence moyenne dans la ligue (`SHARE`). Il vaut donc environ zéro contre une équipe moyenne. Aucune note adverse n'entre dans sa valeur.
+- Défense (`stop_*`, `cover_*`) : les défenseurs reconnaissent le jeu ou mordent (`defense_read`, `with_read`), et exécutent mieux ou moins bien (`defense_exec`).
+- Attaque contre la défense (`beat_man`, `beat_zone`, `protection`) et pression : points d'exécution.
+- Travail sur soi (`run_*`, `pass_*`, `press_man`, `zone_discipline`) : ces jeux mieux exécutés, les autres un peu moins.
+- Mordre coûte plus de terrain que reconnaître n'en rapporte (mesuré) : `BITE` et `RUSH_ON_RUN` compensent.
+- Le staff IA lit le même film, avec une erreur qui dépend de son gameplanning (`STAFF_BLUR`).
+
+**Mesures, réglage final** (points par match contre la même équipe sans plan, mêmes affiches) :
+
+| | 2D (1000 matchs) | Rapide (1600 matchs) |
+|---|---|---|
+| Plan tiré du film | +3,1 ± 0,6 | +3,5 ± 0,5 |
+| Plan du staff | +1,7 ± 0,6 | +2,4 ± 0,5 |
+| Plan au hasard | −0,4 ± 0,6 | +0,1 ± 0,5 |
+
+**Score moyen, mêmes affiches, avant → après :** 25,9 → 25,4 en 2D (700 matchs), 25,1 → 24,3 en rapide (1500). Course 4,39 → 4,30 en 2D, passe 7,83 → 7,81.
+
+**À savoir :** un plan au hasard perd 2 points contre celui du staff, mais ne fait pas pire que pas de plan du tout. Pas encore vérifié sur plusieurs saisons enchaînées.
