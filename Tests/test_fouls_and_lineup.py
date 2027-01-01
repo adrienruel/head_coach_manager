@@ -36,7 +36,7 @@ class Fouls(unittest.TestCase):
             self.assertTrue(0 < foul["t"] <= flag["t"] <= (len(t["frames"]) - 1) * t["dt"] + 1e-6)
             pos = {p["id"]: p for p in t["players"]}
             self.assertEqual((pos[foul["player"]]["team"], pos[foul["on"]]["team"]), ("O", "D"))
-            self.assertTrue(-10 <= e.yards < 0)
+            self.assertTrue(-10 <= e.yards < 0 or e.situation.yard_line <= 1)          # sur sa ligne de 1, il n'y a plus rien à reculer
             self.assertIn(pos[foul["player"]]["name"].replace("  ", " "), view2d.play_view(e)["text"])
 
     def test_the_two_players_of_a_holding_stay_together(self):

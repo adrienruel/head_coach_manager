@@ -373,6 +373,30 @@ def _best_side(w, off, concept: PassConcept, rng):
     return sorted(R._targets(off, concept), key=lambda p: -edge(p))
 
 
+HUNT_FROM, HUNT_SLOPE, HUNT_COACH, HUNT_MAX = 8.0, 0.03, 0.004, 0.60          # avance (points) d'un duel qui vaut d'être cherché, chance par point au-delà, par point de coordinateur, au plus
+
+
+def _hunted_end(w, order, oc_quality: float, rng):
+    """
+    Un tight end plus rapide ou plus adroit que le linebacker ou le safety placé face à lui : c'est un duel qu'un coordinateur va chercher, et la progression commence par lui.
+    Plus l'écart est grand et le coordinateur bon, plus c'est fréquent. Rend le joueur, ou None.
+    """
+    best, by = None, HUNT_FROM
+    for p in order:
+        b = w.body(p)
+        if b.group != "TE" or not b.route or b.info.get("chip") or b.info.get("route") in ("checkdown", "block"):
+            continue
+        near = min((d for d in w.dfn if d.group in ("LB", "S") and (d.job is None or d.job.kind != "rush") and not (d.job is not None and d.job.deep)), key=lambda d: d.dist(b), default=None)
+        if near is None or near.dist(b) > 9.0:
+            continue
+        gap = p.mix(speed=.4, route__running=.25, catching=.2, size=.15) - near.p.mix(speed=.4, man_coverage=.3, zone_coverage=.2, awareness=.1)
+        if gap > by:
+            best, by = p, gap
+    if best is None or rng.random() >= R.clip(HUNT_SLOPE * (by - HUNT_FROM) + HUNT_COACH * (oc_quality - 60.0), 0.0, HUNT_MAX):
+        return None
+    return best
+
+
 def _progression(w, off, concept: PassConcept, rng, roll: float = 0.0):
     """Ordre de lecture du QB. Concept du joueur : le sien ; concept du livre : celui de ses routes (pass_reads)."""
     if not concept.read_labels:
@@ -488,7 +512,7 @@ class World:
 
     def engage(self, b: Body, d: Body, edge: float, kind: str):
         if d.pair is not None:                 # double-team
-            d.pair.edge += (T2.DOUBLE_TEAM * (WIDE_DOUBLE if self.wide_run else 1.0) if kind == "run" else T2.PASS_DOUBLE * (1.0 if b.group == "OL" else CHIP)) / (1 + d.pair.help)
+            d.pair.edge += (T2.DOUBLE_TEAM * (WIDE_DOUBLE if self.wide_run else 1.0) if kind == "run" else T2.PASS_DOUBLE * (1.0 if b.group == "OL" else _chip_value(b))) / (1 + d.pair.help)
             d.pair.help += 1
             b.pair, b.state = d.pair, "help"
             self.helps.append([b, d, self.t, None, d.pair])
@@ -817,12 +841,25 @@ def carry_speed_factor(vmax: float) -> float:
     return 1.0 if vmax <= CARRY_V_CAP else (CARRY_V_CAP + CARRY_V_SLOPE * (vmax - CARRY_V_CAP)) / vmax
 
 
+HEFT = {"QB": 220.0, "RB": 215.0, "FB": 245.0, "WR": 200.0, "TE": 250.0, "OL": 312.0, "DL": 295.0, "LB": 238.0, "CB": 193.0, "S": 205.0}          # poids moyen d'un titulaire à son poste (livres)
+HEFT_SIZE = 0.8            # ... et ce qu'y ajoute chaque point de gabarit, noté par rapport à son poste
+BIG_CATCH, BIG_FALL, BIG_BODY = 0.011, 0.018, 0.011          # par livre d'avance : plaquage manqué après réception (logit), yards en tombant, ballon disputé (logit)
+
+
+def _heft_edge(a: Body, d: Body) -> float:
+    """Avance de poids du receveur sur le défenseur, en livres : un tight end sur un safety en a quarante-cinq, sur un linebacker douze ; un receveur sur un corner, presque rien."""
+    lbs = lambda b: HEFT.get(b.p.position, 215.0) + HEFT_SIZE * (b.p["size"] - 76.0)      # noqa: E731
+    return lbs(a) - lbs(d)
+
+
 BREAK_CAP, BREAK_SLOPE = 80.0, 0.5          # rendements décroissants : un 99 en trucking / agility ne rend pas le porteur intouchable
 BACK_BREAK_CAP, BACK_BREAK_SLOPE = 68.0, 0.25     # running backs : un RB pesait autant que le QB (2,9 contre 2,8 points par match pour +5 d'attributs) ; seul le porteur de course est touché, pas les receveurs
 
 
 def _break_skill(c: Body) -> float:
-    if c.group in ("WR", "TE") or c.group == "QB":
+    if c.group == "TE":                                       # il ne danse pas : il passe à travers
+        v = c.p.mix(trucking=.45, size=.25, speed=.15, agility=.15)
+    elif c.group in ("WR", "QB"):
         v = c.p.mix(agility=.45, trucking=.25, size=.15, speed=.15)
     else:
         v = c.p.mix(trucking=.4, agility=.4, size=.2)
@@ -935,11 +972,12 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
     sp = c.speed
     hx, hy = (c.vx / sp, c.vy / sp) if sp > 0.5 else (1.0, 0.0)
     gang = T2.GANG if len(contacts) > 1 or c.drag > 0.0 else 0.0          # à plusieurs, ou sur un porteur déjà accroché
+    big = (lambda d: _heft_edge(c, d)) if c.group in ("WR", "TE") and not w.run_play and not w.st else (lambda d: 0.0)          # les courses sont déjà réglées sur le duel back contre front
     for d, extra in sorted(contacts, key=lambda de: -de[0].p.mix(tackle=.8, awareness=.2)):
         tk = d.p.mix(tackle=.75, awareness=.1, speed=.15)
         ux, uy = _unit(d.x - c.x, d.y - c.y)
         front = hx * ux + hy * uy
-        z = T2.TACKLE_BIAS + (T2.RUN_TACKLE + (T2.SPACE if c.x > w.los + 1.0 and not any(b is not d and b.state != "down" and b.dist(c) < 4.0 for b in w.dfn) else 0.0) if w.run_play else 0.0) + (tk - br) / T2.TACKLE_SCALE + extra + gang - ctx / T2.TACKLE_CTX + (T2.TACKLE_BEHIND if front < -0.3 else 0.0)
+        z = T2.TACKLE_BIAS + (T2.RUN_TACKLE + (T2.SPACE if c.x > w.los + 1.0 and not any(b is not d and b.state != "down" and b.dist(c) < 4.0 for b in w.dfn) else 0.0) if w.run_play else 0.0) + (tk - br) / T2.TACKLE_SCALE + extra + gang - BIG_CATCH * big(d) - ctx / T2.TACKLE_CTX + (T2.TACKLE_BEHIND if front < -0.3 else 0.0)
         if rng.random() < logistic(z):
             drive = 0.0
             if w.run_play:                                     # course : le porteur continue de pousser sur le plaqueur (yards après contact),
@@ -951,6 +989,7 @@ def _tackles(w: World, c: Body, ctx: float, flags: List[str]) -> Optional[Body]:
                 fall = rng.gauss(T2.FALL_FRONT + drive + T2.DRIVE_TRUCK * (c.attr("trucking") - tk) + 0.08 * sp, 0.8 + 0.4 * drive)
             else:
                 fall = rng.gauss(T2.FALL_SIDE + 0.5 * drive + 0.08 * sp, 0.7)
+            fall += BIG_FALL * big(d)
             if "extra_yard" in c.p.traits:
                 fall += 0.5
             if "out_of_bounds" in c.p.traits:
@@ -1377,7 +1416,7 @@ def _new_blocks(w: World, carrier: Optional[Body], kind: str, ctx: float, inside
                     edge = _stalk_edge(o, d) + T2.RUN_CTX_W * ctx
                 elif d.group in ("CB", "S"):
                     edge -= DB_SHED * (d.p["block_shedding"] - DB_SHED_AVG)
-                if o.group == "OL" and d.group == "DL":              # la masse contre la masse, surtout droit devant
+                if o.group in ("OL", "TE") and d.group == "DL":              # la masse contre la masse, surtout droit devant
                     edge += (MASS if inside else 0.5 * MASS) * (o.p["size"] - d.p["size"])
                 elif o.group == "OL" and d.group == "LB":            # au deuxième rideau, c'est l'angle : il voit où le linebacker va passer
                     edge += SEE_LB * (o.attr("awareness") - OL_AWARE)
@@ -3406,6 +3445,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 o.info["target"] = None
                 o.info["blind"] = True
                 w.mark("missed_blitz", player=o.p.id, on=d.p.id)
+    for b in [] if boot else [b for b in w.off if b.group == "TE" and b.state == "block" and b.x0 > los - 1.6 and RSC.attached(b, w.off)]:
+        if not any(id(d) not in taken and d.dist(b) < EDGE_FREE for d in rush_b):          # personne de libre près de lui : il ne reste pas à regarder
+            _edge_block(w, b, ol, common, [w.body(p) for p in (chosen or ([star_p] if star_plan and star_p is not None else []))], oc_quality)
     extra_ol = [o for o in ol if o.info.get("target") is None and not o.info.get("blind")]
     star_ds = [w.body(p) for p in (chosen or ([star_p] if star_plan and star_p is not None else []))]
     star_ds = [d for d in star_ds if d is not None and id(d) in taken]
@@ -3422,6 +3464,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     blockers_extra = [b for b in w.off if b.state == "block" and b.group in ("RB", "TE")]
     unblocked = [d for d in rush_b if id(d) not in taken]
     for b in blockers_extra:
+        if b.info.get("edge"):                                  # le tight end a déjà son travail au bord (_edge_block)
+            continue
         if unblocked:
             d = min(unblocked, key=lambda d: d.dist(b))
             unblocked.remove(d)
@@ -3518,6 +3562,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         far = [t for t in order if t is not locked.p]
         k = next((n for n, t in enumerate(far) if w.body(t).info.get("route") == "checkdown"), len(far))
         order = far[:k] + [t for t in order if t is locked.p] + far[k:]
+    hunted = _hunted_end(w, order, oc_quality, rng) if not sprint and not concept.id.endswith("screen") and not concept.read_labels else None
+    if hunted is not None:                                            # le duel que le coordinateur est allé chercher : le QB commence par lui
+        order = [hunted] + [t for t in order if t is not hunted]
     if sticks is not None:                                            # 3e essai : d'abord les routes qui passent la ligne du 1er essai, les autres servent de sortie
         order.sort(key=lambda t: max([x for x, _ in w.body(t).route] or [0.0]) < los + sticks - 0.5)
     if hot_b is not None and hot_b.state == "route":                  # la route chaude se lit d'abord, puis la progression normale
@@ -4424,6 +4471,35 @@ FLAT_IN = 9.0             # yards de la touche où une route flat arrête de s'�
 AIM_IN = 2.0              # le QB vise toujours à l'intérieur du terrain, à cette distance de la touche
 
 
+EDGE_FREE, EDGE_SIDE = 6.0, 3.2          # un rusher libre à moins de cette distance est pour lui ; largeur à laquelle l'homme du tackle est aussi devant le tight end
+EDGE_GAIN = 5.0            # ce que rapporte à la ligne un tackle rendu à l'intérieur (points de duel) : au-delà, le tight end prend l'ailier seul
+
+
+def _edge_block(w: World, b: Body, ol, common: float, stars, oc_quality: float):
+    """
+    Tight end resté bloquer sur la ligne : bon bloqueur, il prend l'ailier seul et le tackle redevient disponible pour aider à l'intérieur ; sinon il double l'ailier avec le tackle.
+    C'est le staff qui en juge, avec plus ou moins de justesse. Le rusher vedette n'est jamais laissé au tight end seul.
+    """
+    s = 1.0 if b.y0 > w.ball_y else -1.0
+    o = max((o for o in ol if o.info.get("target") is not None), key=lambda o: s * o.y0, default=None)
+    if o is None or s * (o.y0 - w.ball_y) <= 0.0:
+        return
+    d = o.info["target"]
+    if s * (d.y0 - b.y0) < -EDGE_SIDE:
+        return
+    b.info["edge"] = True
+    alone = R.help_block_value(b.p) - HELP_COST - o.p.mix(pass_block_footwork=.5, pass_block_strenght=.5) + EDGE_GAIN
+    if d not in stars and alone + w.rng.gauss(0.0, 2.0 + 0.08 * max(0.0, 100.0 - oc_quality)) > 0.0:
+        b.info["target"], o.info["target"] = d, None
+    else:
+        b.info.update(help=d, doubles=True)
+
+
+def _chip_value(b: Body) -> float:
+    """Ce que vaut son aide dans une prise à deux, à côté de celle d'un lineman : sa note de blocage de passe la double ou la vide."""
+    return CHIP * R.clip(1.0 + (b.p.mix(pass_block_footwork=.5, pass_block_strenght=.5) - R.HELP_BLOCK_AVG) / 35.0, 0.2, 2.0)
+
+
 MISS_BLITZ, MISS_SHOWN, MISS_AWARE = 0.15, 0.60, 0.020          # chance qu'un lineman rate le blitzeur qui vient sur lui : d'ordinaire, quand l'attaque a cru à un bluff, et par point d'awareness
 CHIP = 0.4                 # ce que vaut l'aide d'un back ou d'un tight end dans une prise à deux, à côté de celle d'un lineman
 ROB = 3.5                  # yards : où se place, sous le receveur, le défenseur dont l'homme est resté bloquer
@@ -4997,7 +5073,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
         d_skill = best_d.p.mix(man_coverage=.35, zone_coverage=.25, catching=.2, size=.2)
         d_skill = R.coverage_value(best_d.p, d_skill)
         r_skill = R.receiver_value(rp, rp.mix(catching=.45, size=.3, route__running=.1, awareness=.15))
-        z = T2.CONTEST_BIAS + (dr - dd) * T2.CONTEST_DIST + (d_skill - r_skill) / T2.CONTEST_SCALE - 0.05 * cx + CROWD_ARMS * sum(1.0 - 0.5 * d.dist_to(bx, by) / CROWD_R for d in crowd)
+        z = T2.CONTEST_BIAS + (dr - dd) * T2.CONTEST_DIST + (d_skill - r_skill) / T2.CONTEST_SCALE - BIG_BODY * _heft_edge(r, best_d) * (r.group in ("WR", "TE")) - 0.05 * cx + CROWD_ARMS * sum(1.0 - 0.5 * d.dist_to(bx, by) / CROWD_R for d in crowd)
         if rng.random() < logistic(z):
             p_int = T2.INT_SHARE * T2.INT_DEPTH.get(depth, 1.0) * R.clip((d_catch - 40.0) / 45.0, 0.2, 1.3) * (1.3 if dd < dr else 0.75) * _int_pos(best_d)
             if rng.random() < p_int * bold:
