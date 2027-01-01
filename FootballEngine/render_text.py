@@ -33,7 +33,7 @@ FORMATION_NAMES = {"under_center": "singleback under center", "shotgun": "single
                    "bunch": "bunch", "off_balanced": "off balanced", "empty": "empty", "doubles": "doubles", "ace": "ace", "offset_i": "strong I",
                    "wing": "wing", "trey": "trey"}
 BLITZ_NAMES = {"none": "", "lb": " + blitz LB", "db": " + blitz DB", "zone": " + zone blitz", "all_out": " + all-out blitz", "dog": " + linebacker dog", "double_a": " + double A-gap blitz",
-               "corner": " + corner blitz", "safety": " + safety blitz", "cross": " + cross blitz"}
+               "corner": " + corner blitz", "safety": " + safety blitz", "cross": " + cross blitz", "green_dog": " + green dog"}
 
 
 def play_name(pid) -> str:

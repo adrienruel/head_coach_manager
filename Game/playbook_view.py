@@ -769,10 +769,7 @@ def defense_diagram(front="base", coverage="cover_3", blitz="none", personnel=No
     off_slots = G.offense_alignment(off, form, los, by)
     dfn = SimpleNamespace(dl=_stub(dp.dl), lb=_stub(dp.lb), cb=_stub(dp.cb), s=_stub(dp.s), front=None if front == "base" else front)
     b = BLITZES[blitz]
-    groups = {"lb": dfn.lb, "s": dfn.s, "cb": dfn.cb}
-    pool = [p for g in b.pool for p in groups[g]] if b.extra_rushers else []
-    pool += [p for g in groups.values() for p in g if p not in pool] if len(pool) < b.extra_rushers else []
-    rushers = list(dfn.dl) + pool[:b.extra_rushers]
+    rushers = list(dfn.dl) + PB.blitzers(b, dfn, key=lambda p: 0)
     mine = PB.CUSTOM_PRESSURES.get(blitz)
     if mine:                                                                      # votre pression : exactement ceux que vous envoyez (« dl1 », « lb2 », « cb1 »...)
         sent = {r["who"] for r in mine["rushers"]}

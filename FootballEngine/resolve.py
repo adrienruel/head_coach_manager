@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 from FootballEngine import knowledge as KN
+from FootballEngine import playbook as PB
 from FootballEngine import rotation
 from FootballEngine import target_share as TS
 from Players import roles
@@ -874,12 +875,9 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     # 1. protection : chaque rusher contre son bloqueur (OL dans l'ordre ; les rushers en trop sont libres sauf RB / TE restés bloquer)
     rushers = list(dfn.dl)
     if blitz.extra_rushers:
-        groups = {"lb": dfn.lb, "s": dfn.s, "cb": dfn.cb}
-        key = lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5)      # noqa: E731
-        pool = sorted([p for g in blitz.pool for p in groups[g]], key=key)          # seuls les postes de la blitz y vont (db / safety / corner blitz : des défensive backs)
-        if len(pool) < blitz.extra_rushers:                                         # pas assez de joueurs à ces postes : on complète (comme le moteur 2D)
-            pool += sorted([p for g in groups.values() for p in g if p not in pool], key=key)
-        rushers += pool[:blitz.extra_rushers]
+        rushers += PB.blitzers(blitz, dfn)                                           # les mêmes que dans le moteur 2D
+    if blitz.id == "green_dog" and protect and cov.family == "man":                  # le back et le TE restent bloquer : le linebacker qui les couvrait vient aussi
+        rushers += sorted(dfn.lb, key=lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))[:1]
     common = (cov.pressure + dc_points(dc_quality) - coach_points(oc_quality) + plan_pressure - Tuning.PRESS_CENTER
               + (FORMATIONS[formation]["pressure"] if formation else 0.0) + (1.5 if def_tags and def_tags[0] == "pass" and concept.id != "screen" else 0.0))
     if protect:

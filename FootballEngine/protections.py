@@ -13,7 +13,7 @@ ce que font les linemen : quel rusher chacun prend, et lequel est laissé aux ba
                 seule la fausse course le retient
 
 Une protection personnalisée (« custom:ligne:back:te ») compose la sienne : la ligne (glisse à gauche ou à droite, demi-glisse, ou homme sur homme),
-et ce que fait le back et le tight end : rester bloquer, sortir en route, ou laisser faire le moteur.
+et ce que fait le back et le tight end : rester bloquer, sortir en route, bloquer puis sortir, ou laisser faire le moteur.
 
 Les linemen restent à moins d'un yard au-delà de la ligne : ils ne montent pas au deuxième rideau (faute d'« ineligible downfield »).
 `assign` ne touche pas au moteur : il rend des paires (bloqueur, rusher) et les rushers laissés libres.
@@ -39,7 +39,8 @@ LINES: Dict[str, Tuple[str, str, int]] = {
     "half_left": ("half_slide", "Half slide left", 1), "half_right": ("half_slide", "Half slide right", -1),
     "man": ("man", "Man (big on big)", 0),
 }
-STAYS = {"auto": "Automatic", "stay": "Stays in to block", "release": "Releases into his route"}
+STAYS = {"auto": "Automatic", "stay": "Stays in to block", "release": "Releases into his route",
+         "chip": "Blocks first, then releases into his route"}
 CUSTOM = "custom"
 
 
@@ -47,7 +48,7 @@ CUSTOM = "custom"
 class Spec:
     base: str          # schéma d'assign (SCHEMES) : celui que les linemen ont appris
     side: int          # côté du glissement imposé (0 : celui du plus grand nombre de rushers)
-    back: str          # auto | stay | release
+    back: str          # auto | stay | release | chip (bloque puis sort : ce qui bat un green dog)
     te: str
     custom: bool
 

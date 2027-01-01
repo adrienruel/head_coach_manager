@@ -185,7 +185,7 @@ def ai_base_defense(team, n_fronts=3, n_coverages=3, n_blitzes=2):
     scheme = coach_book.defense(dc) if dc else scheme                   # ce qu'il appelle, il le travaille
     fronts = [f for f, _ in sorted(SCH.defense_fronts(scheme).items(), key=lambda kv: (-kv[1], kv[0])) if f in DEF_FRONTS and f != "goal_line"][:n_fronts]
     covs = sorted(COVERAGES, key=lambda c: (-scheme.get("coverage", {}).get(c, 1.0), c))[:n_coverages]
-    common = ("lb", "zone", "db", "dog", "safety", "corner", "double_a", "cross", "all_out")         # à poids égal : les blitzes les plus courants d'abord
+    common = ("lb", "zone", "db", "dog", "safety", "corner", "double_a", "cross", "green_dog", "all_out")         # à poids égal : les blitzes les plus courants d'abord
     blitzes = sorted((b for b in BLITZES if b != "none"), key=lambda b: (-scheme.get("blitz_types", {}).get(b, 1.0), common.index(b) if b in common else 99, b))[:n_blitzes]
     return [f"front:{f}" for f in fronts] + [f"cov:{c}" for c in covs] + [f"blitz:{b}" for b in blitzes]
 

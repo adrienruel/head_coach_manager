@@ -574,13 +574,35 @@ class Blitz:
 
 
 BLITZES: Dict[str, Blitz] = {b.id: b for b in (
-    Blitz("none", "No blitz", 0, 0.0), Blitz("lb", "Linebacker blitz", 1, 3.0), Blitz("db", "Defensive blitz", 1, 5.0),
-    Blitz("zone", "Fire zone (zone blitz)", 1, 1.5), Blitz("all_out", "Everyone", 2, 8.0),
+    Blitz("none", "No blitz", 0, 0.0), Blitz("lb", "Linebacker blitz", 1, 3.0), Blitz("db", "Defensive back blitz", 1, 5.0, ("s", "cb")),
+    Blitz("zone", "Fire zone (zone blitz)", 1, 1.5), Blitz("all_out", "Everyone", 3, 8.0, ("lb", "s")),
     # precise blitzes (December 2026): who goes, and what the coverage behind loses
     Blitz("dog", "Dog (linebacker, man behind)", 1, 2.0, ("lb",)), Blitz("double_a", "Double A-gap", 2, 6.0, ("lb",)),
     Blitz("corner", "Corner blitz", 1, 5.5, ("cb",)), Blitz("safety", "Safety blitz", 1, 4.5, ("s",)),
     Blitz("cross", "Cross blitz (linebacker exchange)", 2, 4.5, ("lb",)),
+    # personne de plus au snap : en individuelle, celui dont le back ou le tight end reste bloquer part sur le QB (moteur 2D : _green_dogs)
+    Blitz("green_dog", "Green dog (rush if your man blocks)", 0, 0.0, ()),
 )}
+ALL_OUT_RUSH = 7                 # « Everyone » : au moins sept rushers, quel que soit le nombre de linemen défensifs
+
+
+def extra_rushers(blitz: "Blitz", n_dl: int) -> int:
+    """Nombre de joueurs qui s'ajoutent à la ligne défensive."""
+    return max(1, ALL_OUT_RUSH - n_dl) if blitz.id == "all_out" else blitz.extra_rushers
+
+
+def blitzers(blitz: "Blitz", dfn, key=None) -> list:
+    """Ceux qui s'ajoutent à la ligne : les meilleurs rushers des postes de la blitz, complétés par les autres s'ils n'y sont pas assez (nickel, dime)."""
+    n = extra_rushers(blitz, len(dfn.dl)) if blitz.extra_rushers else 0
+    if not n:
+        return []
+    key = key or (lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5))
+    groups = {"lb": dfn.lb, "s": dfn.s, "cb": dfn.cb}
+    pool = sorted([p for g in blitz.pool for p in groups[g]], key=key)
+    if len(pool) < n:
+        pool += sorted([p for g in groups.values() for p in g if p not in pool], key=key)
+    return pool[:n]
+
 
 CUSTOM_BLITZES: Dict[str, Blitz] = {}                   # pressions créées par le joueur (custom_pressure.pressure_id les inscrit)
 CUSTOM_PRESSURES: Dict[str, dict] = {}                  # id -> définition

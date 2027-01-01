@@ -930,7 +930,7 @@ class DefenseAI:
         """Type de blitz une fois le front et la couverture connus : dog et blitz de corner derrière une individuelle, fire zone derrière une zone,
         double A-gap et cross depuis les fronts qui les cachent ; la défense a ses blitzes favoris (« blitz_types »)."""
         man = COVERAGES[coverage].family == "man"
-        base = {"lb": .22, "db": .06, "zone": .26, "dog": .12, "double_a": .06, "corner": .07, "safety": .06, "cross": .06, "all_out": .08 if coverage == "man" else 0.0}
+        base = {"lb": .22, "db": .06, "zone": .26, "dog": .12, "double_a": .06, "corner": .07, "safety": .06, "cross": .06, "all_out": .08 if coverage == "man" else 0.0, "green_dog": .14 if man else 0.0}
         compat = {"zone": 0.25 if man else 1.6, "dog": 2.2 if man else 0.2, "corner": 1.6 if man else 0.5, "safety": 1.2 if man else 0.9}
         table = {b: w * compat.get(b, 1.0) * SCH.blitz_fronts(b).get(front, 1.0) * scheme.get("blitz_types", {}).get(b, 1.0) * self._known(f"blitz:{b}") for b, w in base.items()}
         return _weighted(self.rng, table)

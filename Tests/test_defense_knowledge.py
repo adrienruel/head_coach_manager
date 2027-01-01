@@ -296,6 +296,7 @@ class DefenseView(unittest.TestCase):
         self.assertTrue(any(x["base"] for x in v["fronts"]))
 
     def test_defense_diagrams_place_eleven_defenders_with_assignments(self):
+        from FootballEngine import playbook as PB
         from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
         from Game import playbook_view as V
         for front in DEF_FRONTS:
@@ -310,7 +311,7 @@ class DefenseView(unittest.TestCase):
         base = sum(r["kind"] == "rush" for r in V.defense_diagram("base", "cover_1", "none", "nickel")["routes"])
         for b, spec in BLITZES.items():
             rush = sum(r["kind"] == "rush" for r in V.defense_diagram("base", "cover_1", b, "nickel")["routes"])
-            self.assertEqual(rush, base + spec.extra_rushers, b)
+            self.assertEqual(rush, base + (PB.extra_rushers(spec, base) if spec.extra_rushers else 0), b)
         for c in COVERAGES:
             V.defense_diagram("base", c, personnel="dime")
 

@@ -33,6 +33,7 @@ from FootballEngine.playbook import CUSTOM_FRONT_SPOTS, CUSTOM_PRESSURES
 from FootballEngine import geometry as G
 from FootballEngine import knowledge as KN
 from FootballEngine import motions as MOT
+from FootballEngine import playbook as PB
 from FootballEngine import presnap2d as PRE
 from FootballEngine import resolve as R
 from FootballEngine import show_blitz as SHOW
@@ -230,12 +231,7 @@ def _rushers(dfn, blitz: Optional[Blitz]):
         return out
     rushers = list(dfn.dl)
     if blitz is not None and blitz.extra_rushers:
-        key = lambda p: -p.mix(pass_rush_technique=.5, pass_rush_strength=.5)
-        groups = {"lb": dfn.lb, "s": dfn.s, "cb": dfn.cb}
-        pool = sorted([p for g in blitz.pool for p in groups[g]], key=key)
-        if len(pool) < blitz.extra_rushers:                      # pas assez de joueurs à ce poste (nickel / dime) : on complète avec les autres
-            pool += sorted([p for g in groups.values() for p in g if p not in pool], key=key)
-        rushers += pool[:blitz.extra_rushers]
+        rushers += PB.blitzers(blitz, dfn)
     return rushers
 
 
@@ -452,6 +448,7 @@ class World:
         self.trail = {}                         # course : positions du back pas à pas (ce que les linebackers voient, en retard)
         self.banjos: set = set()               # paires de défenseurs qui ont déjà vu leurs receveurs se croiser
         self.long_down = False                 # 3e ou 4e et long : tout le monde s'attend à la passe
+        self.green_dog = False                  # un défenseur en individuelle dont l'homme reste bloquer part sur le QB (_green_dogs)
         self.protect = False                    # le back et le TE restent bloquer : moins de receveurs, donc des défenseurs libres pour aider
         self.off = [Body(s.player, "O", s.label, s.group, s.x, s.y, s.side) for s in off_slots]
         self.dfn = [Body(s.player, "D", s.label, s.group, min(s.x, DEEPEST), s.y, s.side) for s in def_slots]
@@ -3238,6 +3235,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     spec = PROT.parse(concept.protection)
     rb_stays = (protect and not (spec and spec.back == "release")) or bool(spec and spec.back == "stay")       # protection personnalisée : le joueur décide du back et du TE
     te_stays = (protect and not (spec and spec.te == "release")) or bool(spec and spec.te == "stay")
+    chips = {g for g, job in (("RB", spec.back), ("TE", spec.te)) if job == "chip"} if spec and not boot else set()          # il bloque d'abord, puis sort dans sa route
+    told = {"RB": bool(spec) and (spec.back == "stay" or spec.base == "max"), "TE": bool(spec) and (spec.te == "stay" or spec.base == "max")}          # ordre de rester : il ne sort jamais
     hot = hot and not (spec and spec.base == "custom") and concept.id not in HOT_EXEMPT and not boot
     if hot and not (spec and spec.back == "release"):
         rb_stays = True                                              # blitz montré : le back reste
@@ -3249,6 +3248,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     _send(w, dfn, blitz)
     w.cov_id = cov.id
     w.protect = protect or rb_stays or te_stays
+    w.green_dog = blitz.id == "green_dog"
     qb = w.body(qbp)
     w.holder = qb
     common = (cov.pressure + R.dc_points(dc_quality) - R.coach_points(oc_quality) + plan_pressure - R.Tuning.PRESS_CENTER
@@ -3335,6 +3335,12 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             b.state = "block" if name == "block" else "route"
             b.info["route"] = name
             b.info["release"] = late
+            lead = b is rb_main or b.label == "Y"
+            if lead and b.group in chips and name != "block" and name not in SCREEN_ROUTES:
+                b.state, b.info["leaves"], b.info["then"] = "block", CHIP_T + late, name
+                continue
+            if lead and name == "block" and not boot and not pa and not told.get(b.group) and concept.id not in HOT_EXEMPT:          # il reste par prudence : si son défenseur l'a lâché et qu'un autre le bloque, il sort donner une solution courte
+                b.info["leaves"], b.info["then"], b.info["if_idle"] = CHIP_T, "checkdown" if b.group == "RB" else "flat", True
             if b.group == "RB" and name != "block":
                 b.info["release"] = (0.95 if pa else 0.8) + late           # vérifie la protection (ou fait la fausse course) avant de sortir
                 b.info["check"] = True
@@ -3425,6 +3431,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         rb_main.state, rb_main.info["target"] = "block", d
         unblocked.remove(d)
         taken.add(id(d))
+    if (unblocked or len(rush_b) >= 7 and len(rush_b) >= len(ol) + len(blockers_extra)) and hot_b is None and not boot and not pa and concept.id not in HOT_EXEMPT and concept.id != "screen":          # ils viennent à plus que l'attaque ne peut en bloquer : derrière, il manque quelqu'un
+        cand = _hot_route(w, routes, lambda b: next((k for k, t in enumerate(off.wrs + off.tes) if t is b.p), 9))
+        if cand is not None and cand.state == "route" and rng.random() < R.clip(OVERLOAD + 0.015 * (0.6 * aware + 0.4 * cand.attr("awareness") - 75.0), 0.1, 0.95):
+            hot_b, name = cand, "slant" if cand.group == "WR" else "stick"
+            hot_b.route, hot_b.settle = G.route_points(name, hot_b.x, hot_b.y, hot_b.side or (1 if hot_b.y >= ball_y else -1))
+            hot_b.info["route"] = name
+            w.mark("hot", player=hot_b.p.id)
     # --- couverture : temps de réaction et retards
     w.long_down = long_down = to_go is not None and down >= 3 and to_go >= LONG_DOWN
     if pa and to_go is not None:                                     # la situation parle aussi : personne ne croit à la course sur 3e et 9
@@ -3624,6 +3637,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 for o, d in zip(a, reversed(b2)):
                     if o.pair is None and d.pair is None:
                         o.info["target"] = d
+        for b in blockers_extra:
+            if b.info.get("leaves") is not None and t >= b.info["leaves"] and not screen and _slips_out(w, b, t):
+                order = [x for x in order if x is not b.p] + [b.p]
         # receveurs et bloqueurs
         for b in w.off:
             if b is qb or b.pair is not None:
@@ -3679,6 +3695,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             pressured, w.threat = True, threat
             flags.append("pressure")
             max_after = 1 + (aware >= 88)
+            left = threat.info.get("dog")                                    # celui qui arrive a lâché son homme : le QB qui le voit regarde là d'où il vient
+            if left is not None and left.state == "route" and left.p in order[i_read + 1:] and rng.random() < R.clip(VACATED + 0.015 * (aware - 75.0), 0.1, 0.95):
+                order = order[:i_read] + [left.p] + [x for x in order[i_read:] if x is not left.p]
             if boot:                                                         # sur le bootleg, pressé, il ne cherche plus que ce qui est devant lui, du côté où il court, le plus proche d'abord
                 rest = [p for p in order[i_read:] if (w.body(p).y - ball_y) * boot_side > 0.0]
                 order = order[:i_read] + (sorted(rest, key=lambda p: w.body(p).dist(qb)) or order[i_read:])
@@ -4035,6 +4054,60 @@ def _picks_up(w: World, rb: Body, qb: Body, t: float) -> bool:
     if not free:
         return False
     rb.state, rb.info["target"] = "block", min(free, key=lambda d: d.dist(qb))
+    return True
+
+
+CHIP_T = 1.0                                      # bloque puis sort : instant où il part
+DOG_READ, DOG_SLOPE = 0.60, 0.010                 # green dog : temps pour être sûr que son homme bloque, et ce qu'en retire chaque point de lecture au-dessus de 75
+DOG_FOOLED = 0.45                                 # ... chance de partir sur un back qui ne fait que vérifier la protection avant de sortir
+OVERLOAD = 0.55                                   # plus de rushers que de bloqueurs : chance que le QB et son receveur chaud le voient tous les deux et coupent court
+VACATED = 0.55                                    # le QB pressé par un défenseur qui a lâché son homme : chance de le voir
+
+
+def _slips_out(w: World, b: Body, t: float) -> bool:
+    """Le back ou le tight end qui bloquait sort en route. Il ne laisse pas passer le rusher qui est à lui ; celui qui n'est resté que par prudence ne sort que si son défenseur l'a lâché pour rusher et qu'un autre le bloque."""
+    if b.state not in ("block", "help") or b.stun > 0:
+        return False
+    mine = b.info.get("target")
+    if mine is not None and mine.state != "down" and mine.job is not None and mine.job.kind == "rush" and (mine.pair is None or mine.pair.b is b) and "dog" not in mine.info:
+        return False
+    if b.info.get("if_idle"):
+        if b.pair is not None or not any(d.info.get("dog") is b and d.pair is not None for d in w.dfn):
+            return False
+        side = b.side or (1 if b.y >= w.ball_y else -1)
+        b.route, b.settle = G.route_points(b.info["then"], min(b.x, w.los - 0.5), b.y, side)
+    if b.pair is not None:                                   # il aidait sur un duel : il le laisse à son voisin
+        b.pair.help = max(0, b.pair.help - 1)
+        for h in w.helps:
+            if h[0] is b and h[3] is None:
+                h[3] = t
+        b.pair = None
+    b.state, b.wp = "route", 0
+    b.info.update(route=b.info["then"], release=0.0, check=False, slipped=t, leaves=None)
+    for k in ("target", "help"):
+        b.info.pop(k, None)
+    b.hist = [(b.x, b.y)] * max(len(b.hist), int(round(t / DT)))
+    w.mark("slips_out", player=b.p.id)
+    return True
+
+
+def _green_dogs(w: World, d: Body, r: Body, t: float) -> bool:
+    """
+    Individuelle « green dog » : il lit son homme. S'il le voit bloquer, il n'a plus personne à couvrir et part sur le QB. Un back ou un tight end qui bloque puis sort lui passe
+    dans le dos : plus personne ne le couvre. Un défenseur lucide, qui connaît l'appel, décide plus vite et reconnaît mieux celui qui ne fait que vérifier.
+    """
+    eye = 0.5 * d.attr("awareness") + 0.5 * KN.mastery_of(d.p, "blitz:green_dog")
+    if t < DOG_READ - DOG_SLOPE * (eye - 75.0) or d.info.get("dog_no"):
+        return False
+    waits = r.state == "route" and t < r.info.get("release", 0.0) and r.group == "RB"
+    if not (waits or r.state in ("block", "engaged", "help")) or r.x > w.los + 1.0:
+        return False
+    if waits and w.rng.random() >= R.clip(DOG_FOOLED - 0.015 * (eye - 75.0), 0.05, 0.95):
+        d.info["dog_no"] = True                              # il a reconnu le faux bloc : il reste sur lui
+        return False
+    d.job = G.Job("rush")
+    d.info.update(dog=r, rv=d.p.mix(pass_rush_technique=.55, pass_rush_strength=.45))
+    w.mark("green_dog", player=d.p.id, on=r.p.id)
     return True
 
 
@@ -4587,13 +4660,20 @@ def _cover_step(w: World, d: Body, qb: Body, t: float, los: float):
         d.info.pop("fake")
         d.stun = max(d.stun, FAKE_STUN)
     rob = d.info.get("rob")
+    if rob is not None and job.kind == "man":                    # son homme a fini par sortir : il l'a vu, il revient à lui
+        mine = w.body(job.target)
+        if mine is not None and mine.state == "route" and t > mine.info.get("slipped", 99.0) + d.info.get("zreact", 0.3):
+            d.info.pop("rob")
+            rob = None
     if rob is not None and rob.state in ("route", "ball"):       # son receveur est resté bloquer : il vole la passe, entre le QB et le receveur qu'il aide
         ux, uy = _unit(qb.x - rob.x, qb.y - rob.y)
         d.steer(max(los + 4.0, rob.x + ROB * ux + 0.3 * rob.vx), G.clamp(rob.y + ROB * uy + 0.3 * rob.vy, 1.0, G.FIELD_W - 1.0), arrive=False, v_end=max(rob.speed, 1.0))
         return
     if job.kind == "man":
         r = w.body(job.target)
-        if w.protect and r is not None and r.state != "route" and not d.info.get("matched") and t >= d.info.get("zreact", 0.3):
+        if w.green_dog and r is not None and r.group in ("RB", "TE") and not d.info.get("matched") and _green_dogs(w, d, r, t):
+            return
+        if d.info.get("rob") is None and w.protect and not w.green_dog and r is not None and r.state != "route" and not d.info.get("matched") and t >= d.info.get("zreact", 0.3):
             help_on = _double_team_target(w, d)                      # son receveur reste bloquer : il vient doubler le receveur le plus dangereux
             if help_on is not None:
                 d.info["rob"] = help_on
