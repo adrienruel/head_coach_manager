@@ -504,4 +504,7 @@ Une équipe tenue par l'expert (GM et coach, ses matchs en 2D), 31 équipes IA. 
 | D | **Le TE ne sert à rien** : route running 0,2 puis −0,2 yard (marge 0,3), vitesse et réception 0,4, blocs de course 0,3, blocage de passe 0,1. Il doit peser par ce qui le définit : bloquer au point d'attaque, libérer la ligne, et être un problème pour les linebackers et les safeties dans le milieu. | à faire |
 | E | Pass rush des LB, tenue de balle et protection des RB, presse des CB (`chantier_attributs.md`) | à faire |
 | F | Test de débauchage des coachs instable (un échec sur quatre environ) | fait : le coordinateur choisi était parfois aussi head coach, donc indébauchable |
+| G | **Blitz** : « green dog » (le défenseur en homme part sur le QB si son vis-à-vis bloque ; battu par un back ou un TE qui bloque puis sort), « Everyone » à sept rushers ou plus, blitz d'un défensive back. Face à une surcharge, le QB et son receveur chaud coupent court s'ils la voient | fait. 200 matchs 2D : 19,6 puis 19,7 points par équipe, sacks 6,2 % puis 6,4 % |
+| H | **Routes à lecture** : le receveur parti ailleurs que le ballon doit le voir, freiner et se retourner ; la maîtrise du jeu par le QB et le receveur compte dans la lecture (`plays2d.same_page`, affichée dans le playbook) | fait. En désaccord, 22 % de passes complétées (63 % avant) ; désaccord 13 % sur un jeu su à 100, 38 % sur un jeu su à 20 |
+| I | L'IA n'appelle pas encore la protection « bloque puis sort » (elle a seulement le back qui vérifie avant de sortir) | à faire |
 

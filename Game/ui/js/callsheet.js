@@ -150,7 +150,7 @@ const overRows=(c,s,info,proc,sel)=>!info?"":[["shift","Shift",info.shifts,"None
 const cannot=(c,ref,text)=>{const r=cinfo(c,ref);return`<p class="muted">${esc(text)}${r&&r.why?" "+esc(r.why)+".":" Pick another formation or motion."}</p>`};
 /* les tags : un choix par receveur libre, son tracé par défaut en tête ; ceux d'un joueur qui n'est plus libre tombent */
 const keptTags=(s,info)=>Object.entries(s.tags||{}).filter(([l,r])=>r&&info&&l in info.tags).map(([l,r])=>l+"="+r).join("&");
-const tagRows=(c,s,info)=>info&&Object.keys(info.tags).length?`<h4>Tags</h4>${Object.entries(info.tags).map(([l,def])=>{const cur=(s.tags||{})[l]||"",list=info.routes.includes(cur)||!cur?info.routes:[cur,...info.routes];
+const tagRows=(c,s,info)=>info&&Object.keys(info.tags).length?`<h4>Tags <button class="btn mini" onclick="routeGlossary()">Route glossary</button></h4>${Object.entries(info.tags).map(([l,def])=>{const cur=(s.tags||{})[l]||"",list=info.routes.includes(cur)||!cur?info.routes:[cur,...info.routes];
   return `<label>${esc(l)}<select onchange="CS.tag('${c}',${q(l)},this.value)"><option value="">Default (${esc(words(def))})</option>${list.map(r=>`<option value="${esc(r)}" ${r===cur?"selected":""}>${esc(words(r))}</option>`).join("")}</select></label>`}).join("")}`:"";
 /* un concept à vous : mêmes réglages qu'un jeu du livre ; s.custom porte l'appel complet */
 function chosenConcept(c,action){

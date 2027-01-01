@@ -3310,7 +3310,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 side = -1 if rb_main.route[-1][1] >= b.y else 1
             elif b.group == "RB" and not b.side:
                 side = -boot_side if pa else boot_side if boot else (1 if rng.random() < 0.5 else -1)
-            pts, settle = G.route_points(name, b.x, b.y, side)
+            chip = G.CHIP_ROUTES.get(name)
+            pts, settle = G.route_points(name, b.x, b.y, side, los)
+            name = chip or name                                                # une fois sorti, c'est une flat, un hook ou une drag comme les autres
             if sticks is not None and name in STICK_ROUTES and pts:            # 3e essai : la route se pose au-delà de la ligne du 1er essai
                 need = los + sticks + T2.STICKS_DEPTH - pts[0][0]
                 if 0.0 < need <= 9.0:
@@ -3324,7 +3326,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             elif b.group == "RB" and name == "swing":                          # il s'écarte à plat et prend le ballon lancé, juste derrière la ligne, d'où qu'il soit parti
                 way = 1.0 if side > 0 else -1.0
                 pts = [(max(b.x, los - 5.5) + dx, G.clamp(b.y + dy * way, 4.0, G.FIELD_W - 4.0)) for dx, dy in BACK_SWING]
-            elif b.group == "RB" and name in RB_OUTLETS:
+            elif b.group == "RB" and name in RB_OUTLETS and not chip:
                 pts = [(x + (T2.RB_SHIFT if name != "angle" else ANGLE_SHIFT), y) for x, y in pts]
             if name == "flat" and pts:                                         # il s'arrête avant la touche, tourné vers le QB, qui garde la place de lui lancer le ballon
                 settle = True
@@ -3338,11 +3340,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             b.info["route"] = name
             b.info["release"] = late
             lead = b is rb_main or b.label == "Y"
-            if lead and b.group in chips and name != "block" and name not in SCREEN_ROUTES:
+            if (chip and b.group in ("RB", "TE") and not (pa and b is rb_main) or lead and b.group in chips) and name != "block" and name not in SCREEN_ROUTES:
                 b.state, b.info["leaves"], b.info["then"] = "block", CHIP_T + late, name
                 continue
             if lead and name == "block" and not boot and not pa and not told.get(b.group) and concept.id not in HOT_EXEMPT:          # il reste par prudence : si son défenseur l'a lâché et qu'un autre le bloque, il sort donner une solution courte
                 b.info["leaves"], b.info["then"], b.info["if_idle"] = CHIP_T, "checkdown" if b.group == "RB" else "flat", True
+            if chip and b.group == "WR":                                     # écarté, il n'a personne à bloquer : il en fait seulement le geste, puis part
+                b.info["release"] = CHIP_T + late
             if b.group == "RB" and name != "block":
                 b.info["release"] = (0.95 if pa else 0.8) + late           # vérifie la protection (ou fait la fausse course) avant de sortir
                 b.info["check"] = True
@@ -3503,7 +3507,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     max_reads = 1 + (aware >= 60) + (aware >= 75) + (aware >= 88)
     if protect:
         max_reads = min(max_reads, 2)
-    order = [t for t in _progression(w, off, concept, rng, boot_side if boot else 0.0) if w.body(t) is not None and w.body(t).state == "route"]
+    plan_order = _progression(w, off, concept, rng, boot_side if boot else 0.0)
+    order = [t for t in plan_order if w.body(t) is not None and w.body(t).state == "route"]
     if sprint:                                                       # il ne lit que son côté : les tracés qui finissent de l'autre ne sont plus des cibles
         order = [t for t in order if not w.body(t).route or (w.body(t).route[-1][1] - ball_y) * boot_side > -2.0] or order
     feared, fear = R.shutdown_corner(dfn)                            # le corner qu'on évite : le coordinateur commence la progression ailleurs, le QB exige plus face à lui
@@ -3641,7 +3646,10 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                         o.info["target"] = d
         for b in blockers_extra:
             if b.info.get("leaves") is not None and t >= b.info["leaves"] and not screen and _slips_out(w, b, t):
-                order = [x for x in order if x is not b.p] + [b.p]
+                rank = {id(x): k for k, x in enumerate(plan_order)}          # il reprend sa place dans la progression, parmi les lectures qui restent
+                left = [x for x in order[i_read:] if x is not b.p]
+                at = next((k for k, x in enumerate(left) if rank.get(id(b.p), 99) < rank.get(id(x), 99)), len(left))
+                order = order[:i_read] + left[:at] + [b.p] + left[at:]
         # receveurs et bloqueurs
         for b in w.off:
             if b is qb or b.pair is not None:
