@@ -175,15 +175,26 @@ def _defense_scheme(team):
 
 
 def ai_base_defense(team, n_fronts=3, n_coverages=3, n_blitzes=2):
-    """Base défensive d'une équipe : les fronts les plus pondérés de son schéma, ses couvertures et ses blitzes préférés (8 clés en tout)."""
+    """Base défensive d'une équipe : les fronts les plus pondérés de son schéma, ses couvertures et ses blitzes préférés, favoris du coordinateur compris (8 clés en tout)."""
+    from FootballEngine import coach_book
     from FootballEngine import schemes as SCH
     from FootballEngine.playbook import BLITZES, COVERAGES, DEF_FRONTS
-    _dc, scheme = _defense_scheme(team)
+    dc, scheme = _defense_scheme(team)
+    scheme = coach_book.defense(dc) if dc else scheme                   # ce qu'il appelle, il le travaille
     fronts = [f for f, _ in sorted(SCH.defense_fronts(scheme).items(), key=lambda kv: (-kv[1], kv[0])) if f in DEF_FRONTS and f != "goal_line"][:n_fronts]
     covs = sorted(COVERAGES, key=lambda c: (-scheme.get("coverage", {}).get(c, 1.0), c))[:n_coverages]
     common = ("lb", "zone", "db", "dog", "safety", "corner", "double_a", "cross", "all_out")         # à poids égal : les blitzes les plus courants d'abord
     blitzes = sorted((b for b in BLITZES if b != "none"), key=lambda b: (-scheme.get("blitz_types", {}).get(b, 1.0), common.index(b) if b in common else 99, b))[:n_blitzes]
     return [f"front:{f}" for f in fronts] + [f"cov:{c}" for c in covs] + [f"blitz:{b}" for b in blitzes]
+
+
+def refresh_bases(save, changed):
+    """En cours de saison : un coordinateur qui installe de nouveaux jeux (film.renew) les fait travailler. `changed` : [(équipe, "off" | "def")]. Votre base reste la vôtre."""
+    teams = {side: {t for t, s in changed if s == side and t != save.get("team")} for side in ("off", "def")}
+    if teams["off"]:
+        _write_base({**load_base(), **{t: ai_base_offense(t) for t in teams["off"]}})
+    if teams["def"]:
+        _write_base_defense({**load_base_defense(), **{t: ai_base_defense(t) for t in teams["def"]}})
 
 
 def load_base_defense():
@@ -498,17 +509,19 @@ def _change_of_team(book):
 # ----------------------------------------------------------------------------- training camp
 def ai_base_offense(team, n=10, mastery=None):
     """
-    Base offense d'une équipe IA selon son coordinateur : part de courses (run_pass), profondeur des passes (pass_depth), schéma (jeux listés et
+    Base offense d'une équipe IA selon son coordinateur : d'abord ses jeux favoris (FootballEngine/coach_book.py : ce qu'il appelle, il le travaille), puis le reste selon la part de courses (run_pass), profondeur des passes (pass_depth), schéma (jeux listés et
     jeux signature) et goûts (tempo, agressivité, trick plays : schemes.philosophy_weight). Les trick plays n'entrent jamais dans la base d'un coach qui
     n'aime pas ça ; un playbook ne retient pas non plus de jeux de spécialité qu'il ne liste pas.
     `mastery` ({concept: 0-100}) : à goût voisin, les concepts que l'équipe maîtrise déjà passent devant (votre équipe, voir user_base_offense).
     """
     from FootballEngine import roster
+    from FootballEngine import coach_book
     from FootballEngine import schemes as SCH
     oc = (roster.coach_table().get(team) or {}).get("OC") or (roster.Coach() if team in roster.coach_table() else None)
     run_pass = oc.run_pass if oc else 50.0
     depth_pref = (oc.pass_depth if oc else 50.0) / 100.0
     scheme = SCH.offense_scheme(oc.scheme) if oc else {}
+    fav = set(coach_book.of("off", oc).get("fav", ())) if oc else set()
 
     def taste(kind, pid):
         w = SCH.play_weight(scheme, kind, pid) * (SCH.philosophy_weight(oc, pid) if oc else 1.0)
@@ -520,7 +533,7 @@ def ai_base_offense(team, n=10, mastery=None):
     known = lambda p: (mastery or {}).get(knowledge.concept_key(p), 0.0) / 100.0
     ranked = sorted(run_pool, key=lambda p: (-round(taste("runs", p) * (1.0 + known(p)), 2), classic.index(p) if p in classic else 99, p))
     runs = ["inside_left"]                                                          # un concept s'apprend des deux côtés : on n'en compte qu'un seul
-    for p in ranked:
+    for p in sorted(ranked, key=lambda p: coach_book.run_family(p) not in fav):        # ses favoris d'abord
         if len(runs) >= n_runs:
             break
         if knowledge.concept_key(p) not in runs:
@@ -528,7 +541,8 @@ def ai_base_offense(team, n=10, mastery=None):
     depth_val = {"short": 0.0, "intermediate": 0.5, "deep": 1.0}
     passes = sorted((c for c in PASS_CONCEPTS.values() if c.id != "screen" and taste("concepts", c.id) >= 0.7),
                     key=lambda c: (round(abs(depth_val[c.depth] - depth_pref) - 0.3 * math.log(taste("concepts", c.id)) - MASTERY_PULL * known(c.id), 2), c.id))
-    return runs + [c.id for c in passes[:n - n_runs]]
+    mine = [c for c in passes if c.id in fav][:n - n_runs - 1]                       # une place au moins reste à un jeu du système
+    return runs + [c.id for c in mine + [c for c in passes if c not in mine]][:n - n_runs]
 
 
 MASTERY_PULL = 0.6          # 50 points de maîtrise d'écart pèsent autant qu'un bon demi-cran de profondeur de passe

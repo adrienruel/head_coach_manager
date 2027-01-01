@@ -557,6 +557,15 @@ class BaseOffense(unittest.TestCase):
             if oc is not None and oc.trick_plays <= 30:
                 self.assertFalse(set(PL.ai_base_offense(team)) & set(SCH.TRICK_PLAYS), team)
 
+    def test_a_coordinator_drills_the_plays_he_calls(self):
+        from FootballEngine import coach_book
+        for team, coaches in roster.coach_table().items():
+            if coaches.get("OC") is None:
+                continue
+            fav = coach_book.of("off", coaches["OC"])["fav"]
+            base = [coach_book.run_family(p) if p in PB.RUN_PLAYS else p for p in PL.ai_base_offense(team)]
+            self.assertGreaterEqual(len(set(fav) & set(base)), min(5, len(fav) - 3), (team, fav, base))
+
     def test_new_plays_belong_to_a_training_focus(self):
         focused = {p for plays in PL.FOCUS_PLAYS.values() for p in plays}
         for pid in NEW_RUNS + NEW_PASSES:
