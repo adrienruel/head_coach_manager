@@ -21,7 +21,7 @@ from collections import Counter, defaultdict
 
 import pandas as pd
 
-from FootballEngine import adapter, assignments, callsheet, knowledge
+from FootballEngine import adapter, assignments, callsheet, custom_play as CP, knowledge, protections as PROT
 from FootballEngine import situations as SIT
 from FootballEngine.playbook import PASS_CONCEPTS, RUN_PLAYS
 from Game import chemistry, modes, training
@@ -101,6 +101,8 @@ def concept_label(play):
 
 
 def play_label(play):
+    if play.startswith(PROT.KEY):
+        return PROT.name_of(play)
     if play.startswith("custom:"):
         from FootballEngine import custom_concept
         return custom_concept.label_of(play)
@@ -399,6 +401,8 @@ class Book:
     def learn(self, pid, play, rate, skill_mult=1.0, skills=None):
         """`skill_mult` : rapport entre l'apprentissage des assignations et celui du jeu (staff : coordinateur + coach de poste, voir _skill_mult)."""
         rate = max(0.0, min(0.6, rate * self.tutored.get(pid, 1.0)))                    # rookies d'un head coach pédagogue (Game/special_skills.py)
+        if play.startswith(PROT.KEY) and self._pos.get(pid, "OL") not in PROT.BLOCKERS:
+            return                                                                      # une protection ne se travaille qu'à ceux qui bloquent
         play = knowledge.concept_key(play)
         levels, k = self.m, (pid, play)
         m = levels.get(k)
@@ -802,7 +806,7 @@ def user_week_plays(save):
     plays = sheet_plays(save)
     for f in (save.get("gameplan") or {}).get("offense", []):
         plays += list(FOCUS_PLAYS.get(f, ()))
-    plays = [p for p in dict.fromkeys(plays) if p in RUN_PLAYS or p in PASS_CONCEPTS]
+    plays = [p for p in dict.fromkeys(plays) if p in RUN_PLAYS or p in PASS_CONCEPTS or p.startswith(PROT.KEY)]
     return (plays or load_base().get(team, [])) + my_concepts(team) + coach_inventions(team)          # un concept créé se travaille chaque semaine
 
 
@@ -812,8 +816,10 @@ def sheet_plays(save):
     if not team or not save.get("year"):
         return []
     calls = [callsheet.to_call(e, team) for entries in (adapter.load_call_sheet(save["year"], team) or {}).values() for e in entries]
-    calls = [c for c in calls if c is not None and not (c.custom and c.custom.concept)]      # un concept à vous se travaille sous sa propre clé (my_concepts), pas sous son jeu générique
-    return [p for p in dict.fromkeys(c.play for c in calls) if p in RUN_PLAYS or p in PASS_CONCEPTS]
+    calls = [c for c in calls if c is not None]
+    plays = [c.play for c in calls if not (c.custom and c.custom.concept) and (c.play in RUN_PLAYS or c.play in PASS_CONCEPTS)]      # un concept à vous se travaille sous sa propre clé (my_concepts), pas sous son jeu générique
+    prots = [PROT.key(c.custom.protect or (c.custom.concept or {}).get("protection", "")) for c in calls if c.custom and c.kind == "pass" and not CP.is_screen(c.custom)]
+    return list(dict.fromkeys(plays + [p for p in prots if p]))                             # les protections choisies se travaillent comme des jeux
 
 
 def sheet_defense(save):
@@ -1362,5 +1368,8 @@ def player_mastery(player_id):
     else:
         base = load_base().get(row["team"], [])
         rows = [{"play": p, "label": play_label(p), "mastery": round(book.effective(pid, p), 1), "base": p in base} for p in OFF_PLAYS]
+    if row["position"] in PROT.BLOCKERS:
+        known = ((k, round(book.effective(pid, PROT.KEY + k), 1)) for k in PROT.SCHEMES if book.get(pid, PROT.KEY + k) > 0)
+        rows += [{"play": PROT.KEY + k, "label": PROT.name_of(PROT.KEY + k), "mastery": m, "base": False} for k, m in known]      # les protections déjà travaillées
     rows += [{"play": s, "label": assignments.label(s), "mastery": round(book.get(pid, s), 1), "base": False, "skill": True} for s in assignments.all_skills(row["position"])]
     return rows

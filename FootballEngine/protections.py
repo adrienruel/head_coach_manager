@@ -72,6 +72,22 @@ def parse(protection: str) -> "Spec | None":
     raise ValueError(f"Unknown protection: {protection}")
 
 
+# Une protection choisie (à l'appel ou dans un concept du joueur) s'apprend comme un jeu, à part du concept : la ligne, et le back ou le tight end qui
+# restent bloquer, jouent avec la maîtrise de la protection ; le quarterback et les receveurs avec celle du concept.
+KEY = "prot:"
+BLOCKERS = ("OL", "RB", "FB", "TE")
+
+
+def key(protection: str) -> "str | None":
+    """Clé de maîtrise de la protection (None : automatique, la ligne connaît alors la protection à travers le concept)."""
+    spec = parse(protection)
+    return KEY + spec.base if spec else None
+
+
+def name_of(k: str) -> str:
+    return SCHEMES[k[len(KEY):]][0] + " protection"
+
+
 @dataclass
 class Plan:
     targets: List[Tuple[object, object]] = field(default_factory=list)      # (bloqueur, rusher)

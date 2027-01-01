@@ -42,6 +42,7 @@ class Tuning:
     SACK_BASE, SACK_SLOPE = 0.22, 0.002    # chance qu'une pression devienne un sack : la pente sur l'avantage du rusher est faible, sinon les vedettes les concentrent
     AWAY_BASE, AWAY_AWARE, AWAY_DOMINANT, AWAY_FROM, AWAY_MAX = 0.015, 0.005, 0.002, 8.0, 0.35       # jeter le ballon sous pression : de base, par point d'awareness au-dessus de 75, par point d'avantage du rusher au-dessus de AWAY_FROM, plafond
     BLITZER_SHARE = 2.0          # un blitzer arrive libre (non bloqué ou aidé) : il finit plus souvent le sack qu'un rusher de la ligne ; mesuré : 85 % DL / 15 % LB (NFL ~80-85 / 12-15)
+    SPRINT_PRESS, SPRINT_OPEN = 0.35, 9.0     # sprint out : part de la pression qui reste, points d'ouverture perdus (calé sur le 2D)
     SACKER_SPREAD = 0.0          # exposant sur la chance de gagner son duel pour désigner le sacker (0 : le sack revient à un rusher au hasard parmi ceux qui rushent ; mesuré : leader ~21 sacks, 10e ~15,5 par saison, NFL 15-22)
     # --- plan contre un rusher dominant : l'attaque aide son bloqueur (double team) ou protège au maximum (RB et TE restent bloquer)
     STAR_HELP_EDGE, STAR_MAX_EDGE = 15.0, 35.0    # avantage du meilleur rusher sur son bloqueur (points) qui déclenche l'aide / la protection maximale
@@ -869,7 +870,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     q = QBView(qb)            # le QB tel qu'il pèse sur la passe (stats et résultat : le joueur lui-même)
     depth = concept.depth
     aware = read_skill(q, concept.id) - disguise(dfn)
-    protect = off_tag == "blitz_beater"
+    protect = off_tag == "blitz_beater" or concept.protection == "max"
     # 1. protection : chaque rusher contre son bloqueur (OL dans l'ordre ; les rushers en trop sont libres sauf RB / TE restés bloquer)
     rushers = list(dfn.dl)
     if blitz.extra_rushers:
@@ -931,6 +932,9 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
     for w in wins:
         p_press *= 1.0 - w
     p_press = 1.0 - p_press
+    sprint = (concept.rollout or concept.id == "sprint_out") and not concept.play_action      # comme le 2D : le QB qui court échappe à la pression...
+    if sprint:
+        p_press *= Tuning.SPRINT_PRESS
     pressured = rng.random() < p_press
     prot_avg, rush_avg = _avg(block_values), _avg(r.mix(pass_rush_technique=.55, pass_rush_strength=.45) for r in rushers)
     matchups = {"protection": round(prot_avg, 1), "rush": round(rush_avg, 1), "p_pressure": round(p_press, 3)}
@@ -1027,6 +1031,7 @@ def resolve_pass(off: OffUnit, dfn: DefUnit, concept: PassConcept, cov: Coverage
              - TARGET_FATIGUE * max(0.0, (workload or {}).get(t.id, 0) - TARGET_COMFORT)
              - ((DOUBLE_BRACKET * qd if t.id in bracket_ids else -DOUBLE_SPILL * qd) if bracket_ids else 0.0)
              - (Tuning.MATCH_COV.get(cov.id, 0.0) + (Tuning.MATCH_BLITZ if blitz.extra_rushers else 0.0) if in_game else 0.0)
+             - (Tuning.SPRINT_OPEN if sprint else 0.0)                       # ... mais lance en courant, sur une moitié de terrain
              - Tuning.RZ_MATCH * Tuning.RZ_PASS * squeeze - KNOWN_OPEN * (known - baited)
              + rng.gauss(0, Tuning.OPEN_NOISE))
         perceived = o + rng.gauss(0, noise_sd) + (FAV_READ if t is fav else 0.0) - (FEAR_OPEN * respect(fear, aware) if d is feared else 0.0)

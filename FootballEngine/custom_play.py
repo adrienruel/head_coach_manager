@@ -35,6 +35,9 @@ class CustomPlay:
     anchor: str = "start"                       # alignement sur lequel le concept se monte : « start » (anciens jeux) ou « snap »
     beats: Optional[Tuple[str, ...]] = None     # étiquettes : les défenses qu'il bat, mesurées à la création (play_lab.labels) ; None : pas encore mesuré. Sans effet sur le terrain
 
+    action: str = ""                            # action du QB choisie à l'appel (ACTIONS) ; vide : celle du concept
+    protect: str = ""                           # protection choisie à l'appel (protections.SCHEMES ou « custom:... ») ; vide : celle du concept
+
     @property
     def aligned(self) -> Tuple[CF.Spot, ...]:
         """L'alignement une fois le shift joué (avant la motion)."""
@@ -46,6 +49,10 @@ class CustomPlay:
 
 
 BEATS = (*COVERAGES, "blitz")
+# action appelée par-dessus le concept : (nom, fausse remise, le QB sort de la poche) ; None : comme le concept
+ACTIONS = {"pa": ("Play action", True, None), "sprint": ("Sprint out", False, True), "boot": ("Boot (play action)", True, True)}
+# protections proposées à l'appel : identifiant -> nom
+PROTECTIONS = {**{PROT.custom(k): v[1] for k, v in PROT.LINES.items()}, "max": "Max protect", "boot": "Boot (guard pulls)", "naked": "Naked"}
 
 
 @dataclass
@@ -84,6 +91,10 @@ def to_dict(cp: CustomPlay) -> dict:
             extra["shift_call"] = cp.shift_call
     if cp.anchor != "start":
         extra["anchor"] = cp.anchor
+    if cp.action:
+        extra["action"] = cp.action
+    if cp.protect:
+        extra["protect"] = cp.protect
     if cp.beats is not None:
         extra["beats"] = list(cp.beats)
     return {**extra, "play": cp.play, "personnel": cp.personnel, "snap": cp.snap, "side": cp.side, "choice": cp.choice, "changes": dict(cp.changes),
@@ -100,7 +111,7 @@ def from_dict(d: dict) -> CustomPlay:
     cp = CustomPlay(CC.base_play(concept) if concept else str(d["play"]), str(d["personnel"]), str(d["snap"]), spots, str(d.get("side") or "left"),
                     {str(k): str(v) for k, v in (d.get("changes") or {}).items()}, int(d.get("choice") or 0), concept,
                     _clean_motion(d.get("motion"), moved(spots, shift)), shift, str(d.get("shift_call") or "") if shift else "", "snap" if d.get("anchor") == "snap" else "start",
-                    None if d.get("beats") is None else tuple(b for b in d["beats"] if b in BEATS))
+                    None if d.get("beats") is None else tuple(b for b in d["beats"] if b in BEATS), str(d.get("action") or ""), str(d.get("protect") or ""))
     if cp.play not in PASS_CONCEPTS and cp.play not in RUN_PLAYS or cp.personnel not in STANDARD_PERSONNEL:
         raise ValueError(f"unknown play or personnel: {cp.play} {cp.personnel}")
     return cp
@@ -323,6 +334,53 @@ def _why_not(cp: CustomPlay, look, report) -> str:
     return "no matching option in this formation"
 
 
+def is_screen(cp: CustomPlay) -> bool:
+    return cp.play == "screen" or C.PLAY_CONCEPT.get(cp.play) == "screens"
+
+
+def _called(cp: CustomPlay, out: Built, backs: bool) -> None:
+    """Pose sur le concept monté l'action et la protection choisies à l'appel ; refusé (avec la raison) si elles n'ont pas de sens ici."""
+    if cp.protect == "max" and not cp.action and (cp.kind != "pass" or is_screen(cp)):      # « Max protect » du focus : sans objet sur une course ou un écran
+        return
+    if not (cp.action or cp.protect):
+        return
+    if cp.kind != "pass":
+        out.errors.append("an action or a protection is for passes only")
+        return
+    if is_screen(cp):
+        out.errors.append("a screen keeps its own blocking")
+        return
+    base = out.concept or PASS_CONCEPTS[cp.play]
+    booted = base.id in plays2d.BOOT_CONCEPTS
+    pa, rollout = base.play_action, base.rollout
+    if cp.action:
+        if cp.action not in ACTIONS:
+            out.errors.append(f"unknown action: {cp.action}")
+            return
+        if booted or base.id == "flea_flicker":
+            out.errors.append(f"{base.name} already sets what the quarterback does")
+            return
+        _label, fake, out_of_pocket = ACTIONS[cp.action]
+        if base.play_action and not fake:
+            out.errors.append(f"{base.name} needs its play action")
+            return
+        pa, rollout = fake, base.rollout if out_of_pocket is None else out_of_pocket
+    protection = cp.protect or base.protection
+    if cp.protect and cp.protect not in PROTECTIONS:
+        out.errors.append(f"unknown protection: {cp.protect}")
+    elif pa and not backs:
+        out.errors.append("play action needs a running back to fake to")
+    elif protection in ("boot", "naked") and not (rollout or booted):
+        out.errors.append("a boot protection needs the quarterback to roll out")
+    elif protection == "naked" and not pa:
+        out.errors.append("a naked boot needs a play fake")
+    if out.errors:
+        return
+    out.concept = replace(base, play_action=pa, rollout=rollout, protection=protection)
+    if rollout and not base.rollout:
+        out.boot_side = {"left": 1, "right": -1}.get(cp.side)
+
+
 def build(cp: CustomPlay) -> Built:
     """Vérifie le jeu et calcule positions et tracés ; rien n'est corrigé en silence."""
     out = Built()
@@ -414,6 +472,8 @@ def build(cp: CustomPlay) -> Built:
         if cp.concept:
             reads = [lab for lab in option.core if out.routes[lab] != "block"] + [lab for lab in option.free if out.routes[lab] != "block"]
             out.concept = CC.pass_concept(cp.concept, tuple(reads))
+    if not out.errors:
+        _called(cp, out, bool(CE.Look({s.label: s for s in look}, report, cp.snap).runners()))
     return out
 
 
@@ -456,6 +516,8 @@ def oriented(cp: CustomPlay, strength: Optional[str]) -> Built:
                           rules={RUN.flipped(x): r for x, r in concept.rules.items()})
     elif concept is not None and concept.protection.startswith(PROT.CUSTOM + ":"):
         concept = replace(concept, protection=_flip_id(concept.protection.split(":")[1]).join(concept.protection.split(concept.protection.split(":")[1])))
+    if cp.protect and concept is not None:                  # la protection appelée à la feuille nomme un côté du terrain : elle ne se retourne pas avec le jeu
+        concept = replace(concept, protection=cp.protect)
     turn = lambda places: {lab: (dx, 0.0 - dy) for lab, (dx, dy) in places.items()}      # noqa: E731
     return replace(built, spots=turn(built.spots), start=turn(built.start), at=turn(built.at), motion=MO.mirrored(cp.motion), concept=concept, mirrored=True,
                    boot_side=-(built.boot_side or G.BOOT_SIDE), routes={lab: mirror_path(r) for lab, r in built.routes.items()}, core={lab: mirror_path(r) for lab, r in built.core.items()})

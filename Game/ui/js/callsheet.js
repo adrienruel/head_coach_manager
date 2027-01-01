@@ -7,11 +7,16 @@ const TONE={"1st":"d1","2nd_short":"d2","2nd_medium":"d2","2nd_long":"d2","3rd_s
 const q=x=>esc(JSON.stringify(x)),live=c=>c==="m",S=c=>live(c)?LS:wk.s,opts=c=>live(c)?LIVE.options:sheet.options,redraw=c=>live(c)?renderLive():week();
 const book=c=>{if(!cache.playbook)playPreview("",()=>redraw(c));return cache.playbook};
 /* un concept à vous, posé sur la feuille sans jeu enregistré : « @nom|personnel|formation|motion|côté fort » */
-const conc=e=>e&&e.custom&&e.custom[0]==="@"?(([name,personnel,formation,motion,strength,tags])=>({name,personnel,formation,motion,strength,tags}))(e.custom.slice(1).split("|")):null;
+const conc=e=>e&&e.custom&&e.custom[0]==="@"?(([name,personnel,formation,motion,strength,tags,,,shift,action,protection])=>({name,personnel,formation,motion,strength,tags,shift,action,protection}))(e.custom.slice(1).split("|")):null;
 const bookId=name=>name.startsWith("book:")?name.slice(5):null;                       // concept du livre habillé d'une procédure ou de tags
 const makeRef=(...p)=>"@"+p.map(x=>x||"").join("|").replace(/\|+$/,"");
 const words=r=>r.startsWith("path:")||r.startsWith("abs:")?"drawn route":r.replace(/_/g," ");
 const tagText=t=>(t||"").split("&").filter(Boolean).map(x=>{const[l,r]=x.split("=");return l+" "+words(r||"")}).join(", ");
+const ACT={pa:"play action",sprint:"sprint out",boot:"boot"};
+const proText=p=>!p?"":p.startsWith("custom:")?words(p.split(":")[1]):p==="max"?"max protect":p==="boot"?"boot protection":p;
+const shiftText=v=>{if(!v)return"";const i=v.indexOf(":"),t=v.slice(0,i),n=v.slice(i+1).replace(/^my:/,"").replace(/_/g," ");return t==="to"?"shift to "+n:n+" shift"};
+/* « Max protect » du focus sur un appel composé qui n'a pas encore de protection */
+const maxed=ref=>{const p=ref.slice(1).split("|");while(p.length<11)p.push("");if(!p[10])p[10]="max";return makeRef(...p)};
 const conceptOf=(b,name)=>((b||{}).my_concepts||[]).find(x=>x.name===name);
 const nameOf=(o,e)=>conc(e)?(bookId(conc(e).name)?([...(o.run||[]),...(o.pass||[])].find(x=>x.id===bookId(conc(e).name))||{}).label||bookId(conc(e).name):conc(e).name):e.custom||((o[e.kind]||[]).find(x=>x.id===e.play)||{}).label||e.play;
 const mineOf=(b,e)=>{if(!e.custom||!b)return null;const k=conc(e);if(!k)return(b.custom_plays||[]).find(x=>x.name===e.custom);const id=bookId(k.name),m=id?{name:id,kind:(b.plays.find(x=>x.id===id)||{}).kind}:conceptOf(b,k.name);return m?{name:m.name,concept:true,kind:m.kind,personnel:k.personnel}:null};
@@ -20,7 +25,7 @@ function cinfo(c,name){const m=cache.cdiag=cache.cdiag||{};if(!(name in m)){m[na
 const cdiag=(c,name)=>{const r=cinfo(c,name);return r?r.diagram||false:null};
 const kindOf=(o,b,e)=>{if(conc(e))return(mineOf(b,e)||{}).kind||"pass";if(!e.custom)return e.kind;const m=mineOf(b,e);return m&&!m.concept&&o.run.some(x=>x.id===m.play)?"run":"pass"}, persOf=(b,e)=>e.custom?(mineOf(b,e)||{}).personnel||"–":e.personnel;
 function detail(o,e){const k=conc(e);if(!k&&e.custom)return "your play";if(k)e=k;const f=o.formations.find(x=>x.id===e.formation),m=(o.motions||[]).find(x=>x.id===e.motion),proc=(e.formation||"").startsWith("proc:")?e.formation.slice(5):"";
-  return [k&&!bookId(k.name)?"your concept":"",proc||(f?f.label:""),m?m.label:"",k?tagText(k.tags):"",e.strength?"strong "+e.strength:"",e.tag==="blitz_beater"?"max protect":""].filter(Boolean).join(", ")}
+  return [k&&!bookId(k.name)?"your concept":"",k?shiftText(k.shift):"",proc||(f?f.label:""),m?m.label:"",k?ACT[k.action]||"":"",k?proText(k.protection):"",k?tagText(k.tags):"",e.strength?"strong "+e.strength:"",e.tag==="blitz_beater"?"max protect":""].filter(Boolean).join(", ")}
 const tally=n=>n?`<u title="Called ${n} time${n>1?"s":""} in this game">${"<s>||||</s> ".repeat(Math.floor(n/5))}${"|".repeat(n%5)}</u>`:"";
 const COVL={cover_1:"Cover 1",cover_2:"Cover 2",cover_3:"Cover 3",cover_4:"Cover 4",cover_6:"Cover 6",zone:"Zone",man:"Man",two_man:"2-Man",blitz:"Blitz"};
 /* ce que la passe bat (rouge) : ce que le moteur a mesuré en jouant le jeu contre toutes les défenses ; l'étiquette range les jeux, elle ne change rien sur le terrain */
@@ -69,7 +74,7 @@ const split=(list,run,line,names)=>{const r=list.map((e,i)=>({e,i}));if(list.len
   return [[names[0],A],[names[1],B]].filter(g=>g[1].length).map(([t,g])=>`<h4>${t}</h4>${g.map(x=>line(x.e,x.i)).join("")}`).join("")};
 function entry(from,key,i){const sh=LIVE.call_sheet;return from==="suggest"?LIVE.pending.suggest[i]:from==="now"?nowPlays(LIVE.pending).list[i]:from==="nh"?LIVE.pending.nh_calls[i]:sh[from][key][i]}
 function call(from,key,i){const p=LIVE&&LIVE.pending;if(!p||p.kind!=="offense")return;const e=entry(from,key,i);if(!e)return;
-  const {label,detail:_,...c}=e,f=fx(),run=kindOf(LIVE.options,cache.playbook,e)==="run";if(f.tag&&!run&&!c.custom)c.tag=f.tag;if(f.strength&&!c.custom)c.strength=f.strength;liveSend({action:"call",call:{...c,no_huddle:nhOn(p)},...took()})}
+  const {label,detail:_,...c}=e,f=fx(),run=kindOf(LIVE.options,cache.playbook,e)==="run";if(f.tag&&!run){if(!c.custom)c.tag=f.tag;else if(c.custom[0]==="@")c.custom=maxed(c.custom)}if(f.strength&&!c.custom)c.strength=f.strength;liveSend({action:"call",call:{...c,no_huddle:nhOn(p)},...took()})}
 /* sans huddle, on ne crie que quelques jeux répétés (suggest.no_huddle) : le reste de la feuille est rangé */
 const nhNote="same players on the field, only what you have rehearsed. Change it in the Playbook tab";
 const nhOnly=p=>nhOn(p)&&p.nh_calls&&p.nh_calls.length?p.nh_calls:null;
@@ -133,12 +138,16 @@ function chosen(c,all,action){
   if(proc)s.personnel=proc.personnel;else if(s.formation&&!fits.some(f=>f.id===s.formation))s.formation="";
   const mo=(o.motions||[]).filter(m=>m.kinds.includes(x.kind)&&(proc||!m.formations||!s.formation||m.formations.includes(s.formation)));if(s.motion&&(proc&&proc.motion||!mo.some(m=>m.id===s.motion)))s.motion="";
   /* les tags et le tracé par défaut viennent du serveur ; sans procédure ni tag, c'est le jeu du livre tel quel */
-  const probe=makeRef("book:"+x.id,s.personnel,s.formation,s.motion),info=x.kind==="pass"||proc?cinfo(c,probe):null;
-  const tags=keptTags(s,info),custom=proc||tags?makeRef("book:"+x.id,s.personnel,s.formation,s.motion,s.strength,tags):null;s.custom=custom;
+  const probe=makeRef("book:"+x.id,s.personnel,s.formation,s.motion),info=cinfo(c,probe);
+  const tags=keptTags(s,info),over=keptOver(s,info,proc),custom=proc||tags||over.some(Boolean)?makeRef("book:"+x.id,s.personnel,s.formation,s.motion,s.strength,tags,"","",...over):null;s.custom=custom;
   const g=custom?cdiag(c,custom):d&&d.diagram&&calledDiag(c,{play:x.id,formation:s.formation,personnel:s.personnel,motion:s.motion},d.diagram);
   const sel=(k,t,list,none)=>`<label>${t}<select onchange="CS.set('${c}','${k}',this.value)">${none?`<option value="">${none}</option>`:""}${list.map(y=>`<option value="${esc(y.id)}" ${y.id===s[k]?"selected":""} ${y.text?`title="${esc(y.text)}"`:""}>${esc(y.label)}</option>`).join("")}</select></label>`;
   const where=[...fits,...procs.map(p=>({id:"proc:"+p.name,label:`${p.name} (your procedure, ${p.personnel})`}))];
-  return `<h4>${esc(x.label)}</h4>${g?playSvg(g,true):""}${custom&&g===false?`<p class="muted">This concept cannot be run from there. Pick another formation or motion.</p>`:""}${g&&g.motion_why?`<p class="muted">Motion not drawn from this formation: ${esc(g.motion_why)}.</p>`:""}<div class="csset">${proc?`<label>Personnel<span>${esc(proc.personnel)}, set by your procedure</span></label>`:sel("personnel","Personnel",o.personnel)}${sel("formation","Formation",where,"Best for the play")}${mo.length&&!(proc&&proc.motion)?sel("motion","Motion",mo,"None"):""}${sel("strength","Strength",[{id:"left",label:"Strong left"},{id:"right",label:"Strong right"}],"Staff decides")}${x.kind==="pass"&&!custom?sel("tag","Protection",o.tags,"Normal"):""}${tagRows(c,s,info)}</div>${custom&&g===false?"":action}${d&&d.note?`<p class="muted">${esc(d.note)}</p>`:""}`}
+  return `<h4>${esc(x.label)}</h4>${g?playSvg(g,true):""}${custom&&g===false?cannot(c,custom,"This concept cannot be run like that."):""}${g&&g.motion_why?`<p class="muted">Motion not drawn from this formation: ${esc(g.motion_why)}.</p>`:""}<div class="csset">${proc?`<label>Personnel<span>${esc(proc.personnel)}, set by your procedure</span></label>`:sel("personnel","Personnel",o.personnel)}${sel("formation","Formation",where,"Best for the play")}${mo.length&&!(proc&&proc.motion)?sel("motion","Motion",mo,"None"):""}${sel("strength","Strength",[{id:"left",label:"Strong left"},{id:"right",label:"Strong right"}],"Staff decides")}${overRows(c,s,info,proc,sel)}${tagRows(c,s,info)}</div>${custom&&g===false?"":action}${d&&d.note?`<p class="muted">${esc(d.note)}</p>`:""}`}
+/* shift, action du QB et protection : les listes viennent du serveur ; un choix qui n'existe plus pour ce jeu tombe. Une procédure qui a son shift le garde. */
+const keptOver=(s,info,proc)=>[["shift","shifts"],["action","actions"],["protection","protections"]].map(([k,l])=>{if(k==="shift"&&proc&&proc.shift)return"";if(info&&s[k]&&!info[l].some(y=>y.id===s[k]))s[k]="";return s[k]||""});
+const overRows=(c,s,info,proc,sel)=>!info?"":[["shift","Shift",info.shifts,"None",proc&&proc.shift],["action","Action",info.actions,"As the play is drawn"],["protection","Protection",info.protections,"Automatic"]].map(([k,t,list,none,off])=>list.length&&!off?sel(k,t,list,none):"").join("");
+const cannot=(c,ref,text)=>{const r=cinfo(c,ref);return`<p class="muted">${esc(text)}${r&&r.why?" "+esc(r.why)+".":" Pick another formation or motion."}</p>`};
 /* les tags : un choix par receveur libre, son tracé par défaut en tête ; ceux d'un joueur qui n'est plus libre tombent */
 const keptTags=(s,info)=>Object.entries(s.tags||{}).filter(([l,r])=>r&&info&&l in info.tags).map(([l,r])=>l+"="+r).join("&");
 const tagRows=(c,s,info)=>info&&Object.keys(info.tags).length?`<h4>Tags</h4>${Object.entries(info.tags).map(([l,def])=>{const cur=(s.tags||{})[l]||"",list=info.routes.includes(cur)||!cur?info.routes:[cur,...info.routes];
@@ -154,11 +163,11 @@ function chosenConcept(c,action){
   if(!pers.length&&!proc){s.formation="proc:"+procs[0].name;return chosenConcept(c,action)}
   const mo=(o.motions||[]).filter(m=>m.kinds.includes(info0.kind)&&(proc||!m.formations||!s.formation||m.formations.includes(s.formation)));if(s.motion&&(proc&&proc.motion||!mo.some(m=>m.id===s.motion)))s.motion="";
   const info=cinfo(c,makeRef(info0.name,s.personnel,s.formation,s.motion));
-  s.custom=makeRef(info0.name,s.personnel,s.formation,s.motion,s.strength,keptTags(s,info));
+  s.custom=makeRef(info0.name,s.personnel,s.formation,s.motion,s.strength,keptTags(s,info),"","",...keptOver(s,info,proc));
   const g=cdiag(c,s.custom);
   const sel=(k,t,list,none)=>`<label>${t}<select onchange="CS.set('${c}','${k}',this.value)">${none?`<option value="">${none}</option>`:""}${list.map(y=>`<option value="${esc(y.id)}" ${y.id===s[k]?"selected":""}>${esc(y.label)}</option>`).join("")}</select></label>`;
   const where=[...fits,...procs.map(p=>({id:"proc:"+p.name,label:`${p.name} (your procedure, ${p.personnel})`}))];
-  return `<h4>${esc(info0.name)}</h4>${g?playSvg(g,true):""}${g===false?`<p class="muted">Your concept cannot be run from there. Pick another formation or motion.</p>`:""}<div class="csset">${proc?`<label>Personnel<span>${esc(proc.personnel)}, set by your procedure</span></label>`:sel("personnel","Personnel",pers)}${sel("formation","Formation",where,pers.length?"Best for the concept":"")}${mo.length&&!(proc&&proc.motion)?sel("motion","Motion",mo,"None"):""}${sel("strength","Strength",[{id:"left",label:"Strong left"},{id:"right",label:"Strong right"}],"Staff decides")}${tagRows(c,s,info)}</div>${g===false?"":action}<p class="muted">Your own concept.</p>`}
+  return `<h4>${esc(info0.name)}</h4>${g?playSvg(g,true):""}${g===false?cannot(c,s.custom,"Your concept cannot be run like that."):""}<div class="csset">${proc?`<label>Personnel<span>${esc(proc.personnel)}, set by your procedure</span></label>`:sel("personnel","Personnel",pers)}${sel("formation","Formation",where,pers.length?"Best for the concept":"")}${mo.length&&!(proc&&proc.motion)?sel("motion","Motion",mo,"None"):""}${sel("strength","Strength",[{id:"left",label:"Strong left"},{id:"right",label:"Strong right"}],"Staff decides")}${overRows(c,s,info,proc,sel)}${tagRows(c,s,info)}</div>${g===false?"":action}<p class="muted">Your own concept.</p>`}
 
 /* ---------- défense (match et lundi) ---------- */
 const PK={"4-3":"4-3","3-4":"3-4",nickel:"Nic",dime:"Dim","3-3-5":"335"},D0={d_personnel:"nickel",d_coverage:"cover_3",d_blitz:"none",d_front:"",d_tag1:"",d_tag2:"",press:false,show:false};
@@ -241,13 +250,13 @@ function week(){
 async function save(next){try{sheet=await api("/api/call_sheet_set",{sheet:next,side:isD()?"defense":"offense"});week()}catch(e){toast(e.message,true)}}
 const top0=()=>{const e=document.querySelector(".gdpanel");if(e)e.scrollTop=0};
 const focusFind=()=>{const e=document.getElementById("csq");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
-return{fx:setFx,dbl:setDbl,mu:setMu,took,focused:c=>{const f=fx();if(f.t1)c.tags=[f.t1,f.t2||null];if(f.press)c.press=true;if(f.tag&&c.kind==="pass"&&!c.tag)c.tag=f.tag;if(f.strength&&!c.strength&&!c.custom)c.strength=f.strength;return c},offense,kick,defense,decision,decide,calledD,audibles,call,callD,lab:nameOf,
+return{fx:setFx,dbl:setDbl,mu:setMu,took,focused:c=>{const f=fx();if(f.t1)c.tags=[f.t1,f.t2||null];if(f.press)c.press=true;if(f.tag&&c.kind==="pass"&&!c.tag)c.tag=f.tag;if(f.tag&&c.custom&&c.custom[0]==="@")c.custom=maxed(c.custom);if(f.strength&&!c.strength&&!c.custom)c.strength=f.strength;return c},offense,kick,defense,decision,decide,calledD,audibles,call,callD,lab:nameOf,
   key(n){const p=LIVE&&LIVE.pending;if(!p)return false;if(p.kind==="defense"){if((LS.dside||"plan")!=="plan")return false;if(n<=TOP)callD("now","",n-1);return true}if(["fourth","punt_call","onside","kickoff","timeout","penalty","halftime"].includes(p.kind)){decide(n-1);return true}if(p.kind==="offense"&&nhOnly(p)){if(p.nh_calls[n-1])call("nh","",n-1);return true}if(p.kind!=="offense"||(LS.side||"plan")!=="plan")return false;if(n<=TOP&&nowPlays(p).list[n-1])call('now','',n-1);return true},
   side(c,k){LS.side=k;redraw(c);top0()},cat(c,k){const s=S(c);s.cat=k;s.q="";redraw(c)},find(c,v){S(c).q=v;redraw(c);focusFind()},set(c,k,v){S(c)[k]=v;redraw(c)},
-  pick(c,id){const s=S(c),o=opts(c),again=s.play===id;if(!again)s.tags={};s.play=id;s.cname=null;if(!again)s.custom=null;if(s.only)s.formation=s.only;s.kind=o.run.some(x=>x.id===id)?"run":"pass";if(s.kind==="run")s.tag="";if(again&&live(c))liveCall();else{redraw(c);const a=document.querySelector(".csplay");if(a&&matchMedia("(max-width:640px)").matches)a.scrollIntoView({block:live(c)?"start":"center"})}},
+  pick(c,id){const s=S(c),o=opts(c),again=s.play===id;if(!again){s.tags={};s.shift=s.action=s.protection=""}s.play=id;s.cname=null;if(!again)s.custom=null;if(s.only)s.formation=s.only;s.kind=o.run.some(x=>x.id===id)?"run":"pass";if(s.kind==="run")s.tag="";if(again&&live(c))liveCall();else{redraw(c);const a=document.querySelector(".csplay");if(a&&matchMedia("(max-width:640px)").matches)a.scrollIntoView({block:live(c)?"start":"center"})}},
   pickMine(c,name){const s=S(c);s.custom=name;s.play=s.cname=null;redraw(c)},
   tag(c,lab,route){const s=S(c);s.tags={...(s.tags||{}),[lab]:route};redraw(c)},
-  pickCon(c,i){const s=S(c),name=cache.playbook.my_concepts[i].name;if(live(c)&&s.cname===name&&s.custom){liveCall();return}if(s.cname!==name)s.tags={};s.cname=name;s.custom="@"+name;s.play=null;redraw(c)},
+  pickCon(c,i){const s=S(c),name=cache.playbook.my_concepts[i].name;if(live(c)&&s.cname===name&&s.custom){liveCall();return}if(s.cname!==name){s.tags={};s.shift=s.action=s.protection=""}s.cname=name;s.custom="@"+name;s.play=null;redraw(c)},
   dset(c,k,v){const s=DS(c);s[k]=v;if(k==="d_tag1")s.d_tag2="";redraw(c)},dside(k){LS.dside=k;renderLive();top0()},unit(k){wk.unit=k;wk.sit=null;week()},
   async load(){sheet=await api("/api/call_sheet");wk.sit=null;week()},
   open(k){wk.sit=k;if(wk.s){wk.s.play=wk.s.custom=null;wk.s.q=""}week();const e=document.getElementById("sheetCard");if(e)e.scrollIntoView({block:"start"})},

@@ -28,6 +28,7 @@ from FootballEngine import geometry as GEO
 from FootballEngine import plays2d as P2D
 from FootballEngine import presnap2d as PRE
 from FootballEngine import punt_calls as PC
+from FootballEngine import protections as PROT
 from FootballEngine import punts as PU
 from FootballEngine import resolve as R
 from FootballEngine import returns2d as RT
@@ -828,7 +829,7 @@ class Game(gameclock.RealClock):
                 self._layout["boot_side"] = built.boot_side
             ev.offense_call["custom"] = True
             own_concept = built.concept
-            if own_concept:
+            if own_concept and own_concept.id.startswith("custom:"):          # un jeu du livre appelé avec une action ou une protection reste ce jeu-là
                 ev.offense_call["concept"] = own_concept.id
         call_custom = call.custom
         call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion, strength=call.strength)
@@ -838,7 +839,13 @@ class Game(gameclock.RealClock):
         jobs = self._jobs(off, call, formation, own_concept)
         if jobs:
             ev.offense_call["jobs"] = jobs
-        ev.offense_call["mastery"] = self._play_adjust(off, dfn, own_concept.id if own_concept else call.play, s, KN.def_keys(dcall.front, dcall.coverage, dcall.blitz), ev)
+        prot = PROT.key(own_concept.protection) if own_concept and call.kind == "pass" else None
+        if prot:
+            ev.offense_call["protection"] = prot
+            spec = PROT.parse(own_concept.protection)              # qui bloque : la ligne, et le back ou le TE que cette protection garde
+            stays = [p for group, choice in ((off.rbs, spec.back), (off.tes, spec.te)) if choice == "stay" or spec.base == "max" and choice != "release" for p in group[:1]]
+            prot = (prot, {id(p) for p in off.ol + stays})
+        ev.offense_call["mastery"] = self._play_adjust(off, dfn, own_concept.id if own_concept else call.play, s, KN.def_keys(dcall.front, dcall.coverage, dcall.blitz), ev, prot)
         rpo = None
         if call.kind == "run" and RUN_PLAYS[call.play].rpo:                      # RPO : le QB lit le linebacker et lance ou donne
             rpo = R.rpo_decision(off, dfn, dcall.tags[0], dcall.blitz != "none", cov, self.rng, RUN_PLAYS[call.play].read or "linebacker")
@@ -988,7 +995,7 @@ class Game(gameclock.RealClock):
             v = memo[key] = KN.mastery_of(p, what) if type(what) is str else KN.call_mastery(p, list(what))
         return v
 
-    def _play_adjust(self, off, dfn, play: str, s, def_keys=None, ev=None) -> float:
+    def _play_adjust(self, off, dfn, play: str, s, def_keys=None, ev=None, prot=None) -> float:
         """
         Points de l'action pour chaque joueur sur le terrain : maîtrise du jeu appelé (attaque) ou de l'appel défensif (front + couverture + blitz),
         et clutch dans une fin de match serrée (les deux côtés). Retourne la maîtrise moyenne de l'attaque pour ce jeu (affichée dans l'événement) ;
@@ -998,7 +1005,8 @@ class Game(gameclock.RealClock):
         total = 0.0
         players = off.everyone()
         for p in players:
-            m = NH.mastery(p, play, play in self._nh_package(self.teams[self.offense])) if self._nh else self._mastery(p, play)
+            what = prot[0] if prot and id(p) in prot[1] else play      # protection choisie : ceux qui bloquent jouent avec la maîtrise de la protection
+            m = NH.mastery(p, what, play in self._nh_package(self.teams[self.offense])) if self._nh else self._mastery(p, what)
             total += m
             p.play_adj = KN.exec_points(m, KN.NEUTRAL_OFFENSE) + (KN.clutch_points(p.clutch) if clutch else 0.0)
         defenders = dfn.everyone()
