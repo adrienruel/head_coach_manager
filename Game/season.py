@@ -258,6 +258,7 @@ def _set_owner_objective(save):
     from Game import hype, memories
     from Game import skill_tree
     save["owner_expected"] = scenarios.owner_expected(save, career.expected_wins(pct) + (memories.safe(hype.expected_bonus, save) or 0.0) + skill_tree.expected_bonus(save))      # un rookie très attendu : on en veut un peu plus
+    save["owner_strength"] = pct                                  # rang de l'effectif au départ : un coach mal entouré est jugé moins durement (career.roster_shield)
     from Game import goals
     memories.safe(goals.set_season, save, save["owner_expected"])
     if save.get("career_mode"):                                   # mode Carrière : objectifs personnels du coordinateur
@@ -1119,7 +1120,7 @@ def evaluate_owner(save):
     scenarios.after_season(save, {"stage": stage})
     sc_after = (save.get("scenario") or {}).get("done")
     result = sc_after if sc_before is None and sc_after in ("won", "lost") else None           # l'objectif vient d'être atteint ou manqué
-    after, detail = career.season_patience(before, wins, expected, stage, modes.mode_of(save), money["profit"], cap, fin["popularity"], result)
+    after, detail = career.season_patience(before, wins, expected, stage, modes.mode_of(save), money["profit"], cap, fin["popularity"], result, strength=save.get("owner_strength"))
     from Game import memories, owner, rivalries
     fancy = memories.safe(owner.delta, save) or 0.0             # sa lubie : stars, jeunesse, économies ou spectacle
     detail["whim"] = round(fancy, 1)
@@ -1129,6 +1130,7 @@ def evaluate_owner(save):
     judged, bonus = memories.safe(goals.on_season_end, save, year, team, stage) or ([], 0.0)     # ses objectifs de la saison (les victoires comptent déjà plus haut)
     detail["goals"] = round(bonus, 1)
     after = float(np.clip(after + grudge + fancy + bonus, 0.0, 100.0))
+    after = career.keep_job(before, after, save.get("owner_strength"), modes.mode_of(save))
     after = scenarios.protected_patience(save, after)           # « Rebuild » : propriétaire à la patience maximale pendant 3 saisons
     entry = {"year": year, "team": team, "wins": wins, "losses": losses, "expected": round(expected, 1), "stage": stage,
              "patience_before": round(before), "patience": round(after), "verdict": career.verdict(after),

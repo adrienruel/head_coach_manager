@@ -24,15 +24,19 @@ class Build(unittest.TestCase):
     def test_coach_only_has_no_gm_sheet(self):
         b = profile.build("coach", CHAR)
         self.assertIsNone(b["gm"])
-        self.assertEqual(b["coach"]["play_calling"], 62)
+        self.assertEqual(b["coach"]["play_calling"], 60)
 
     def test_dual_mode_shares_one_pool(self):
-        b = profile.build("gm_coach", {**CHAR, "boosts": {"play_calling": 15}, "gm_boosts": {"negotiation": 15}})
-        self.assertEqual((b["coach"]["play_calling"], b["gm"]["negotiation"]), (67, 67))
-        with self.assertRaises(ValueError):                               # 31 > 30
-            profile.build("gm_coach", {**CHAR, "boosts": {"play_calling": 16}, "gm_boosts": {"negotiation": 15}})
-        with self.assertRaises(ValueError):                               # un seul rôle : 24 maximum
-            profile.build("coach", {**CHAR, "boosts": {"play_calling": 18, "teaching": 7}})
+        b = profile.build("gm_coach", {**CHAR, "boosts": {"play_calling": 20, "teaching": 15}, "gm_boosts": {"negotiation": 15}})
+        self.assertEqual((b["coach"]["play_calling"], b["gm"]["negotiation"]), (70, 67))
+        with self.assertRaises(ValueError):                               # 51 > 50
+            profile.build("gm_coach", {**CHAR, "boosts": {"play_calling": 20, "teaching": 16}, "gm_boosts": {"negotiation": 15}})
+        with self.assertRaises(ValueError):                               # un seul rôle : 40 maximum
+            profile.build("coach", {**CHAR, "boosts": {"play_calling": 20, "teaching": 20, "discipline": 1}})
+
+    def test_a_gm_cannot_start_with_both_skills_at_the_top(self):
+        with self.assertRaises(ValueError):
+            profile.build("gm", {**CHAR, "gm_boosts": {"negotiation": 18, "trading": 18}})
 
     def test_gm_boosts_are_ignored_outside_gm_modes_and_validated(self):
         self.assertIsNone(profile.build("coach", CHAR)["gm"])

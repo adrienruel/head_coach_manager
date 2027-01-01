@@ -162,7 +162,6 @@ class Game(gameclock.RealClock):
         self._mom_applied = {home.name: False, away.name: False}
         self.speeches: Dict[str, str] = {}
         self.momentum = {home.name: 0.0, away.name: 0.0}            # élan de chaque équipe (-1 à 1) : touchdowns, turnovers ; joue sur le moral des joueurs
-        self.fit = {n: GP.matchup_fit(t, self.teams[self.other(n)]) for n, t in self.teams.items()}     # ce que vaut chaque focus face à cet adversaire
         self.ai_off = {t.name: ai_mod.OffenseAI(t.oc, t.hc, self.rng) for t in self.teams.values()}
         for caller in self.ai_off.values():
             caller.weather_passing = self._wx["passing"]
@@ -1464,10 +1463,11 @@ class Game(gameclock.RealClock):
 
     # --- course
     def _run(self, ev, off, dfn, play, cov, dcall, off_t, def_t, rpo: Optional[dict] = None):
-        pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap, self.fit.get(off_t.name), self.fit.get(def_t.name))
+        pa, pd_ = GP.run_points(self.plans.get(off_t.name), self.plans.get(def_t.name), play.gap)
         pa, pd_ = pa * self._film(off), pd_ * self._film(dfn)
         pd_ += front_of(dcall.front).run
         known, baited = self._run_seen(off_t, def_t, play)
+        known, baited = GP.with_read(known, baited, self._film(dfn) * GP.defense_read(self.plans.get(def_t.name), play.gap))      # ce que la défense a préparé cette semaine
         if known or baited:
             ev.offense_call["known"], ev.offense_call["baited"] = round(known, 2), round(baited, 2)
         pd_ += GP.third_down_points(def_t.dc.gameplanning, self.down, self.dist, "run")
@@ -1527,7 +1527,7 @@ class Game(gameclock.RealClock):
 
     # --- passe
     def _pass(self, ev, off, dfn, concept, cov, blitz, call, dcall, off_t, def_t, bonus: float = 0.0):
-        pa, pd_, pp = GP.pass_points(self.plans.get(off_t.name), self.plans.get(def_t.name), concept.depth, cov.family, self.fit.get(off_t.name), self.fit.get(def_t.name))
+        pa, pd_, pp = GP.pass_points(self.plans.get(off_t.name), self.plans.get(def_t.name), concept.depth, cov.family, blitz.id != "none")
         fo, fd = self._film(off), self._film(dfn)
         pa, pd_ = pa * fo, pd_ * fd
         pa += bonus
@@ -1552,6 +1552,7 @@ class Game(gameclock.RealClock):
         known, baited = max(known, self._look_seen[0]), max(baited, self._look_seen[1])
         if concept.play_action or concept.id in R.COUNTERS:                                    # une défense crispée saute sur les feintes
             baited = max(baited, self.TIGHT_BITE * self._tight(def_t.name))
+        known, baited = GP.with_read(known, baited, fd * GP.defense_read(plan_d, concept.depth))
         doubles.update(known=known, baited=baited if baited > known else 0.0)
         seen[concept.id] = seen.get(concept.id, 0) + 1
         if known or doubles["baited"]:

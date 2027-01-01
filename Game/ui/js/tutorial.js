@@ -100,7 +100,7 @@ const TOURS={
     {find:()=>tutH("Coaches meeting"),title:"Monday: coaches meeting",text:"Your week starts here: a review of the last game, scouting of your next opponent, the focus of the week and your play calling sheet. The next days are practice, then the game."},
     {find:()=>tutP("Last game review"),title:"Last game review",text:"The result, with a box score, a 2D replay or highlights, a comparison of the two teams and the key plays."},
     {find:()=>tutP("Scouting:"),title:"Scouting the opponent",text:"The film room holds every snap of the team you face. Your staff will not tell you what it means: that is your job."},
-    {find:()=>tutP("Decisions: focus of the week")||tutH("Decisions"),title:"Focus of the week",text:"Pick a few focuses on offense and defense. Each gives execution points to the plays and positions concerned, multiplied by the efficiency of your coordinators."},
+    {find:()=>tutP("Decisions: focus of the week")||tutH("Decisions"),title:"Focus of the week",text:"Pick a few focuses on offense and defense. Each is a bet on what your opponent will do: it pays when it happens, it costs when it does not. Watch his film first, and hover a focus to see what it bets on."},
     {find:()=>tutP("Plays worked this week"),title:"Plays worked this week",text:"The plays your team rehearses this week, with their average mastery. The higher it is when you call them on Sunday, the better they work."},
     {find:()=>tutB("startLive"),title:"Play it or simulate it",text:"Play live game puts you in charge of the calls. Simulate week lets your staff play it for you. You can leave parts of the game to your staff in My Profile, under Game version."}]},
   live:{tab:"season",name:"Live game",manual:true,steps:[

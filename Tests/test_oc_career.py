@@ -15,7 +15,7 @@ def save_at(level="oc1", rep=30.0, **extra):
 class Character(unittest.TestCase):
     def test_creation_validates_and_uses_the_scheme(self):
         coach = C.new_character("A. Coach", 38, "Air Coryell", {"play_calling": 15, "teaching": 9}, np.random.default_rng(0))
-        self.assertEqual((coach["play_calling"], coach["teaching"], coach["discipline"]), (67, 61, C.CHARACTER_BASE))
+        self.assertEqual((coach["play_calling"], coach["teaching"], coach["discipline"]), (65, 59, C.CHARACTER_BASE))
         self.assertEqual(coach["pass_depth"], 88.0)
         self.assertEqual(coach["coach_id"], C.USER_COACH_ID)
         for bad in (dict(name="", age=38, scheme="Air Coryell"), dict(name="X", age=20, scheme="Air Coryell"), dict(name="X", age=38, scheme="Cover 3")):
@@ -213,11 +213,11 @@ class Offers(unittest.TestCase):
 class CharacterPoints(unittest.TestCase):
     def test_lowering_an_attribute_refunds_points(self):
         low = -(C.CHARACTER_BASE - C.CHARACTER_MIN)
-        ch = C.new_character("A B", 40, "West Coast", {"play_calling": 18, "teaching": 18, "discipline": low})        # 18 + 18 - 12 = 24 points
+        ch = C.new_character("A B", 40, "West Coast", {"play_calling": 20, "teaching": 20, "gameplanning": 10, "discipline": low})        # 20 + 20 + 10 - 10 = 40 points
         self.assertEqual(ch["discipline"], C.CHARACTER_MIN)
         self.assertEqual(ch["teaching"], C.CHARACTER_MAX)
         with self.assertRaises(ValueError):                                      # plus de points que le total, même avec une baisse
-            C.new_character("A B", 40, "West Coast", {"play_calling": 18, "teaching": 18, "gameplanning": 18, "discipline": low})
+            C.new_character("A B", 40, "West Coast", {"play_calling": 20, "teaching": 20, "gameplanning": 11, "discipline": low})
         with self.assertRaises(ValueError):                                      # sous le plancher
             C.new_character("A B", 40, "West Coast", {"discipline": low - 1})
 

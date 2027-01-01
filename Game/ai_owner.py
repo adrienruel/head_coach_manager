@@ -3,7 +3,7 @@ Propriétaires des équipes IA : même patience que la vôtre (Game/career.py), 
 
 Chaque équipe a deux patiences (Teams/owner_patience.csv : `hc` jugé comme en mode Coach, `gm` comme en mode GM), mises à jour à chaque fin de saison
 avec `career.season_patience` : victoires contre l'attente (force de l'effectif), parcours en playoffs, popularité. S'y ajoute une attente de playoffs
-(`career.playoff_expectation_delta`) : une équipe forte ou « win now » qui n'y gagne rien perd de la patience, même avec de bonnes victoires.
+(`career.playoff_expectation_delta`) et la protection d'un head coach mal entouré (`career.roster_shield`) : une équipe forte ou « win now » qui n'y gagne rien perd de la patience, même avec de bonnes victoires.
 Le renvoi est tiré selon la patience (`fire_probability`) ; le nouveau titulaire repart d'une patience de départ. Votre équipe est ignorée.
 """
 import os
@@ -74,7 +74,7 @@ def update_season(year, user_team=None, strength=None, stages=None, wins=None, p
         pop = career.update_popularity(r["popularity"], w, stage)
         out = {"popularity": pop, "year": year, "hc_years": int(r.get("hc_years", 0)) + 1, "gm_years": int(r.get("gm_years", 0)) + 1}
         for role, mode in (("hc", "coach"), ("gm", "gm")):
-            value, _ = career.season_patience(r[role], w, expected, stage, mode, 0.0, 1.0, pop)
+            value, _ = career.season_patience(r[role], w, expected, stage, mode, 0.0, 1.0, pop, strength=pct)
             out[role] = float(np.clip(value + career.playoff_expectation_delta(pct, stage, win_now), 0.0, 100.0))
         rows[team] = out
     df = pd.DataFrame([{"Team": t, **v} for t, v in rows.items()], columns=COLS)

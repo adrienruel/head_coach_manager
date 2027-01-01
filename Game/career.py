@@ -111,18 +111,39 @@ def mode_weights(mode):
     return MODE_WEIGHTS.get(mode, MODE_WEIGHTS["gm_coach"])
 
 
-def season_patience(before, wins, expected, stage, mode, profit, cap, popularity, scenario_result=None):
+# Un coach ne choisit pas ses joueurs : avec un effectif du dernier tiers de la ligue, le propriétaire s'en prend d'abord au GM.
+SHIELD_BELOW, SHIELD_MAX = 0.35, 0.70        # sous ce rang d'effectif (0 = le plus faible), les défaites pèsent moins ; jusqu'à 70 % de moins pour le pire effectif
+SAFE_BELOW, SAFE_PATIENCE = 0.20, 25.0       # parmi les 6 ou 7 pires effectifs : une seule saison ne suffit pas à être renvoyé
+SHIELDED_MODES = ("coach", "career")         # en GM ou en GM + coach, l'effectif, c'est vous
+
+
+def roster_shield(strength_percentile, mode):
+    """Part des reproches (défaites, impopularité) que la faiblesse de l'effectif épargne au coach : 0 à SHIELD_MAX."""
+    if mode not in SHIELDED_MODES or strength_percentile is None:
+        return 0.0
+    return float(SHIELD_MAX * np.clip((SHIELD_BELOW - float(strength_percentile)) / SHIELD_BELOW, 0.0, 1.0))
+
+
+def keep_job(before, after, strength_percentile, mode):
+    """Un des pires effectifs de la ligue : la patience du propriétaire ne tombe pas sous le seuil de renvoi cette saison (sauf si elle y était déjà)."""
+    if mode in SHIELDED_MODES and strength_percentile is not None and float(strength_percentile) <= SAFE_BELOW:
+        return float(max(after, min(float(before), SAFE_PATIENCE)))
+    return float(after)
+
+
+def season_patience(before, wins, expected, stage, mode, profit, cap, popularity, scenario_result=None, strength=None):
     """
     Nouvelle patience du propriétaire en fin de saison : victoires / playoffs, bénéfice, popularité (chacun pondéré selon le mode de jeu)
-    et réussite ou échec de l'objectif du scénario (bonus ou malus ponctuel). Retourne (patience, détail des variations).
+    et réussite ou échec de l'objectif du scénario (bonus ou malus ponctuel). `strength` : rang de l'effectif (0 à 1), qui protège un coach mal entouré. Retourne (patience, détail des variations).
     """
     w = mode_weights(mode)
     detail = {"wins": w["wins"] * season_delta(wins, expected, stage), "finance": w["finance"] * finance_delta(profit, cap),
               "popularity": w["popularity"] * popularity_delta(popularity),
               "scenario": SCENARIO_WON_BONUS if scenario_result == "won" else (SCENARIO_LOST_PENALTY if scenario_result == "lost" else 0.0)}
+    detail["roster"] = -roster_shield(strength, mode) * (min(0.0, detail["wins"]) + min(0.0, detail["popularity"]))
     value = float(before) + detail["wins"]
     value += (50.0 - value) * 0.10
-    value += detail["finance"] + detail["popularity"] + detail["scenario"]
+    value += detail["finance"] + detail["popularity"] + detail["scenario"] + detail["roster"]
     return float(np.clip(value, 0.0, 100.0)), {k: round(v, 1) for k, v in detail.items()}
 
 

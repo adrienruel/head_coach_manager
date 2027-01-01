@@ -1,63 +1,73 @@
-"""Le plan de match vaut ce que l'adversaire concède ; le schéma vaut ce que l'effectif peut jouer."""
-import os
+"""Le plan de match est un pari sur ce que l'adversaire va faire ; le schéma vaut ce que l'effectif peut jouer."""
 import unittest
 
-from FootballEngine import gameplan as GP, roster, schemes as SCH
+from FootballEngine import gameplan as GP, schemes as SCH
 
 
-class MatchupFit(unittest.TestCase):
-    def test_a_focus_is_worth_what_the_opponent_concedes(self):
-        plan = GP.make_plan(("run_inside",), (), 90.0, 90.0)
-        weak, average, strong = {"run_inside": 2.0}, {"run_inside": GP.FIT_CENTER}, {"run_inside": 0.3}
-        base = GP.run_points(plan, None, "inside")[0]
-        self.assertGreater(GP.run_points(plan, None, "inside", weak)[0], base)                 # viser une faiblesse rapporte plus que la valeur de base
-        self.assertAlmostEqual(GP.run_points(plan, None, "inside", average)[0], 0.0)           # face à un adversaire moyen : rien, il faut viser
-        self.assertLess(GP.run_points(plan, None, "inside", strong)[0], 0.0)                   # viser sa force coûte des points
-        self.assertEqual(base, GP.run_points(plan, None, "inside", {})[0])                     # sans lecture : valeur de base
+class PlanIsABet(unittest.TestCase):
+    """Un focus est un pari sur ce que l'adversaire va faire : il rapporte quand cela arrive, il coûte sinon, et il vaut zéro contre une équipe moyenne."""
+    FAMILIES = ("inside", "outside", "short", "intermediate", "deep")
 
-    def test_defense_and_pass_focus_scale_too(self):
-        off, dfn = GP.make_plan(("pass_deep",), (), 90.0, 90.0), GP.make_plan((), ("cover_deep", "pass_rush"), 90.0, 90.0)
-        a1, _, _ = GP.pass_points(off, None, "deep", "zone", {"pass_deep": 0.5})
-        a2, _, _ = GP.pass_points(off, None, "deep", "zone", {"pass_deep": 2.0})
-        self.assertLess(a1, 0.0)
-        self.assertGreater(a2, 0.0)
-        self.assertAlmostEqual(a2 / a1, GP.focus_factor({"x": 2.0}, "x") / GP.focus_factor({"x": 0.5}, "x"), places=5)
-        _, d, p = GP.pass_points(None, dfn, "deep", "zone", None, {"cover_deep": 2.0, "pass_rush": 0.5})
-        _, d0, p0 = GP.pass_points(None, dfn, "deep", "zone")
-        self.assertAlmostEqual(d, GP.focus_factor({"x": 2.0}, "x") * d0)
-        self.assertAlmostEqual(p, GP.focus_factor({"x": 0.5}, "x") * p0)
+    def test_every_focus_is_worth_zero_against_an_average_team(self):
+        for f, share in GP.SHARE.items():
+            side = "off" if f in GP.OFFENSE_FOCUS else "def"
+            plan = GP.make_plan((f,), (), 90, 90) if side == "off" else GP.make_plan((), (f,), 90, 90)
+            hit, miss = GP.bet(plan, side, f, True, 5.0), GP.bet(plan, side, f, False, 5.0)
+            self.assertGreater(hit, 0.0, f)
+            self.assertLess(miss, 0.0, f)
+            self.assertAlmostEqual(share * hit + (1.0 - share) * miss, 0.0, msg=f)
+            self.assertGreater((share + .1) * hit + (0.9 - share) * miss, 0.0, f)          # il le fait plus souvent que les autres : le pari gagne
+            self.assertLess((share - .05) * hit + (1.05 - share) * miss, 0.0, f)           # moins souvent : il perd
 
-    def test_the_league_average_focus_is_worth_nothing(self):
-        self.assertAlmostEqual(GP.focus_factor({"f": GP.FIT_CENTER}, "f"), 0.0)
-        self.assertEqual(GP.focus_factor({}, "f"), 1.0)
-        self.assertEqual(GP.focus_factor(None, "f"), 1.0)
-        self.assertGreater(GP.focus_factor({"f": GP.FIT_MAX}, "f"), 1.0)
+    def test_a_focus_out_of_the_plan_changes_nothing(self):
+        empty = GP.Plan()
+        for fam in self.FAMILIES:
+            self.assertEqual(GP.defense_read(empty, fam), 0.0)
+        self.assertEqual(GP.run_points(empty, None, "inside"), (0.0, 0.0))
+        self.assertEqual(GP.pass_points(None, empty, "deep", "man", True), (0.0, 0.0, 0.0))
 
-    def test_the_identity_of_the_opposing_defense_changes_what_a_read_is_worth(self):
-        if not os.path.exists(os.path.join("Rosters", "full_roster.csv")):
-            self.skipTest("no rosters")
-        me = roster.load_team("Lions").fresh()
-        fits = {}
-        for label, mz, bl in (("man", 95, 90), ("zone", 5, 10)):
-            opp = roster.load_team("Chiefs").fresh()
-            opp.dc.man_zone, opp.dc.blitz = mz, bl
-            fits[label] = GP.matchup_fit(me, opp)
-        self.assertGreater(fits["man"]["beat_man"], fits["zone"]["beat_man"])      # lire une défense individuelle vaut plus contre elle
-        self.assertGreaterEqual(fits["zone"]["beat_zone"], fits["man"]["beat_zone"])      # (le plancher de l'adéquation peut les égaler)
-        self.assertGreaterEqual(fits["man"]["protection"], fits["zone"]["protection"])  # et la protection contre une défense qui blitze
+    def test_the_defense_recognises_what_it_prepared_and_bites_on_the_rest(self):
+        plan = GP.make_plan((), ("stop_inside",), 90, 90)
+        self.assertGreater(GP.defense_read(plan, "inside"), 0.0)
+        for fam in self.FAMILIES[1:]:
+            self.assertLess(GP.defense_read(plan, fam), 0.0)
+        self.assertEqual(GP.with_read(0.2, 0.1, 0.0), (0.2, 0.1))
+        known, baited = GP.with_read(0.2, 0.1, 0.4)
+        self.assertGreater(known, 0.2)
+        self.assertEqual(baited, 0.1)
+        known, baited = GP.with_read(0.2, 0.1, -0.4)                                       # elle perd d'abord ce qu'elle savait, puis elle mord
+        self.assertEqual(known, 0.0)
+        self.assertGreater(baited, 0.1)
+        self.assertLessEqual(GP.with_read(0.0, 0.0, 5.0)[0], GP.READ_TOP)
 
-    def test_fit_changes_with_the_opponent_and_stays_in_bounds(self):
-        if not os.path.exists(os.path.join("Rosters", "full_roster.csv")):
-            self.skipTest("no rosters")
-        me = roster.load_team("Lions").fresh()
-        fits = [GP.matchup_fit(me, roster.load_team(t).fresh()) for t in ("Chiefs", "Jets", "Saints", "Giants")]
-        for f in fits:
-            self.assertEqual(set(f), set(GP.OFFENSE_FOCUS) | set(GP.DEFENSE_FOCUS))
-            self.assertTrue(all(GP.FIT_MIN <= v <= GP.FIT_MAX for v in f.values()))
-        spread = [max(f.values()) - min(f.values()) for f in fits]
-        self.assertGreater(min(spread), 0.5)                                    # un adversaire a toujours des faiblesses et des points forts
-        self.assertNotEqual(fits[0], fits[1])
-        self.assertEqual(GP.matchup_fit(me, None), {})
+    def test_what_you_drill_is_better_and_the_rest_a_little_worse(self):
+        plan = GP.make_plan(("pass_deep",), (), 90, 90)
+        self.assertGreater(GP.pass_points(plan, None, "deep", "zone")[0], 0.0)
+        self.assertLess(GP.pass_points(plan, None, "short", "zone")[0], 0.0)
+        self.assertLess(GP.run_points(plan, None, "inside")[0], 0.0)
+
+    def test_protection_pays_against_the_blitz_only(self):
+        plan = GP.make_plan(("protection",), (), 90, 90)
+        a, _, p = GP.pass_points(plan, None, "short", "zone", True)
+        self.assertEqual(a, 0.0)
+        self.assertLess(p, 0.0)                                                            # blitz : moins de pression
+        a, _, p = GP.pass_points(plan, None, "short", "zone", False)
+        self.assertLess(a, 0.0)                                                            # pas de blitz : un receveur de moins pour rien
+        self.assertEqual(p, 0.0)
+
+    def test_the_value_never_depends_on_the_ratings_of_the_opponent(self):
+        import inspect
+        for fn in (GP.bet, GP.defense_read, GP.defense_exec, GP.run_points, GP.pass_points):
+            self.assertFalse({"team", "opponent"} & set(inspect.signature(fn).parameters), fn.__name__)
+
+
+class TheStaffReadsTheFilm(unittest.TestCase):
+    def test_unusual_habits_call_for_the_matching_focus(self):
+        self.assertEqual(GP.unusual({}, "stop_inside"), 0.0)
+        self.assertAlmostEqual(GP.unusual({"inside": 32.0}, "stop_inside"), 0.0)
+        self.assertGreater(GP.unusual({"inside": 42.0}, "stop_inside"), 1.0)
+        self.assertGreater(GP.unusual({"man_pct": 70.0}, "beat_man"), 0.5)
+        self.assertLess(GP.unusual({"man_pct": 70.0}, "beat_zone"), -0.5)
 
 
 class SchemeFit(unittest.TestCase):
