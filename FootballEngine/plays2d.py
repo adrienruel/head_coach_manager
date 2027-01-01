@@ -4046,7 +4046,7 @@ def _option_read(w: World, b: Body):
     kind = G.OPTION_ROUTES.get(b.info.get("route", ""))
     if not kind or b.info.get("read_done") or b.state != "route" or b.wp < len(b.route):
         return
-    b.info["read_done"] = True
+    b.info["read_done"], b.info["read_at"] = True, w.t
     b.info["broke"], b.info["stem"] = w.t, (1.0, 0.0)          # sa lecture est sa cassure : même duel que sur les autres routes (_sold)
     good = w.rng.random() < R.clip(OPT_READ + OPT_SLOPE * (b.p.mix(route__running=.7, awareness=.3) - OPT_REF), 0.35, 0.98)          # lire le bon défenseur et choisir l'espace, c'est du route running ; un mauvais choix l'envoie dans la couverture
     w.mark("option_read", player=b.p.id, ok=good)
