@@ -12,6 +12,8 @@ Les jeux se nomment par leur base : « power » vaut power_left et power_right, 
 from typing import Dict, List
 
 OUT_PLAY = 0.15
+OWN = {p: "Run n Shoot" for p in ("rns_go", "rns_streak", "rns_switch", "rns_choice", "rns_slide")}          # jeux d'un seul système : ils ne valent que si tous les receveurs lisent
+OUT_OWN = 0.01            # ... les autres ne les ont pas installés
 OUT_FORM = 0.10
 IN_BOOK = 0.7
 IN_BOOK_DEF = 1.1
@@ -138,6 +140,20 @@ OFFENSE: Dict[str, dict] = {
         "trick": {"reverse": 1.4, "flea_flicker": 0.9},
         "signature": ["inside_veer_left", "inside_veer_right", "read_option_left", "read_option_right", "rpo_glance_left", "pa_boot"],
     },
+    # --- Run n Shoot : personnel 10 permanent, pas de tight end ; une poignée de concepts où chaque receveur lit la couverture et choisit sa route ; courses draw, trap et
+    # zone intérieure contre la boîte légère (Ellison, Mouse Davis, June Jones ; Lions, Oilers et Falcons des années 90). Ses défauts viennent du terrain : personne pour aider la ligne.
+    "Run n Shoot": {
+        "personnel": {"10": 8.0, "11": 0.15, "20": 0.15, "12": 0.02, "21": 0.02, "22": 0.02, "13": 0.01},
+        "formations": {"doubles": 8.0, "trips": 7.0, "empty": 1.0, "shotgun": 1.6, "bunch": 0.3},
+        "runs": {"inside": 2.0, "draw": 2.6, "trap": 2.0, "qb_draw": 1.4, "outside": 0.8, "qb_sneak": 1.0},
+        "option": {"rpo_bubble": 0.8},
+        "short": {"rns_slide": 2.8, "choice": 1.4, "hitch": 1.2, "slant": 1.0, "short": 0.8, "smash": 0.9},
+        "intermediate": {"rns_go": 3.2, "rns_choice": 2.8, "fade_stop": 1.2, "comeback": 0.9, "intermediate": 0.8},
+        "deep": {"rns_streak": 2.8, "rns_switch": 2.6, "verticals": 1.0, "post": 0.9, "deep": 0.8},
+        "screen": {"screen": 1.4, "slip_screen": 1.2, "bubble_screen": 1.0, "middle_screen": 0.9},
+        "play_action": {},
+        "signature": ["rns_go", "rns_streak", "rns_switch", "rns_choice", "rns_slide"],
+    },
 }
 
 # ============================================================================== DEFENSES
@@ -262,7 +278,7 @@ def offense_tables(name: str) -> dict:
     unknown = set(spec["formations"]) - set(PB.FORMATIONS)
     if unknown:
         raise ValueError(f"{name}: unknown formations {sorted(unknown)}")
-    return {"runs": {p: runs.get(p, OUT_PLAY) for p in PB.RUN_PLAYS}, "concepts": {p: passes.get(p, OUT_PLAY) for p in PB.PASS_CONCEPTS},
+    return {"runs": {p: runs.get(p, OUT_PLAY) for p in PB.RUN_PLAYS}, "concepts": {p: passes.get(p, OUT_OWN if OWN.get(p, name) != name else OUT_PLAY) for p in PB.PASS_CONCEPTS},
             "formations": formations, "personnel": dict(spec["personnel"])}
 
 

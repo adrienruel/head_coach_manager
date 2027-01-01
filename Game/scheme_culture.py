@@ -33,6 +33,16 @@ OFFENSE = {
         "weaknesses": ["Almost no power running", "Pass protection is stretched", "Fragile if the QB is hurt or the receivers are weak"],
         "ideal": "A smart, accurate QB, four good receivers, a line comfortable in pass sets.",
     },
+    "Run n Shoot": {
+        "tagline": "Four receivers, and nobody runs a fixed route.",
+        "origin": "Invented by high school coach Tiger Ellison in Ohio (1958), developed by Mouse Davis at Portland State, then played by the Oilers, Lions and Falcons around 1990.",
+        "philosophy": "One back, four receivers, no tight end and a handful of concepts (go, streak, switch, choice, slide). Each receiver reads the coverage while he runs and picks his route; "
+                      "the QB has to read the same thing. A slot goes in motion to show man or zone, and the draw and the trap punish the light box.",
+        "known_for": "Mouse Davis, June Jones, John Jenkins; Warren Moon's Oilers, Barry Sanders' Lions, Colt Brennan's Hawaii.",
+        "strengths": ["There is an answer against every coverage", "Few concepts, repeated all week", "Light boxes for the draw"],
+        "weaknesses": ["No tight end to help the line against the blitz", "When QB and receiver read differently, the ball goes to nobody", "Hard to close out a game on the ground"],
+        "ideal": "A QB with awareness and a quick release, four receivers who run routes and think, tackles who can hold up alone.",
+    },
     "Erhardt-Perkins": {
         "tagline": "Concept-based offense: any formation can run any play.",
         "origin": "Ron Erhardt and Ray Perkins with the Patriots (late 1970s); the Belichick-McDaniels-Weis era made it famous.",

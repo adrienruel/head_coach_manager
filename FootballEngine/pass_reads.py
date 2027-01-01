@@ -24,7 +24,9 @@ READS = {k: tuple(v.split()) for k, v in {
     "deep_cross": "deep_cross corner checkdown seam", "pa_wheel": "wheel post out flat", "all_curls": "curl checkdown", "pa_drive": "drag leak post curl flat",
     "pa_power_cross": "deep_cross curl flat go", "pa_te_corner": "corner post flat go", "pa_sprint": "corner stick flat deep_cross", "rub_pick": "slant quick_out flat checkdown",
     "te_whip": "whip curl dig checkdown", "glance": "slant flat hitch", "pop_pass": "seam hitch flat go", "dino": "post curl checkdown", "twin_post": "post drag checkdown",
-    "sluggo": "slant_go seam checkdown", "pa_shot": "post go drag flat"}.items()}
+    "sluggo": "slant_go seam checkdown", "rns_go": "seam_option flat fade_option go checkdown", "rns_streak": "seam_option option fade_option checkdown",
+    "rns_switch": "switch_read_in switch_read_out option fade_option checkdown", "rns_choice": "choice_read option drag go checkdown",
+    "rns_slide": "option flat curl choice_read checkdown", "pa_shot": "post go drag flat"}.items()}
 
 VERTICAL = {"go", "seam", "fade", "stick_go", "slant_go", "double_move", "switch_in", "switch_out", "wheel"}
 VERTICAL_AT = 11.0         # une route verticale se lance quand le receveur a pris cette profondeur (yards depuis son départ)
@@ -70,6 +72,8 @@ def ready(b, t: float, early: float) -> bool:
         return b.x - b.x0 >= 4.5
     if b.info.get("route") in ("double_move", "slant_go", "stick_go") and b.wp <= 1:          # la première cassure est une feinte : il attend qu'il soit reparti
         return False
+    if "read_at" in b.info:                                  # route à lecture : sa lecture est sa cassure ; une fois la fin choisie, le QB le regarde comme ouvert, sans attendre qu'il arrive au bout
+        return True
     if b.info.get("route") in VERTICAL:
         return b.x - b.x0 >= (SEAM_AT if b.info.get("route") == "seam" else VERTICAL_AT) - early
     if b.info.get("mesh") is not None:                       # mesh : il se lance une fois les deux croiseurs passés l'un derrière l'autre
@@ -90,10 +94,10 @@ KEYS = {"smash": ("corner", "hitch"), "double_smash": ("corner", "hitch"), "curl
         "intermediate": ("dig", "out"), "dig": ("dig", "out"), "post": ("post", "dig"), "mills": ("post", "dig"), "short": ("hitch", "quick_in"),
         "rub_pick": ("slant", "quick_out"), "corner": ("corner", "flat"), "y_cross": ("deep_cross", "seam"), "bang8": ("post", "dig"),
         "pa_post": ("post", "deep_cross"), "pa_boot": ("out", "deep_cross"), "waggle": ("deep_cross", "out"), "pa_leak": ("leak", "post"),
-        "pa_te_corner": ("corner", "flat"), "sprint_out": ("corner", "flat"), "pa_sprint": ("corner", "flat"), "spacing": ("stick", "flat")}
+        "pa_te_corner": ("corner", "flat"), "sprint_out": ("corner", "flat"), "rns_go": ("seam_option", "flat"), "pa_sprint": ("corner", "flat"), "spacing": ("stick", "flat")}
 # Qui est la clé : le corner (hitch dessous, corner dessus), le défenseur du flat, ou sinon celui du milieu, pris entre les deux routes.
 READ_CORNER = {"smash", "double_smash", "corner", "snag", "sprint_out", "pa_sprint", "pa_te_corner"}
-READ_FLAT = {"curl", "slant", "glance", "stick", "sail", "flood", "spacing", "hi_lo", "rub_pick"}
+READ_FLAT = {"curl", "slant", "glance", "stick", "sail", "flood", "spacing", "hi_lo", "rub_pick", "rns_go"}
 KEY_R = 9.0                # le défenseur lu est à moins de cette distance du milieu des deux routes
 
 

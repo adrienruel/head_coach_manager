@@ -40,6 +40,8 @@ CONCEPTS: Dict[str, Concept] = {c.id: c for c in (
     _c("texas", "Texas (back angle)", "The back leaves the backfield then cuts behind the linebackers while the receivers occupy them: West Coast staple against man.", "texas", "pa_texas"),
     _c("hi_lo", "Hi-Lo", "A low route and a high route on the same defender: he can't cover both (Walsh's \"linchpin\").", "hi_lo"),
     _c("option_routes", "Option routes", "The receiver reads the defender and picks his route: he and the QB must see the same thing.", "y_option", "te_whip"),
+    _c("run_shoot", "Run n Shoot", "Every receiver reads the coverage on the run and picks his route: few concepts, but the QB and four receivers must see the same thing.",
+       "rns_go", "rns_streak", "rns_switch", "rns_choice", "rns_slide"),
     _c("rub", "Rub / pick", "Two receivers cross near the line: the man-coverage defender runs into the screen and the receiver is free.", "rub_pick"),
     _c("rollout", "Sprint out / Bootleg", "The QB leaves the pocket: the protection turns and the route flow overloads one side (waggle, TE wheel, naked drive).", "sprint_out", "waggle", "pa_wheel", "pa_drive", "pa_sprint"),
     _c("yankee", "Yankee / Deep cross", "A deep cross with a post over the top: Shanahan's trademark, it punishes safeties who bite on the run.", "yankee", "deep_cross"),

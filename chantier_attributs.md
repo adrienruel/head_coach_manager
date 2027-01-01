@@ -1,6 +1,6 @@
 # Chantier attributs (01/01/2027)
 
-Ce que vaut chaque note sur le terrain, ce qui ne sert à rien, pourquoi, et dans quel ordre corriger. **Rien n'est encore codé : les points marqués « à valider » attendent ton accord.**
+Ce que vaut chaque note sur le terrain, ce qui ne sert à rien, pourquoi, et dans quel ordre corriger. **Fait le 01/01 : le route running (point 1). Le reste attend ton accord.**
 
 ## En bref
 
@@ -55,6 +55,14 @@ La page complète à jour : `FootballEngine/attribute_matrix.html`.
 | 1,4 | +1,6 | +2,8 | +1,7 | +0,5 | 2,9 |
 
 **Je propose (à valider) :** ne pas remonter ce poids, qui est un calcul abstrait. Mettre plutôt la différence **dans la cassure** : un bon route runner la vend, le défenseur en individuelle part un instant du mauvais côté ; en zone, il s'arrête dans le trou au bon moment. Cible : +1,2 à +1,5 chez les WR, +0,7 chez les TE. Garde-fou : le rating d'un QB moyen avec les meilleurs receveurs ne doit pas dépasser 105.
+
+**Fait le 01/01, dans la cassure :**
+- Duel route running contre couverture et awareness au moment de la cassure (`plays2d._sold`) : le défenseur continue sur l'ancienne route, ou la lit et part avec le receveur. La fenêtre se referme ensuite, plus vite face à un mauvais route runner (`_trail`).
+- En zone, le receveur arrêté cherche le point le plus loin de tous les défenseurs ; sa portée dépend du route running (`_find_hole`).
+- Routes à lecture : chance de choisir la bonne branche selon le route running (96 % à +15, 75 % à −15). Le Y-option était une route fixe, il lit maintenant.
+- Résultat, +30 points de route running : environ +0,7 yard par passe, +5 points de réussite, 2 sacks de moins pour 100 passes (banc d'essai de 2 200 passes par valeur). Moteur rapide aligné (`RR_COMP`).
+- Ligue, 500 matchs 2D : 25,8 → 26,0 points par équipe, réussite 62,7 → 62,9 %, course 4,29 → 4,33.
+- Corrigé en route : le receveur qui dépassait sa cassure revenait vers sa ligne ; le QB lançait trop loin devant les bons route runners ; deux constantes définies deux fois, dont une arrêtait net un guard qui lisait mal son trou.
 
 ### 2. Pass rush des LB (priorité haute)
 
