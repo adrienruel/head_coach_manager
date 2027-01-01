@@ -230,7 +230,7 @@ def _run_routes(play_id, slots, by, los, flip):
             if name and name != "block" and p.group in ("WR", "TE"):
                 pts, settle = G.route_points(name, p.x, p.y, p.side)
                 busy.add(p.label)
-                routes.append({"label": p.label, "kind": "route", "route": name, "pts": [[flip(q[1]), round(q[0] - los, 1)] for q in pts], "settle": settle,
+                routes.append({"label": p.label, "kind": "route", "route": name, "pts": [[flip(q[1]), round(q[0] - los, 1)] for q in pts], "settle": settle, "options": _branches(name, pts, by, los, flip),
                                "start": [flip(p.y), round(p.x - los, 1)]})
     # --- hommes à mission : kick-out, linemen qui tirent, bloqueur de tête, crack
     kicker = who.get(sch.kick) if sch.kick else None
@@ -457,8 +457,13 @@ def diagram(play_id, formation=None, personnel=None, motion=None):
         for r in runners:
             s = r["slot"]
             routes.append({"label": s.label, "kind": "route", "route": r["route"], "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in r["pts"]],
-                           "settle": r["settle"], "start": [flip(s.y), round(s.x - los, 1)]})
+                           "settle": r["settle"], "options": _branches(r["route"], r["pts"], by, los, flip), "start": [flip(s.y), round(s.x - los, 1)]})
     return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": moves + routes, "who": who, "motion_why": motion_why}
+
+
+def _branches(name, pts, ball_y, los, flip):
+    """Route à lecture : ce que le receveur peut courir ensuite, dessiné en pointillés (geometry.option_branches, la même table que le moteur)."""
+    return [{"pts": [[flip(y), round(x - los, 1)] for x, y in b["pts"]], "settle": b["settle"]} for b in G.drawn_branches(name, pts, ball_y)]
 
 
 def diagrams(formation, personnel, motion=None):

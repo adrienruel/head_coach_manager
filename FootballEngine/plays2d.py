@@ -4039,31 +4039,23 @@ def _option_read(w: World, b: Body):
     w.mark("option_read", player=b.p.id, ok=good)
     inward = 1.0 if w.ball_y >= b.y else -1.0
     near = [d for d in w.dfn if d.group != "DL" and abs(d.y - b.y) < 7.0 and 0.0 <= d.x - b.x < 7.0]
+    ways = G.option_branches(kind, b.x, b.y, w.ball_y)
     if kind == "leverage":                                  # défenseur à l'intérieur : sortie ; à l'extérieur : intérieur ; personne : il s'assoit
         d = min(near, key=lambda q: q.dist(b), default=None)
         lat = ((d.y - b.y) * inward if d is not None else 0.0) * (1.0 if good else -1.0)
-        if d is None or abs(lat) < 0.8:
-            b.route.append((b.x + 0.8, b.y + 0.4 * inward)); b.settle = True
-        elif lat > 0:
-            b.route += [(b.x + 1.0, b.y - 3.5 * inward), (b.x + 1.5, b.y - 9.0 * inward)]
-        else:
-            b.route += [(b.x + 2.5, b.y + 3.5 * inward), (b.x + 5.0, b.y + 9.0 * inward)]
-        return
-    if kind == "cushion":                                   # corner devant ou à distance : comeback vers la ligne de touche ; collé derrière lui : fade
-        out = 1.0 if b.y >= G.FIELD_W / 2 else -1.0
+        way = "sit" if d is None or abs(lat) < 0.8 else "out" if lat > 0 else "in"
+    elif kind == "cushion":                                 # corner devant ou à distance : comeback vers la ligne de touche ; collé derrière lui : fade
         d = min([q for q in w.dfn if q.group in ("CB", "S") and abs(q.y - b.y) < 6.0 and -2.0 <= q.x - b.x < 9.0], key=lambda q: q.dist(b), default=None)
-        if (d is not None and d.x - b.x > 1.5 or d is None) == good:
-            b.route += [(b.x + 5.0, b.y), (b.x + 2.5, G.clamp(b.y + 1.5 * out, 1.0, G.FIELD_W - 1.0))]; b.settle = True
-        else:
-            b.route.append((min(b.x + 22.0, 109.0), G.clamp(b.y + 4.0 * out, 1.0, G.FIELD_W - 1.0)))
-        return
-    over = [d for d in w.dfn if d.group in ("S", "CB") and 3.0 < d.x - b.x < 14.0 and abs(d.y - b.y) < 6.0]
-    if (not over) == good:                                  # personne au-dessus : il part dans la couture
-        b.route.append((min(b.x + 24.0, 109.0), b.y))
-        return
-    under = [d for d in near if d.group == "LB"]
-    side = -inward if under and under[0].y > b.y else inward
-    b.route += [(b.x + 1.5, b.y + 2.5 * side)]; b.settle = True      # un safety le couvre : il s'assoit dans le trou, loin du linebacker
+        way = "comeback" if (d is not None and d.x - b.x > 1.5 or d is None) == good else "fade"
+    else:                                                   # personne au-dessus : il part dans la couture ; un safety le couvre : il s'assoit dans le trou, loin du linebacker
+        over = [d for d in w.dfn if d.group in ("S", "CB") and 3.0 < d.x - b.x < 14.0 and abs(d.y - b.y) < 6.0]
+        way = "seam" if (not over) == good else "sit"
+        under = [d for d in near if d.group == "LB"]
+        if way == "sit" and under and (under[0].y > b.y) == (inward > 0):
+            ways["sit"] = ([(b.x + 1.5, b.y - 2.5 * inward)], True)
+    pts, settle = ways[way]
+    b.route += pts
+    b.settle = b.settle or settle
 
 
 JAM_EDGE = 3.0             # le corner choisit le moment du contact

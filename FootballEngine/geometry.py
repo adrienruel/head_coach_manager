@@ -808,6 +808,33 @@ def valid_path(name: str) -> bool:
 OPTION_ROUTES = {"option": "leverage", "seam_option": "safety", "fade_option": "cushion", "y_opt": "leverage"}
 
 
+def option_branches(kind: str, x: float, y: float, ball_y: float) -> Dict[str, Tuple[List[Tuple[float, float]], bool]]:
+    """
+    Les suites possibles d'une route à lecture, depuis l'endroit où le receveur lit : {nom: (points de passage, le receveur se pose)}. Le moteur en court une
+    (plays2d._option_read), les schémas les dessinent toutes en pointillés (Game/playbook_view.py, Game/play_designer.py).
+    """
+    inward, out = 1.0 if ball_y >= y else -1.0, 1.0 if y >= FIELD_W / 2 else -1.0
+    wide = lambda v: clamp(v, 1.0, FIELD_W - 1.0)      # noqa: E731
+    if kind == "leverage":
+        return {"sit": ([(x + 0.8, y + 0.4 * inward)], True), "out": ([(x + 1.0, y - 3.5 * inward), (x + 1.5, y - 9.0 * inward)], False),
+                "in": ([(x + 2.5, y + 3.5 * inward), (x + 5.0, y + 9.0 * inward)], False)}
+    if kind == "cushion":
+        return {"comeback": ([(x + 5.0, y), (x + 2.5, wide(y + 1.5 * out))], True), "fade": ([(min(x + 22.0, 109.0), wide(y + 4.0 * out))], False)}
+    return {"seam": ([(min(x + 24.0, 109.0), y)], False), "sit": ([(x + 1.5, y + 2.5 * inward)], True)}
+
+
+BRANCH_DRAWN = 11.0             # yards : un schéma coupe là une branche qui file en profondeur
+
+
+def drawn_branches(name: str, pts, ball_y: float) -> List[dict]:
+    """Les branches d'une route à lecture, prêtes à dessiner (elles partent du dernier point de la route) ; vide pour une route ordinaire."""
+    kind = OPTION_ROUTES.get(name or "")
+    if not kind or not pts:
+        return []
+    x, y = pts[-1]
+    return [{"name": k, "pts": [(min(px, x + BRANCH_DRAWN), py) for px, py in way], "settle": settle} for k, (way, settle) in option_branches(kind, x, y, ball_y).items()]
+
+
 def route_shape(name: str):
     """(waypoints relatifs, le receveur se pose) d'une route préréglée ou dessinée."""
     return _parse_path(name) if ":" in name else ROUTES.get(name, ROUTES["hitch"])

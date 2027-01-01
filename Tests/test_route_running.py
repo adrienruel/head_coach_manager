@@ -83,6 +83,16 @@ class OptionRoutes(unittest.TestCase):
         self.assertGreater(good, bad + 0.1)
 
 
+    def test_the_diagram_shows_every_branch_and_the_engine_runs_one_of_them(self):
+        from Game import playbook_view as V
+        route = next(r for r in V.diagram("y_option", "shotgun", "11")["routes"] if r.get("route") == "y_opt")
+        self.assertEqual(len(route["options"]), 3)
+        self.assertEqual(sorted(b["settle"] for b in route["options"]), [False, False, True])
+        self.assertEqual(V.diagram("curl", "shotgun", "11")["routes"][0].get("options", []), [])
+        for kind in set(G.OPTION_ROUTES.values()):
+            self.assertGreaterEqual(len(G.option_branches(kind, 30.0, 12.0, 26.0)), 2)
+
+
 class Constants(unittest.TestCase):
     def test_no_constant_of_the_engine_is_defined_twice(self):
         """Une constante redéfinie plus bas dans le fichier remplace la première partout, sans erreur : c'est arrivé trois fois."""
