@@ -456,3 +456,13 @@ Joueurs scriptés, avec seulement ce que l'interface montre. Mêmes équipes, m�
 
 **GM** (2 ligues rapides de 6 saisons, 4 équipes expertes et 4 novices par ligue, moyennes 2038-2042) : expert 10,2 victoires et +4,2 points par match (7,2 victoires avant), novice 8,6 (8,2 avant), IA environ 8,2. Le novice perd pourtant 0,5 à 1 point de note chez ses titulaires sans perdre de matchs : mal gérer n'est pas puni.
 
+---
+## Expert GM + coach sur 10 saisons, et camp des coordinateurs (01/01)
+
+Une équipe tenue par l'expert (GM et coach, ses matchs en 2D), 31 équipes IA. Falcons : 5 Super Bowls en 10 ans. Bears : 0, puis 6 en 10 ans après la correction ci-dessous.
+
+**Bug corrigé :** depuis les playbooks personnels, un coordinateur avait une dizaine de favoris et n'en travaillait qu'un ou deux au camp. `ai_base_offense` et `ai_base_defense` partent maintenant de ses favoris (7 à 8 au camp), et `refresh_bases` met la base à jour quand il installe un jeu en saison. Ligue stable : 23,8 points par match, 63 % de passes réussies, 4,4 yards par course, lien n/n+1 0,40.
+
+**Pas réglé :** les équipes IA en Option / RPO restent dernières (−3,0 points par match avant, −4,4 ± 0,7 après ; 5,9 victoires). Leurs joueurs et leurs coachs sont dans la moyenne, et à maîtrise égale le système vaut les autres en 2D. La maîtrise du QB à la course reste à 60 contre 75 à 92 ailleurs.
+
+**À surveiller :** Falcons avant correction et Bears après, l'expert gagne 11 titres en 20 saisons : un très bon joueur domine beaucoup.
