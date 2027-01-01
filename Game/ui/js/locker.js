@@ -21,7 +21,7 @@ async function vLocker(){
   $("#main").innerHTML=comp+await speechCard()+reqs+`<div class="card"><div class="row"><h2 class="m0">Captains</h2><span class="muted">${d.captains.length}/${d.max_captains} · ${d.custom?"chosen by you":"automatically selected (best starting leaders)"}</span>
     ${d.custom?`<button class="btn" onclick="resetCaptains()">Revert to auto</button>`:""}</div>
     <p class="muted fs12">A captain with strong leadership boosts team morale, mitigates the effect of troublemakers and bad streaks, and cushions adverse momentum in a game. Leadership comes from the player's personality and experience.</p>
-    <div class="tablewrap"><table><thead><tr><th>C</th><th>Player</th><th>Pos</th><th>Age</th><th>Exp.</th><th>Leadership</th><th>Sensitivity</th><th>Morale</th><th>Grade</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    <div class="tablewrap"><table><thead><tr><th>C</th><th>Player</th><th>Pos</th><th>Age</th><th>Exp.</th><th>Leadership</th><th>Sensitivity</th><th>Morale</th><th>Conduct</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 async function toggleCaptain(id,on){
   const cur=new Set(cache.locker.captains); on?cur.add(id):cur.delete(id);

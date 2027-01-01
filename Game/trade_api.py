@@ -142,7 +142,8 @@ class TradeContext:
     def entry(self, r, grades, team=None):
         """Joueur vu par `team` : sa note selon ses scouts, moins le malus de caractère connu (jamais pour vous : à vous de juger)."""
         g = grades.get(r["player_id"])
-        grade = float(r["grade"] if pd.isna(g) else g)
+        scouted = float(r["grade"] if pd.isna(g) else g)          # la note à afficher : le caractère n'y entre jamais
+        grade = scouted                                            # la valeur que le GM met dans ses calculs
         if team is not None and team != self.save.get("team"):
             grade -= self.char.penalty(team, r["player_id"])
         from Game import guarantees, signing
@@ -150,7 +151,7 @@ class TradeContext:
         pct = guarantees.pct_for(r["player_id"], salary_f, age_i, self.save["year"], self._guar)
         risk = float(signing.injury_risk(float(r["durability"]) if not pd.isna(r.get("durability")) else 70.0, age_i, injured_weeks=float(self.injuries.get(r["player_id"], 0))))
         return {"player_id": r["player_id"], "name": r["name"], "position": r["position"], "age": age_i,
-                "grade": grade, "years": int(r["years"]), "salary": salary_f,
+                "grade": grade, "scouted": scouted, "years": int(r["years"]), "salary": salary_f,
                 "ask": float(r["ask"]), "guarantee": pct, "risk": risk,
                 # pendant les re-signatures, un joueur en fin de contrat ne peut pas être échangé
                 "locked": bool(self.save["phase"] == "resign" and int(r["years"]) <= 1),
@@ -365,9 +366,9 @@ def trade_overview(save, other):
         viewer_mode = ctx.modes()[viewer]["mode"] if viewer != me else "balanced"
         for p in roster:
             lost = PT.trade_delta(roster, [], [p], owner_repl, mode=owner_mode)["given"]
-            gain = PT.trade_delta(viewer_roster, [p | {"grade": ctx.team_eval(viewer).get(p["player_id"], p["grade"])}], [], viewer_repl,
+            gain = PT.trade_delta(viewer_roster, [p | {"grade": ctx.team_eval(viewer).get(p["player_id"], p["scouted" if viewer == me else "grade"])}], [], viewer_repl,
                                   mode=viewer_mode)["delta"]
-            rows.append({**p, "owner_cost": round(lost), "viewer_gain": round(gain)})
+            rows.append({**p, "grade": p["scouted"], "owner_cost": round(lost), "viewer_gain": round(gain)})      # le malus reste dans les valeurs, pas dans la note
         return rows
 
     mine = annotate(my_roster, me, them, my_repl, their_repl, their_roster)
@@ -655,7 +656,7 @@ def swap_offers(ctx, save, my_players, teams, limit=4):
                 out.append({"team": team, "mode": ctx.modes()[team]["label"], "give": mine["player_id"], "give_name": mine["name"],
                             "give_position": mine["position"], "give_age": mine["age"], "give_grade": round(mine["grade"], 1), "give_salary": mine["salary"],
                             "get": want["player_id"], "get_name": want["name"], "get_position": want["position"],
-                            "get_age": want["age"], "get_salary": want["salary"], "get_flags": ctx.flags(want["player_id"]), "get_grade": round(float(mygrades.get(want["player_id"], want["grade"])), 1),
+                            "get_age": want["age"], "get_salary": want["salary"], "get_flags": ctx.flags(want["player_id"]), "get_grade": round(float(mygrades.get(want["player_id"], want["scouted"])), 1),
                             "my_gain": round(my_side["delta"])})
     out.sort(key=lambda o: -o["my_gain"])
     seen, best = set(), []
@@ -770,9 +771,9 @@ def league_block(save, limit=60):
                 rows.append((team, p, reasons))
     out = []
     for team, p, reasons in rows:
-        mine_view = {**p, "grade": ctx.team_eval(me).get(p["player_id"], p["grade"])}
+        mine_view = {**p, "grade": ctx.team_eval(me).get(p["player_id"], p["scouted"])}
         gain = PT.trade_delta(my_roster, [mine_view], [], my_repl)["delta"]
-        out.append({"player_id": p["player_id"], "name": p["name"], "position": p["position"], "age": p["age"], "grade": round(p["grade"], 1),
+        out.append({"player_id": p["player_id"], "name": p["name"], "position": p["position"], "age": p["age"], "grade": round(p["scouted"], 1),
                     "my_grade": round(float(mine_view["grade"]), 1), "flags": ctx.flags(p["player_id"]), "salary": p["salary"], "years": p["years"], "team": team,
                     "mode": modes[team]["label"], "reasons": [PT.BLOCK_REASONS[r] for r in reasons], "my_value": round(gain)})
     out.sort(key=lambda r: -r["my_value"])
