@@ -193,7 +193,8 @@ class T2:
     # sprint out (le QB sort sans fausse remise) : il contourne le blitz et ne lit qu'un côté ; en échange il lance en courant, un blitz de ce côté n'est pas pris
     # par la protection automatique, et les zones tournent avec lui (la défense n'a que la moitié du terrain à défendre)
     SPRINT_READ = 0.10                       # un seul côté à lire : probabilité de bonne lecture en plus
-    SPRINT_ERR, SPRINT_ERR_AGILITY = 1.5, 0.008       # dispersion du lancer en courant, réduite par l'agilité du QB (par point au-dessus de 75)
+    SPRINT_ERR, SPRINT_ERR_AGILITY = 1.15, 0.008       # dispersion du lancer en courant, réduite par l'agilité du QB (par point au-dessus de 75)
+    SPRINT_FREE = 9.0                        # yards dont le safety seul au fond glisse de ce côté
     SPRINT_ROTATE = 6.0                      # yards dont chaque zone glisse vers le côté où sort le QB
     BACKWARD, BACKWARD_PENALTY = 0.8, 200.0  # un receveur à moins de 0,8 yard devant le QB n'est pas une cible : il attend qu'il avance, ou lit le suivant
     SCREEN_AHEAD, SCREEN_WAIT = 2.5, 2.6     # écran : le receveur est au moins 2,5 yards devant le QB et presque arrivé ; au-delà de 2,6 s, le QB n'attend plus
@@ -278,6 +279,15 @@ def _escape_lane(w: "World", qb: Body) -> Optional[int]:
         if not closed:
             return side
     return None
+
+
+KEEP_WIN, KEEP_FROM, KEEP_RUN, KEEP_LEGS = 1.0, 6.5, 0.45, 0.012          # sprint out : fenêtre (yards) sous laquelle il préfère courir, distance à la ligne, chance de garder le ballon et part des jambes
+
+
+def _edge_clear(w: "World", qb: Body) -> bool:
+    """Le QB sorti de la poche a-t-il le champ libre devant lui ? Personne de dégagé dans les six yards, du côté où il court."""
+    ux, uy = _unit(1.0, 0.5 if qb.vy > 0 else -0.5)
+    return not any(d.pair is None and d.state != "down" and 0.0 < (d.x - qb.x) * ux + (d.y - qb.y) * uy < 6.0 and abs((d.y - qb.y) * ux - (d.x - qb.x) * uy) < 2.5 for d in w.dfn)
 
 
 def _hot_route(w: "World", routes: dict, order_of) -> Optional[Body]:
@@ -533,7 +543,7 @@ class World:
                 h[3] = self.t
         for o in self.off:
             if o.pair is p:
-                o.pair, o.state = None, "block"
+                o.pair, o.state = None, "screen" if o.group == "WR" and "screen_from" in o.info else "block"
                 if winner == "d":
                     o.stun = 0.3
                     o.info["beaten"] = (p.d, self.t + 1.2)     # le défenseur est passé : son bloqueur ne le reprend pas tout de suite
@@ -1265,24 +1275,28 @@ def _screen_lead(w: World, o: Body, c: Body, skip=()):
         o.hold(0.6)
         return
     mates = [b for b in w.off if b.state == "screen" and b is not o]
-    claimed = {id(b.info.get("screen_on")) for b in mates if b.pair is None}
-    spot = c.route[-1] if c.state == "route" and c.route else (c.x, c.y)
+    claimed = {id(b.info.get("screen_on")) for b in mates if b.pair is None and (b.group == "WR" or o.group != "WR")}          # le receveur écarté est déjà devant son homme : un lineman ne le lui prend pas
+    bubble = o.group == "WR" and c.info.get("route") == "bubble"
+    spot = c.route[min(len(c.route), 3) - 1] if bubble and c.state != "carrier" else c.route[-1] if c.state == "route" and c.route else (c.x, c.y)          # bulle : là où le ballon arrive, pas où la route finit
     best, who = 99.0, None
+    near = 0.3 if bubble else 1.0          # bulle : chaque receveur écarté bloque celui qu'il a devant lui, il n'ira pas chercher plus loin à temps
     for d in w.dfn:
         if d.pair is not None or d.state == "down" or d in skip or id(d) in claimed or d.x < min(o.x, w.los) - 1.0:
             continue
         reach, danger = o.dist(d), d.dist_to(*spot)
-        if reach < 9.0 and danger < 11.0 and danger + 0.8 * reach < best:
-            best, who = danger + 0.8 * reach, d
+        if reach < 9.0 and danger < 11.0 / near and near * danger + 0.8 * reach < best:
+            best, who = near * danger + 0.8 * reach, d
     o.info["screen_on"] = who
     if who is None:
         rank = sorted(mates + [o], key=lambda b: abs(b.y - spot[1])).index(o)
         o.steer(max(spot[0], w.los) + 2.5 + 1.2 * rank, spot[1] + (o.y - spot[1]) * 0.35, factor=0.95, arrive=False)
         return
-    ux, uy = _unit(spot[0] - who.x, spot[1] - who.y)              # entre l'homme et le receveur
+    ahead = min(0.6, o.dist(who) / 9.0) if bubble else 0.0        # il va où son homme sera, pas où il est
+    wx, wy = who.x + who.vx * ahead, who.y + who.vy * ahead
+    ux, uy = _unit(spot[0] - wx, spot[1] - wy)                    # entre l'homme et le receveur
     lead = min(1.6, 0.25 * o.dist(who))
     o.info["target"] = who
-    o.steer(who.x + ux * lead, who.y + uy * lead, arrive=False)
+    o.steer(wx + ux * lead, wy + uy * lead, arrive=False)
 
 
 def _lead_block(w: World, o: Body, c: Body):
@@ -3514,6 +3528,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             continue
         if sprint and job.kind == "zone" and not job.deep:               # rotation naturelle : les zones sous la profondeur glissent vers le côté du sprint
             d.job = job = replace(job, y=G.clamp(job.y + T2.SPRINT_ROTATE * boot_side, 3.0, G.FIELD_W - 3.0))
+        if sprint and job.kind == "deep_free" and sum(x.job is not None and x.job.kind == "deep_free" for x in w.dfn) == 1:          # le seul safety du fond suit le QB qui sort : personne d'autre n'aide derrière
+            d.job = job = replace(job, y=G.clamp(job.y + T2.SPRINT_FREE * boot_side, 3.0, G.FIELD_W - 3.0))
         if long_down and job.kind == "zone" and not job.deep and not job.match:          # 3e et long : il laisse la passe courte et se pose à la ligne du 1er essai, d'autant mieux qu'il connaît la situation
             line = los + min(float(to_go), ZONE_STICKS_MAX) - ZONE_STICKS_UNDER
             if line > job.x:
@@ -3607,7 +3623,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             drop_time, set_x = _back_screen(screen_b, screen_name, los, ball_y, set_x, rng)
         for b in w.off:
             if b.group == "WR" and b is not screen_b and b not in screen_own and abs(b.y - screen_b.y) < 14:     # receveurs du côté de l'écran : ils bloquent
-                b.state, b.info["screen_from"] = "screen", 0.4
+                b.state, b.info["screen_from"] = "screen", 0.15 if screen_name == "bubble" else 0.4
     elif screen:                                               # écran : un seul receveur (RB, sinon bulle d'un receveur), les OL lâchent leurs blocs
         first = next((t for t in R._targets(off, concept) if w.body(t) is not None and w.body(t).group != "OL"), None) or (off.rbs or off.wrs)[0]
         screen_b = w.body(first)
@@ -3625,7 +3641,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 b.state, b.info["screen_from"] = "screen", 0.4
     vb = _ball_speed(q, depth)
     if screen:
-        vb *= T2.SCREEN_TOUCH                                   # une balle posée, pas une flèche : le receveur l'attend déjà
+        vb *= 1.0 if screen_b.info.get("route") == "bubble" else T2.SCREEN_TOUCH                                   # une balle posée, pas une flèche : le receveur l'attend déjà (sauf la bulle, tendue : elle doit arriver avant les défenseurs)
     release_at = T2.SCREEN_RELEASE_BACK if screen and screen_b.group == "RB" else (0.7 if formation != "under_center" else 0.95) if screen_name == "tunnel" else T2.SCREEN_RELEASE
     acc_mix = R.throw_skill(q, depth)
     pressured = False
@@ -3891,6 +3907,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             if escape is not None and rng.random() < R.clip(run_p, 0.0, 0.75):
                 qb.y += 0.4 * escape
                 outcome = "scramble"
+                break
+            if sprint and best is not None and best[0] < KEEP_WIN and qb.x > los - KEEP_FROM and _edge_clear(w, qb) and rng.random() < R.clip(KEEP_RUN + KEEP_LEGS * (q.mix(speed=.6, agility=.4) - 70.0), 0.1, 0.9):
+                outcome = "scramble"                                            # il est déjà dehors, en course, et le couloir est vide : il garde le ballon
                 break
             if best is not None and not pressured and best[0] < T2.FORCE_MIN and \
                     rng.random() < R.clip(T2.SAFE_AWAY + 0.01 * (aware - 75.0), 0.05, 0.9):
@@ -4979,7 +4998,7 @@ def _throw_and_catch(w: World, qb: Body, r: Body, qbp, depth: str, vb: float, ac
     px, py, T = _aim(w, qb, r, vb)
     depth = "short" if px - los < 8.0 else "intermediate" if px - los < 18.0 else "deep"          # la vraie profondeur du lancer, pas celle du jeu : un checkdown sur un jeu long reste une passe courte
     span = math.hypot(px - qb.x, py - qb.y)                      # la vraie longueur du lancer : une out de 10 yards côté opposé est un ballon de 30 yards
-    sd = _spread_sd(max(px - los, span - DROP_SPAN)) * max(0.4, T2.ERR_BASE + T2.ERR_ACC * (T2.ERR_QB - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (max(1.05, T2.SPRINT_ERR - T2.SPRINT_ERR_AGILITY * (qb.p["agility"] - 75.0)) if boot and not concept.play_action else 1.0) * _arm_strain(span, qb.p["arm_talent"])
+    sd = _spread_sd(max(px - los, span - DROP_SPAN)) * max(0.4, T2.ERR_BASE + T2.ERR_ACC * (T2.ERR_QB - acc_mix)) * (T2.ERR_PRESSURE if pressured else 1.0) * (max(1.0, T2.SPRINT_ERR - T2.SPRINT_ERR_AGILITY * (qb.p["agility"] - 75.0)) if boot and not concept.play_action else 1.0) * _arm_strain(span, qb.p["arm_talent"])
     bx, by = px + rng.gauss(0.0, sd * 1.15), py + rng.gauss(0.0, sd)
     bet = r.info.get("qb_way") if r.info.get("route") in G.OPTION_ROUTES and not r.info.get("read_done") else None          # lancé avant sa lecture : la fin sur laquelle le QB parie
     T = _fly(w, qb, bx, by, vb, r)
@@ -5228,7 +5247,7 @@ def _jumpers(w: World, order, known: float) -> None:
         w.mark("jump", player=d.p.id, on=r.p.id)
 
 
-BUBBLE_AT = .7             # instant où le QB lance une bulle
+BUBBLE_AT = .45             # instant où le QB lance une bulle
 CUT_WAIT, CUT_LEAD, CUT_DRIFT = 2.0, 0.50, 0.20          # il attend juste après la dernière cassure (yards), puis se colle devant le receveur (secondes d'avance)
 
 

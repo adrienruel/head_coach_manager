@@ -602,7 +602,7 @@ ROUTES: Dict[str, Tuple[Tuple[Tuple[float, float], ...], bool]] = {
     "deep_cross": (((10.0, 0.0), (16.0, 14.0), (18.0, 30.0)), False),
     "slant": (((1.5, 0.0), (6.0, 5.0), (12.0, 11.0)), False),
     "rb_screen": (((-0.3, -3.5), (0.3, -7.0)), True),     # derrière la ligne, vers l'extérieur : le ballon arrive avec les OL devant
-    "bubble": (((-1.2, -2.0), (-0.6, -5.5), (2.5, -8.5)), False),
+    "bubble": (((-0.8, -1.5), (-0.4, -3.8), (2.5, -5.4), (9.0, -5.0)), False),          # un arc d'un pas en arrière, puis il remonte derrière le bloc du receveur extérieur
     "comeback": (((16.0, 0.0), (12.8, -2.5)), True),                          # monte à 16 yards puis revient vers la ligne de touche
     "double_move": (((6.0, 0.0), (10.0, -3.0), (36.0, -4.0)), False),          # sort puis repart tout droit : bat le défenseur qui saute la première route
     "leak": (((1.5, 0.5), (7.0, -4.0), (9.0, -11.0)), False),                 # le TE bloque, puis s'échappe vers le flat derrière les linebackers

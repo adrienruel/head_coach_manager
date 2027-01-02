@@ -81,6 +81,9 @@ def break_index(b) -> int:
     return b.info["break"]
 
 
+WHEEL_AT = 8.0             # yards courus vers la touche par le back avant que le QB lance sa wheel
+
+
 def ready(b, t: float, early: float) -> bool:
     """Le receveur est-il à sa cassure ? `early` : yards d'avance avec lesquels ce QB sait lancer."""
     if t < b.info.get("release", 0.0):
@@ -91,6 +94,8 @@ def ready(b, t: float, early: float) -> bool:
         return False
     if "read_at" in b.info:                                  # route à lecture : sa lecture est sa cassure ; une fois la fin choisie, le QB le regarde comme ouvert, sans attendre qu'il arrive au bout
         return True
+    if b.info.get("route") == "wheel" and b.group == "RB":                      # il tourne vers l'en-but : le ballon part par-dessus son épaule, avant qu'il soit lancé
+        return abs(b.y - b.y0) >= WHEEL_AT - early
     if b.info.get("route") in VERTICAL:
         return b.x - b.x0 >= (SEAM_AT if b.info.get("route") == "seam" else VERTICAL_AT) - early
     if b.info.get("mesh") is not None:                       # mesh : il se lance une fois les deux croiseurs passés l'un derrière l'autre
