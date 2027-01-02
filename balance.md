@@ -315,6 +315,19 @@ Réglages : `special_teams.BLOCK_WEIGHT` (préparation, connaissance, talent, co
 Un plan simple qui lit la situation (course en yards courts, passe à la bonne profondeur en 3e essai, jeu court en zone rouge : `Tests/test_2d_exploits.GamePlan`) ne bat plus l'IA que de
 1,2 point par match (+/- 0,9 ; 500 matchs en 3D), contre 4,9 avant les équilibrages des 24 et 25/12. Les concepts ont été rapprochés et l'IA choisit mieux ses profondeurs : les choix du joueur pèsent donc moins.
 
+### Réponse (02/01/2027, 2D, 420 matchs par ligne, marge d'environ 0,8)
+
+| À la place de l'IA | Points par match |
+|---|---|
+| Douze jeux dans le même ordre, deux alignements (l'ancien plan du test) | -1,6 |
+| Plan varié : trente jeux, chacun depuis son personnel, qui lit la situation | +3,3 |
+| `expert.py` avec les rendements à jour | +4,5 |
+
+- Les choix comptent : +3 à +4,5 points, la cible fixée le 26/12. Le plan du test ne perdait que par répétition.
+- `expert_priors_2d.json` datait d'avant les équilibrages (curl à 9,3 yards, 4,2 aujourd'hui) : refait sur 500 matchs.
+- Étiquettes « bat telle couverture » : mesurées dans l'alignement d'origine du jeu. Au banc, 73 % de l'écart annoncé se retrouve depuis ce personnel, 24 à 51 % depuis un autre. En match, tous appels confondus, 17 %. Le playbook le dit maintenant sous la grille des couvertures.
+- Bien savoir ses jeux vaut environ 2,6 yards par passe (effectifs de départ contre jeu su à 100).
+
 ## Les décisions du joueur comptent-elles ? (26/12, abstrait et 2D, 1 000 à 1 200 matchs par ligne)
 
 Objectif : que le mode coach serve à quelque chose. Si tout se joue sur le niveau des joueurs, c'est un mode GM.
@@ -460,3 +473,24 @@ Health check 25 saisons avec la voie 4 : 23,8 points par équipe, complétion 65
 
 - Beaters de famille 18/16 -> 10/9 points, couverture précise 24 -> 13 (même famille 6 -> 4). Sur les mêmes passes avec et sans tag : juste +1,75 yard en 2D et +1,4 en abstrait, raté -1,1 / -1,2.
 - Écran contre un blitz à deux rushers de plus ou davantage (abstrait) : +30 % de yards après la prise par rusher au-delà du premier (+1,8 yard contre « Everyone », 2D +2,2).
+
+## 2 janvier 2027 : bubble screen, wheel, sprint out
+
+- Bubble : lancée à 0,45 s (0,7), ballon tendu (plus le toucher des autres écrans), route moins large (elle finissait en touche 45 % du temps) ; le receveur écarté va où son homme sera et reprend son bloc s'il est dégagé.
+- Wheel : le back est ouvert dès qu'il est 8 yards à l'extérieur de son départ (il fallait 11 yards de profondeur, donc 2,7 s de pocket) ; lancer à 2,0 s, sacks 19 % -> 5 % sur les mêmes snaps.
+- L'IA aligne la bulle en trips, doubles ou twins de préférence, et ne l'appelle plus sans troisième receveur (1,2 yard par jeu avec deux receveurs : personne pour bloquer).
+- Sprint out : `SPRINT_ERR` 1,5 -> 1,15 ; si rien n'est ouvert et que le bord est vide, le QB garde le ballon selon ses jambes. En face, le safety seul au fond suit le QB qui sort (`SPRINT_FREE`) : sans cela la corner valait 17 yards contre la Cover 1.
+- Ligue (60 matchs) : 19,0 +/- 0,9 points par équipe (19,7 avant), 5,7 yards par passe, 64,4 % de passes complètes, 6,4 % de sacks.
+- En match (500 matchs, appels réels de l'IA) : bulle 2,4 -> 3,6 yards, wheel 2,8 -> 4,5, sprint out 3,9 -> 4,5.
+
+## 2 janvier 2027 : bloquer puis sortir
+
+- Avant : le back restait derrière la ligne sans toucher personne, puis sortait ; -0,5 yard par passe, sacks 6 % -> 9 %.
+- Le choc (`Pair.chip`, `CHIP_STALL`) : le rusher du bord perd l'essentiel de son élan, son geste repart presque de zéro. Le back oublie le choc si un rusher s'est échappé (`_loose_rusher`).
+- Le QB garde son back comme dernière lecture ; si un green dog l'a lâché et qu'il le voit (`VACATED`), il lance aussitôt.
+- Mêmes snaps rejoués, green dog forcé (10 700 par bras) : 4,86 -> 5,35 yards (erreur 0,10), sacks 7 -> 6 %, interceptions 1,8 -> 1,4 %. Sur les appels réels de l'IA (toutes défenses) : 4,25 -> 4,15, neutre.
+- Fréquence : `LEAK_BASE` (3, 8, 15 % selon la profondeur), `LEAK_MAN`, `LEAK_DOG`, au plus 60 %.
+- Ligue (240 matchs) : 20,4 points par équipe contre 19,6 avant (erreur 0,4 chacun), sacks 6,5 %, 5,6 yards par passe.
+- Tight end : accroché à la ligne, il cogne le rusher du bord puis sort (0,7 s au lieu de 1,5), et garde sa place dans la progression ; écarté, il part simplement en route. Le choc donne aussi 4 points de duel au tackle (`CHIP_SET`) et 0,3 s de retard au rusher (`CHIP_KNOCK`).
+- Green dog forcé (3 850 snaps par bras, erreur 0,17) : sans 5,09 yards, back 5,86, tight end 5,31, les deux 6,20. Toutes défenses, appel au hasard : tight end -0,2 yard (il en coûtait 0,4 à 0,5). Appels choisis par l'IA : 4,16 -> 4,12, neutre.
+- Ligue après ce changement (300 matchs) : 19,35 +/- 0,39 points par équipe, 5,6 yards par passe, 6,8 % de sacks.

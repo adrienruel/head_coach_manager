@@ -150,7 +150,7 @@ PLAY_FORMATIONS = {
     "flea_flicker": {"split_back": 2.5, "offset_i": 1.5, "under_center": 2, "ace": 1, "wing": 1, "heavy": 1},
     "spacing": {"trips": 2, "doubles": 2, "shotgun": 2, "trey": 1.5, "bunch": 1.5, "empty": 1.5, "pistol": 1},
     "shallow": {"shotgun": 3, "doubles": 2, "trey": 1.5, "trips": 1, "empty": 1, "under_center": 1, "pistol": 1},
-    "bubble_screen": {"doubles": 3, "trips": 2, "shotgun": 2, "trey": 1.5, "bunch": 1, "empty": 1},
+    "bubble_screen": {"trips": 4, "doubles": 3, "twins": 2, "bunch": 1, "empty": 1, "shotgun": 1},
     "swing": {"trey": 2, "shotgun": 2, "doubles": 1.5, "pistol": 1.5, "split_back": 1.5, "under_center": 1, "empty": 1},
     "choice": {"trey": 2.5, "doubles": 2, "shotgun": 2, "trips": 1.5, "empty": 1, "bunch": 1},
     "levels": {"ace": 2, "shotgun": 2, "trey": 2, "under_center": 1.5, "off_balanced": 1.5, "doubles": 1.5, "bunch": 1},

@@ -13,7 +13,7 @@
 "all_curls": 8.24,
 "angle": 9.08,
 "bang8": 6.68,
-"bubble_screen": 5.09,
+"bubble_screen": 5.24,
 "choice": 8.9,
 "comeback": 6.03,
 "corner": 5.98,
@@ -38,7 +38,7 @@
 "levels": 8.2,
 "mesh": 9.48,
 "mesh_dig": 9.35,
-"mesh_wheel": 7.72,
+"mesh_wheel": 8.63,
 "middle_screen": 4.37,
 "mills": 7.57,
 "out": 6.73,
@@ -50,7 +50,7 @@
 "pa_post": 8.83,
 "pa_power_cross": 11.09,
 "pa_shot": 7.97,
-"pa_sprint": 8.62,
+"pa_sprint": 9.45,
 "pa_te_corner": 5.71,
 "pa_texas": 8.2,
 "pa_wheel": 10.85,
@@ -73,7 +73,7 @@
 "smash": 7.87,
 "snag": 8.32,
 "spacing": 6.66,
-"sprint_out": 8.02,
+"sprint_out": 8.53,
 "stick": 6.22,
 "stick_nod": 9.25,
 "swing": 4.6,
@@ -84,7 +84,7 @@
 "twin_post": 5.81,
 "verticals": 10.36,
 "waggle": 9.43,
-"wheel": 7.13,
+"wheel": 6.08,
 "y_cross": 10.29,
 "y_option": 8.57,
 "yankee": 8.74
@@ -121,14 +121,14 @@
 "blitz": -1.34
 },
 "bubble_screen": {
-"cover_1": 0.36,
-"cover_2": -0.91,
-"cover_3": 1.13,
-"cover_4": 0.47,
-"man": 0.4,
-"cover_6": -0.25,
-"two_man": -1.2,
-"blitz": 0.82
+"cover_1": -1.05,
+"cover_2": -0.25,
+"cover_3": 3.84,
+"cover_4": 0.51,
+"man": -1.05,
+"cover_6": -0.19,
+"two_man": -1.82,
+"blitz": 1.96
 },
 "choice": {
 "cover_1": -0.23,
@@ -371,14 +371,14 @@
 "blitz": -0.63
 },
 "mesh_wheel": {
-"cover_1": 1.65,
-"cover_2": -2.36,
-"cover_3": 0.02,
-"cover_4": -1.0,
-"man": 2.25,
-"cover_6": -2.03,
-"two_man": 1.47,
-"blitz": -0.87
+"cover_1": 1.76,
+"cover_2": -2.12,
+"cover_3": -0.53,
+"cover_4": -1.22,
+"man": 1.94,
+"cover_6": -1.46,
+"two_man": 1.63,
+"blitz": -0.42
 },
 "middle_screen": {
 "cover_1": -2.24,
@@ -491,14 +491,14 @@
 "blitz": 1.31
 },
 "pa_sprint": {
-"cover_1": -0.05,
-"cover_2": -1.53,
-"cover_3": 0.99,
-"cover_4": 0.49,
-"man": 0.66,
-"cover_6": -0.32,
-"two_man": -0.24,
-"blitz": 1.01
+"cover_1": 0.2,
+"cover_2": -1.06,
+"cover_3": 1.02,
+"cover_4": 0.31,
+"man": 0.03,
+"cover_6": -0.07,
+"two_man": -0.45,
+"blitz": -0.3
 },
 "pa_te_corner": {
 "cover_1": 1.11,
@@ -721,14 +721,14 @@
 "blitz": 1.17
 },
 "sprint_out": {
-"cover_1": 0.87,
-"cover_2": 0.12,
-"cover_3": -1.64,
-"cover_4": 1.4,
-"man": -0.45,
-"cover_6": 1.57,
-"two_man": -1.86,
-"blitz": -1.21
+"cover_1": -1.63,
+"cover_2": 1.91,
+"cover_3": -2.99,
+"cover_4": 2.35,
+"man": 0.07,
+"cover_6": 1.94,
+"two_man": -1.65,
+"blitz": -2.81
 },
 "stick": {
 "cover_1": 0.16,
@@ -831,14 +831,14 @@
 "blitz": -3.53
 },
 "wheel": {
-"cover_1": 1.55,
-"cover_2": -5.49,
-"cover_3": 1.37,
-"cover_4": -1.14,
-"man": 0.88,
-"cover_6": 1.11,
-"two_man": 1.73,
-"blitz": -3.95
+"cover_1": 2.96,
+"cover_2": -2.26,
+"cover_3": -1.26,
+"cover_4": -1.69,
+"man": 1.62,
+"cover_6": -1.79,
+"two_man": 2.42,
+"blitz": 0.93
 },
 "y_cross": {
 "cover_1": -2.4,

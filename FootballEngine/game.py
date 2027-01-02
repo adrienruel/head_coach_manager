@@ -755,7 +755,7 @@ class Game(gameclock.RealClock):
             built = custom_play.oriented(call.custom, call.strength)
         if call.motion and not PRE.applicable(GEO.offense_alignment(off, formation, self.yard, self.ball_y, built.spots if built else None, strength=call.strength),
                                               call.motion, self.yard, self.ball_y)[0]:
-            call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, call.formation, None, strength=call.strength)          # le joueur de la motion n'est pas là ou l'alignement serait illégal : le jeu se joue sans
+            call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, call.formation, None, strength=call.strength, leak=call.leak)          # le joueur de la motion n'est pas là ou l'alignement serait illégal : le jeu se joue sans
         if call.motion:
             pen = self._motion_penalty(call, off, off_t)
             if pen:
@@ -792,7 +792,7 @@ class Game(gameclock.RealClock):
                 viewer.record_depth(off_t.name, PASS_CONCEPTS[call.play].depth)
             elif call.kind == "run" and call.play in RUN_PLAYS and RUN_PLAYS[call.play].gap in ("inside", "outside"):
                 viewer.record_gap(off_t.name, RUN_PLAYS[call.play].gap)
-            viewer.record_def(def_t.name, COVERAGES[dcall.coverage].family, dcall.coverage, dcall.blitz != "none", s.down)
+            viewer.record_def(def_t.name, COVERAGES[dcall.coverage].family, dcall.coverage, dcall.blitz != "none", s.down, dcall.blitz == "green_dog")
         cov, blitz = COVERAGES[dcall.coverage], blitz_of(dcall.blitz)
         before = self.situation()
         ev = PlayEvent(len(self.events) + 1, call.kind, before,
@@ -833,7 +833,7 @@ class Game(gameclock.RealClock):
             if own_concept and own_concept.id.startswith("custom:"):          # un jeu du livre appelé avec une action ou une protection reste ce jeu-là
                 ev.offense_call["concept"] = own_concept.id
         call_custom = call.custom
-        call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion, strength=call.strength)
+        call = ai_mod.OffCall(call.personnel, call.kind, call.play, call.tag, formation, call.motion, strength=call.strength, leak=call.leak)
         if call.motion:
             ev.offense_call["motion"] = call.motion
         ev.on_field = {"offense": [p.id for p in off.everyone()], "defense": [p.id for p in dfn.everyone()]}
@@ -1159,7 +1159,7 @@ class Game(gameclock.RealClock):
         if off_p != call.personnel:
             for motion in (call.motion, None):
                 form = call.formation if call.formation and ai_mod.formation_allowed(call.formation, off_p, call.kind) else None
-                new = ai_mod.OffCall(off_p, call.kind, call.play, call.tag, form, motion, strength=call.strength)
+                new = ai_mod.OffCall(off_p, call.kind, call.play, call.tag, form, motion, strength=call.strength, leak=call.leak)
                 try:
                     ai_mod.validate_off_call(new)
                 except ValueError:
@@ -1586,12 +1586,14 @@ class Game(gameclock.RealClock):
             ev.offense_call["known"] = round(known, 2)
             ev.offense_call["baited"] = round(doubles["baited"], 2)
         if self.engine == "2d" and (concept.read_labels or P2D.supports("pass", concept.id)):
+            if call.leak:
+                ev.offense_call["leak"] = call.leak
             res = P2D.pass_2d(off, dfn, concept, cov, blitz, call.tag, dcall.tags, off_t.oc.play_calling, def_t.dc.gameplanning, self.rng,
                               100 - self.yard, pa, pd_, pp, call.formation, dcall.press, read_bonus, ball_y=self.ball_y, record=self.keep_traces,
                               down=self.down, to_go=self.dist,
                               workload={pid: e["targets"] for pid, e in self.stats.items() if e["team"] == off_t.name and e["targets"]},
                               motion=ev.offense_call.get("motion"), motion_key=self._motion_key(), show=self._show["show"], hot=self._show["adjust"], strength=ev.offense_call.get("strength"), matchups=self._matchups_of(def_t.name),
-                              rpo=call.kind == "pass" and ev.offense_call.get("play") in RUN_PLAYS, **self._layout, **doubles)
+                              rpo=call.kind == "pass" and ev.offense_call.get("play") in RUN_PLAYS, leak=call.leak or "", **self._layout, **doubles)
         else:
             if ev.offense_call.get("motion"):
                 mp, mr = self._motion_abstract(ev, off, def_t, cov, "pass")

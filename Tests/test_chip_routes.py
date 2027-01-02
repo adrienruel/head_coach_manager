@@ -53,7 +53,8 @@ class Routes(unittest.TestCase):
                     if gone:
                         out += 1
                         self.assertEqual(gone[0].info["route"], ran)
-                        self.assertGreaterEqual(gone[0].info["slipped"], P.CHIP_T - 1e-6)
+                        hit = any(k == "chip" and kw["player"] == me.id for k, kw, _ in seen)          # il part dès qu'il a cogné son rusher, sinon après un vrai temps de bloc
+                        self.assertGreaterEqual(gone[0].info["slipped"], (0.4 if hit else P.CHIP_T) - 1e-6)
                     targets += r.target is not None and r.target.id == me.id
                 self.assertGreater(out, 12, (who, route))
                 self.assertGreater(targets, 2, (who, route))

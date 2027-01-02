@@ -9,6 +9,7 @@ from FootballEngine import geometry as G, pass_reads as PR, plays2d, route_spaci
 from FootballEngine import concepts as CPT
 from FootballEngine import block_rules as BR, run_schemes as RSC
 from FootballEngine import schemes as SCH
+from FootballEngine import play_lab
 from FootballEngine.playbook import FIT_PER_YARD, FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, canonical_formation, formation_allowed
 from Game import playbook_learning as PL
 
@@ -702,6 +703,7 @@ def view(save):
             c = PASS_CONCEPTS[pid]
             item["info"] = {"Depth": {"short": "Short", "intermediate": "Medium", "deep": "Long"}[c.depth],
                             "QB reads": " → ".join(t for t in (_read_text(item["diagram"], n) for n in (1, 2)) if t)}
+            item["measured"] = (lambda form, code: f"{code} personnel, {FORMATIONS[form]['label'].lower()}")(*play_lab._look(pid))          # la mesure vaut pour cet alignement
             item["covers"] = {COVER_LABEL[k]: round(c.fit.get(k, 0) / FIT_PER_YARD, 1) for k in COVERS}          # en yards par action, mesurés if c.fit else {}
         if reads.get(pid):
             item["info"]["Same read as the QB"] = ", ".join(f"{name} {pct}%" for name, pct in reads[pid]) + " (grows with reps of this play, for both of them)"
