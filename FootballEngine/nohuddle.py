@@ -42,7 +42,11 @@ def default_package(team, know=None) -> List[str]:
     forced = getattr(team, "nh_package", None)
     if forced:
         return list(forced)
-    scheme = SCH.offense_scheme(team.oc.scheme)
+    if getattr(team.oc, "design", None):
+        from FootballEngine import coach_book
+        scheme = coach_book.offense(team.oc)
+    else:
+        scheme = SCH.offense_scheme(team.oc.scheme)
     rows = []
     for table, key_, plays in (("concepts", "concepts", PASS_CONCEPTS), ("runs", "runs", RUN_PLAYS)):
         for pid, p in plays.items():

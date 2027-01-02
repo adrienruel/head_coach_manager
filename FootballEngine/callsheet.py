@@ -104,7 +104,8 @@ def concept_play(team: Optional[str], name: str, why: Optional[list] = None):
         return None
 
     if formation.startswith(PROCEDURE):
-        proc = next((p for p in cfg.get("custom_procedures") or [] if p["name"] == formation[len(PROCEDURE):]), None)
+        drawn = (cfg.get("custom_procedures") or []) + (cfg.get("custom_formations") or [])      # une formation dessinée se joue aussi, sans motion
+        proc = next((p for p in drawn if p["name"] == formation[len(PROCEDURE):]), None)
         if proc is None or proc["personnel"] != personnel:
             return None
         base = CP.from_dict({**proc, "play": "deep", "side": "both", "anchor": "snap"})

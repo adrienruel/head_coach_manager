@@ -82,7 +82,7 @@ async function refresh(){
   const ph=S.phase;
   CAREER=null;
   if(ph!=="setup"&&modeOf()==="career"){try{CAREER=await api("/api/career")}catch(e){CAREER=null}}
-  if(!tab||!tabsFor(ph).includes(tab)||lastPhase!==ph) tab=defaultTab(ph);
+  if(!tab||(!tabsFor(ph).includes(tab)&&!(tab==="pbcreate"&&ph!=="setup"&&lastPhase===ph))||lastPhase!==ph) tab=defaultTab(ph);
   if(CAREER&&CAREER.start_choice&&!window._startChoice&&tabsFor(ph).includes("career")){tab="career";window._startChoice=true}      // départ sur offres : on arrive sur le choix du club
   if(window._landing&&ph!=="setup"&&!S.job.running){if(tabsFor(ph).includes(window._landing))tab=window._landing;window._landing=null}
   const wanted=new URLSearchParams(location.search).get("tab");           // ex. http://localhost:8765/?tab=depth
@@ -182,7 +182,8 @@ function render2(){
   $("#nav").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.tab===tab);if(b.dataset.tab){if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}});
   const msg=S.phase==="setup"?"":roMessage(tab), main=$("#main");
   main.classList.toggle("ro",!!msg);main.dataset.ro=msg?"Read-only — "+msg:"";
-  ({setup:vSetup,stories:vStories,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,daycal:vDayCal,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,customize:vCustomize,pbimport:vPbImport,schemes:vSchemes,prospects:vProspects,career:vCareer,profile:vProfile,preseason:vPreseason,news:vNews,rankings:vRankings,honors:vHonors}[tab])();
+  ({setup:vSetup,stories:vStories,roster:vRoster,depth:vDepth,locker:vLocker,resign:vResign,fa:vFA,draft:vDraft,trade:vTrade,staff:vStaff,season:vSeason,daycal:vDayCal,scouting:vScouting,stats:vStats,teams:vTeams,playbook:vPlaybook,pbcreate:vPbCreate,customize:vCustomize,pbimport:vPbImport,schemes:vSchemes,prospects:vProspects,career:vCareer,profile:vProfile,preseason:vPreseason,news:vNews,rankings:vRankings,honors:vHonors}[tab])();
+  pbcBanner();
   if(typeof tutArrive==="function")tutArrive(tab);            // tutoriel de l'écran, proposé à la première visite
 }
 

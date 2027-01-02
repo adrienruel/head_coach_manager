@@ -43,6 +43,21 @@ def validate(fields: dict) -> dict:
     from FootballEngine import audibles as AU
     from FootballEngine.playbook import COVERAGES, PASS_CONCEPTS, RUN_PLAYS
     out = {}
+    if "playbook_choice" in fields:                              # head coach : votre playbook ou celui du coordinateur, par côté
+        choice = fields["playbook_choice"]
+        if choice is not None:
+            from FootballEngine import schemes as SCH
+            tables = {"offense": SCH.OFFENSE_SCHEMES, "defense": SCH.DEFENSE_SCHEMES}
+            for side, c in choice.items():
+                if side not in tables or c.get("from") not in ("HC", "coordinator") or c.get("scheme") not in tables[side]:
+                    raise ValueError("Unknown playbook choice.")
+        out["playbook_choice"] = choice
+    if "playbook_design" in fields:                              # playbooks créés par le joueur (FootballEngine/playbook_design.py)
+        designs = fields["playbook_design"]
+        if designs is not None:
+            from FootballEngine import playbook_design as PD
+            designs = {side: PD.clean(side, d) for side, d in designs.items()}
+        out["playbook_design"] = designs
     if "audible_by" in fields:
         if fields["audible_by"] is not None and fields["audible_by"] not in AU.CALLERS:
             raise ValueError("Audibles can be called by the coordinator, the head coach or the GM.")

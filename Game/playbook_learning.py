@@ -243,6 +243,9 @@ def offense_playbook(oc):
     """Jeux du playbook d'un coordinateur offensif (ceux qu'il utilise vraiment : poids du schéma x philosophie >= 0,7)."""
     from FootballEngine import schemes as SCH
     from FootballEngine import coach_book
+    design = getattr(oc, "design", None)
+    if design and design["mode"] == "scratch":                     # ce que le joueur a choisi, sans filtre de goût
+        return {p for p in OFF_PLAYS if (coach_book.run_family(p) in design["runs"] if p in RUN_PLAYS else p in design["concepts"])}
     scheme = coach_book.offense(oc) if oc else {}                  # avec ses favoris : ce sont eux qu'il installe au camp
     return {p for p in OFF_PLAYS if SCH.play_weight(scheme, "runs" if p in RUN_PLAYS else "concepts", p) * (SCH.philosophy_weight(oc, p) if oc else 1.0) >= 0.7}
 
@@ -275,6 +278,35 @@ def _reset_for_coordinator(book, team, side, playbook):
             book.m[(pid, s)] = KEEP_SKILL * old if old is not None and s in kept else 0.0
 
 
+def level_start(team, side, before, after):
+    """Playbook créé au début de la partie : vos joueurs le connaissent aussi bien que celui qu'il remplace, jeux dessinés compris (personne ne part en retard
+    d'avoir fait le sien). Les meilleures maîtrises vont aux premiers jeux de `after` (favoris d'abord). Ensuite, un jeu ajouté s'apprend comme les autres."""
+    players = offense_players() if side == "offense" else defense_players()
+    book = Book(players)
+    old = {knowledge.concept_key(k) for k in before}
+    new = list(dict.fromkeys(knowledge.concept_key(k) for k in after))
+    if not old or not new:
+        return 0
+    mine = list(players.loc[players["team"] == team, "player_id"])
+    for pid in mine:
+        known = sorted((book.get(pid, k) for k in old), reverse=True)
+        for i, k in enumerate(new):
+            target = known[int(i * len(known) / len(new))]
+            if target > book.get(pid, k):
+                book.m[(pid, k)] = target
+    book.save()
+    return len(mine)
+
+
+def _own_switch(team, role, before, after):
+    """Vous êtes passé de votre playbook à celui du coordinateur, ou l'inverse : rien n'est effacé, chaque jeu garde la maîtrise que les joueurs en ont."""
+    from FootballEngine import roster, team_settings as TS
+    choice = (TS.get(team).get("playbook_choice") or {}).get("offense" if role == "OC" else "defense")
+    staff = roster._load_coaches("Coaches").get(team) or {}
+    hc, coordinator = staff.get("HC"), staff.get(role)
+    return bool(choice and hc and coordinator and choice.get("hc") == hc.name and {before, after} <= {hc.name, coordinator.name})
+
+
 def _change_of_staff(book):
     """Compare les coordinateurs actuels à ceux de la dernière mise à jour (Teams/playbook_staff.csv) et remet à zéro l'apprentissage d'un côté qui a changé de
     coordinateur. Première lecture d'une équipe : on enregistre seulement (pas de remise à zéro pour une ligue existante). Retourne [(équipe, côté)]."""
@@ -289,10 +321,11 @@ def _change_of_staff(book):
             c = coaches.get(side)
             if c is None:
                 continue
-            if (team, side) in known and known[(team, side)] != c.name:
+            mine = c.book or c.name                          # à qui est le playbook : votre head coach le garde quand le coordinateur change
+            if (team, side) in known and known[(team, side)] != mine and not _own_switch(team, side, known[(team, side)], mine):
                 _reset_for_coordinator(book, team, side, offense_playbook(c) if side == "OC" else defense_playbook(c))
                 reset.append((team, side))
-            known[(team, side)] = c.name
+            known[(team, side)] = mine
     pd.DataFrame([{"team": t, "side": s, "coach": c} for (t, s), c in known.items()], columns=["team", "side", "coach"]).to_csv(STAFF_PATH, index=False)
     return reset
 
@@ -524,7 +557,7 @@ def ai_base_offense(team, n=10, mastery=None):
     oc = (roster.coach_table().get(team) or {}).get("OC") or (roster.Coach() if team in roster.coach_table() else None)
     run_pass = oc.run_pass if oc else 50.0
     depth_pref = (oc.pass_depth if oc else 50.0) / 100.0
-    scheme = SCH.offense_scheme(oc.scheme) if oc else {}
+    scheme = (coach_book.offense(oc) if oc.design else SCH.offense_scheme(oc.scheme)) if oc else {}
     fav = set(coach_book.of("off", oc).get("fav", ())) if oc else set()
 
     def taste(kind, pid):
@@ -536,7 +569,7 @@ def ai_base_offense(team, n=10, mastery=None):
     run_pool = [p for p in RUN_PLAYS if p not in ("qb_sneak", "inside_center") and taste("runs", p) >= 0.7]       # le sneak est un jeu de situation
     known = lambda p: (mastery or {}).get(knowledge.concept_key(p), 0.0) / 100.0
     ranked = sorted(run_pool, key=lambda p: (-round(taste("runs", p) * (1.0 + known(p)), 2), classic.index(p) if p in classic else 99, p))
-    runs = ["inside_left"]                                                          # un concept s'apprend des deux côtés : on n'en compte qu'un seul
+    runs = [] if oc and oc.design and oc.design["mode"] == "scratch" else ["inside_left"]          # un concept s'apprend des deux côtés : on n'en compte qu'un seul
     for p in sorted(ranked, key=lambda p: coach_book.run_family(p) not in fav):        # ses favoris d'abord
         if len(runs) >= n_runs:
             break

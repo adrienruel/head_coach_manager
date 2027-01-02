@@ -527,9 +527,26 @@ class OffenseAI:
         self.book = CB.veil(self.book, share)
         self.scheme = CB.offense(self.oc, self.book)
 
-    def _own_play(self, s: State, expected: dict):
+    def _drawn_play(self, s: State, kind: str):
+        """Playbook fait par le joueur : un de ses dessins, aussi souvent que sa place parmi les jeux de ce genre (toujours, sans formation du catalogue)."""
+        design = self.book["design"]
+        if not self.book.get("own"):
+            return None
+        plays = [(cp, key) for cp, key in CB.own_plays(self.book) if cp.kind == kind]
+        if not plays:
+            return None
+        listed = len(design.get("runs" if kind == "run" else "concepts", ()))
+        share = len(plays) / (len(plays) + listed) if design.get("formations") else 1.0
+        if share < 1.0 and (s.mode() or self.nh_package is not None or s.distance > 14 or self.rng.random() >= share):
+            return None
+        weights = [clip(self.know(key) / 60.0, 0.1, 1.2) if self.know and self.know(key) is not None else 0.6 for _, key in plays]
+        return self.rng.choices([cp for cp, _ in plays], weights)[0]
+
+    def _own_play(self, s: State, expected: dict, kind: str = "pass"):
         """Un jeu qu'il a inventé (coach_lab), quand ses joueurs commencent à le connaître et que la situation s'y prête."""
-        if not self.book.get("own") or s.mode() or self.nh_package is not None or s.yard_line >= 82 or s.distance > 14:
+        if self.book.get("design"):
+            return self._drawn_play(s, kind)
+        if kind != "pass" or not self.book.get("own") or s.mode() or self.nh_package is not None or s.yard_line >= 82 or s.distance > 14:
             return None
         r = self.rng.random()
         from FootballEngine import coach_lab
@@ -562,6 +579,9 @@ class OffenseAI:
             v = SCH.play_weight(self.scheme, table, play_id) * self._style(play_id)
             if self.worn is not None:
                 v *= math.exp(-WORN_AWAY * CB.quality(self.oc) * self.worn(play_id))
+            design = self.book.get("design")
+            if design and table == "concepts" and PASS_CONCEPTS[play_id].play_action:        # sa part de fausses remises (50 : comme le système)
+                v *= 2.5 ** ((design.get("play_action", 50.0) - 50.0) / 50.0)
             memo[(table, play_id)] = v
         return v
 
@@ -629,12 +649,20 @@ class OffenseAI:
         for f in base:
             base[f] *= listed.get(f, other) if listed else 1.0
         table = {f: w for f, w in base.items() if formation_allowed(f, personnel, kind)}
-        return _weighted(self.rng, table)
+        return _weighted(self.rng, self._in_book(table, personnel))
+
+    def _in_book(self, table: dict, personnel: str) -> dict:
+        """Playbook fait de zéro : seulement ses formations (sous le centre à deux backs, c'est un I : il doit l'avoir choisi)."""
+        design = self.book.get("design")
+        if not design or design["mode"] != "scratch":
+            return table
+        return {f: w for f, w in table.items() if canonical_formation(f, personnel) in design["formations"]} or table
 
     def _play_formation(self, play: str, personnel: str, kind: str, default: str) -> str:
         """Formation d'un jeu : le plus souvent tirée dans sa table (plusieurs alignements possibles, pondérés par le goût du playbook), sinon celle
         choisie d'après la situation. L'attaque n'a donc pas un seul visuel par jeu."""
         table = {f: w * self.scheme.get("formations", {}).get(f, self.scheme.get("formation_other", 0.7)) ** FORMATION_TASTE for f, w in SCH.play_formations(play).items() if formation_allowed(f, personnel, kind)}
+        table = self._in_book(table, personnel) if table else table
         if not table or self.rng.random() > self.scheme.get("formation_variety", 0.75):
             return default
         return _weighted(self.rng, table)
@@ -648,9 +676,13 @@ class OffenseAI:
         known, taste = self._memo("known", self.know, self.oc.play_calling), self._memo("taste", self.oc, self.scheme)
         know_of = lambda pid: known[pid] if pid in known else self._known(pid)      # noqa: E731
         taste_of = lambda table, pid: taste[(table, pid)] if (table, pid) in taste else self._taste(table, pid)      # noqa: E731
-        p_pass = situation_pass_prob(s, self.oc.run_pass) - getattr(self, "weather_passing", 0.0)
+        design = self.book.get("design") or {}
+        own_rate = design.get("pass_by", {}).get(self.sit)          # sa part de passes à ce moment du match, s'il l'a réglée
+        p_pass = (own_rate / 100.0 if own_rate is not None and not s.mode() else situation_pass_prob(s, self.oc.run_pass)) - getattr(self, "weather_passing", 0.0)
         kind = "pass" if rng.random() < p_pass else "run"
         forced = self._own_habit(s)
+        if design.get("mode") == "scratch" and not design["formations"]:      # tout se joue dans ses dessins
+            forced = None
         if forced:
             kind = "run" if forced in RUN_PLAYS else "pass"
         table = dict(OFF_PERSONNEL_PASS if kind == "pass" else OFF_PERSONNEL_RUN)
@@ -667,10 +699,17 @@ class OffenseAI:
         for code in HEAVY_PERSONNEL:                                        # six linemen : seulement dans le playbook de la philosophie (Erhardt-Perkins, Power Run) ; les autres doivent le créer
             if code in table and code not in self.scheme.get("personnel", {}):
                 del table[code]
+        if design.get("mode") == "scratch" and design["formations"]:      # seulement les personnels qui vont dans ses formations
+            for code in table:
+                if not any(formation_allowed(f, code, kind) and canonical_formation(f, code) in design["formations"] for f in FORMATIONS):
+                    table[code] *= 1e-6
         personnel = _weighted(rng, table)
         formation = self._formation(kind, s, personnel)
         pc = self.oc.play_calling
         if kind == "run":
+            drawn = self._own_play(s, {}, "run") if design and not forced else None
+            if drawn is not None:
+                return OffCall(drawn.personnel, "run", drawn.play, None, drawn.snap, drawn.motion, custom=drawn)
             weights = {pid: (0.30 if pid == "inside_center" else 0.17 if pid.startswith("inside") else 0.18) for pid in ("inside_left", "inside_center", "inside_right", "outside_left", "outside_right")}
             weights.update({"draw": 0.05 + (0.08 if s.down >= 2 and 4 <= s.distance <= 8 else 0.0), "counter_left": 0.05, "counter_right": 0.05,
                             "qb_sneak": 0.9 if s.distance <= 1 else 0.0,
@@ -741,6 +780,11 @@ class OffenseAI:
         usual = sum(weights[d] * lean[d] for d in weights) / sum(weights.values())          # plan et maîtrise ne se multiplient pas sans fin : une équipe taillée pour le long lance long une passe sur quatre, pas une sur deux
         for d in weights:
             weights[d] *= clip(lean[d] / usual, *DEPTH_LEAN)
+        if design.get("mode") == "scratch" and design["concepts"]:       # aucune passe de cette profondeur dans son livre : il ne la cherche pas
+            have = {PASS_CONCEPTS[c].depth for c in design["concepts"]}
+            for d in weights:
+                if d not in have:
+                    weights[d] *= 1e-6
         depth = _weighted(rng, weights)
         exp_cov = expected_coverage(tend, opp_name, opp_dc, clip((self.oc.gameplanning - 40.0) / 50.0, 0.0, 1.0))
         man_rate, n = tend.man_rate(opp_name)
@@ -763,7 +807,9 @@ class OffenseAI:
         if forced:
             concept, depth = PASS_CONCEPTS[forced], PASS_CONCEPTS[forced].depth
         self.called[concept.id] = self.called.get(concept.id, 0) + 1
-        if concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
+        if design.get("mode") == "scratch":
+            formation = self._play_formation(concept.id, personnel, "pass", formation)
+        elif concept.play_action and formation == "empty":             # pas de fausse remise sans back dans le champ arrière
             formation = "under_center" if formation_allowed("under_center", personnel, "pass") else "shotgun"
         elif concept.play_action and formation in ("shotgun", "trips", "bunch") and rng.random() < 0.3:
             formation = "under_center"

@@ -100,9 +100,14 @@ def _habit(rng, coach, when, plays, pool, side, worn=()):
     return {"when": when, "play": sided(p, side) if _is_run(p) else p, "p": round((0.62 - 0.27 * quality(coach)) * RARE.get(when, 1.0), 2)}
 
 
+def owner(coach) -> str:
+    """À qui est le playbook que ce coach fait jouer : le sien, ou celui de son head coach (roster._with_playbook_choice)."""
+    return getattr(coach, "book", "") or coach.name
+
+
 def born(side: str, coach) -> dict:
     """Le playbook personnel d'un coach avant tout renouvellement (toujours le même pour le même coach)."""
-    rng = random.Random(f"{side}|{coach.name}|{coach.scheme}")
+    rng = random.Random(f"{side}|{owner(coach)}|{coach.scheme}")
     if side == "off":
         pool = _pool(coach)
         runs, passes = {k: v for k, v in pool.items() if _is_run(k)}, {k: v for k, v in pool.items() if not _is_run(k)}
@@ -140,10 +145,13 @@ def of(side: str, coach) -> dict:
     """Playbook personnel actuel ; vide pour un coach sans nom (bancs d'essai)."""
     if coach is None or coach.name in ("?", "", None):
         return {"fav": [], "forms": [], "habits": [], "new": []}
-    b = _saved().get(f"{side}|{coach.name}")
+    if getattr(coach, "design", None):                              # un playbook créé par le joueur
+        from FootballEngine import playbook_design as PD
+        return PD.as_book(coach.design, quality(coach))
+    b = _saved().get(f"{side}|{owner(coach)}")
     if b and b.get("scheme") == coach.scheme:
         return b
-    k = (side, coach.name, coach.scheme, coach.run_pass, coach.blitz, coach.play_calling, coach.gameplanning)
+    k = (side, owner(coach), coach.scheme, coach.run_pass, coach.blitz, coach.play_calling, coach.gameplanning)
     if k not in _CACHE["born"]:
         _CACHE["born"][k] = born(side, coach)
     return _CACHE["born"][k]
@@ -172,7 +180,11 @@ def veil(book: dict, share: float) -> dict:
 
 def offense(coach, book=None) -> dict:
     """Les tables du système vues par ce coach : ses favoris et ses formations pèsent plus."""
-    book, scheme = book or of("off", coach), dict(SCH.offense_scheme(coach.scheme))
+    book = book or of("off", coach)
+    if book.get("design"):
+        from FootballEngine import playbook_design as PD
+        return PD.offense_tables(book["design"], book)
+    scheme = dict(SCH.offense_scheme(coach.scheme))
     boost = lambda b: b * (1.0 - book.get("hide", 0.0)) + 0.35 * book.get("hide", 0.0)      # noqa: E731
     fav = set(book.get("fav", ()))
     if not fav:
@@ -193,10 +205,11 @@ def own_plays(book: dict) -> list:
     from FootballEngine import custom_concept as CC, custom_play as CP
     out = []
     for o in book.get("own", ()):
-        if o["key"] not in _BUILT:
+        mark = (o["key"], json.dumps(o["play"], sort_keys=True))
+        if mark not in _BUILT:
             cp = CP.from_dict(o["play"])
-            _BUILT[o["key"]] = (cp, CC.concept_id(cp.concept))
-        out.append(_BUILT[o["key"]])
+            _BUILT[mark] = (cp, CC.concept_id(cp.concept) if cp.concept else o["key"])      # un jeu du livre joué d'une formation dessinée garde sa maîtrise
+        out.append(_BUILT[mark])
     return out
 
 
@@ -218,7 +231,7 @@ def renew(side: str, coach, known, told, rng, share: float = 1.0, results=None) 
     """
     from FootballEngine import resolve as R
     book, q = json.loads(json.dumps(of(side, coach))), quality(coach)
-    if not book.get("fav"):
+    if not book.get("fav") or book.get("design"):                    # un playbook créé par le joueur ne change que par lui
         return None
     awake = (0.25 + 0.75 * q) * share
     worn = [k for k in book["fav"] if rng.random() < awake * max(0.0, min(1.0, (known(k) - 0.15) / 0.30))]

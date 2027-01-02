@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 
 from Game.core import error_text, refusal
-from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, play_designer, route_glossary, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
+from Game import packages, hc_demands, saturday, career_stats, chemistry, cut_advice, dev_focus, position_change, gameweek, live_match, playbook_learning, playbook_view, playbook_create, play_designer, route_glossary, front_designer, pressure_designer, coverage_designer, playbook_import, predraft, team_preview, prospect_scouting, prospect_view, stats_view, training, week_days, day_calendar
 
 from Game import farewell, franchise_hof, moments, rivalries, special_skills, skill_tree, weekly_report, record_watch, reviews, assistant_gm, delegation, career_points, goals, versions, job_market, deadline_day, engine, offseason_calendar, sim_to
 
@@ -57,6 +57,7 @@ def full_state():
     return {"phase": save["phase"], "job": engine.JOB, "overview": overview, "needs": needs,
             "server": {"pid": os.getpid(), "port": PORT_IN_USE, "started": STARTED_AT, "folder": os.getcwd()},
             "team": save.get("team"), "year": save.get("year"),
+            "playbook_setup": save["phase"] != "setup" and not engine.JOB["running"] and playbook_create.wanted(save),
             "has_backup": bool(save.get("backup")), "backup": save.get("backup")}
 
 
@@ -92,6 +93,7 @@ GET = {
     "/api/training_camp": lambda s, q: playbook_learning.camp_view(s),
     "/api/defense_camp": lambda s, q: playbook_learning.defense_camp_view(s),
     "/api/playbook": lambda s, q: playbook_view.view(s),
+    "/api/playbook_builder": lambda s, q: playbook_create.view(s, (q.get("side") or ["offense"])[0]),
     "/api/designer": lambda s, q: play_designer.view(s, (q.get("personnel") or ["11"])[0], (q.get("formation") or ["shotgun"])[0]),
     "/api/route_glossary": lambda s, q: route_glossary.view(),
     "/api/designer_result": lambda s, q: play_designer.test_result(s),
@@ -526,6 +528,11 @@ POST = {
     "/api/sit_practice": lambda s, b: training.set_sit_share(s, b.get("share")),
     "/api/nh_practice": lambda s, b: training.set_nh_share(s, b.get("share")),
     "/api/team_settings": lambda s, b: playbook_view.save_settings(s, b),
+    "/api/playbook_choice": lambda s, b: playbook_view.set_choice(s, b),
+    "/api/playbook_quick": lambda s, b: playbook_create.quick(s, b),
+    "/api/playbook_save": lambda s, b: playbook_create.save_design(s, b),
+    "/api/playbook_remove": lambda s, b: playbook_create.delete(s, b),
+    "/api/playbook_skip": lambda s, b: playbook_create.dismiss(s, b),
     "/api/designer_preview": lambda s, b: play_designer.preview(s, b),
     "/api/front_preview": lambda s, b: front_designer.preview(s, b),
     "/api/front_test": lambda s, b: front_designer.start_test(s, b),

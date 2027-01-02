@@ -257,7 +257,7 @@ def renew(coaches: dict, seed, share: float = 1.0):
             told = lambda s, c=c: (tell(c, s) or {"conf": 0.0})["conf"]      # noqa: E731
             b = CB.renew(side, coach, seen, told, random.Random(f"{seed}|{side}|{coach.name}"), share, lambda k, c=c: tuple(c["plays"].get(k, (0, 0)))[::-1])
             if b:
-                books[f"{side}|{coach.name}"] = b
+                books[f"{side}|{CB.owner(coach)}"] = b
                 news.append((team, side, coach.name, b["new"]))
     CB.write(books)
     return news

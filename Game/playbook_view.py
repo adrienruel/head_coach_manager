@@ -634,6 +634,45 @@ def same_reads(team):
     return {pid: [(r.name, round(100 * P2.same_page(off.qb, r, pid))) for r in off.wrs[:3]] for pid in plays}
 
 
+def choice_view(save):
+    """Head coach : quel playbook l'équipe joue de chaque côté, le vôtre ou celui du coordinateur. None quand ce choix ne vous revient pas."""
+    from FootballEngine import roster, team_settings as TS
+    from Game import modes
+    staff = roster._load_coaches("Coaches").get(save.get("team")) or {}
+    hc = staff.get("HC")
+    if not modes.controls_coach(save) or hc is None:
+        return None
+    saved = TS.get(save.get("team")).get("playbook_choice") or {}
+    out = {"hc": hc.name, "sides": {}}
+    for side, (role, _) in roster.PLAYBOOK_SIDES.items():
+        coordinator, table = staff.get(role), SCH.OFFENSE_SCHEMES if side == "offense" else SCH.DEFENSE_SCHEMES
+        if coordinator is None:
+            continue
+        c = saved.get(side) if (saved.get(side) or {}).get("hc") == hc.name else None
+        design = (TS.get(save.get("team")).get("playbook_design") or {}).get(side)
+        created = bool(design and design.get("owner") == hc.name)          # un playbook créé impose son système
+        if created:
+            c = {**(c or {"from": "coordinator"}), "scheme": design["scheme"]}
+        default = next((s for s in (hc.scheme, coordinator.scheme) if s in table), next(iter(table)))
+        out["sides"][side] = {"from": (c or {}).get("from", "coordinator"), "scheme": (c or {}).get("scheme", default), "schemes": sorted(table),
+                              "coordinator": coordinator.name, "coordinator_scheme": coordinator.scheme, "role": role, "own_scheme": hc.scheme if hc.scheme in table else "", "created": created}
+    return out
+
+
+def set_choice(save, body):
+    from FootballEngine import team_settings as TS
+    shown = choice_view(save)
+    side = body.get("side")
+    if shown is None or side not in shown["sides"]:
+        raise ValueError("Only the head coach chooses the playbook.")
+    source = body.get("from")
+    scheme = body.get("scheme") or shown["sides"][side]["scheme"]
+    saved = dict(TS.get(save["team"]).get("playbook_choice") or {})
+    saved[side] = {"from": source, "hc": shown["hc"], "scheme": scheme}
+    TS.update(save["team"], {"playbook_choice": saved})
+    return choice_view(save)
+
+
 def view(save):
     from Game import play_designer
     play_designer.convert_plays(save)
@@ -691,7 +730,7 @@ def view(save):
                 for k, (lab, grp) in CPT.DEFENSES.items()]
     from FootballEngine import team_settings as TS
     from Game import play_designer
-    return {"my_concepts": play_designer.concept_calls(team), "my_procedures": [{"name": p["name"], "personnel": p["personnel"], "motion": p.get("motion") or ""} for p in TS.get(team).get("custom_procedures") or []], "custom_plays": [{**p, "diagram": play_designer.diagram(p)} for p in TS.get(team).get("custom_plays") or []], "motions": motions_view(team, book, mine, scheme), **settings_view(team, book, mine), "assignments": assign, "team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
+    return {"my_concepts": play_designer.concept_calls(team), "my_procedures": [{"name": p["name"], "personnel": p["personnel"], "motion": p.get("motion") or ""} for p in TS.get(team).get("custom_procedures") or []], "custom_plays": [{**p, "diagram": play_designer.diagram(p)} for p in TS.get(team).get("custom_plays") or []], "motions": motions_view(team, book, mine, scheme), **settings_view(team, book, mine), "playbook_choice": choice_view(save), "my_book": sorted(PL.offense_playbook(oc)) if getattr(oc, "design", None) and oc.design["mode"] == "scratch" else None, "assignments": assign, "team": team, "scheme": scheme, "categories": [{"id": k, "label": n} for k, n in CATEGORIES], "plays": plays, "base": base,
             "formations": forms, "snaps": [{"id": k, "label": v} for k, v in SNAPS.items()], "concepts": [c for c in concepts if c["plays"]], "defenses": defenses}
 
 

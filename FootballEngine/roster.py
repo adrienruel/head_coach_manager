@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from types import SimpleNamespace
 
-from FootballEngine import knowledge
+from FootballEngine import knowledge, team_settings
 from Players import roles
 
 ATTRIBUTES = ["awareness", "accuracy", "arm_talent", "speed", "learning", "size", "durability", "trucking", "agility", "carrying",
@@ -87,6 +87,8 @@ class Coach:
     trick_plays: float = 50.0         # goût des jeux truqués (reverse, flea flicker) et des fausses courses
     youth: float = 50.0               # préférence du head coach : 0 = vétérans, 100 = jeunes (choix des titulaires à talent proche)
     st_focus: float = 50.0            # philosophie du head coach : 0 = tout pour l'attaque et la défense (équipes spéciales négligées), 100 = les équipes spéciales d'abord
+    book: str = ""                    # à qui est le playbook qu'il fait jouer ; vide : le sien (voir playbook_choice)
+    design: Optional[dict] = None     # playbook créé par le joueur (FootballEngine/playbook_design.py)
 
 
 POSITION_COACH_TEACHING = 0.17          # points d'attributs du groupe pour +10 de teaching du coach de poste (0,35 : les coachs expliquaient un tiers de la variance de talent entre équipes)
@@ -453,7 +455,7 @@ def load_team(name: str, roster_path="Rosters/full_roster.csv", coaches_dir="Coa
     `frame` : effectif complet déjà en mémoire (coupes de la ligue, Rosters/rosters_functions.held_table), lu à la place du fichier.
     `alone` : ne prépare que cette équipe (l'appelant ne lira pas les autres avant que l'effectif ne change encore)."""
     mtime = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0  # noqa: E731
-    key = (name if alone else None, roster_path if frame is None else ("memory", frame.attrs.get("version", id(frame))), mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")),
+    key = (name if alone else None, roster_path if frame is None else ("memory", frame.attrs.get("version", id(frame))), mtime(roster_path), mtime(depth_path), mtime(os.path.join(coaches_dir, "team_coaches.csv")), mtime(os.path.join(coaches_dir, "coaches.csv")), mtime(team_settings.PATH),
            mtime(knowledge.MASTERY_PATH), mtime(knowledge.TRAITS_PATH), mtime(ST_READY_PATH), mtime(SIT_READY_PATH), mtime(SIT_FOCUS_PATH), mtime(knowledge.STATUS_PATH), mtime(knowledge.CHEMISTRY_PATH), mtime(BASE_OFFENSE_PATH), mtime(BASE_DEFENSE_PATH), mtime(PHILOSOPHY_PATH), mtime(YOUTH_PATH), mtime("Rosters/st_depth.csv"), knowledge.modules_off())
     if _LEAGUE["key"] != key:
         from Players import spread
@@ -509,10 +511,30 @@ _COACHES = {"key": None, "table": {}}
 def coach_table(coaches_dir="Coaches") -> Dict[str, Dict[str, Coach]]:
     """{équipe: {poste: Coach}} sans reconstruire les effectifs (load_team les rebuilt dès qu'un fichier de statut change) ; rechargé si les coachs changent."""
     paths = [os.path.join(coaches_dir, "team_coaches.csv"), os.path.join(coaches_dir, "coaches.csv")]
-    key = tuple(os.path.getmtime(p) if os.path.exists(p) else 0 for p in paths)
+    key = tuple(os.path.getmtime(p) if os.path.exists(p) else 0 for p in paths + [team_settings.PATH])
     if _COACHES["key"] != key:
-        _COACHES.update(key=key, table=_load_coaches(coaches_dir))
+        _COACHES.update(key=key, table=_with_playbook_choice(_load_coaches(coaches_dir)))
     return _COACHES["table"]
+
+
+# ce que le head coach impose avec son playbook : le système et les tendances ; le coordinateur garde son nom et ses compétences (il appelle et enseigne)
+PLAYBOOK_SIDES = {"offense": ("OC", ("run_pass", "pass_depth", "trick_plays", "tempo")), "defense": ("DC", ("blitz", "man_zone"))}
+
+
+def _with_playbook_choice(table):
+    """Vous êtes head coach et avez choisi votre playbook d'un côté : le coordinateur fait jouer le vôtre. Un playbook que vous avez créé s'applique tant que
+    son auteur (head coach ou coordinateur) est en poste."""
+    for team, staff in table.items():
+        cfg = team_settings.get(team)
+        choice, designs = cfg.get("playbook_choice") or {}, cfg.get("playbook_design") or {}
+        for side, (role, tendencies) in PLAYBOOK_SIDES.items():
+            c, hc, coordinator = choice.get(side), staff.get("HC"), staff.get(role)
+            if c and c.get("from") == "HC" and hc and coordinator and hc.name == c.get("hc"):
+                staff[role] = replace(coordinator, scheme=c["scheme"], book=hc.name, **{k: getattr(hc, k) for k in tendencies})
+            d, runs = designs.get(side), staff.get(role)
+            if d and runs and d.get("owner") == (runs.book or runs.name):
+                staff[role] = replace(runs, scheme=d["scheme"], design=d, **{k: v for k, v in d.get("tend", {}).items() if k in tendencies})
+    return table
 
 
 def clear_cache():

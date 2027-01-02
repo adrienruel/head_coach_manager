@@ -217,23 +217,38 @@ async function vPlaybookDraw(){
   try{cache.hcd=cache.hcd||await api("/api/hc_demands")}catch(e){return}
   const h=hcIdentityCard(cache.hcd);if(h&&cache.pbRender===vPlaybookDraw)$("#main").insertAdjacentHTML("afterbegin",h);
 }
+/* head coach : l'équipe joue votre playbook ou celui du coordinateur, côté par côté (Game/playbook_view.choice_view) */
+function choiceCard(side){
+  const c=cache.playbook&&cache.playbook.playbook_choice, x=c&&c.sides[side];
+  if(!x)return modeOf()==="career"?`<div class="card"><button class="btn" onclick="pbcOpen('${side}')">Create your playbook</button> <span class="muted fs12">If this side of the ball is yours.</span></div>`:"";
+  const mine=x.from==="HC";
+  return `<div class="card bd-accent"><div class="row" style="gap:8px"><h2 class="m0">${side==="offense"?"Offensive":"Defensive"} playbook</h2>
+    <button class="btn ${mine?"":"primary"}" aria-pressed="${!mine}" onclick="setPlaybookChoice('${side}','coordinator')">${x.role} ${esc(x.coordinator)} · ${esc(x.coordinator_scheme||"No scheme")}</button>
+    <button class="btn ${mine?"primary":""}" aria-pressed="${mine}" onclick="setPlaybookChoice('${side}','HC')">Yours (HC ${esc(c.hc)})</button>
+    ${mine&&!x.created?`<label>System <select onchange="setPlaybookChoice('${side}','HC',this.value)">${x.schemes.map(s=>`<option ${s===x.scheme?"selected":""}>${esc(s)}</option>`).join("")}</select></label>`:""}</div>
+    <button class="btn" onclick="pbcOpen('${side}')">Create your playbook</button>
+    <p class="muted fs12 my4">${x.created?"You created this playbook: it plays your favourites, habits and tendencies. ":""}${mine?`The ${x.role} calls and teaches your playbook. It stays if you change coordinator.`:`The team runs the ${x.role}'s playbook. It leaves with him.`} Switching erases nothing: each play keeps the mastery your players have.${mine&&!x.own_scheme&&!x.created?" You have no system of your own on this side: pick one.":""}</p></div>`;
+}
+async function setPlaybookChoice(side,from,scheme){
+  try{await api("/api/playbook_choice",{side,from,scheme});await vPlaybook()}catch(e){toast(e.message,true)}
+}
 function vPlaybookBody(){
   const side=cache.pbSide||"offense";
   const sideBtns=[["offense","Offense"],["defense","Defense"]].map(([k,n])=>`<button class="btn ${side===k?"primary":""}" onclick="cache.pbSide='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
   if(side==="defense"){
-    const x=cache.defPlaybook, f=cache.pbFilter||"all";
+    const x=cache.defPlaybook, f=cache.pbFilter==="base"?"base":"all";
     const chips=[["all","Everything"],["base","Base defense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
-    $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Playbook — ${x?esc(x.team):""}</h2><span class="muted">${x&&x.scheme?esc(x.scheme)+" · ":""}${x?x.players+" defenders":""}</span><span class="ml-auto">${sideBtns} ${chips}</span></div>
+    $("#main").innerHTML=choiceCard("defense")+`<div class="card"><div class="row"><h2 class="m0">Playbook — ${x?esc(x.team):""}</h2><span class="muted">${x&&x.scheme?esc(x.scheme)+" · ":""}${x?x.players+" defenders":""}</span><span class="ml-auto">${sideBtns} ${chips}</span></div>
       <p class="muted mst" style="margin:8px 0 0;font-size:12px">A new defensive coordinator resets what your defenders know (they keep part of what his scheme shares with the old one). The base defense is worked in camp and every week; mastery gives or costs a few attribute points in games, and helps decide your starters.</p></div>
       ${x?assignmentsCard(x.assignments,"defense")+defenseSections(x):`<div class="card muted">Defensive playbook unavailable.</div>`}`;
     return;
   }
   const d=cache.playbook;
-  const f=cache.pbFilter||"all", view=cache.pbView||"type";
-  const chips=[["all","All plays"],["base","Base offense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
+  const mine=d.my_book?new Set(d.my_book):null, f=cache.pbFilter==="mine"&&!mine?"all":cache.pbFilter||(mine?"mine":"all"), view=cache.pbView||"type";
+  const chips=[...(mine?[["mine",`My plays (${mine.size})`]]:[]),["all","All plays"],["base","Base offense"]].map(([k,n])=>`<button class="btn ${f===k?"primary":""}" onclick="cache.pbFilter='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
   const tabs=PB_VIEWS.map(([k,n])=>`<button class="btn ${view===k?"primary":""}" onclick="cache.pbView='${k}';vPlaybookDraw()">${n}</button>`).join(" ");
-  const sec=pbSections(d,view,p=>f==="all"||p.base);
-  $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} plays · ${d.formations.length} formations · ${d.concepts.length} concepts · click a play for details</span><span class="ml-auto">${sideBtns} ${chips}</span></div>
+  const sec=pbSections(d,view,p=>f==="all"||(f==="mine"?mine.has(p.id):p.base));
+  $("#main").innerHTML=choiceCard("offense")+`<div class="card"><div class="row"><h2 class="m0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} plays · ${d.formations.length} formations · ${d.concepts.length} concepts · click a play for details</span><span class="ml-auto">${sideBtns} ${chips}</span></div>
     <div class="row" style="margin-top:8px;gap:6px">${tabs}<span class="ml-auto"><button class="btn" onclick="routeGlossary()">Route glossary</button></span></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · solid line = pass (${readLegend()}), dashed green = run, gray line = block. A play = a concept, playable from multiple formations; it beats certain defenses.<span class="mst"> Mastery is the average of your offensive players.</span></p></div>
     ${assignmentsCard(d.assignments,"offense")}${sec}`;
