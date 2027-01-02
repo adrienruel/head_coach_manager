@@ -315,6 +315,19 @@ Réglages : `special_teams.BLOCK_WEIGHT` (préparation, connaissance, talent, co
 Un plan simple qui lit la situation (course en yards courts, passe à la bonne profondeur en 3e essai, jeu court en zone rouge : `Tests/test_2d_exploits.GamePlan`) ne bat plus l'IA que de
 1,2 point par match (+/- 0,9 ; 500 matchs en 3D), contre 4,9 avant les équilibrages des 24 et 25/12. Les concepts ont été rapprochés et l'IA choisit mieux ses profondeurs : les choix du joueur pèsent donc moins.
 
+### Réponse (02/01/2027, 2D, 420 matchs par ligne, marge d'environ 0,8)
+
+| À la place de l'IA | Points par match |
+|---|---|
+| Douze jeux dans le même ordre, deux alignements (l'ancien plan du test) | -1,6 |
+| Plan varié : trente jeux, chacun depuis son personnel, qui lit la situation | +3,3 |
+| `expert.py` avec les rendements à jour | +4,5 |
+
+- Les choix comptent : +3 à +4,5 points, la cible fixée le 26/12. Le plan du test ne perdait que par répétition.
+- `expert_priors_2d.json` datait d'avant les équilibrages (curl à 9,3 yards, 4,2 aujourd'hui) : refait sur 500 matchs.
+- Étiquettes « bat telle couverture » : mesurées dans l'alignement d'origine du jeu. Au banc, 73 % de l'écart annoncé se retrouve depuis ce personnel, 24 à 51 % depuis un autre. En match, tous appels confondus, 17 %. Le playbook le dit maintenant sous la grille des couvertures.
+- Bien savoir ses jeux vaut environ 2,6 yards par passe (effectifs de départ contre jeu su à 100).
+
 ## Les décisions du joueur comptent-elles ? (26/12, abstrait et 2D, 1 000 à 1 200 matchs par ligne)
 
 Objectif : que le mode coach serve à quelque chose. Si tout se joue sur le niveau des joueurs, c'est un mode GM.
