@@ -510,3 +510,38 @@ Une équipe tenue par l'expert (GM et coach, ses matchs en 2D), 31 équipes IA. 
 | J | **Un plan de match sensé bat-il l'IA ?** | fait (02/01) : oui. 420 matchs 2D : un plan varié qui lit la situation +3,3 points par match, un coach qui connaît le rendement des jeux et la couverture probable +4,5 (marge 0,8). L'ancien plan du test perdait 1,6 point parce qu'il enchaînait douze jeux depuis deux alignements : la défense les reconnaissait. Moteur inchangé, test corrigé. Détail dans `balance.md` |
 | K | **Jeux de passe trop faibles** en match : bubble screen 2,4 -> 3,6 yards (4,8 contre la Cover 3, presque rien contre l'individuelle collée : voulu), wheel 2,8 -> 4,5, sprint out 3,9 -> 4,5 et pertes de balle (4e descentes ratées comprises) 6 % -> 5 %. Répétés à chaque action ils perdent contre l'IA (-22, -14, -8,5 points par match). Reste : l'IA appelle beaucoup le sprint out | fait |
 
+
+---
+## Health check 25 saisons sur `8c6d9bb4c` (TE, duels, évaluation par philosophie)
+
+Comparé au run précédent (`6f6bcb76e`). Un seul run de chaque côté : les petits écarts sont du bruit. Il ne couvre ni la formation unbalanced ni le playbook du joueur, commités après.
+
+**Ce qui va mieux**
+- La persistance des victoires et la dynastie des Buccaneers ne sont plus signalées : 16 champions différents (14 avant).
+- Le staff compte un peu plus : corrélation staff / victoires de −0,02 à 0,18, mandat moyen d'un head coach de 5,7 à 4,7 saisons, plus long mandat de 24 à 17.
+- Moins de busts : 4,8 % puis 3,0 %.
+- Les dérives d'agilité et d'apprentissage des QB ont disparu. Saisons sans victoire : 2 puis 1.
+
+**Moyennes sur 25 saisons (avant → après)**
+
+| | Avant | Après |
+|---|---|---|
+| Sacks par équipe et par match | 2,29 | 2,42 |
+| Joueurs à 10 sacks et plus | 18,8 | 22,4 |
+| Fumbles par équipe et par match | 0,52 | 0,49 |
+| Passes complétées | 62,5 % | 62,0 % |
+| Passer rating moyen | 83,9 | 82,7 |
+| Points par équipe | 22,8 | 22,6 |
+
+Les sacks en hausse et les fumbles en baisse vont dans le sens du commit des duels.
+
+**À traiter**
+
+| Priorité | Point | Détail |
+|---|---|---|
+| 1 | **Les notes expliquent moins les résultats** | Corrélation victoires / note du QB 0,25 → 0,16, des autres titulaires 0,18 → 0,13, note du QB / passer rating 0,57 → 0,45, victoires par point de note 0,87 → 0,77. Hypothèse, non vérifiée : les nouveaux effets (duels, TE) pèsent sans être dans la note. À confirmer par un second run avant de toucher à la note. |
+| 2 | **Blessés en playoffs qui rejouent au tour suivant** | 2,8 sur les 5 dernières saisons (maximum 2,0). Signalé aussi aux runs précédents, mais la moyenne sur 25 saisons est de 2,0 (2,16 avant) : à la limite. |
+| 3 | **Équipes qui ménagent leurs titulaires** | Elles gagnent 68 % sur les 5 dernières saisons (maximum 65 %), 53 % sur 25 saisons. Échantillon petit (3 % des titulaires) : à surveiller, pas à corriger. |
+| 4 | **Saisons à 4 000 yards** | Alerte de dérive 5,6 → 10,4 QB ; la moyenne sur 25 saisons ne bouge pas (7,4 → 7,3). |
+| 5 | **Dérives d'attributs** | Réceptions et durabilité des FB en hausse, awareness des FB en baisse, learning des S +6, taille des S −5. Les FB sont peu nombreux ; les S reviennent d'un run à l'autre pour le learning. |
+| 6 | **Équipes avec moins de 2 guards** | Plus en alerte, mais arrive encore (moyenne 0,2 équipe par saison). |
