@@ -50,6 +50,7 @@ class OffCall:
     no_huddle: Optional[bool] = None     # choix de l'attaque : True = sans huddle, False = au huddle, None = le moteur décide (IA). Jamais sans huddle en 5-minute offense
     custom: Optional[object] = None      # custom_play.CustomPlay : jeu personnalisé (formation et tracés joués par le moteur 2D seulement)
     strength: Optional[str] = None       # « left » / « right » : côté fort de la formation (les joueurs éligibles changent de côté, pas la ligne) ; None = l'alignement habituel (moteur 2D seulement)
+    leak: Optional[str] = None           # « RB » : le back bloque d'abord, cogne le rusher du bord, puis sort dans sa route (moteur 2D seulement)
 
 
 @dataclass
@@ -172,6 +173,7 @@ class Tendencies:
         self.depth = defaultdict(lambda: defaultdict(int))   # équipe en attaque -> profondeur des passes (short / intermediate / deep) -> compte
         self.detail = defaultdict(lambda: defaultdict(int))  # idem, avec les courses (inside / outside) : ce que la défense peut parier avec ses tags
         self.special = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))   # équipe en attaque -> 2-minute / 5-minute offense -> « kind », « play:<id> », « pers:<code> » -> compte
+        self.dogs = defaultdict(int)                          # équipe en défense -> green dogs vus (le défenseur en homme part sur le QB si son vis-à-vis bloque)
         self.shows = defaultdict(lambda: [0, 0])             # équipe en défense -> [vrais blitz, total] parmi les blitz montrés
         self.looks = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))     # équipe en attaque -> procédure (formation+motion) -> jeu vu -> compte
 
@@ -195,7 +197,8 @@ class Tendencies:
     def record_off(self, team, bucket, kind):
         self.off[team][(bucket, kind)] += 1
 
-    def record_def(self, team, family, coverage=None, blitz=False, down=1):
+    def record_def(self, team, family, coverage=None, blitz=False, down=1, dog=False):
+        self.dogs[team] += int(dog)
         self.cov[team][family] += 1
         if coverage:
             self.cov[team][coverage] += 1
@@ -407,6 +410,9 @@ RZ_PASS = {"smash": 1.5, "double_smash": 1.6, "fade": 1.8, "fade_stop": 1.6, "st
 GOAL_PASS = {"fade": 2.6, "fade_stop": 2.2, "slant": 1.8, "mesh": 1.8, "snag": 1.6, "stick": 1.6, "stick_nod": 1.6, "pa_cross": 1.5, "texas": 1.4, "pa_texas": 1.4, "waggle": 1.5, "pa_wheel": 1.3, "pa_drive": 1.5, "pa_sprint": 1.3, "pa_power_cross": 1.3}
 TWO_MIN_PASS = {"sail": 1.6, "y_option": 1.4, "out": 1.8, "deep_out": 1.8, "comeback": 1.8, "fade_stop": 1.8, "dagger": 1.3, "curl": 1.4, "spacing": 1.3, "switch": 1.3}
 SHOT_PASS = {"pa_te_corner": 2.2, "pa_power_cross": 1.5, "yankee": 2.5, "deep_cross": 1.6, "pa_wheel": 1.5, "bang8": 1.8, "pa_shot": 3.0, "pa_post": 1.8, "double_move": 1.8, "dagger": 1.3, "verticals": 1.3}
+LEAK_BASE = {"short": 0.03, "intermediate": 0.08, "deep": 0.15}          # back qui bloque puis sort : part d'ordinaire, selon la profondeur du jeu
+LEAK_MAN, LEAK_DOG, LEAK_MAX = 0.4, 0.18, 0.6                             # ... en plus par point d'individuelle attendue, par green dog déjà vu (coordinateur lucide), et au plus
+LEAK_NEVER = frozenset({"rb_delay", "sprint_out", "swing", "flea_flicker"})
 SCREENS = ("screen", "tunnel_screen", "slip_screen", "middle_screen", "bubble_screen", "swing")
 FIT_WEIGHT = 0.4              # poids, dans le choix de l'IA, de ce que le jeu bat (points mesurés, 3 par yard) contre les couvertures attendues
 COUNTER = 0.5          # le coordinateur sort la feinte (double move après l'out, sluggo après la slant) quand la défense a assez vu la route de base pour la sauter
@@ -639,6 +645,17 @@ class OffenseAI:
             return default
         return _weighted(self.rng, table)
 
+    def _leak(self, concept, personnel: str, tag, man_expect: float, dogs: int) -> Optional[str]:
+        """
+        Le back bloque puis sort : il cogne le rusher du bord, et le linebacker qui l'a cru resté bloquer l'a lâché. Un coordinateur lucide l'appelle quand il attend de
+        l'individuelle, surtout s'il a déjà vu un défenseur partir sur le QB dans le dos de son back, et sur un jeu assez long pour que le back ait le temps de sortir.
+        """
+        if concept.play_action or concept.rollout or concept.id in SCREENS or concept.id in LEAK_NEVER or tag == "blitz_beater" or personnel[0] != "1" or ("RB", 0) in concept.reads[:2]:
+            return None
+        skill = clip((self.oc.play_calling - 50.0) / 40.0, 0.0, 1.0)
+        odds = LEAK_BASE[concept.depth] + skill * (LEAK_MAN * max(0.0, man_expect - 0.35) + LEAK_DOG * min(3, dogs))
+        return "RB" if self.rng.random() < min(odds, LEAK_MAX) else None
+
     def _style(self, play_id: str) -> float:
         """Goût du coordinateur pour ce jeu (philosophie : run_pass, tempo, agressivité, trick plays) : multiplicateur du poids du jeu."""
         return SCH.philosophy_weight(self.oc, play_id)
@@ -774,7 +791,8 @@ class OffenseAI:
             if blitz_exp > 0.33 and rng.random() < 0.6:
                 tag = "blitz_beater"                                   # on s'attend au blitz : protection renforcée
         form = canonical_formation(formation, personnel)
-        return OffCall(personnel, "pass", concept.id, tag, form, self._motion("pass", personnel, form, s, tend, opp_name, opp_dc))
+        motion = self._motion("pass", personnel, form, s, tend, opp_name, opp_dc)
+        return OffCall(personnel, "pass", concept.id, tag, form, motion, leak=self._leak(concept, personnel, tag, man_expect, tend.dogs[opp_name]))
 
 
 PRESS_TRUST = 0.012          # chance de presser en plus par point de force et de couverture homme de ses corners au-dessus de la ligue

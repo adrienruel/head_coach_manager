@@ -482,3 +482,12 @@ Health check 25 saisons avec la voie 4 : 23,8 points par équipe, complétion 65
 - Sprint out : `SPRINT_ERR` 1,5 -> 1,15 ; si rien n'est ouvert et que le bord est vide, le QB garde le ballon selon ses jambes. En face, le safety seul au fond suit le QB qui sort (`SPRINT_FREE`) : sans cela la corner valait 17 yards contre la Cover 1.
 - Ligue (60 matchs) : 19,0 +/- 0,9 points par équipe (19,7 avant), 5,7 yards par passe, 64,4 % de passes complètes, 6,4 % de sacks.
 - En match (500 matchs, appels réels de l'IA) : bulle 2,4 -> 3,6 yards, wheel 2,8 -> 4,5, sprint out 3,9 -> 4,5.
+
+## 2 janvier 2027 : bloquer puis sortir
+
+- Avant : le back restait derrière la ligne sans toucher personne, puis sortait ; -0,5 yard par passe, sacks 6 % -> 9 %.
+- Le choc (`Pair.chip`, `CHIP_STALL`) : le rusher du bord perd l'essentiel de son élan, son geste repart presque de zéro. Le back oublie le choc si un rusher s'est échappé (`_loose_rusher`).
+- Le QB garde son back comme dernière lecture ; si un green dog l'a lâché et qu'il le voit (`VACATED`), il lance aussitôt.
+- Mêmes snaps rejoués, green dog forcé (10 700 par bras) : 4,86 -> 5,35 yards (erreur 0,10), sacks 7 -> 6 %, interceptions 1,8 -> 1,4 %. Sur les appels réels de l'IA (toutes défenses) : 4,25 -> 4,15, neutre.
+- Fréquence : `LEAK_BASE` (3, 8, 15 % selon la profondeur), `LEAK_MAN`, `LEAK_DOG`, au plus 60 %.
+- Ligue (240 matchs) : 20,4 points par équipe contre 19,6 avant (erreur 0,4 chacun), sacks 6,5 %, 5,6 yards par passe.

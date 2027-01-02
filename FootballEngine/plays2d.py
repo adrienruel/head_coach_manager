@@ -462,6 +462,14 @@ class Pair:
     """Duel de blocage en cours : edge > 0 = le bloqueur gagne."""
     __slots__ = ("b", "d", "edge", "kind", "t0", "help", "t1", "won", "face", "past", "grab", "clash")
 
+    def chip(self, t: float, value: float):
+        """Un back ou un tight end cogne le rusher en sortant : il perd son élan, d'autant plus que le choc est bon."""
+        keep = 1.0 - min(0.95, CHIP_STALL * value)
+        if self.clash is None:
+            self.t0 = t - keep * max(0.0, t - self.t0)
+        else:
+            self.clash = (t - keep * max(0.0, t - self.clash[0]), self.clash[1])
+
     def __init__(self, b: Body, d: Body, edge: float, kind: str, t0: float):
         self.b, self.d, self.edge, self.kind, self.t0 = b, d, edge, kind, t0
         self.help = 0
@@ -3258,7 +3266,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             to_go: Optional[float] = None, double_rushers=(), double_receivers=(), run_threat: float = 1.0, workload: Optional[dict] = None,
             motion: Optional[str] = None, motion_key: str = "", spots: Optional[dict] = None, start: Optional[dict] = None, routes: Optional[dict] = None,
             show: bool = False, hot: bool = False, rpo: bool = False, strength: Optional[str] = None, matchups: Optional[dict] = None,
-            boot_side: Optional[int] = None, known: float = 0.0, baited: float = 0.0) -> R.PassResult:
+            boot_side: Optional[int] = None, known: float = 0.0, baited: float = 0.0, leak: str = "") -> R.PassResult:
     """down / to_go (situation) : sur 3e et 4e essai, les routes qui s'arrêtent se convertissent au-delà de la ligne du 1er essai et le QB
     cherche d'abord un receveur derrière cette ligne (laissés de côté par les bancs d'essai : aucun effet sans to_go)."""
     los = 100.0 - yards_to_goal
@@ -3297,7 +3305,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     spec = PROT.parse(concept.protection)
     rb_stays = (protect and not (spec and spec.back == "release")) or bool(spec and spec.back == "stay")       # protection personnalisée : le joueur décide du back et du TE
     te_stays = (protect and not (spec and spec.te == "release")) or bool(spec and spec.te == "stay")
-    chips = {g for g, job in (("RB", spec.back), ("TE", spec.te)) if job == "chip"} if spec and not boot else set()          # il bloque d'abord, puis sort dans sa route
+    chips = {g for g, job in (("RB", spec.back), ("TE", spec.te)) if job == "chip"} if spec and not boot else set(leak.split()) if not boot else set()          # il bloque d'abord, puis sort dans sa route
     told = {"RB": bool(spec) and (spec.back == "stay" or spec.base == "max"), "TE": bool(spec) and (spec.te == "stay" or spec.base == "max")}          # ordre de rester : il ne sort jamais
     hot = hot and not (spec and spec.base == "custom") and concept.id not in HOT_EXEMPT and not boot
     if hot and not (spec and spec.back == "release"):
@@ -3493,6 +3501,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             unblocked.remove(d)
             b.info["target"] = d
             taken.add(id(d))
+        elif b.info.get("leaves") is not None and not b.info.get("if_idle"):          # il sort ensuite : en partant, il cogne le rusher du bord, de son côté
+            side = b.side or (1.0 if b.route and b.route[-1][1] >= ball_y else -1.0)
+            b.info["chips"] = max((d for d in rush_b if d.group == "DL" and (d.y - ball_y) * side > 0.0), key=lambda d: side * d.y, default=None)
         elif star_ds:                                           # personne d'autre à prendre : le RB / TE aide contre le rusher dominant / désigné
             b.info["help"] = star_ds[len(star_ds) - 1]
     surprised = show and blitz.extra_rushers and not hot and rng.random() < R.clip(SURPRISE - 0.015 * (rb_main.attr("awareness") - 75.0), 0.1, 0.9) if rb_main is not None else False
@@ -3599,6 +3610,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         order = [hot_b.p] + [t for t in order if t is not hot_b.p]          # elle coûte une lecture
     _jumpers(w, order, known)
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
+    outlet = [b.p for b in w.off if b is rb_main and b.state == "block" and b.info.get("leaves") is not None and not b.info.get("if_idle")]
+    if outlet:                                   # celui qui bloque puis sort est sa sortie : le QB y revient en dernier
+        order = order[:max(1, max_reads - 1)] + outlet[-1:]
     if "happy_feet" in q.traits and len(order) > 1:
         order = order[:-1]
     fav = R.favorite_of(off) if "favorite" in q.traits else None
@@ -3722,6 +3736,14 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         for b in blockers_extra:
             if b.info.get("leaves") is not None and t >= b.info["leaves"] and not screen and _slips_out(w, b, t):
                 rank = {id(x): k for k, x in enumerate(plan_order)}          # il reprend sa place dans la progression, parmi les lectures qui restent
+                if any(d.info.get("dog") is b for d in w.dfn) and rng.random() < R.clip(VACATED + 0.015 * (aware - 75.0), 0.1, 0.95):          # son défenseur l'a lâché pour rusher : le QB qui l'a vu partir regarde tout de suite derrière lui
+                    order = order[:i_read] + [b.p] + [x for x in order[i_read:] if x is not b.p]
+                    b.info["vacated"] = True                                     # il n'attend pas la fin de sa route : personne ne le couvre
+                    if next_read is not None:
+                        next_read = min(next_read, t + 0.1)
+                    continue
+                if b.p in order[i_read:]:
+                    continue
                 left = [x for x in order[i_read:] if x is not b.p]
                 at = next((k for k, x in enumerate(left) if rank.get(id(b.p), 99) < rank.get(id(x), 99)), len(left))
                 order = order[:i_read] + left[:at] + [b.p] + left[at:]
@@ -3815,12 +3837,18 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             looked = t
         if next_read is not None and t >= next_read and i_read < len(order):
             r = w.body(order[i_read])
+            if r.state in ("block", "help"):                                    # sa sortie n'est pas encore partie : il l'attend un instant, pas sous la pression
+                if pressured or t > CHIP_LATE + 0.4:
+                    i_read += 1
+                else:
+                    next_read = t + DT
+                continue
             win, px, py, T, d_near = _window(w, qb, r, vb, ctx.get(id(order[i_read]), 0.0), seen=True)
             chased = threat is not None and qb.dist(threat) < 3.2
             bubble = screen and r.info.get("route") == "bubble" and t >= BUBBLE_AT and px > qb.x + 2.2                    # une bulle part tout de suite : c'est la vitesse du ballon qui bat les défenseurs
             if screen and not bubble and t < T2.SCREEN_WAIT and (px < qb.x + T2.BACKWARD or not chased) and (px < qb.x + T2.SCREEN_AHEAD or r.dist_to(*r.route[-1]) > 3.5):      # l'écran n'est pas encore en place : il recule encore un peu et attend
                 next_read = t + DT
-            elif not screen and r is not hot_b and not pressured and t < T2.WAIT_MAX and (t - looked < T2.WAIT_ROUTE + (FAKE_WAIT if r.info.get("route") in FAKES else 0.0) or r.info.get("mesh") is not None) and (not PR.ready(r, t, early) or r.group == "RB" and px < qb.x + T2.BACKWARD + 0.5 or boot and (py - ball_y) * boot_side < 0.0):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
+            elif not screen and r is not hot_b and not r.info.get("vacated") and not pressured and t < T2.WAIT_MAX and (t - looked < T2.WAIT_ROUTE + (FAKE_WAIT if r.info.get("route") in FAKES else 0.0) or r.info.get("mesh") is not None) and (not PR.ready(r, t, early) or r.group == "RB" and px < qb.x + T2.BACKWARD + 0.5 or boot and (py - ball_y) * boot_side < 0.0):       # sa route n'a pas encore cassé : il garde les yeux sur lui et attend
                 next_read = t + DT
         if next_read is not None and t >= next_read and i_read == 0 and not keyed and not screen and not pressured:       # la clé : un défenseur pris entre deux routes
             keyed = True
@@ -3879,7 +3907,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 thr -= 1.5
             reads.append({"read": i_read + 1, "target": r.p.id, "name": r.p.name, "position": r.p.position, "open": round(perceived, 1)})
             if best is None or perceived > best[0]:
-                best = (perceived, r, win, px, py, T, d_near, i_read)
+                best = (perceived, r, win, px, py, T, d_near, len(reads) - 1)
             if perceived >= thr:
                 reads[-1]["thrown"] = True
                 target_b, outcome = r, "throw"
@@ -4146,6 +4174,8 @@ def _picks_up(w: World, rb: Body, qb: Body, t: float) -> bool:
     return True
 
 
+CHIP_REACH, CHIP_TIME, CHIP_LATE = 1.5, 0.2, 1.4          # il cogne en passant : distance du contact, temps passé sur le rusher, instant où il renonce
+CHIP_STALL = 0.7                                  # part de son élan que le rusher cogné perd (bloqueur moyen) : son geste repart presque de zéro
 CHIP_T = 1.0                                      # bloque puis sort : instant où il part
 DOG_READ, DOG_SLOPE = 0.60, 0.010                 # green dog : temps pour être sûr que son homme bloque, et ce qu'en retire chaque point de lecture au-dessus de 75
 DOG_FOOLED = 0.45                                 # ... chance de partir sur un back qui ne fait que vérifier la protection avant de sortir
@@ -4153,13 +4183,25 @@ OVERLOAD = 0.55                                   # plus de rushers que de bloqu
 VACATED = 0.55                                    # le QB pressé par un défenseur qui a lâché son homme : chance de le voir
 
 
+def _loose_rusher(w: World, b: Body, qb: Body) -> Optional[Body]:
+    """Un rusher que personne ne tient et qui file vers le QB, assez près pour que ce bloqueur le voie et l'arrête (pas celui qui a lâché un homme : on sort dans son dos)."""
+    see = PICK_R + 0.05 * (b.attr("awareness") - 75.0)
+    free = [d for d in w.dfn if d.pair is None and d.job is not None and d.job.kind == "rush" and d.stun <= 0 and "dog" not in d.info and d.x < w.los - 0.3 and d.dist(b) < see]
+    return min(free, key=lambda d: d.dist(qb), default=None)
+
+
 def _slips_out(w: World, b: Body, t: float) -> bool:
     """Le back ou le tight end qui bloquait sort en route. Il ne laisse pas passer le rusher qui est à lui ; celui qui n'est resté que par prudence ne sort que si son défenseur l'a lâché pour rusher et qu'un autre le bloque."""
-    if b.state not in ("block", "help") or b.stun > 0:
+    if b.state not in ("block", "help") or b.stun > 0 or b.info.get("chips") is not None and t < CHIP_LATE:          # encore en chemin vers le rusher qu'il va cogner
         return False
     mine = b.info.get("target")
     if mine is not None and mine.state != "down" and mine.job is not None and mine.job.kind == "rush" and (mine.pair is None or mine.pair.b is b) and "dog" not in mine.info:
         return False
+    if b.group == "RB" and not b.info.get("if_idle"):
+        loose = _loose_rusher(w, b, w.holder) if w.holder is not None else None
+        if loose is not None:
+            b.info["target"] = loose
+            return False
     if b.info.get("if_idle"):
         if b.pair is not None or not any(d.info.get("dog") is b and d.pair is not None for d in w.dfn):
             return False
@@ -4563,6 +4605,22 @@ def _pass_block_move(w: World, o: Body, qb: Body, los: float):
         o.hold(0.6)
         return
     tgt = o.info.get("target")
+    hit = o.info.get("chips")
+    if hit is not None and tgt is None:
+        loose = _loose_rusher(w, o, qb)
+        if loose is not None:                                    # un rusher est passé : il oublie le choc et le prend
+            o.info.update(chips=None, target=loose)
+            hit, tgt = None, loose
+    if hit is not None and tgt is None:                          # il va cogner le rusher du bord que son tackle tient déjà
+        if hit.pair is not None and hit.dist(o) < CHIP_REACH:
+            hit.pair.chip(w.t, _chip_value(o) / CHIP)
+            w.mark("chip", player=o.p.id, on=hit.p.id)
+            o.info.update(chips=None, leaves=w.t + CHIP_TIME)
+        elif hit.x < o.x - 1.0 or hit.state == "down" or hit.pair is None and hit.x < los - 1.0:          # il est déjà passé
+            o.info["chips"] = None
+        else:
+            o.steer(hit.x - 0.6, hit.y + (0.6 if hit.y >= w.ball_y else -0.6), factor=0.95, arrive=False)
+            return
     if tgt is None or tgt.pair is not None and tgt.pair.b is not o:
         help_t = o.info.get("help")
         loose = [d for d in w.dfn if d.pair is None and d.job is not None and d.job.kind == "rush" and d.state != "down" and (d.x < o.x - 0.3 or not any(b.info.get("target") is d for b in w.off if b is not o))]
@@ -4590,6 +4648,8 @@ def _new_pass_blocks(w: World, common: float):
             continue
         tgt = o.info.get("target")
         cands = [tgt] if tgt is not None else []
+        if o.info.get("chips") is not None:                       # il ne fait que le cogner : son tackle le prend
+            continue
         cands += [d for d in w.dfn if d is not tgt and d.pair is None and d.job is not None and d.job.kind == "rush" and d.dist(o) < 1.0]
         beaten = o.info.get("beaten")
         for d in cands:
