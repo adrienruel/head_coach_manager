@@ -192,7 +192,7 @@ FORMATIONS: Dict[str, Dict] = {
     # Bunch : trois receveurs groupés qui se croisent ; les défenseurs en individuelle se gênent (picks), la zone ferme mieux les routes serrées
     "bunch": {"label": "Bunch", "run": {"inside": -1.5, "outside": -0.5, "draw": 0.5}, "pressure": -0.6, "play_action": -0.5,
               "kinds": ("pass",), "min_wr": 3, "vs_man": 2.2, "vs_zone": -0.6},
-    # Off balanced (ligne déséquilibrée) : le tackle gauche passe à droite, quatre linemen d'un côté ; surcharge du côté fort, la défense doit se réajuster
+    # Off balanced (ligne déséquilibrée) : le tackle gauche passe à droite et le tight end prend sa place (TE G C G T T) ; surcharge du côté fort, la défense doit se réajuster
     "off_balanced": {"label": "Off balanced", "run": {"inside": 1.0, "outside": 1.8, "draw": -1.0}, "pressure": 0.0, "play_action": 1.5,
                      "kinds": ("run", "pass"), "min_te": 1, "vs_zone": 0.4},
     # Empty : plus de back dans le champ arrière (5 receveurs), le QB seul en shotgun ; la défense doit déclarer sa couverture, mais personne pour aider à la protection (plus de pression)

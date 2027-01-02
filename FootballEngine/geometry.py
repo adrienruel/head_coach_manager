@@ -70,9 +70,9 @@ BACKS = {
     "twins": ((-7.0, 0.0), (-4.5, 0.0)),
 }
 TE_SPOTS = ((-1.0, -6.4, "Y"), (-1.0, 6.4, "Y2"), (-1.6, -7.8, "H"))          # inline droite, inline gauche, wing droite
-# tight ends de formations spéciales : off balanced (tous du côté fort, au-delà du tackle déplacé), wing (TE en aile), trey (TE côté receveurs)
+# tight ends de formations spéciales : off balanced (le premier à la place du tackle parti : TE G C G T T, les suivants au-delà des deux tackles), wing (TE en aile), trey (TE côté receveurs)
 TE_FORMATION_SPOTS = {
-    "off_balanced": ((-1.0, -8.6, "Y"), (-1.0, -11.0, "Y2"), (-1.6, -12.4, "H")),
+    "off_balanced": ((-1.0, 4.3, "Y"), (-1.0, -8.6, "Y2"), (-1.6, -10.0, "H")),
     "wing": ((-1.0, -6.4, "Y"), (-1.0, 6.4, "Y2"), (-1.6, 7.8, "H")),
     "trey": ((-1.0, 6.4, "Y"), (-1.0, -6.4, "Y2"), (-1.6, -7.8, "H")),
 }
@@ -102,6 +102,8 @@ def _wr_spots(n_wr: int, n_te: int, ball_y: float, formation: str = "shotgun") -
     if special:
         wide = {"wide_left": (-0.4, left_wide - ball_y), "wide_right": (-1.2, right_wide - ball_y)}
         spots = [(*(wide[special[lab]] if isinstance(special[lab], str) else special[lab]), lab) for lab in ("X", "Z", "SL", "SR", "SL2")]
+    if formation == "off_balanced":            # le TE finit la ligne du côté faible : X recule d'un pas pour ne pas le couvrir
+        spots = [(-1.2, dy, lab) if lab == "X" else (dx, dy, lab) for dx, dy, lab in spots]
     return spots[:n_wr]
 
 
@@ -155,6 +157,9 @@ def strength_side(slots: Sequence[Slot], ball_y: float) -> int:
     for s in slots:
         if s.group in ("TE", "WR", "RB") and abs(s.y - ball_y) >= 0.9:
             score[1 if s.y > ball_y else -1] += {"TE": 3.0, "WR": 1.0, "RB": 0.5}[s.group]
+    ol = [1 if s.y > ball_y else -1 for s in slots if s.group == "OL" and abs(s.y - ball_y) >= 0.9]
+    if abs(sum(ol)) >= 2:                       # ligne déséquilibrée : le côté à trois linemen est le côté fort, même face à un tight end seul de l'autre
+        score[1 if sum(ol) > 0 else -1] += 3.0 * abs(sum(ol))
     return 0 if score[1] == score[-1] else 1 if score[1] > score[-1] else -1
 
 

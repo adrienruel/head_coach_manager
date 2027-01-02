@@ -507,7 +507,7 @@ FORMATION_NOTES = {                   # keys = formation id (alignment), not the
     "six_ol": "A sixth lineman, ineligible, next to the right tackle: one more blocker and one receiver less (12j, 21j, 22j). Inside run +2.6 and protection, but the defense knows what is coming. In the Erhardt-Perkins and Power Run playbooks; other systems must create it.",
     "tackle_over": "A tackle declared eligible lines up as a tight end (12t, 22t): a blocker in line who can still catch the ball (think Nate Solder). In the Erhardt-Perkins and Power Run playbooks; other systems must create it.",
     "wing": "One TE wing and an offset fullback: outside runs +1.6 and play fakes. Needs 1 TE and 2 backs (21, 22).",
-    "unbalanced": "An unbalanced line: left tackle shifts right, four linemen on one side. Outside run +1.8 on the strong side; needs a TE (11, 12, 13, 21, 22).",
+    "unbalanced": "An unbalanced line (TE G C G T T): the left tackle moves to the right, the tight end takes his place. Outside run +1.8 on the strong side; needs a TE (11, 12, 13, 21, 22).",
     "twins": "Two receivers (outside and slot) on one side, a single one on the other, the TE in line: the balanced 2x1. Needs 2 WR and 1 TE (11, 12, 21).",
     "trey": "One TE and two receivers on the same side, the last receiver isolated on the other: run/pass mix, +1.0 against zone. Needs 1 TE and 2 WR (11, 12, 21).",
     "doubles": "Personnel 10, two receivers on each side (one outside, one slot): a balanced 4-receiver set, slight advantage against all coverages. Needs 4 WR (10).",

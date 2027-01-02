@@ -96,7 +96,12 @@ class NewFormationGeometry(unittest.TestCase):
         self.assertLess(sl["LT"].y, sl["C"].y)                      # le tackle gauche est passé du côté droit du centre
         right = [s for s in sl.values() if s.group == "OL" and s.y < G.MID]
         self.assertEqual(len(right), 3)
-        self.assertLess(sl["Y"].y, sl["LT"].y)                       # le TE est au-delà du tackle déplacé
+        line = sorted((s for s in sl.values() if s.group in ("OL", "TE") and s.x >= 29.0), key=lambda s: -s.y)
+        self.assertEqual([s.label for s in line], ["Y", "LG", "C", "RG", "RT", "LT", "Y2"])    # le TE a pris la place du tackle parti
+        one = self.slots("off_balanced", "11")
+        self.assertEqual(G.strength_side(list(one.values()), G.MID), -1)      # le côté fort reste celui des trois linemen
+        self.assertEqual(G.alignment_problems(list(one.values()), 30.0), [])
+        self.assertLess(one["X"].x, one["Y"].x)                      # X en retrait : le TE est éligible
         base = self.slots("under_center", "12")
         self.assertGreater(base["LT"].y, base["C"].y)
 
