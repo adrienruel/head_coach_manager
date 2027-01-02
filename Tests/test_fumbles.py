@@ -128,7 +128,7 @@ class Fumbles(unittest.TestCase):
             self.assertTrue(all(a[0] < b[0] for a, b in zip(hops, hops[1:])))
             self.assertLess(hops[-1][0], m["fumble_recovery"]["t"] + 0.31)
             self.assertEqual(view2d.highlight(e), "td" if e.touchdown else "turnover")
-        self.assertGreater(seen, 15)
+        self.assertGreater(seen, 8)
 
     def test_a_ball_under_a_player_becomes_a_pile(self):
         """Le ballon est resté sous le défenseur : les plus proches des deux équipes s'entassent, le tas attend (suspense), puis l'action finit."""

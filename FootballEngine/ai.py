@@ -777,12 +777,16 @@ class OffenseAI:
         return OffCall(personnel, "pass", concept.id, tag, form, self._motion("pass", personnel, form, s, tend, opp_name, opp_dc))
 
 
+PRESS_TRUST = 0.012          # chance de presser en plus par point de force et de couverture homme de ses corners au-dessus de la ligue
+
+
 class DefenseAI:
     def __init__(self, dc: Coach, hc: Coach, rng):
         self.dc, self.hc, self.rng = dc, hc, rng
         self.book = CB.of("def", dc)
         self.scheme = CB.defense(dc, self.book)
         self.sit = None
+        self.press_corners = 0.0               # ce que valent ses corners à la presse, par rapport à la ligue (posé par le match)
         self.know = None                       # clé de maîtrise (« front:... », « cov:... », « blitz:... ») -> maîtrise moyenne des défenseurs concernés
 
     def hide(self, share: float):
@@ -858,7 +862,7 @@ class DefenseAI:
         if habit_call in table:                                      # son habitude à ce moment du match
             table[habit_call] *= 12.0
         cov = _weighted(rng, table)
-        press = COVERAGES[cov].family == "man" and rng.random() < clip(0.12 + 0.35 * self.dc.man_zone / 100 + scheme.get("press", 0.0) * 0.6, 0.0, 0.9)
+        press = COVERAGES[cov].family == "man" and rng.random() < clip(0.12 + 0.35 * self.dc.man_zone / 100 + scheme.get("press", 0.0) * 0.6 + PRESS_TRUST * self.press_corners, 0.0, 0.9)
         # blitz
         p_blitz = clip((0.08 + 0.30 * self.dc.blitz / 100 + (0.08 if s.down == 3 else 0.0) + (0.05 if cov in ("man", "cover_1", "two_man") else 0.0)
                         + 0.30 * max(0.0, p_pass - 0.65) / 0.32)             # une passe quasi certaine (attaque qui ne court plus) : on envoie la pression

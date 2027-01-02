@@ -88,6 +88,20 @@ Entre un back à 95 et un back à 65, le risque de lâcher le ballon ne passe qu
 
 **Je propose (à valider) :** un corner fort **retient** le receveur plus longtemps à la ligne ; un corner faible qui presse se fait dépasser. Ça donne un vrai choix entre corner de presse et corner de zone.
 
+### Fait le 02/01/2027 (points 2 à 5)
+
+Écart entre une note à +15 et à −15 pour tous les joueurs du poste, moteur 2D, 3 600 à 6 000 passes par valeur (marge 0,15 à 0,2 yard).
+
+| Note | Avant | Après | Comment |
+|---|---|---|---|
+| Pass rush LB, blitz d'un LB | 0,5 yard, 0,2 sack pour 100 passes | 1,0 yard, 1,7 sack | il arrivait déjà sur un bloqueur neuf fois sur dix, mais gagnait trop tard. Lancé, il joue maintenant un choc de 0,4 s au contact : déborder ou enfoncer. Arrêté, il a perdu son élan |
+| Blocage de passe RB, blitz à six | 0,15 yard (trois blitz mélangés) | 0,35 yard, 1,8 sack | la pente du duel (`HELP_BLOCK_W`) |
+| Awareness RB, blitz à six | 0,3 yard (trois blitz mélangés) | 0,5 yard, 1,4 sack | il peut ne pas voir partir le blitzeur (14 % à 75 d'awareness) |
+| Tenue de balle | 1,2 à 1,4 % par course | 1,0 à 2,1 % | `resolve.fumble_chance`, même moyenne de ligue |
+| Force CB, quand il presse | 0,15 yard | 0,75 yard, 2 sacks | elle décide du contact, puis du temps que perd le receveur face à son gabarit |
+
+Un corner fort qui presse vaut mieux que pas de presse (8,7 contre 9,2 yards), un corner faible fait pire (9,4) : le coordinateur presse plus ou moins selon ses deux corners (`resolve.press_corners`).
+
 ### 6. Awareness des WR et des TE (priorité basse)
 
 0,0, alors qu'elle pèse 8 % de leur note. **Je propose (à valider) :** le receveur d'awareness élevée voit que son QB est en fuite et revient vers lui. C'est visible, et ça ne touche que les actions qui se cassent.

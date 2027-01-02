@@ -450,11 +450,12 @@ def presnap_look(off, dfn, formation: str, coverage_id: str, blitz: Optional[Bli
 # ----------------------------------------------------------------------------- monde d'une action
 class Pair:
     """Duel de blocage en cours : edge > 0 = le bloqueur gagne."""
-    __slots__ = ("b", "d", "edge", "kind", "t0", "help", "t1", "won", "face", "past", "grab")
+    __slots__ = ("b", "d", "edge", "kind", "t0", "help", "t1", "won", "face", "past", "grab", "clash")
 
     def __init__(self, b: Body, d: Body, edge: float, kind: str, t0: float):
         self.b, self.d, self.edge, self.kind, self.t0 = b, d, edge, kind, t0
         self.help = 0
+        self.clash = None                                       # blitzeur arrivé lancé : jusqu'à quand dure le choc, et la poussée de sa force
         self.past, self.grab = False, None                      # le défenseur est passé entre son bloqueur et le ballon ; jusqu'à quand le bloqueur s'accroche à lui
         self.t1, self.won, self.face = None, None, None         # quand et par qui le duel a été rompu (trace seulement)
 
@@ -623,6 +624,8 @@ OVERRUN, OVERRUN_AT = 0.7, 0.25          # linebacker qui se trompe de trou : pa
 HELD_PACE = 6.0           # vitesse maximale (yards par seconde) d'un défenseur tenu dans un bloc
 SLIP_OUT = 6.0            # ... et l'élan (yards par seconde) avec lequel il en sort
 RUSH_FIRST, RUSH_LAST, RUSH_TIME = 0.08, 1.7, 1.15      # part du taux de victoire au contact, au plus, et secondes pour atteindre le taux plein
+RUN_UP = 3.5              # yards par seconde : au-dessus, un blitzeur arrive lancé sur son bloqueur
+CLASH, CLASH_RATE, CLASH_SCALE, CLASH_PUSH = 0.4, 0.22, 9.0, 0.03          # durée du choc ; chance par seconde de déborder à duel égal et sa pente (technique) ; recul du bloqueur par point de force
 POCKET_GIVE = 0.75        # yards par seconde que cède un bloqueur à égalité : la poche se creuse de 2 yards environ
 RUSH_OUT = 4.0            # ... face à une passe : le bloqueur le gêne encore
 SLIP_PACE = 7.0           # yards par seconde auxquels un défenseur qui s'est dégagé passe à côté de son bloqueur
@@ -688,7 +691,11 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
                 lam *= min(1.0, SHED_MIN + (w.t - p.t0) / SHED_TIME)
         else:
             lam = T2.RUSH_RATE * math.exp(-p.edge / T2.RUSH_SCALE)
-            lam *= max(RUSH_FIRST, min(RUSH_LAST, (w.t - p.t0 + (EARS_BACK if w.long_down else 0.0)) / RUSH_TIME))          # mains, épaule, contre-mouvement : un duel se gagne avec le temps, pas au premier contact
+            struck = p.clash is not None and w.t < p.clash[0]
+            if struck:                                           # lancé, il joue son va-tout au contact : déborder d'un geste, ou enfoncer
+                lam = CLASH_RATE * math.exp(-(p.edge - p.clash[1]) / CLASH_SCALE)
+            since = p.t0 if p.clash is None else p.clash[0]      # s'il est arrêté, il a perdu son élan : le duel repart de zéro
+            lam *= 1.0 if struck else max(RUSH_FIRST, min(RUSH_LAST, (w.t - since + (EARS_BACK if w.long_down else 0.0)) / RUSH_TIME))          # mains, épaule, contre-mouvement : un duel se gagne avec le temps, pas au premier contact
             if w.t < d.info.get("bite", 0.0):                    # play action : le rusher joue d'abord la course, il ne cherche pas à passer
                 lam = 0.0
         if p.grab is not None:
@@ -707,7 +714,8 @@ def _update_pairs(w: World, goal: Tuple[float, float], carrier: Optional[Body], 
             if p.edge > 0:                                      # le bloqueur gagnant écarte son homme du couloir
                 lat = (1.0 if d.y > aim_y else -1.0) * min(p.edge, 15.0) * 0.03 * (1.0 + (T2.DRIVE2 if p.help else 0.0))          # à deux, ils le déplacent vraiment
         else:
-            v = max(0.12, min(1.9, POCKET_GIVE - p.edge * T2.POCKET_PUSH))          # la poche recule toujours un peu, plus vite quand le rusher domine
+            shove = CLASH_PUSH * (-p.edge - p.clash[1]) if p.clash is not None and w.t < p.clash[0] else 0.0          # la force de son élan
+            v = max(0.12, min(1.9 + max(0.0, shove), POCKET_GIVE - p.edge * T2.POCKET_PUSH + shove))          # la poche recule toujours un peu, plus vite quand le rusher domine
             lat = 0.0
         if w.wide_run and p.kind == "run" and not w.st and d.group == "DL" and (carrier is None or carrier.x < w.los):          # course large : tout le front court de côté ; un défenseur accroché suit moins, un défenseur qui s'élargit emmène son bloqueur vers la touche
             lat = w.wide_run * max(T2.FLOW_MIN, min(T2.FLOW_MAX, T2.FLOW - T2.FLOW_EDGE * p.edge))
@@ -3478,9 +3486,13 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         rb_main.info["check"] = False
     if rb_main is not None and rb_main.info.get("check") and unblocked:      # le RB ramasse le blitzeur libre au lieu de sortir
         d = min(unblocked, key=lambda d: d.dist(rb_main))
-        rb_main.state, rb_main.info["target"] = "block", d
-        unblocked.remove(d)
-        taken.add(id(d))
+        if rng.random() < R.clip(BACK_MISS - BACK_AWARE * (rb_main.attr("awareness") - 75.0), 0.02, 0.5):
+            rb_main.info["unseen"] = True                                    # il regarde du mauvais côté : il ne le verra qu'une fois passé, s'il est encore là (_picks_up)
+            w.mark("back_missed_blitz", player=rb_main.p.id, on=d.p.id)
+        else:
+            rb_main.state, rb_main.info["target"] = "block", d
+            unblocked.remove(d)
+            taken.add(id(d))
     if (unblocked or len(rush_b) >= 7 and len(rush_b) >= len(ol) + len(blockers_extra)) and hot_b is None and not boot and not pa and concept.id not in HOT_EXEMPT and concept.id != "screen":          # ils viennent à plus que l'attaque ne peut en bloquer : derrière, il manque quelqu'un
         cand = _hot_route(w, routes, lambda b: next((k for k, t in enumerate(off.wrs + off.tes) if t is b.p), 9))
         if cand is not None and cand.state == "route" and rng.random() < R.clip(OVERLOAD + 0.015 * (0.6 * aware + 0.4 * cand.attr("awareness") - 75.0), 0.1, 0.95):
@@ -3513,9 +3525,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             ms = R.coverage_value(d.p, d.p.mix(man_coverage=.6, speed=.2, awareness=.2))         # même poids de la qualité du défenseur que le moteur abstrait
             lag = T2.MAN_LAG + T2.MAN_SLOPE * (rr - ms) + T2.CTX_LAG * ctx.get(id(job.target), 0.0)
             if (press and d.group == "CB" or job.press) and r is not None:            # jam à la ligne : le receveur perd du temps... ou passe et laisse son homme derrière
-                jam = d.p.mix(man_coverage=.5, strength=.3, speed=.2) - r.p.mix(route__running=.5, speed=.3, strength=.2)
+                jam = d.p.mix(man_coverage=.4, strength=.4, speed=.2) - r.p.mix(route__running=.5, speed=.3, size=.2)
                 if rng.random() < logistic((jam + JAM_EDGE) / 10.0):
-                    r.info["release"] = max(r.info["release"], JAM_WON + 0.2 * rng.random())
+                    r.info["release"] = max(r.info["release"], R.clip(JAM_WON + JAM_HOLD * (d.attr("strength") - r.p["size"] - JAM_EVEN), *JAM_SPAN) + 0.2 * rng.random())          # fort face à un petit gabarit, il le retient
                     r.info["jam"] = 1.0 if rng.random() < 0.6 else -1.0          # dévié vers la touche le plus souvent
                     lag -= 0.15
                 else:
@@ -4099,6 +4111,7 @@ STAR_ROLE = 8.0            # points de plus aux yeux du QB pour le premier recev
 STAR_TRUST, STAR_TRUST_MAX = 0.15, 2.0      # fenêtre (yards) que le QB accorde en plus à un receveur au-dessus de ses coéquipiers
 
 
+BACK_MISS, BACK_AWARE = 0.14, 0.010          # chance que le back chargé du blitzeur libre ne le voie pas partir (awareness 75), et par point
 HELP_COST = 30.0           # un back ou un TE tient moins bien un rusher qu'un lineman : sa note de blocage de passe décide
 PICK_R, PICK_LATE = 3.5, 0.35         # le back ramasse un rusher libre à moins de 3,5 yards ; encore 0,35 s après être parti en route
 
@@ -4300,7 +4313,8 @@ def _option_read(w: World, b: Body):
     b.settle = b.settle or settle
 
 
-JAM_EDGE = 3.0             # le corner choisit le moment du contact
+JAM_EDGE = 17.0             # le corner choisit le moment du contact
+JAM_HOLD, JAM_EVEN, JAM_SPAN = 0.012, -6.0, (0.25, 1.05)          # secondes de plus par point de force du corner au-dessus du gabarit du receveur ; écart moyen de la ligue ; bornes
 JAM_WON, JAM_LOST = 0.60, 0.30          # press : temps que perd un receveur bien bousculé (secondes) ; retard d'un corner qui rate son jam
 
 
@@ -4569,7 +4583,11 @@ def _new_pass_blocks(w: World, common: float):
             if o.group in ("RB", "TE"):
                 bv = R.help_block_value(o.p) - HELP_COST
             bv += ANCHOR * (o.p["size"] - d.p["size"])                    # le poids : l'un s'ancre, l'autre pousse
+            lead = (d.p["pass_rush_technique"] - d.p["pass_rush_strength"]) * 0.5
+            charge = d.group != "DL" and d.speed > RUN_UP
             w.engage(o, d, bv - rv - common + (w.rng.gauss(0.0, T2.RUSH_NOISE) if T2.RUSH_NOISE else 0.0), "pass")
+            if charge and d.pair is not None:
+                d.pair.clash = (w.t + CLASH, lead)
             break
 
 

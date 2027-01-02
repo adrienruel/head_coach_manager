@@ -31,8 +31,8 @@ class Tuning:
     STUFF_BASE, STUFF_SLOPE = 0.074, -0.0089
     EXPLOSIVE_BASE, EXPLOSIVE_OUTSIDE = 0.016, 1.83      # part des courses qui passent le deuxième rideau (dehors : plus souvent) ; recalé sur le 2D le 24 déc. (0,076 : 1,8 % de courses de 20 yards et plus, le 2D 1,0 %) ; baissé le 29 déc. avec le recalage des courses
     FUMBLE_RATE = 0.013                      # ballon lâché par course ; la défense en récupère 6 sur 10 (KEPT_SHARE), soit 0,8 % de ballons perdus
-    CATCH_FUMBLE_RATE = 0.0063               # ... par un receveur plaqué (0,5 % de perdus)
-    RETURN_FUMBLE_RATE = 0.012               # ... par un retourneur (0,8 % de perdus)
+    CATCH_FUMBLE_RATE = 0.0051               # ... par un receveur plaqué (0,5 % de perdus)
+    RETURN_FUMBLE_RATE = 0.0098              # ... par un retourneur (0,8 % de perdus)
     SACK_FUMBLE_RATE = 0.144                 # ... par un QB sacké (6,5 % de perdus), pour les deux moteurs
     # --- protection / pression : chaque rusher affronte un bloqueur ; la pression arrive dès qu'un duel est perdu à temps
     PRESS_CENTER = 0.0
@@ -403,9 +403,21 @@ class Fumble:
     y: Optional[float] = None         # moteur 2D : où il s'arrête, en largeur
 
 
+PRESS_REF = 77.0          # force et couverture homme moyennes des corners titulaires de la ligue
+
+
+def press_corners(team) -> float:
+    """Ce que valent les deux premiers corners à la presse, au-dessus (+) ou au-dessous (-) de la ligue : le coordinateur presse avec ceux qui savent retenir un receveur."""
+    cbs = team.players.get("CB", [])[:2]
+    return sum(p.mix(man_coverage=.5, strength=.5) for p in cbs) / len(cbs) - PRESS_REF if cbs else 0.0
+
+
+CARRY_REF, CARRY_SLOPE, CARRY_FLOOR = 84.0, 0.025, 60.0          # tenue de balle d'un porteur moyen de la ligue ; 30 points de moins doublent le risque ; en dessous du plancher il ne monte plus
+
+
 def fumble_chance(rate: float, carrier: Player) -> float:
-    """Chance de perdre le ballon au plaquage, selon la tenue de balle du porteur."""
-    return rate * (1 + (80 - carrier["carrying"]) / 200) * carrier.slip
+    """Chance de lâcher le ballon au plaquage, selon la tenue de balle du porteur : 1,0 % par course à 95, 2,1 % à 65."""
+    return rate * math.exp(CARRY_SLOPE * (CARRY_REF - max(CARRY_FLOOR, carrier["carrying"]))) * carrier.slip
 
 
 def punch(by: Optional[Player]) -> float:
@@ -676,7 +688,7 @@ def air_profile(receiver: Player) -> float:
                 + Tuning.WR_AIR_STYLE * (speed - receiver["route running"] - Tuning.WR_STYLE_REF), 0.80, 1.70)
 
 
-HELP_BLOCK_AVG, HELP_BLOCK_W = 56.0, 0.8          # bloc de passe moyen d'un RB ou d'un TE titulaire ; ce que pèse chaque point d'écart
+HELP_BLOCK_AVG, HELP_BLOCK_W = 56.0, 1.1          # bloc de passe moyen d'un RB ou d'un TE titulaire ; ce que pèse chaque point d'écart
 
 
 def help_block_value(p: Player) -> float:

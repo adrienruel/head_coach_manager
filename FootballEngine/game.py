@@ -174,6 +174,7 @@ class Game(gameclock.RealClock):
         for _name, _t in self.teams.items():                          # le coordinateur appelle d'après ce que ses joueurs savent jouer
             self.ai_off[_name].know = self._knowledge(_t, "offense")
             self.ai_def[_name].know = self._knowledge(_t, "defense")
+            self.ai_def[_name].press_corners = R.press_corners(_t)
         if self.preseason:                                            # présaison : chacun cache une partie de son jeu (coach_book.hidden)
             for _name, _t in self.teams.items():
                 _choice = TSET.get(_name).get("preseason_show")
