@@ -10,7 +10,7 @@ from typing import Dict, Optional
 from FootballEngine import motions as MO, shifts as SH
 from FootballEngine import block_rules as BR, run_look as LOOK, run_schemes as RSC
 from FootballEngine import concepts as C, concept_eligibility as CE, custom_concept as CC, custom_formation as CF, custom_play as CP, geometry as G, play_lab as LAB, protections as PROT
-from FootballEngine import custom_run as RUN, plays2d
+from FootballEngine import custom_run as RUN, pass_reads as PR, plays2d
 from FootballEngine import team_settings as TS
 from FootballEngine.playbook import FORMATIONS, OFF_PERSONNEL, PASS_CONCEPTS, RUN_PLAYS, SNAPS, STANDARD_PERSONNEL, formation_allowed
 from Game import route_glossary as GL
@@ -169,7 +169,21 @@ def _routes(built: CP.Built, cp: CP.CustomPlay):
         elif lab == "RB":
             aim_y = G.run_aim(cp.play, G.MID)[0] - G.MID
             out.append({"label": lab, "kind": "run", "pts": [[-1.0, aim_y], [5.0, aim_y]]})
+    if cp.kind == "pass":
+        mark_reads(out, built, cp)
     return out
+
+
+def mark_reads(routes, built: CP.Built, cp: CP.CustomPlay):
+    """Première et deuxième lecture du QB (read : 1 ou 2), dans l'ordre que le moteur suivra."""
+    on = [r for r in routes if r["kind"] == "route"]
+    screen = [r for r in on if built.routes.get(r["label"]) in plays2d.SCREEN_ROUTES]
+    roll = (built.boot_side or G.BOOT_SIDE) if cp.play in plays2d.BOOT_CONCEPTS else 0.0
+    nth = {r["label"]: 1 for r in screen[:1]} if screen else PR.drawn(cp.play, [(r["label"], built.routes[r["label"]], G.MID + (r["pts"][-1][1] if r["pts"] else 0.0)) for r in on], G.MID, roll,
+                                                                      built.concept.read_labels if built.concept is not None else ())
+    for r in on:
+        if r["label"] in nth:
+            r["read"] = nth[r["label"]]
 
 
 def _run_routes(built: CP.Built, cp: CP.CustomPlay):
@@ -535,7 +549,7 @@ def diagram(d: dict) -> Optional[dict]:
         spots = [(s.label, s.group, *built.at[s.label]) for s in cp.spots]
         spots += [(lab, "OL", -0.5 if lab == "C" else -0.8, y) for lab, y in zip(G.OL_LABELS, G.OL_Y)] + [("QB", "QB", G.QB_SPOT[cp.snap], 0.0)]
         at = {lab: [round(G.FIELD_W - (G.MID + dy), 1), dx] for lab, _, dx, dy in spots}
-        routes = [{"label": r["label"], "kind": "run" if r["kind"] == "run" else "block" if r["kind"] == "block" else "route", "settle": bool(r.get("settle")), "start": at[r["label"]],
+        routes = [{"label": r["label"], "kind": "run" if r["kind"] == "run" else "block" if r["kind"] == "block" else "route", "settle": bool(r.get("settle")), "start": at[r["label"]], **({"read": r["read"]} if r.get("read") else {}),
                    "pts": [[round(G.FIELD_W - (G.MID + q[1]), 1), round(q[0], 1)] for q in r["pts"]],
                    "options": [{"pts": [[round(G.FIELD_W - (G.MID + q[1]), 1), round(q[0], 1)] for q in b["pts"]], "settle": b["settle"]} for b in r.get("options") or []]}     # route à lecture : les suites, en pointillés
                   for r in _routes(built, cp) if r["label"] in at and r["pts"]]

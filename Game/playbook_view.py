@@ -5,7 +5,7 @@ dessiné est exactement ce que le moteur 2D fait jouer (mêmes alignements, mêm
 """
 from types import SimpleNamespace
 
-from FootballEngine import geometry as G, plays2d, route_spacing as RS
+from FootballEngine import geometry as G, pass_reads as PR, plays2d, route_spacing as RS
 from FootballEngine import concepts as CPT
 from FootballEngine import block_rules as BR, run_schemes as RSC
 from FootballEngine import schemes as SCH
@@ -404,6 +404,11 @@ def _motion_routes(motion, slots, kind, formation, code, los, by, flip):
     return paths, ""
 
 
+def _read_text(d, n) -> str:
+    """Receveurs de la n-ième lecture du QB, en clair : « X slant or Z slant »."""
+    return " or ".join(r["label"] + " " + r["route"].replace("_", " ") for r in d["routes"] if r.get("read") == n)
+
+
 def diagram(play_id, formation=None, personnel=None, motion=None):
     """Schéma d'un jeu en repère d'écran : x = largeur (0 à gauche, 53,3 à droite), y = profondeur en yards (positif vers l'en-but adverse).
     `formation` (clé de FORMATIONS) et `personnel` : dessine le jeu depuis cet alignement au lieu de sa formation de schéma. `motion` : la motion appelée avec."""
@@ -422,7 +427,7 @@ def diagram(play_id, formation=None, personnel=None, motion=None):
     flip = lambda y: round(G.FIELD_W - y, 1)                       # « gauche » = y croissants -> à gauche de l'écran
     moves, motion_why = _motion_routes(motion, slots, "run" if is_run else "pass", form, code, los, by, flip) if motion else ([], "")
     players = [{"label": s.label, "group": s.group, "x": flip(s.y), "y": round(s.x - los, 1)} for s in slots]
-    routes, who = [], []
+    routes, who, roll = [], [], 0.0
     if is_run:
         routes, who = _run_routes(play_id, slots, by, los, flip)
     else:
@@ -432,6 +437,7 @@ def diagram(play_id, formation=None, personnel=None, motion=None):
         concept = PASS_CONCEPTS.get(play_id)
         if play_id in plays2d.BOOT_CONCEPTS:                                   # le QB sort de la poche, du même côté qu'en match
             out, table = plays2d._boot_side(slots, table, by)
+            roll = out
             qb = next(s for s in slots if s.group == "QB")
             fake = [(by - out * 1.2, min(qb.x - los, -3.2))] if concept and concept.play_action else []
             routes.append({"label": "QB", "kind": "qb", "pts": [[flip(y), round(x, 1)] for y, x in fake + [(by + out * 3.0, -6.2), (by + out * 7.5, -5.8)]], "settle": False,
@@ -463,6 +469,10 @@ def diagram(play_id, formation=None, personnel=None, motion=None):
             s = r["slot"]
             routes.append({"label": s.label, "kind": "route", "route": r["route"], "pts": [[flip(p[1]), round(p[0] - los, 1)] for p in r["pts"]],
                            "settle": r["settle"], "options": _branches(r["route"], r["pts"], by, los, flip), "start": [flip(s.y), round(s.x - los, 1)]})
+        nth = {target["slot"].label: 1} if target is not None else PR.drawn(play_id, [(r["slot"].label, r["route"], r["pts"][-1][1] if r["pts"] else r["start"][1]) for r in runners], by, roll)
+        for r in routes:
+            if r["kind"] == "route" and r["label"] in nth:
+                r["read"] = nth[r["label"]]                                  # première et deuxième lecture du QB
     return {"personnel": code, "formation": form, "formation_label": FORMATIONS[form]["set_label"], "snap": FORMATIONS[form]["snap"], "snap_label": SNAPS[FORMATIONS[form]["snap"]], "players": players, "routes": moves + routes, "who": who, "motion_why": motion_why}
 
 
@@ -652,7 +662,7 @@ def view(save):
         else:
             c = PASS_CONCEPTS[pid]
             item["info"] = {"Depth": {"short": "Short", "intermediate": "Medium", "deep": "Long"}[c.depth],
-                            "First target": " → ".join(f"{pos}{rank + 1}" for pos, rank in c.reads[:3])}
+                            "QB reads": " → ".join(t for t in (_read_text(item["diagram"], n) for n in (1, 2)) if t)}
             item["covers"] = {COVER_LABEL[k]: round(c.fit.get(k, 0) / FIT_PER_YARD, 1) for k in COVERS}          # en yards par action, mesurés if c.fit else {}
         if reads.get(pid):
             item["info"]["Same read as the QB"] = ", ".join(f"{name} {pct}%" for name, pct in reads[pid]) + " (grows with reps of this play, for both of them)"

@@ -210,13 +210,14 @@ function dsgSvg(){
   if(play&&(step==="motion"||step==="concept"))for(const m of paths){const a=(p.aligned||{})[m.label];if(!a)continue;const g=(d.spots.find(s=>s[0]===m.label)||[])[1];o+=trail([a,...m.pts],ROUTE_COLOR.motion);if(step==="concept")o+=ghost(m.label,a,g);else m.pts.forEach((q,i)=>o+=`<circle cx="${X(q[1])}" cy="${Y(q[0])}" r="${i===m.pts.length-1?.75:.5}" fill="${ROUTE_COLOR.motion}"/>`)}
   for(const r of drawn){
     const s=spot[r.label], pts=[[s[2],s[3]],...r.pts], core=r.label in p.core;
-    const col=r.kind==="run"?"#3ddc97":r.kind==="keep"?"#ffb84d":r.kind==="pull"?"#c58bff":r.kind==="kick"?"#ffb84d":r.kind==="block"?"#8793a6":core?"#f2b84b":"#fff";
+    const col=r.kind==="run"?"#3ddc97":r.kind==="keep"?"#ffb84d":r.kind==="pull"?"#c58bff":r.kind==="kick"?"#ffb84d":r.kind==="block"?"#8793a6":READ_COLOR[r.read]||(core?"#f2b84b":"#fff");
     o+=`<path d="${pts.map((q,i)=>(i?"L":"M")+X(q[1])+" "+Y(q[0])).join("")}" fill="none" stroke="${col}" stroke-width=".4" ${r.kind==="run"||r.kind==="keep"?'stroke-dasharray="1.4 .8"':""}/>`;
     const e=pts[pts.length-1];
     for(const b of r.options||[]){const q=b.pts[b.pts.length-1];o+=`<path d="M${X(e[1])} ${Y(e[0])}${b.pts.map(k=>"L"+X(k[1])+" "+Y(k[0])).join("")}" fill="none" stroke="${col}" stroke-width=".35" stroke-opacity=".8" stroke-dasharray=".8 .6"/>`+(b.settle?`<line x1="${X(q[1])-.8}" x2="${X(q[1])+.8}" y1="${Y(q[0])}" y2="${Y(q[0])}" stroke="${col}" stroke-width=".5"/>`:`<circle cx="${X(q[1])}" cy="${Y(q[0])}" r=".4" fill="${col}"/>`)}
     if(r.chip)o+=`<line x1="${X(s[3])-1.5}" x2="${X(s[3])+1.5}" y1="${Y(s[2])-1.9}" y2="${Y(s[2])-1.9}" stroke="#8793a6" stroke-width=".6"/>`;          /* il bloque d'abord */
     o+=r.kind==="block"||r.kind==="kick"||r.kind==="pull"||r.settle?`<line x1="${X(e[1])-1}" x2="${X(e[1])+1}" y1="${Y(e[0])}" y2="${Y(e[0])}" stroke="${col}" stroke-width=".6"/>`:`<circle cx="${X(e[1])}" cy="${Y(e[0])}" r=".5" fill="${col}"/>`;
   }
+  for(const r of drawn)if(r.read){const e=r.pts[r.pts.length-1]||[spot[r.label][2],spot[r.label][3]];o+=readBadge(r.read,Math.max(1.3,Math.min(W-1.3,X(e[1]))),Math.max(1.3,Y(e[0])-2))}
   if((!play||step==="concept")&&p.defense)for(const q of p.defense){if(q.x>14||Math.abs(q.y)>W/2)continue;
     o+=`<g><title>${esc(q.label)}: ${q.read?"read by the quarterback":q.by.length?"blocked by "+q.by.map(esc).join(" and "):"no blocker at the snap"}</title><circle cx="${X(q.y)}" cy="${Y(q.x)}" r="1.15" fill="${q.free?"#5a1e24":"#d9454f"}" stroke="${q.free||q.read?"#ffd166":"#0a0e14"}" stroke-width="${q.free||q.read?.35:.2}"/><text x="${X(q.y)}" y="${Y(q.x)+.45}" font-size="1.05" font-weight="700" text-anchor="middle" fill="#fff">${esc(q.label)}</text></g>`}
   for(const [lab,dx,dy] of f.ol)o+=`<circle cx="${X(dy)}" cy="${Y(dx)}" r="1.05" fill="${GRP_COLOR.OL}"/>`;
@@ -406,7 +407,7 @@ function dsgDraw(){
       <label class="muted">Personnel <select onchange="dsgPreset(this.value,DSG.meta.formation)">${m.personnel.map(x=>opt(x.id,x.label,d.personnel)).join("")}</select></label>
       <label class="muted">Start from <select onchange="dsgPreset(DSG.design.personnel,this.value)"><option value="">custom</option>${m.formations.map(x=>opt(x.id,x.label+" · "+x.snap.replace("_"," "),"")).join("")}</select></label>
       <label class="muted">Snap <select onchange="dsgSet('snap',this.value)">${m.snaps.map(x=>opt(x.id,x.label,d.snap)).join("")}</select></label></div>
-    <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">${tool==="play"&&p.routes.length?`<button class="btn mini" onclick="dsgWatch()">▶ Watch it</button> `:""}${tool==="play"&&step!=="concept"?"":d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Orange: kick-out block, or dashed, the quarterback when he keeps. Grey: blocks. Red: defense, with a yellow ring when nobody blocks him at the snap.":"Yellow: routes the concept requires. White: free routes. Red ring: covered player, cannot catch."}</p></div>
+    <div class="grid2"><div>${dsgSvg()}<p class="muted fs12">${tool==="play"&&p.routes.length?`<button class="btn mini" onclick="dsgWatch()">▶ Watch it</button> `:""}${tool==="play"&&step!=="concept"?"":d.concept&&d.concept.kind==="run"?"Green: ball carrier. Purple: pulling linemen. Orange: kick-out block, or dashed, the quarterback when he keeps. Grey: blocks. Red: defense, with a yellow ring when nobody blocks him at the snap.":`${p.routes.some(r=>r.read)?readLegend()+". ":""}Gold: other routes the concept requires. White: free routes. Red ring: covered player, cannot catch.`}</p></div>
       <div>${errs}${stepBlock}${adjust}${conceptHint}${playBlock}
         ${conceptBlock}
         ${formationBlock}

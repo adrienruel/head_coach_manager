@@ -2,6 +2,11 @@
 const GRP_COLOR={OL:"#8793a6",QB:"#f2b84b",RB:"#3ddc97",FB:"#3ddc97",WR:"#2f81ff",TE:"#c586ff",DL:"#ff5c5c",LB:"#ff9f43",CB:"#18c5d9",S:"#e8e8ff"};
 const ROUTE_COLOR={route:"#fff",run:"#3ddc97",block:"#8793a6",pull:"#c58bff",kick:"#ffb84d",lead:"#7fe3ff",read:"#ff5c5c",qb:"#f2b84b",rush:"#ff5c5c",man:"#18c5d9",zone:"#e8e8ff",motion:"#ff9d5c",shift:"#9fb4ff"};
 
+/* première et deuxième lecture du QB : couleur de la route et numéro à son bout */
+const READ_COLOR={1:"#ffe93b",2:"#35d0ff"};
+const readBadge=(n,x,y,r=1.25)=>`<g class="rdb"><circle cx="${x}" cy="${y}" r="${r}" fill="${READ_COLOR[n]}" stroke="#0a0e14" stroke-width=".25"/><text x="${x}" y="${y+r*.42}" font-size="${r*1.3}" text-anchor="middle" font-weight="800" fill="#0a0e14">${n}</text></g>`;
+const readLegend=()=>`<span class="lg" style="background:${READ_COLOR[1]}"></span>1 = QB's first read <span class="lg" style="background:${READ_COLOR[2]}"></span>2 = second read`;
+
 /* schéma SVG : x = largeur du terrain (0-53,3), y = profondeur en yards (vers le haut = vers l'en-but adverse) */
 function playSvg(d,big){
   const W=53.3, bot=-9, rad=big?1.2:1.05;
@@ -15,7 +20,7 @@ function playSvg(d,big){
   o+=`<line x1="0" x2="${W}" y1="${sy(0)}" y2="${sy(0)}" stroke="#2f81ff" stroke-opacity=".75" stroke-width=".35" stroke-dasharray="1.2 .8"/>`;
   const isDef=d.front!==undefined;                              /* defensive diagram: the offense is drawn dimmed for context */
   for(const r of d.routes){
-    const pts=[r.start,...r.pts], col=ROUTE_COLOR[r.kind]||"#fff";
+    const pts=[r.start,...r.pts], col=READ_COLOR[r.read]||ROUTE_COLOR[r.kind]||"#fff";
     if(r.kind==="man"){const e=r.pts[0];o+=`<line x1="${r.start[0]}" y1="${sy(r.start[1])}" x2="${e[0]}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".35" stroke-dasharray="1 .7" stroke-opacity=".9"/>`;continue}
     if(r.kind==="read"){const e=r.pts[0];o+=`<circle cx="${e[0]}" cy="${sy(e[1])}" r="1.3" fill="none" stroke="${col}" stroke-width=".35" stroke-dasharray=".8 .5"/>`+(big?`<text x="${e[0]}" y="${sy(e[1])+.5}" font-size="1.4" text-anchor="middle" font-weight="700" fill="${col}">R</text>`:"");continue}     /* le défenseur que le QB lit */
     if(r.kind==="zone"){const e=r.pts[0];o+=`<ellipse cx="${e[0]}" cy="${sy(e[1])}" rx="${r.deep?9:5}" ry="${r.deep?4.2:3.2}" fill="${col}" fill-opacity=".10" stroke="${col}" stroke-opacity=".55" stroke-width=".25" stroke-dasharray="1.2 .8"/>`;
@@ -23,7 +28,7 @@ function playSvg(d,big){
     if(r.kind==="block"&&r.pts.length===1){const e=r.pts[0];o+=`<line x1="${r.start[0]}" y1="${sy(r.start[1])}" x2="${e[0]}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".35" stroke-opacity=".7"/>`;
       o+=`<line x1="${e[0]-1}" y1="${sy(e[1])}" x2="${e[0]+1}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".6" stroke-opacity=".8"/>`;continue}
     const path=pts.map((p,i)=>(i?"L":"M")+p[0]+" "+sy(p[1])).join("");
-    o+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="${["run","pull","kick","lead"].includes(r.kind)?.55:.4}" stroke-linejoin="round" stroke-opacity="${r.kind==="run"?1:.85}" ${r.kind==="run"?"stroke-dasharray=\"1.6 .9\"":r.kind==="motion"||r.kind==="shift"?"stroke-dasharray=\".9 .7\"":""} marker-end="${r.settle||(r.options||[]).length?"":`url(#ar${big?"b":"s"})`}"/>`;
+    o+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="${r.read||["run","pull","kick","lead"].includes(r.kind)?.6:.4}" stroke-linejoin="round" stroke-opacity="${r.read||r.kind==="run"?1:r.kind==="route"?.7:.85}" ${r.kind==="run"?"stroke-dasharray=\"1.6 .9\"":r.kind==="motion"||r.kind==="shift"?"stroke-dasharray=\".9 .7\"":""} marker-end="${r.settle||(r.options||[]).length?"":`url(#ar${big?"b":"s"})`}"/>`;
     /* route à lecture : les suites possibles, en pointillés, depuis l'endroit où il lit son défenseur */
     for(const b of r.options||[]){const a=r.pts[r.pts.length-1],e=b.pts[b.pts.length-1];o+=`<path d="M${a[0]} ${sy(a[1])}${b.pts.map(p=>"L"+p[0]+" "+sy(p[1])).join("")}" fill="none" stroke="${col}" stroke-width=".35" stroke-linejoin="round" stroke-opacity=".8" stroke-dasharray=".8 .6" marker-end="${b.settle?"":`url(#ar${big?"b":"s"})`}"/>`+(b.settle?`<line x1="${e[0]-.9}" y1="${sy(e[1])}" x2="${e[0]+.9}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".5" stroke-opacity=".8"/>`:"")}
     if(r.settle){const e=r.pts[r.pts.length-1];o+=`<line x1="${e[0]-1.2}" y1="${sy(e[1])}" x2="${e[0]+1.2}" y2="${sy(e[1])}" stroke="${col}" stroke-width=".7"/>`}
@@ -33,12 +38,14 @@ function playSvg(d,big){
     o+=`<circle cx="${p.x}" cy="${sy(p.y)}" r="${rad}" fill="${GRP_COLOR[p.group]||"#fff"}" fill-opacity="${dim?.35:1}" stroke="#0a0e14" stroke-width=".3"/>`;
     if(big&&(p.group!=="OL"||(d.who||[]).length)&&!dim)o+=`<text x="${p.x}" y="${sy(p.y)+.55}" font-size="${p.group==="OL"?1.1:1.45}" text-anchor="middle" font-weight="700" fill="#0a0e14">${esc(p.label.replace(/\d/g,""))}</text>`;
   }
+  for(const r of d.routes)if(r.read){const b=(r.options||[])[0],e=r.pts[r.pts.length-1]||r.start,q=big?1.25:1.7;       /* le numéro juste au-dessus du bout de la route, à l'intérieur du terrain */
+    o+=readBadge(r.read,Math.max(q,Math.min(W-q,e[0]+(b||r.settle?0:e[0]>W-4?-2.2:e[0]<4?2.2:0))),Math.max(q,sy(e[1])-(big?2:2.4)),q)}
   return o+"</svg>";
 }
 
 /* légende d'un schéma de course : seulement ce qui y est dessiné */
 const RUN_LEGEND=[["run","Ball carrier"],["pull","Puller, through the hole"],["kick","Kick-out block"],["lead","Lead block"],["read","Defender read by the QB, unblocked"],["block","Block"]];
-function runLegend(d){const on=new Set(d.routes.map(r=>r.kind));return on.has("run")?`<div class="muted fs12">${RUN_LEGEND.filter(([k])=>on.has(k)).map(([k,n])=>`<span style="white-space:nowrap;margin-right:10px"><span style="color:${ROUTE_COLOR[k]}">━</span> ${n}</span>`).join("")}</div>${(d.who||[]).length?`<table class="infotab" style="margin-top:8px"><tbody>${d.who.map(([w,t])=>`<tr><td><b>${esc(w)}</b></td><td>${esc(t)}</td></tr>`).join("")}</tbody></table>`:""}`:""}
+function runLegend(d){const on=new Set(d.routes.map(r=>r.kind));if(d.routes.some(r=>r.read))return `<div class="muted fs12">${readLegend()}${new Set(d.routes.filter(r=>r.read).map(r=>r.read)).size<d.routes.filter(r=>r.read).length?". Same number twice: he starts with the better matchup":""}</div>`;return on.has("run")?`<div class="muted fs12">${RUN_LEGEND.filter(([k])=>on.has(k)).map(([k,n])=>`<span style="white-space:nowrap;margin-right:10px"><span style="color:${ROUTE_COLOR[k]}">━</span> ${n}</span>`).join("")}</div>${(d.who||[]).length?`<table class="infotab" style="margin-top:8px"><tbody>${d.who.map(([w,t])=>`<tr><td><b>${esc(w)}</b></td><td>${esc(t)}</td></tr>`).join("")}</tbody></table>`:""}`:""}
 /* aperçu d'un jeu (schéma) dans la feuille d'appels et au choix en match ; le playbook est chargé une fois */
 let _pbLoading=false;
 function playPreview(id,after){
@@ -228,7 +235,7 @@ function vPlaybookBody(){
   const sec=pbSections(d,view,p=>f==="all"||p.base);
   $("#main").innerHTML=`<div class="card"><div class="row"><h2 class="m0">Playbook — ${esc(d.team)}</h2><span class="muted">${d.scheme?esc(d.scheme)+" · ":""}${d.plays.length} plays · ${d.formations.length} formations · ${d.concepts.length} concepts · click a play for details</span><span class="ml-auto">${sideBtns} ${chips}</span></div>
     <div class="row" style="margin-top:8px;gap:6px">${tabs}<span class="ml-auto"><button class="btn" onclick="routeGlossary()">Route glossary</button></span></div>
-    <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · solid line = pass, dashed green = run, gray line = block. A play = a concept, playable from multiple formations; it beats certain defenses.<span class="mst"> Mastery is the average of your offensive players.</span></p></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px"><span class="lg" style="background:${GRP_COLOR.QB}"></span>QB <span class="lg" style="background:${GRP_COLOR.RB}"></span>RB <span class="lg" style="background:${GRP_COLOR.WR}"></span>WR <span class="lg" style="background:${GRP_COLOR.TE}"></span>TE <span class="lg" style="background:${GRP_COLOR.OL}"></span>OL · solid line = pass (${readLegend()}), dashed green = run, gray line = block. A play = a concept, playable from multiple formations; it beats certain defenses.<span class="mst"> Mastery is the average of your offensive players.</span></p></div>
     ${assignmentsCard(d.assignments,"offense")}${sec}`;
 }
 function showPlay(id,called){

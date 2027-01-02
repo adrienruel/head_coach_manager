@@ -51,6 +51,22 @@ def order(concept_id: str, bodies, book_order, roll: float = 0.0, ball_y: float 
     return [b.p for b in mine]
 
 
+def drawn(concept_id: str, runners, ball_y: float, roll: float = 0.0, labels=()) -> dict:
+    """
+    {étiquette: 1 ou 2} : première et deuxième lecture à montrer sur un dessin, selon le même ordre que `order`. `runners` : (étiquette, route, y d'arrivée) ; `labels` : l'ordre d'un
+    concept du joueur. Deux receveurs sur la même route portent le même numéro : le QB choisit entre eux sur le duel qu'il voit avant le snap.
+    """
+    if labels:
+        keys = {lab: labels.index(lab) for lab, _, _ in runners if lab in labels}
+    elif concept_id in READS:
+        rank = {r: i for i, r in enumerate(READS[concept_id])}
+        keys = {lab: (roll != 0.0 and (y - ball_y) * roll < 1.0, rank[name]) for lab, name, y in runners if name in rank}
+    else:
+        return {}
+    first = sorted(set(keys.values()))[:2]
+    return {lab: first.index(k) + 1 for lab, k in keys.items() if k in first}
+
+
 def break_index(b) -> int:
     """Indice du point de passage où la route casse ou s'arrête."""
     if "break" not in b.info:

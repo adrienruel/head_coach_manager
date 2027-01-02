@@ -24,6 +24,27 @@ class PlaybookDiagrams(unittest.TestCase):
             deepest = max(p[1] for r in pv.diagram(pid)["routes"] if r["kind"] == "route" for p in r["pts"])
             self.assertGreater(deepest, 3, pid)
 
+    def test_the_numbered_reads_are_the_ones_the_engine_follows(self):
+        from types import SimpleNamespace as NS
+        from FootballEngine import pass_reads as PR
+        for pid in PASS_CONCEPTS:
+            d = pv.diagram(pid)
+            routes = [r for r in d["routes"] if r["kind"] == "route"]
+            first = {r["label"] for r in routes if r.get("read") == 1}
+            second = {r["label"] for r in routes if r.get("read") == 2}
+            self.assertTrue(first, pid)
+            if pid not in PR.READS:                                          # écran : une seule cible
+                self.assertEqual((len(first), second), (1, set()), pid)
+                continue
+            self.assertTrue(second, pid)
+            out = next((r["pts"][-1][0] for r in d["routes"] if r["kind"] == "qb"), None)
+            mid = pv.G.FIELD_W / 2
+            roll = 0.0 if out is None or pid not in pv.plays2d.BOOT_CONCEPTS else 1.0 if out > mid else -1.0
+            men = [NS(state="route", p=r["label"], route=[(r["pts"] or [r["start"]])[-1][::-1]], info={"route": r["route"]}) for r in routes]
+            order = PR.order(pid, men, [], roll, mid)
+            self.assertEqual(set(order[:len(first)]), first, pid)
+            self.assertEqual(set(order[len(first):len(first) + len(second)]), second, pid)
+
     def test_run_direction_follows_the_play(self):
         mid = pv.G.MID
         left = pv.diagram("inside_left")["routes"][0]["pts"][-1][0]
