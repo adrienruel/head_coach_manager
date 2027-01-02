@@ -747,7 +747,7 @@ class OffenseAI:
         man_expect = (man_rate * n + 0.30 + 0.45 * opp_dc.man_zone / 100 * 3) / (n + 3) if n else 0.30 + 0.45 * opp_dc.man_zone / 100
         blitz_obs, nb = tend.blitz_rate(opp_name, s.down)
         blitz_exp = (blitz_obs * nb + 0.2 + 0.3 * opp_dc.blitz / 100 * 3) / (nb + 3) if nb else 0.2 + 0.3 * opp_dc.blitz / 100
-        concepts = [c for c in PASS_CONCEPTS.values() if c.depth == depth]
+        concepts = [c for c in PASS_CONCEPTS.values() if c.depth == depth and (c.id != "bubble_screen" or sum(map(int, personnel[:2])) <= 2)]          # une bulle sans troisième receveur n'a personne devant elle
         if self.nh_package is not None:                              # sans huddle : seulement le paquet (les passes génériques y sont toujours)
             concepts = [c for c in concepts if c.id in self.nh_package] or concepts
         if rng.random() < clip(0.15 + 0.6 * (pc - 40) / 60 + self.scheme.get("tailor", 0.0), 0.1, 0.9):      # reconnaît la faille probable de la défense

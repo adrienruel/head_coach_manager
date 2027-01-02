@@ -473,3 +473,12 @@ Health check 25 saisons avec la voie 4 : 23,8 points par équipe, complétion 65
 
 - Beaters de famille 18/16 -> 10/9 points, couverture précise 24 -> 13 (même famille 6 -> 4). Sur les mêmes passes avec et sans tag : juste +1,75 yard en 2D et +1,4 en abstrait, raté -1,1 / -1,2.
 - Écran contre un blitz à deux rushers de plus ou davantage (abstrait) : +30 % de yards après la prise par rusher au-delà du premier (+1,8 yard contre « Everyone », 2D +2,2).
+
+## 2 janvier 2027 : bubble screen, wheel, sprint out
+
+- Bubble : lancée à 0,45 s (0,7), ballon tendu (plus le toucher des autres écrans), route moins large (elle finissait en touche 45 % du temps) ; le receveur écarté va où son homme sera et reprend son bloc s'il est dégagé.
+- Wheel : le back est ouvert dès qu'il est 8 yards à l'extérieur de son départ (il fallait 11 yards de profondeur, donc 2,7 s de pocket) ; lancer à 2,0 s, sacks 19 % -> 5 % sur les mêmes snaps.
+- L'IA aligne la bulle en trips, doubles ou twins de préférence, et ne l'appelle plus sans troisième receveur (1,2 yard par jeu avec deux receveurs : personne pour bloquer).
+- Sprint out : `SPRINT_ERR` 1,5 -> 1,15 ; si rien n'est ouvert et que le bord est vide, le QB garde le ballon selon ses jambes. En face, le safety seul au fond suit le QB qui sort (`SPRINT_FREE`) : sans cela la corner valait 17 yards contre la Cover 1.
+- Ligue (60 matchs) : 19,0 +/- 0,9 points par équipe (19,7 avant), 5,7 yards par passe, 64,4 % de passes complètes, 6,4 % de sacks.
+- En match (500 matchs, appels réels de l'IA) : bulle 2,4 -> 3,6 yards, wheel 2,8 -> 4,5, sprint out 3,9 -> 4,5.
