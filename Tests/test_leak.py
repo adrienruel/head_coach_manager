@@ -38,19 +38,27 @@ class LeakTest(unittest.TestCase):
         self.assertGreater(both, 20)
         self.assertFalse(any("chip" in s for s, _ in self.snaps(20, "curl", "none", "cover_3")))
 
+    def test_the_tight_end_slows_the_edge_and_still_gets_out_early(self):
+        plain, bump = self.snaps(300, "dig", "none", "cover_3"), self.snaps(300, "dig", "none", "cover_3", "TE")
+        self.assertGreater(sum("chip" in s for s, _ in bump), 200)
+        pressed = lambda out: sum("pressure" in r.flags for _, r in out)      # noqa: E731
+        self.assertLessEqual(pressed(bump), pressed(plain) + 6)
+
     def test_he_punishes_a_green_dog(self):
         hits = [r.yards for s, r in self.snaps(150, "dig", leak="RB") if {"green_dog", "slips_out"} <= s and r.target is not None and r.target.position == "RB"]
         self.assertGreater(len(hits), 50)
         self.assertGreater(st.mean(hits), 6.5)
 
     def test_the_ai_calls_it_more_after_a_green_dog_and_never_on_a_screen(self):
-        def share(play, man, dogs, pc=85, pers="11"):
+        def share(play, man, dogs, pc=85, pers="11", who="RB", blitz=0.2):
             oc = AI.OffenseAI.__new__(AI.OffenseAI)
             oc.oc, oc.rng = SimpleNamespace(play_calling=pc), random.Random(1)
-            return sum(bool(oc._leak(PASS_CONCEPTS[play], pers, None, man, dogs)) for _ in range(1500)) / 1500
+            return sum(who in (oc._leak(PASS_CONCEPTS[play], pers, None, man, blitz, dogs) or "").split() for _ in range(1500)) / 1500
         self.assertGreater(share("dig", 0.5, 2), share("dig", 0.5, 0) + 0.15)
         self.assertGreater(share("dig", 0.7, 0), share("dig", 0.3, 0))
         self.assertGreater(share("dig", 0.5, 2), share("dig", 0.5, 2, pc=50) + 0.15)          # il faut un coordinateur qui l'a vu
+        self.assertGreater(share("dig", 0.3, 0, who="TE"), share("dig", 0.3, 0, who="TE", blitz=0.6) + 0.03)          # contre un blitz, il garde son tight end comme sortie
+        self.assertEqual(share("dig", 0.7, 3, pers="10", who="TE"), 0.0)
         for play in ("screen", "bubble_screen", "pa_post", "sprint_out", "swing"):
             self.assertEqual(share(play, 0.7, 3), 0.0, play)
         self.assertEqual(share("dig", 0.7, 3, pers="21"), 0.0)

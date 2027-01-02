@@ -465,10 +465,11 @@ class Pair:
     def chip(self, t: float, value: float):
         """Un back ou un tight end cogne le rusher en sortant : il perd son élan, d'autant plus que le choc est bon."""
         keep = 1.0 - min(0.95, CHIP_STALL * value)
+        self.edge += CHIP_SET * value                                     # le choc donne aussi au tackle le temps de se placer
         if self.clash is None:
-            self.t0 = t - keep * max(0.0, t - self.t0)
+            self.t0 = t + CHIP_KNOCK * value - keep * max(0.0, t - self.t0)
         else:
-            self.clash = (t - keep * max(0.0, t - self.clash[0]), self.clash[1])
+            self.clash = (t + CHIP_KNOCK * value - keep * max(0.0, t - self.clash[0]), self.clash[1])
 
     def __init__(self, b: Body, d: Body, edge: float, kind: str, t0: float):
         self.b, self.d, self.edge, self.kind, self.t0 = b, d, edge, kind, t0
@@ -3409,7 +3410,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
             b.info["route"] = name
             b.info["release"] = late
             lead = b is rb_main or b.label == "Y"
-            if (chip and b.group in ("RB", "TE") and not (pa and b is rb_main) or lead and b.group in chips) and name != "block" and name not in SCREEN_ROUTES:
+            if (chip and b.group in ("RB", "TE") and not (pa and b is rb_main) or lead and b.group in chips) and name != "block" and name not in SCREEN_ROUTES and (b.group == "RB" or RSC.attached(b, w.off)):          # écarté de la ligne, un tight end n'a personne à cogner : il part en route
                 b.state, b.info["leaves"], b.info["then"] = "block", CHIP_T + late, name
                 continue
             if lead and name == "block" and not boot and not pa and not told.get(b.group) and concept.id not in HOT_EXEMPT:          # il reste par prudence : si son défenseur l'a lâché et qu'un autre le bloque, il sort donner une solution courte
@@ -3475,7 +3476,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                 o.info["target"] = None
                 o.info["blind"] = True
                 w.mark("missed_blitz", player=o.p.id, on=d.p.id)
-    for b in [] if boot else [b for b in w.off if b.group == "TE" and b.state == "block" and b.x0 > los - 1.6 and RSC.attached(b, w.off)]:
+    for b in [] if boot else [b for b in w.off if b.group == "TE" and b.state == "block" and b.x0 > los - 1.6 and RSC.attached(b, w.off) and (b.info.get("leaves") is None or b.info.get("if_idle"))]:
         if not any(id(d) not in taken and d.dist(b) < EDGE_FREE for d in rush_b):          # personne de libre près de lui : il ne reste pas à regarder
             _edge_block(w, b, ol, common, [w.body(p) for p in (chosen or ([star_p] if star_plan and star_p is not None else []))], oc_quality)
     extra_ol = [o for o in ol if o.info.get("target") is None and not o.info.get("blind")]
@@ -3590,6 +3591,9 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
     max_reads = 1 + (aware >= 60) + (aware >= 75) + (aware >= 88)
     if protect:
         max_reads = min(max_reads, 2)
+    bumps = [b for b in w.off if b.group == "TE" and b.state == "block" and b.info.get("chips") is not None]          # le tight end cogne et sort tout de suite : il garde sa place dans la progression
+    for b in bumps:
+        b.state = "route"
     plan_order = _progression(w, off, concept, rng, boot_side if boot else 0.0)
     order = [t for t in plan_order if w.body(t) is not None and w.body(t).state == "route"]
     if sprint:                                                       # il ne lit que son côté : les tracés qui finissent de l'autre ne sont plus des cibles
@@ -3610,6 +3614,8 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
         order = [hot_b.p] + [t for t in order if t is not hot_b.p]          # elle coûte une lecture
     _jumpers(w, order, known)
     order = order[:max(1, max_reads)] or [t for t in off.wrs + off.tes + off.rbs][:1]
+    for b in bumps:
+        b.state = "block"
     outlet = [b.p for b in w.off if b is rb_main and b.state == "block" and b.info.get("leaves") is not None and not b.info.get("if_idle")]
     if outlet:                                   # celui qui bloque puis sort est sa sortie : le QB y revient en dernier
         order = order[:max(1, max_reads - 1)] + outlet[-1:]
@@ -3742,7 +3748,7 @@ def pass_2d(off, dfn, concept: PassConcept, cov: Coverage, blitz: Blitz, off_tag
                     if next_read is not None:
                         next_read = min(next_read, t + 0.1)
                     continue
-                if b.p in order[i_read:]:
+                if b.p in order[i_read:] or b in bumps:                          # le tight end est déjà à sa place, ou hors des lectures de ce QB
                     continue
                 left = [x for x in order[i_read:] if x is not b.p]
                 at = next((k for k, x in enumerate(left) if rank.get(id(b.p), 99) < rank.get(id(x), 99)), len(left))
@@ -4176,6 +4182,8 @@ def _picks_up(w: World, rb: Body, qb: Body, t: float) -> bool:
 
 CHIP_REACH, CHIP_TIME, CHIP_LATE = 1.5, 0.2, 1.4          # il cogne en passant : distance du contact, temps passé sur le rusher, instant où il renonce
 CHIP_STALL = 0.7                                  # part de son élan que le rusher cogné perd (bloqueur moyen) : son geste repart presque de zéro
+CHIP_KNOCK = 0.3                                  # secondes qu'il lui faut en plus pour se remettre d'aplomb
+CHIP_SET = 4.0                                    # points de duel que gagne le tackle (bloqueur moyen)
 CHIP_T = 1.0                                      # bloque puis sort : instant où il part
 DOG_READ, DOG_SLOPE = 0.60, 0.010                 # green dog : temps pour être sûr que son homme bloque, et ce qu'en retire chaque point de lecture au-dessus de 75
 DOG_FOOLED = 0.45                                 # ... chance de partir sur un back qui ne fait que vérifier la protection avant de sortir

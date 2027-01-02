@@ -491,3 +491,6 @@ Health check 25 saisons avec la voie 4 : 23,8 points par équipe, complétion 65
 - Mêmes snaps rejoués, green dog forcé (10 700 par bras) : 4,86 -> 5,35 yards (erreur 0,10), sacks 7 -> 6 %, interceptions 1,8 -> 1,4 %. Sur les appels réels de l'IA (toutes défenses) : 4,25 -> 4,15, neutre.
 - Fréquence : `LEAK_BASE` (3, 8, 15 % selon la profondeur), `LEAK_MAN`, `LEAK_DOG`, au plus 60 %.
 - Ligue (240 matchs) : 20,4 points par équipe contre 19,6 avant (erreur 0,4 chacun), sacks 6,5 %, 5,6 yards par passe.
+- Tight end : accroché à la ligne, il cogne le rusher du bord puis sort (0,7 s au lieu de 1,5), et garde sa place dans la progression ; écarté, il part simplement en route. Le choc donne aussi 4 points de duel au tackle (`CHIP_SET`) et 0,3 s de retard au rusher (`CHIP_KNOCK`).
+- Green dog forcé (3 850 snaps par bras, erreur 0,17) : sans 5,09 yards, back 5,86, tight end 5,31, les deux 6,20. Toutes défenses, appel au hasard : tight end -0,2 yard (il en coûtait 0,4 à 0,5). Appels choisis par l'IA : 4,16 -> 4,12, neutre.
+- Ligue après ce changement (300 matchs) : 19,35 +/- 0,39 points par équipe, 5,6 yards par passe, 6,8 % de sacks.
